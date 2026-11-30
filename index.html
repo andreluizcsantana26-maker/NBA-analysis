@@ -398,14 +398,14 @@ function courtLines(){
   <line x1="22" y1="4" x2="28" y2="4" stroke="#C9D0DA" stroke-width=".35"/>
   <circle cx="${BX}" cy="${BY}" r=".75" fill="none" stroke="#FF7A2F" stroke-width=".3"/>`;
 }
-function zoneOf(e){const d=Math.hypot(e.x-BX,e.y-BY);if(e.three){if(e.y<14)return e.x<25?'Esquina esquerda':'Esquina direita';return Math.abs(e.x-25)<8?'Topo do arco':(e.x<25?'Lateral esquerda':'Lateral direita');}
+function zoneOf(e){if(e.far)return 'Do meio da quadra (arremesso desesperado)';const d=Math.hypot(e.x-BX,e.y-BY);if(e.three){if(e.y<14)return e.x<25?'Esquina esquerda':'Esquina direita';return Math.abs(e.x-25)<8?'Topo do arco':(e.x<25?'Lateral esquerda':'Lateral direita');}
   if(d<=4.5)return 'Embaixo da cesta';if(e.x>=17&&e.x<=33&&e.y<=19)return 'Garrafão';return 'Meia distância';}
 async function courtEvents(pid,games){
   const out=[];
   await pool(games,4,async g=>{const s=await get(`${ESPN}/summary?event=${g.id}`,g.res?86400000:60000);
     for(const p of s.plays||[]){const c=p.coordinate;if(!c||c.x<-50||c.y<-50)continue;const pa=(p.participants||[]).map(x=>x.athlete&&x.athlete.id);const txt=p.text||'';
-      const base={x:Math.max(0,Math.min(50,c.x)),y:Math.max(0,Math.min(47,c.y+BY)),g,txt,q:p.period&&p.period.number,clock:p.clock&&p.clock.displayValue};
-      if(p.shootingPlay&&pa[0]===pid&&!/free throw/i.test(txt)){const three=/three point/i.test(txt)||p.pointsAttempted===3||p.scoreValue===3;out.push({...base,kind:three?'tres':'dois',three,made:!!p.scoringPlay});}
+      const far=c.y+BY>46;const base={x:Math.max(0,Math.min(50,c.x)),y:Math.max(0,Math.min(47,c.y+BY)),far,g,txt,q:p.period&&p.period.number,clock:p.clock&&p.clock.displayValue};
+      if(p.shootingPlay&&pa[0]===pid&&!/free throw/i.test(txt)){const three=p.pointsAttempted===3||/three point/i.test(txt);out.push({...base,kind:three?'tres':'dois',three,made:!!p.scoringPlay});}
       if(/ blocks /i.test(txt)&&pa[1]===pid)out.push({...base,kind:'toco',made:true});
       if(/steal/i.test(txt)&&pa[1]===pid)out.push({...base,kind:'roubo',made:true});}
   });
@@ -440,8 +440,10 @@ async function courtSection(pid,played){
   sumEl.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px">${isShot?`<div style="text-align:center;background:var(--s2);border-radius:10px;padding:8px 2px"><div class="disp" style="font-size:20px;color:var(--up)">${made}</div><div class="muted" style="font-size:10px;font-weight:600">ACERTADAS</div></div><div style="text-align:center;background:var(--s2);border-radius:10px;padding:8px 2px"><div class="disp" style="font-size:20px">${list.length}</div><div class="muted" style="font-size:10px;font-weight:600">TENTADAS</div></div><div style="text-align:center;background:var(--s2);border-radius:10px;padding:8px 2px"><div class="disp" style="font-size:20px">${list.length?Math.round(made/list.length*100)+'%':'–'}</div><div class="muted" style="font-size:10px;font-weight:600">APROVEITAMENTO</div></div>`:`<div style="text-align:center;background:var(--s2);border-radius:10px;padding:8px 2px"><div class="disp" style="font-size:20px">${list.length}</div><div class="muted" style="font-size:10px;font-weight:600">${lab.toUpperCase()}</div></div><div style="text-align:center;background:var(--s2);border-radius:10px;padding:8px 2px"><div class="disp" style="font-size:20px">${per}</div><div class="muted" style="font-size:10px;font-weight:600">POR JOGO</div></div><div style="text-align:center;background:var(--s2);border-radius:10px;padding:8px 2px"><div class="disp" style="font-size:20px">${games.length}</div><div class="muted" style="font-size:10px;font-weight:600">JOGOS</div></div>`}</div>${zones}
   <div class="muted" style="font-size:11px;margin-top:10px;display:flex;flex-wrap:wrap;gap:12px">${isShot?'<span><span style="color:var(--up)">●</span> acertou</span><span><span style="color:var(--down)">✕</span> errou</span>':cType==='toco'?'<span><span style="color:#B48CFF">⬢</span> onde deu o toco</span>':'<span><span style="color:#4FB3FF">◆</span> onde roubou a bola</span>'}<span>Toque num ponto para ver o lance.</span></div>`;
   if(!list.length){document.getElementById('cmk').innerHTML='';document.getElementById('ctip').textContent=`Nenhum registro de ${lab.toLowerCase()} nesse período.`;}
-  drawCourt(list,isShot);
-  document.getElementById('creplay').onclick=()=>drawCourt(list,isShot);
+  const farN=list.filter(e=>e.far).length;if(farN)document.getElementById('csum').insertAdjacentHTML('beforeend',`<div class="muted" style="font-size:11px;margin-top:6px">${farN} arremesso(s) do meio da quadra para trás entram na conta mas não aparecem no desenho.</div>`);
+  const draw=list.filter(e=>!e.far);
+  drawCourt(draw,isShot);
+  document.getElementById('creplay').onclick=()=>drawCourt(draw,isShot);
 }
 function markerSvg(e,i,isShot){
   const t=`data-i="${i}" style="cursor:pointer"`;
