@@ -1006,7 +1006,7 @@ async function leadersPanel(){
   const body=document.getElementById('pjbody');
   body.innerHTML=`<div class="tabs" style="padding-top:0">${LCATS.map(c=>`<button class="chip ${pjCat===c[0]?'on':''}" data-lc="${c[0]}">${c[1]}</button>`).join('')}</div><div class="sec" style="padding-top:0"><div class="card" id="ld"><div class="spin"></div></div></div>`;
   body.querySelectorAll('[data-lc]').forEach(b=>b.onclick=()=>{pjCat=b.dataset.lc;leadersPanel();});
-  let j;try{j=await get(ESPNL,600000);}catch(e){document.getElementById('ld').innerHTML=`<div class="empty">Não consegui carregar os líderes (${esc(e.message)}).</div>`;return;}
+  let j;try{j=fixLeaders(await get(ESPNL,600000));}catch(e){document.getElementById('ld').innerHTML=`<div class="empty">Não consegui carregar os líderes (${esc(e.message)}).</div>`;return;}
   const cat=pjCat==='tripleDouble'?await tdLeaders().catch(()=>null):(j.leaders&&j.leaders.categories||[]).find(c=>c.name===pjCat);const el=document.getElementById('ld');if(!el)return;
   if(!cat||!cat.leaders||!cat.leaders.length){el.innerHTML='<div class="empty">Sem dados para esta categoria ainda.</div>';return;}
   const lab=LCATS.find(c=>c[0]===pjCat)[1];
@@ -1052,6 +1052,7 @@ async function viewRk(){
   const S=(en,n)=>{const x=en.stats.find(s=>s.name===n||s.type===n);return x?(x.displayValue!=null?x.displayValue:x.summary):'';};const V=(en,n)=>{const x=en.stats.find(s=>s.name===n);return x?x.value:0;};
   viewRankings(st,S,V);
 }
+function fixLeaders(j){((j&&j.leaders&&j.leaders.categories)||[]).forEach(c=>{if(/3PointPct/i.test(c.name))(c.leaders||[]).forEach(l=>{if(+l.value<=1&&!l._fx){l.value=+l.value*100;l.displayValue=l.value.toFixed(1);l._fx=1;}});});return j;}
 async function tdLeaders(){
   const j=await get('https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete?category=general&sort=general.tripleDouble:desc&limit=10',600000);
   const g=(j.categories||[]).find(c=>c.name==='general');const ix=g?g.names.indexOf('tripleDouble'):-1;if(ix<0)return null;
@@ -1060,7 +1061,7 @@ async function tdLeaders(){
 }
 const PCATS=[['pointsPerGame','Pontos','média de pontos por jogo'],['reboundsPerGame','Rebotes','média de rebotes por jogo'],['assistsPerGame','Assistências','média de assistências por jogo'],['blocksPerGame','Tocos','média de tocos por jogo'],['stealsPerGame','Roubos de bola','média de roubos por jogo'],['3PointsMadePerGame','Cestas de 3','bolas de 3 convertidas por jogo'],['fieldGoalPercentage','Aproveitamento de quadra','% dos arremessos convertidos'],['3PointPct','Aproveitamento de 3','% das bolas de 3 convertidas'],['FreeThrowPct','Lances livres','% dos lances livres convertidos'],['doubleDouble','Duplos-duplos','jogos com 10+ em duas estatísticas'],['tripleDouble','Triplos-duplos','jogos com 10+ em três estatísticas'],['minutesPerGame','Minutos','minutos em quadra por jogo']];
 async function viewRkPlayers(tok){
-  let j;try{j=await get(ESPNL,600000);}catch(e){return fail(e);}
+  let j;try{j=fixLeaders(await get(ESPNL,600000));}catch(e){return fail(e);}
   if(location.hash!==tok)return;
   const cats=((j.leaders&&j.leaders.categories)||[]).slice();const td=await tdLeaders().catch(()=>null);if(td)cats.push(td);if(location.hash!==tok)return;
   const card=c=>{const cat=cats.find(x=>x.name===c[0]);if(!cat||!cat.leaders||!cat.leaders.length)return '';const L=cat.leaders.slice(0,10);
@@ -1111,7 +1112,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261130205908';
+const BUILD='r20261130210043';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
