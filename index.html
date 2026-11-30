@@ -183,6 +183,15 @@ img{max-width:100%}
 }
 @media(min-width:1500px){#app{max-width:1320px}}
 
+
+.tg{display:flex;justify-content:space-between;align-items:center;padding:2px 2px 8px}
+.tg span{font-family:var(--f-h);text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--t3)}
+.tg button{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:4px;border:1px solid var(--line);background:var(--s1);color:var(--t2);font-family:var(--f-h);text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.tg button svg{transition:transform .25s;transform:rotate(180deg)}
+.sec.col .tg button svg{transform:none}
+.sec.col>:not(.tg){display:none}
+.sec.col .tg{padding-bottom:0}
+.rv:not(.seen) *{animation-play-state:paused!important}
 /* ---------- Estilo Placar de arena ---------- */
 .disp{font-family:var(--f-n);font-weight:700;letter-spacing:-.02em}
 .hdr h1,.sec-t h2,.nm-a{font-family:var(--f-h);text-transform:uppercase}
@@ -487,27 +496,41 @@ async function renderJogador(id,a,gl){
   <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 4px;margin-top:14px">${season.map(s=>`<div style="text-align:center"><div class="disp" style="font-size:18px">${s[0]}</div><div class="muted" style="font-size:10px;font-weight:600">${s[1]}</div></div>`).join('')}</div></div>
   <div class="sec" id="xray"><div class="xray"><div class="card"><div class="sec-t"><h2>Raio-X do jogador</h2><span class="muted" style="font-size:11px">vs líder da liga</span></div><div id="radar"><div class="spin" style="margin:30px auto"></div></div></div><div class="card"><div class="sec-t"><h2>Chance de passar</h2><span class="muted" style="font-size:11px">${esc(STATS[pStat][0].toLowerCase())}</span></div>${gaugeSvg(conf,line)}</div></div></div>
   <div class="tabs">${Object.entries(STATS).map(([k,v])=>`<button class="chip ${pStat===k?'on':''}" data-st="${k}">${v[0]}</button>`).join('')}</div>
-  <div class="sec"><div class="card pad"><div style="display:flex;align-items:center;justify-content:space-between"><div><div class="muted" style="font-size:11px;font-weight:600">LINHA · ${esc(STATS[pStat][0].toUpperCase())}</div><div class="disp" style="font-size:26px">${f1(line)}</div></div><div class="stepper" style="display:flex;gap:6px"><button id="lm" aria-label="Diminuir linha">−</button><button id="lp" aria-label="Aumentar linha">+</button></div><div style="text-align:right"><div class="muted" style="font-size:11px;font-weight:600">MÉDIA</div><div class="disp" style="font-size:26px;color:${avgSel>line?'var(--up)':'var(--down)'}">${f1(avgSel)}</div></div></div>
+  <div class="sec" id="sgraf"><div class="card pad"><div style="display:flex;align-items:center;justify-content:space-between"><div><div class="muted" style="font-size:11px;font-weight:600">LINHA · ${esc(STATS[pStat][0].toUpperCase())}</div><div class="disp" style="font-size:26px">${f1(line)}</div></div><div class="stepper" style="display:flex;gap:6px"><button id="lm" aria-label="Diminuir linha">−</button><button id="lp" aria-label="Aumentar linha">+</button></div><div style="text-align:right"><div class="muted" style="font-size:11px;font-weight:600">MÉDIA</div><div class="disp" style="font-size:26px;color:${avgSel>line?'var(--up)':'var(--down)'}">${f1(avgSel)}</div></div></div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0;gap:8px;flex-wrap:wrap">${seg([[5,'L5'],[10,'L10'],[20,'L20'],[0,'Todos']],pRange,'rg')}${seg([['todos','Todos'],['casa','Casa'],['fora','Fora']],pFilter,'ft')}</div>
   ${list.length?lineChart(list,f,line):'<div class="empty">Sem jogos com esse filtro.</div>'}</div></div>
-  <div class="sec"><div class="hits">${H.map(([l,r])=>`<div class="card hit"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600" class="muted"><span>${esc(l)}</span><span>${r?r.n+'/'+r.t:''}</span></div><div class="disp" style="font-size:20px;color:${hcol(r&&r.p)}">${r?r.p+'%':'–'}</div><div style="height:4px;background:var(--s2);border-radius:2px"><div style="height:4px;border-radius:2px;width:${r?r.p:0}%;background:${hcol(r&&r.p)}"></div></div></div>`).join('')}</div></div>
+  <div class="sec" id="shits"><div class="hits">${H.map(([l,r])=>`<div class="card hit"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600" class="muted"><span>${esc(l)}</span><span>${r?r.n+'/'+r.t:''}</span></div><div class="disp" style="font-size:20px;color:${hcol(r&&r.p)}">${r?r.p+'%':'–'}</div><div style="height:4px;background:var(--s2);border-radius:2px"><div style="height:4px;border-radius:2px;width:${r?r.p:0}%;background:${hcol(r&&r.p)}"></div></div></div>`).join('')}</div></div>
   <div class="sec" id="court"></div>
-  <div class="sec"><div class="card pad"><div class="sec-t"><h2>Arremessos por jogo</h2></div><div class="scroll"><table class="tbl"><thead><tr><th></th><th>GERAL</th><th>CASA</th><th>FORA</th></tr></thead><tbody>
+  <div class="sec" id="sarr"><div class="card pad"><div class="sec-t"><h2>Arremessos por jogo</h2></div><div class="scroll"><table class="tbl"><thead><tr><th></th><th>GERAL</th><th>CASA</th><th>FORA</th></tr></thead><tbody>
   <tr><td class="t2">Cestas de 2<br><span class="muted" style="font-size:10px">acertadas de tentadas</span></td><td>${f1(sA.dm)} de ${f1(sA.da)}</td><td>${f1(sH.dm)} de ${f1(sH.da)}</td><td>${f1(sW.dm)} de ${f1(sW.da)}</td></tr>
   <tr><td class="t2">Aproveitamento de 2</td><td><b>${p2(sA)}</b></td><td><b>${p2(sH)}</b></td><td><b>${p2(sW)}</b></td></tr>
   <tr><td class="t2">Cestas de 3<br><span class="muted" style="font-size:10px">acertadas de tentadas</span></td><td>${f1(sA.tm)} de ${f1(sA.ta)}</td><td>${f1(sH.tm)} de ${f1(sH.ta)}</td><td>${f1(sW.tm)} de ${f1(sW.ta)}</td></tr>
   <tr><td class="t2">Aproveitamento de 3</td><td><b>${p3(sA)}</b></td><td><b>${p3(sH)}</b></td><td><b>${p3(sW)}</b></td></tr></tbody></table></div></div></div>
-  <div class="sec"><div class="card pad ia"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:8px"><span class="iatag">IA</span><b style="font-size:15px">Análise</b></div>${conf!=null?`<span style="font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--s2);color:${hcol(conf)}">Confiança ${conf}%</span>`:''}</div><div class="bul">${bul.map(b=>'<span>• '+b+'</span>').join('')||'<span>Poucos jogos para analisar.</span>'}</div></div></div>
+  <div class="sec" id="sia"><div class="card pad ia"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:8px"><span class="iatag">IA</span><b style="font-size:15px">Análise</b></div>${conf!=null?`<span style="font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--s2);color:${hcol(conf)}">Confiança ${conf}%</span>`:''}</div><div class="bul">${bul.map(b=>'<span>• '+b+'</span>').join('')||'<span>Poucos jogos para analisar.</span>'}</div></div></div>
   <p class="foot">Linha inicial = média da temporada. Ajuste com − e + para testar outros valores.</p>`;
   app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{pStat=b.dataset.st;viewJogador(id);});
   app.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{pRange=+b.dataset.rg;viewJogador(id);});
   app.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{pFilter=b.dataset.ft;viewJogador(id);});
   document.getElementById('lm').onclick=()=>{pLines[id+pStat]=Math.max(0.5,line-1);viewJogador(id);};
   document.getElementById('lp').onclick=()=>{pLines[id+pStat]=line+1;viewJogador(id);};
-  courtSection(id,played);radarFill(played);
+  courtSection(id,played);radarFill(played);addToggles();
   document.getElementById('fav').onclick=()=>{let fv=store.get('favs',[]);if(isFav)fv=fv.filter(x=>x.id!==id);else fv.push({id,name:at.displayName,team:ab});store.set('favs',fv);viewJogador(id);};
 }
 
+
+
+/* ---------- Revelar ao rolar e ocultar seções ---------- */
+function whenSeen(el,fn,th){if(!el)return;if(!('IntersectionObserver' in window)){fn();return;}
+  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.disconnect();fn();}},{threshold:th||.3});io.observe(el);}
+const SECS=[['xray','Raio-X e chance'],['sgraf','Gráfico jogo a jogo'],['shits','Acertos da linha'],['court','Mapa na quadra'],['sarr','Arremessos'],['sia','Análise IA']];
+function addToggles(){const hid=new Set(store.get('ocultos',[]));
+  for(const[id,lab]of SECS){const el=document.getElementById(id);if(!el||el.querySelector(':scope>.tg'))continue;
+    const off=hid.has(id);el.classList.toggle('col',off);
+    el.insertAdjacentHTML('afterbegin',`<div class="tg"><span>${lab}</span><button type="button" aria-expanded="${!off}" aria-controls="${id}">${off?'Mostrar':'Ocultar'}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>`);
+    const b=el.querySelector(':scope>.tg button');b.onclick=()=>{const h=new Set(store.get('ocultos',[]));const now=!el.classList.contains('col');el.classList.toggle('col',now);if(now)h.add(id);else h.delete(id);store.set('ocultos',[...h]);b.setAttribute('aria-expanded',String(!now));b.firstChild.textContent=now?'Mostrar':'Ocultar';
+      if(!now){const c=el.querySelectorAll('.rv');c.forEach(x=>x.classList.add('seen'));if(id==='court'){const r=document.getElementById('creplay');r&&r.click();}}};
+    if(id!=='court'){el.classList.add('rv');whenSeen(el,()=>el.classList.add('seen'),.2);}
+  }}
 
 /* ---------- Raio-X, medidor e linha de tendência ---------- */
 function gaugeSvg(p,line){const v=p==null?0:p;const a=Math.PI*(1-v/100),cx=150,cy=110,r=86;const x=cx+r*Math.cos(a),y=cy-r*Math.sin(a);const c=v>=60?'var(--up)':v>=45?'var(--acc)':'var(--down)';
@@ -601,7 +624,7 @@ async function courtSection(pid,played){
   if(!list.length){document.getElementById('cmk').innerHTML='';document.getElementById('ctip').textContent=`Nenhum registro de ${lab.toLowerCase()} nesse período.`;}
   const farN=list.filter(e=>e.far).length;if(farN)document.getElementById('csum').insertAdjacentHTML('beforeend',`<div class="muted" style="font-size:11px;margin-top:6px">${farN} arremesso(s) do meio da quadra para trás entram na conta mas não aparecem no desenho.</div>`);
   const draw=list.filter(e=>!e.far);
-  drawCourt(draw,isShot);
+  whenSeen(document.getElementById('csvg'),()=>drawCourt(draw,isShot),.45);
   document.getElementById('creplay').onclick=()=>drawCourt(draw,isShot);
 }
 function markerSvg(e,i,isShot){
