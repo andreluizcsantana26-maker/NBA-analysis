@@ -193,6 +193,13 @@ img{max-width:100%}
 .sec.col .tg{padding-bottom:0}
 .rv:not(.seen) *{animation-play-state:paused!important}
 /* ---------- Estilo Placar de arena ---------- */
+.form{grid-template-columns:48px repeat(5,minmax(0,1fr))}
+.fc{height:auto;min-height:72px;padding:7px 2px;gap:3px;border-radius:6px}
+.fc .fo{display:flex;align-items:center;gap:5px}
+.fc .fo b{font-family:var(--f-n);font-size:14px}
+.fc .fs{font-family:var(--f-n);font-size:10px;white-space:nowrap}
+.fc.W{background:#0F3323;color:#7CF0B5;border:1px solid #1E5A3F}.fc.L{background:#3A1520;color:#FFB1BE;border:1px solid #5A2433}
+
 .disp{font-family:var(--f-n);font-weight:700;letter-spacing:-.02em}
 .hdr h1,.sec-t h2,.nm-a{font-family:var(--f-h);text-transform:uppercase}
 .hdr h1{font-size:32px;font-weight:700;letter-spacing:.01em}
@@ -434,7 +441,7 @@ async function equipesTab(body,H,A){
   const [sh,sa]=await Promise.all([teamSplits(H.team.id),teamSplits(A.team.id)]);
   const P=x=>x.n?x.w/x.n*100:null;
   const rows=[['Vitórias em casa (%)',P(sh.home),P(sa.home),100,pct],['Vitórias fora (%)',P(sh.away),P(sa.away),100,pct],['Pontos feitos em casa',sh.home.pf,sa.home.pf,130,f1],['Pontos sofridos em casa',sh.home.pa,sa.home.pa,130,f1],['Pontos feitos fora',sh.away.pf,sa.away.pf,130,f1],['Pontos sofridos fora',sh.away.pa,sa.away.pa,130,f1]];
-  const form=(t,sp)=>`<span style="font-weight:700">${esc(tri(t.team.abbreviation))}</span>${sp.last.map(x=>`<span class="fc ${x.w?'W':'L'}"><b>${x.w?'V':'D'}</b><span style="opacity:.85;font-size:10px">${x.pf}-${x.pa}</span></span>`).join('')}`;
+  const form=(t,sp)=>`<span style="display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:700;font-family:var(--f-h);font-size:12px;letter-spacing:.04em">${logo(t.team.abbreviation).replace('class="logo','style="width:26px;height:26px" class="logo')}${esc(tri(t.team.abbreviation))}</span>${sp.last.map(x=>`<span class="fc ${x.w?'W':'L'}" title="${x.w?'Vitória':'Derrota'} ${x.home?'contra':'na casa do'} ${esc(tri(x.opp))} · ${x.pf}-${x.pa} · ${ddmm(x.date)}"><span class="fo">${logo(x.opp).replace('class="logo','style="width:22px;height:22px" class="logo')}<b>${x.w?'V':'D'}</b></span><span class="fs">${x.home?'vs':'@'} ${esc(tri(x.opp))}</span><span class="fs" style="opacity:.9">${x.pf}-${x.pa}</span></span>`).join('')}`;
   const bul=[];const hh=P(sh.home),aa=P(sa.away);if(hh!=null&&aa!=null)bul.push(`${esc(tri(H.team.abbreviation))} vence ${Math.round(hh)}% em casa; ${esc(tri(A.team.abbreviation))} vence ${Math.round(aa)}% fora.`);
   if(sh.home.pf&&sa.away.pa)bul.push(`Projeção simples de pontos: ${esc(tri(H.team.abbreviation))} ${f1((sh.home.pf+sa.away.pa)/2)} x ${f1((sa.away.pf+sh.home.pa)/2)} ${esc(tri(A.team.abbreviation))} (média do ataque de um com a defesa do outro).`);
   const w5h=sh.last.filter(x=>x.w).length,w5a=sa.last.filter(x=>x.w).length;bul.push(`Últimos 5: ${esc(tri(H.team.abbreviation))} ${w5h}-${5-w5h}, ${esc(tri(A.team.abbreviation))} ${w5a}-${5-w5a}.`);
