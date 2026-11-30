@@ -315,7 +315,7 @@ const I18N_RULES=[
  [/^Derrota contra (.+)$/,'Loss vs $1'],[/^Vitória contra (.+)$/,'Win vs $1'],[/^Derrota na casa do (.+)$/,'Loss at $1'],[/^Vitória na casa do (.+)$/,'Win at $1'],
  [/^"([\d.,]+) acertadas de ([\d.,]+) tentadas" quer dizer que, em média, ele arremessa ([\d.,]+) bolas de (\d) pontos por jogo e acerta ([\d.,]+)\. A porcentagem é o aproveitamento:$/,'"$1 made of $2 attempted" means that, on average, he takes $3 $4-point shots per game and makes $5. The percentage is the accuracy:'],
  [/^(\d+) (vitórias|vitória|derrotas|derrota)$/,(m,n,w)=>n+' '+({vitórias:'wins',vitória:'win',derrotas:'losses',derrota:'loss'})[w]],
- [/^(\d+) V$/,'$1 W'],[/^(\d+) D$/,'$1 L'],[/^([VD])(\d+)$/,(m,a,n)=>(a==='V'?'W':'L')+n]
+ [/^([\d.,]+) de ([\d.,]+)$/,'$1 of $2'], [/^(\d+) V$/,'$1 W'],[/^(\d+) D$/,'$1 L'],[/^([VD])(\d+)$/,(m,a,n)=>(a==='V'?'W':'L')+n]
 ];
 const I18N={
 'carregando os jogos de hoje…':'loading today’s games…','NBA Análises':'NBA Analytics',
@@ -351,14 +351,20 @@ const I18N={
 'Toque na estrela na página de um jogador para salvar aqui.':'Tap the star on a player’s page to save them here.',
 'Média em':'Average over','min por jogo':'min per game','Sem jogos nesta temporada.':'No games this season.','jogo(s)':'game(s)','jogo(s).':'game(s).','jogos ·':'games ·','jogos':'games','jogo':'game','Últimos':'Last','dos últimos':'of the last','casa':'home','em casa':'at home','fora de casa':'away','na casa do':'at','vs':'vs','Vitória':'Win','Derrota':'Loss','vitória':'win','derrota':'loss','derrotas':'losses','Final':'Final','Média em casa':'Home average'
 };
+const I18N_EXACT={'de':'of','MINUTOS':'MINUTES','Erros':'Turnovers'};
+Object.assign(I18N,{'pontos':'points','rebotes':'rebounds','assistências':'assists','cestas de 3':'3-pointers made','cestas de 2':'2-pointers made','tentativas de 3':'3-point attempts','tentativas de 2':'2-point attempts','roubos':'steals','tocos':'blocks','minutos':'minutes','minutos em quadra':'minutes on court','CESTAS DE 3':'3-POINTERS MADE','CESTAS DE 2':'2-POINTERS MADE','TENTATIVAS DE 3':'3-POINT ATTEMPTS','TENTATIVAS DE 2':'2-POINT ATTEMPTS','ASSISTÊNCIAS':'ASSISTS','A borda é o melhor da NBA em cada número.':'The edge is the NBA best in each number.','% de vitórias':'win %','Erros':'Turnovers'});
+I18N_RULES.push([/^#\s+TIME$/,'# TEAM']);
 const I18N_KEYS=Object.keys(I18N).sort((a,b)=>b.length-a.length);
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-let I18N_RE;try{I18N_RE=new RegExp('(?<![\\p{L}\\d])('+I18N_KEYS.map(reEsc).join('|')+')(?![\\p{L}])','gu');}catch(e){I18N_RE=new RegExp('\\b('+I18N_KEYS.map(reEsc).join('|')+')\\b','g');}
+let I18N_RE;try{I18N_RE=new RegExp('(?<![\\p{L}])('+I18N_KEYS.map(reEsc).join('|')+')(?![\\p{L}])','gu');}catch(e){I18N_RE=new RegExp('\\b('+I18N_KEYS.map(reEsc).join('|')+')\\b','g');}
 function trText(s){
   if(!s||!/[A-Za-zÀ-ú]/.test(s))return s;
   const lead=s.match(/^\s*/)[0],trail=s.match(/\s*$/)[0];let core=s.trim();
+  if(I18N_EXACT[core]!=null)return lead+I18N_EXACT[core]+trail;
   if(I18N[core]!=null)return lead+I18N[core]+trail;
+  let bp='';const bm=core.match(/^([•·]\s*)/);if(bm){bp=bm[1];core=core.slice(bp.length);}
   for(const[re,rep]of I18N_RULES){if(re.test(core)){core=core.replace(re,rep);break;}}
+  core=bp+core;
   core=core.replace(I18N_RE,m=>I18N[m]);
   return lead+core+trail;
 }
@@ -378,7 +384,7 @@ if(LANG==='en'){
   trNode(document.body);
 }
 function setLang(l){try{localStorage.setItem('lang',l);}catch(e){}location.reload();}
-(()=>{const nav=document.getElementById('nav');if(!nav)return;const b=document.createElement('button');b.id='langbtn';b.type='button';b.setAttribute('aria-label',LANG==='en'?'Mudar para português':'Switch to English');b.innerHTML=`<span class="${LANG==='pt'?'on':''}">PT</span><span class="${LANG==='en'?'on':''}">EN</span>`;b.onclick=()=>setLang(LANG==='en'?'pt':'en');nav.appendChild(b);})();
+(()=>{const nav=document.getElementById('nav');if(!nav)return;const b=document.createElement('button');b.id='langbtn';b.type='button';b.setAttribute('aria-label','Português / English');b.innerHTML=`<span class="${LANG==='pt'?'on':''}">PT</span><span class="${LANG==='en'?'on':''}">EN</span>`;b.onclick=()=>setLang(LANG==='en'?'pt':'en');nav.appendChild(b);})();
 
 /* ---------- Fontes de dados ---------- */
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/basketball/nba';
@@ -1098,7 +1104,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261130194444';
+const BUILD='r20261130194816';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
