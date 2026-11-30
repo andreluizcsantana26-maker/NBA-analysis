@@ -67,6 +67,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tbl td:first-child{white-space:normal}
 .tbl td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line2);white-space:nowrap}
 .scroll{overflow-x:auto}
+.cmp .cr{margin:12px 0}.cr-n{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;margin-bottom:5px}.cr-n span{color:var(--t2);font-size:12px;text-align:center}.cr-n em{font-style:normal;color:var(--t3);font-size:10px}.cr-n b{font-family:var(--f-n);white-space:nowrap;color:var(--t2)}.cr-n b.win,.ssr b.win{color:var(--acc)}
+.cmp .bar2 i{animation:bx .9s cubic-bezier(.2,.8,.2,1) both}.cmp .bar2>div:first-child i{transform-origin:right}.cmp .bar2>div:last-child i{transform-origin:left}@keyframes bx{from{transform:scaleX(0)}}
+.ctop{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;padding-bottom:10px;border-bottom:1px solid var(--line2)}.ch{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--f-h);letter-spacing:.05em;font-size:13px}.cvs{font-family:var(--f-h);font-size:22px;color:var(--acc);text-align:center;line-height:1.1}.cvs i{font-style:normal;color:var(--t3);font-size:14px}.cvs small{display:block;font-family:Inter,sans-serif;font-size:10px;color:var(--t3);letter-spacing:.02em}
+.ssr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13px}.ssr>span:first-child{display:flex;align-items:center;gap:6px}.ssr i{font-style:normal;color:var(--t3);margin:0 2px}
 .bar2{display:flex;gap:3px;height:6px}
 .bar2>div{flex:1;background:var(--s2);border-radius:3px;display:flex}
 .bar2>div:first-child{justify-content:flex-end}
@@ -462,11 +466,35 @@ async function equipesTab(body,H,A){
   <div class="sec"><div class="card pad ia"><div style="display:flex;align-items:center;gap:8px"><span class="iatag">IA</span><b style="font-size:15px">Pré-análise</b></div><div class="bul">${bul.map(b=>'<span>• '+b+'</span>').join('')}</div></div></div>`;
 }
 async function confrontoTab(body,s,H,A){
-  const ss=(s.seasonseries||[])[0];
+  const bt=(s.boxscore&&s.boxscore.teams)||[];
+  const tH=bt.find(x=>x.team&&x.team.id===H.team.id),tA=bt.find(x=>x.team&&x.team.id===A.team.id);
+  const st=(T,n)=>{const o=((T&&T.statistics)||[]).find(x=>x.name===n);return o?o.displayValue:null;};
+  const num=v=>{const n=parseFloat(String(v).split('-')[0]);return isNaN(n)?null:n;};
+  const state=(((s.header||{}).competitions||[{}])[0].status||{}).type;const pre=!state||state.state==='pre';
+  const hasLive=!pre&&st(tH,'fieldGoalsMade-fieldGoalsAttempted')!=null;
+  /* [rótulo, chave, menor é melhor, tipo] */
+  const R=hasLive?[['Pontos',null],['Arremessos de quadra','fieldGoalsMade-fieldGoalsAttempted',0,'ma','fieldGoalPct'],['Bolas de 3','threePointFieldGoalsMade-threePointFieldGoalsAttempted',0,'ma','threePointFieldGoalPct'],['Lances livres','freeThrowsMade-freeThrowsAttempted',0,'ma','freeThrowPct'],['Rebotes','totalRebounds'],['Rebotes ofensivos','offensiveRebounds'],['Assistências','assists'],['Roubos','steals'],['Tocos','blocks'],['Erros (turnovers)','totalTurnovers',1],['Pontos no garrafão','pointsInPaint'],['Pontos de contra-ataque','fastBreakPoints'],['Pontos após erro do rival','turnoverPoints'],['Maior vantagem','largestLead']]
+   :[['Pontos por jogo','avgPoints'],['Pontos sofridos por jogo','avgPointsAgainst',1],['Aproveitamento de quadra','fieldGoalPct',0,'%'],['Aproveitamento de 3','threePointFieldGoalPct',0,'%'],['Rebotes por jogo','avgRebounds'],['Assistências por jogo','avgAssists'],['Roubos por jogo','avgSteals'],['Tocos por jogo','avgBlocks'],['Erros por jogo','avgTotalTurnovers',1]];
+  const sc=c=>num(c.score);
+  let lead=[0,0],rows='';
+  for(const r of R){
+    let vh,va,dh,da;
+    if(r[1]===null){vh=sc(H);va=sc(A);dh=vh;da=va;}
+    else{const xh=st(tH,r[1]),xa=st(tA,r[1]);if(xh==null||xa==null)continue;
+      if(r[3]==='ma'){const ph=st(tH,r[4]),pa=st(tA,r[4]);vh=num(ph);va=num(pa);dh=`${xh} · ${ph}%`;da=`${xa} · ${pa}%`;}
+      else{vh=num(xh);va=num(xa);dh=xh+(r[3]==='%'?'%':'');da=xa+(r[3]==='%'?'%':'');}}
+    if(vh==null||va==null)continue;
+    const w=vh===va?-1:((vh>va)!==!!r[2]?0:1);if(w>=0)lead[w]++;
+    const mx=Math.max(vh,va,0.1);
+    rows+=`<div class="cr"><div class="cr-n"><b class="${w===0?'win':''}">${esc(dh)}</b><span>${r[0]}${r[2]?' <em>(menos é melhor)</em>':''}</span><b class="${w===1?'win':''}">${esc(da)}</b></div><div class="bar2"><div><i style="width:${vh/mx*100}%;background:var(--home);opacity:${w===0||w<0?1:.35}"></i></div><div><i style="width:${va/mx*100}%;background:var(--away);opacity:${w===1||w<0?1:.35}"></i></div></div></div>`;
+  }
+  const ab=T=>esc(tri(T.team.abbreviation));
+  const head=T=>`<span class="ch">${logo(T.team.abbreviation).replace('class="logo','style="width:34px;height:34px" class="logo')}<b>${ab(T)}</b></span>`;
+  const extra=pre?[['Últimos 10','Last Ten Games'],['Sequência','streak']].map(([l,k])=>{const x=st(tH,k),y=st(tA,k);return x&&y?`<div class="cr-n" style="margin:10px 0 0"><b>${esc(x.replace('W','V').replace('L','D'))}</b><span>${l}</span><b>${esc(y.replace('W','V').replace('L','D'))}</b></div>`:'';}).join(''):'';
   let h='';
-  if(ss){h+=`<div class="sec"><div class="card pad"><div class="sec-t"><h2>Confrontos na temporada</h2><span class="t2" style="font-size:12px">${esc(ss.summary||'')}</span></div>${(ss.events||[]).map(e=>{const cs=e.competitors||[];const a=cs.find(c=>c.homeAway==='away')||cs[0]||{},b=cs.find(c=>c.homeAway==='home')||cs[1]||{};return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13px"><span>${esc(a.team&&tri(a.team.abbreviation))} ${esc(a.score||'')} @ ${esc(b.team&&tri(b.team.abbreviation))} ${esc(b.score||'')}</span><span class="muted">${e.date?ddmm(e.date):''}</span></div>`;}).join('')||'<div class="muted" style="font-size:13px">Ainda não se enfrentaram nesta temporada.</div>'}</div></div>`;}
-  const inj=s.injuries||[];
-  if(inj.length){h+=`<div class="sec"><div class="card pad"><div class="sec-t"><h2>Desfalques</h2></div>${inj.map(t=>`<div style="margin:8px 0"><div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px">${logo(t.team.abbreviation).replace('class="logo','style="width:18px;height:18px" class="logo')}${esc(t.team.displayName)}</div>${(t.injuries||[]).map(i=>`<div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid var(--line2)"><span>${esc(i.athlete&&i.athlete.displayName)}</span><span class="t2">${esc(i.status)}${i.details&&i.details.type?' · '+esc(i.details.type):''}</span></div>`).join('')||'<div class="muted" style="font-size:12px">Nenhum</div>'}</div>`).join('')}</div></div>`;}
+  if(rows){const tot=lead[0]+lead[1];h+=`<div class="sec"><div class="card pad cmp"><div class="sec-t" style="flex-direction:column;align-items:flex-start;gap:2px"><h2>Equipe x equipe</h2><span class="muted" style="font-size:12px">${hasLive?(state.state==='post'?'Números deste jogo':'Números deste jogo até agora'):'Médias da temporada'}</span></div><div class="ctop">${head(H)}<span class="cvs">${lead[0]} <i>x</i> ${lead[1]}<small>categorias vencidas</small></span>${head(A)}</div>${rows}${extra}</div></div>`;}
+  const ss=(s.seasonseries||[])[0];
+  if(ss){h+=`<div class="sec"><div class="card pad"><div class="sec-t"><h2>Confrontos na temporada</h2><span class="t2" style="font-size:12px">${esc(ss.summary||'')}</span></div>${(ss.events||[]).map(e=>{const cs=e.competitors||[];const a=cs.find(c=>c.homeAway==='away')||cs[0]||{},b=cs.find(c=>c.homeAway==='home')||cs[1]||{};const sa=num(a.score),sb=num(b.score);const L=x=>x.team?logo(x.team.abbreviation).replace('class="logo','style="width:20px;height:20px" class="logo'):'';return `<div class="ssr"><span>${L(a)}<b class="${sa>sb?'win':''}">${esc(a.team&&tri(a.team.abbreviation))} ${esc(a.score||'')}</b><i>@</i>${L(b)}<b class="${sb>sa?'win':''}">${esc(b.team&&tri(b.team.abbreviation))} ${esc(b.score||'')}</b></span><span class="muted">${e.date?ddmm(e.date):''}</span></div>`;}).join('')||'<div class="muted" style="font-size:13px">Ainda não se enfrentaram nesta temporada.</div>'}</div></div>`;}
   body.innerHTML=h||'<div class="empty">Sem dados de confronto.</div>';
 }
 
