@@ -64,6 +64,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tbl{width:100%;border-collapse:collapse;font-size:13px}
 .tbl th{font-size:10px;font-weight:600;color:var(--t3);text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}
 .tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl td:first-child{white-space:normal}
 .tbl td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line2);white-space:nowrap}
 .scroll{overflow-x:auto}
 .bar2{display:flex;gap:3px;height:6px}
@@ -441,11 +442,11 @@ async function renderJogador(id,a,gl){
   ${list.length?`<div class="chart"><div class="ln" style="bottom:${Math.round(line/max*HH)}px"></div>${bars}</div><div class="xl">${xl}</div>`:'<div class="empty">Sem jogos com esse filtro.</div>'}</div></div>
   <div class="sec"><div class="hits">${H.map(([l,r])=>`<div class="card hit"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600" class="muted"><span>${esc(l)}</span><span>${r?r.n+'/'+r.t:''}</span></div><div class="disp" style="font-size:20px;color:${hcol(r&&r.p)}">${r?r.p+'%':'–'}</div><div style="height:4px;background:var(--s2);border-radius:2px"><div style="height:4px;border-radius:2px;width:${r?r.p:0}%;background:${hcol(r&&r.p)}"></div></div></div>`).join('')}</div></div>
   <div class="sec" id="court"></div>
-  <div class="sec"><div class="card pad"><div class="sec-t"><h2>Arremessos por jogo</h2></div><table class="tbl"><thead><tr><th></th><th>GERAL</th><th>CASA</th><th>FORA</th></tr></thead><tbody>
+  <div class="sec"><div class="card pad"><div class="sec-t"><h2>Arremessos por jogo</h2></div><div class="scroll"><table class="tbl"><thead><tr><th></th><th>GERAL</th><th>CASA</th><th>FORA</th></tr></thead><tbody>
   <tr><td class="t2">Cestas de 2<br><span class="muted" style="font-size:10px">acertadas de tentadas</span></td><td>${f1(sA.dm)} de ${f1(sA.da)}</td><td>${f1(sH.dm)} de ${f1(sH.da)}</td><td>${f1(sW.dm)} de ${f1(sW.da)}</td></tr>
   <tr><td class="t2">Aproveitamento de 2</td><td><b>${p2(sA)}</b></td><td><b>${p2(sH)}</b></td><td><b>${p2(sW)}</b></td></tr>
   <tr><td class="t2">Cestas de 3<br><span class="muted" style="font-size:10px">acertadas de tentadas</span></td><td>${f1(sA.tm)} de ${f1(sA.ta)}</td><td>${f1(sH.tm)} de ${f1(sH.ta)}</td><td>${f1(sW.tm)} de ${f1(sW.ta)}</td></tr>
-  <tr><td class="t2">Aproveitamento de 3</td><td><b>${p3(sA)}</b></td><td><b>${p3(sH)}</b></td><td><b>${p3(sW)}</b></td></tr></tbody></table></div></div>
+  <tr><td class="t2">Aproveitamento de 3</td><td><b>${p3(sA)}</b></td><td><b>${p3(sH)}</b></td><td><b>${p3(sW)}</b></td></tr></tbody></table></div></div></div>
   <div class="sec"><div class="card pad ia"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:8px"><span class="iatag">IA</span><b style="font-size:15px">Análise</b></div>${conf!=null?`<span style="font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--s2);color:${hcol(conf)}">Confiança ${conf}%</span>`:''}</div><div class="bul">${bul.map(b=>'<span>• '+b+'</span>').join('')||'<span>Poucos jogos para analisar.</span>'}</div></div></div>
   <p class="foot">Linha inicial = média da temporada. Ajuste com − e + para testar outros valores.</p>`;
   app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{pStat=b.dataset.st;viewJogador(id);});
