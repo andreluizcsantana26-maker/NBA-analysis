@@ -504,7 +504,7 @@ async function confrontoTab(body,s,H,A){
   const err=(el,m)=>{const sp=el.querySelector('.spin');if(sp)sp.outerHTML='<div class="muted" style="font-size:13px">'+m+'</div>';};
   const se=body.querySelector('#cseq'),he=body.querySelector('#ch2h');
   seqFill(se,H,A).catch(e=>{console.error(e);err(se,'Não foi possível carregar as sequências agora.');});
-  h2hFill(he,H,A,ss).catch(e=>{console.error(e);err(he,'Não foi possível carregar os confrontos agora.');});
+  h2hFill(he,H,A,ss,(s.header||{}).id).catch(e=>{console.error(e);err(he,'Não foi possível carregar os confrontos agora.');});
 }
 function cmpRow(label,vh,va,dh,da,mode){
   const w=(mode==='n'||vh===va)?-1:((vh>va)!==(mode==='lo')?0:1);const mx=Math.max(vh||0,va||0,0.1);
@@ -541,7 +541,7 @@ async function seqFill(el,H,A){
   <div class="sub-h">Médias nos últimos 10 jogos</div>
   ${cmpRow('Pontos marcados',ch.pf,ca.pf,f1(ch.pf),f1(ca.pf))}${cmpRow('Pontos sofridos',ch.pa,ca.pa,f1(ch.pa),f1(ca.pa),'lo')}${cmpRow('Total médio dos jogos',ch.tot,ca.tot,f1(ch.tot),f1(ca.tot),'n')}`;
 }
-async function h2hFill(el,H,A,ss){
+async function h2hFill(el,H,A,ss,cur0){
   const hid=String(H.team.id),aid=String(A.team.id);
   const cur=await get(`${ESPN}/teams/${hid}/schedule`,600000);
   const yr=(cur.season&&cur.season.year)||new Date().getFullYear()+1;
@@ -549,7 +549,7 @@ async function h2hFill(el,H,A,ss){
   if(!el.isConnected)return;
   const v=x=>+(x.score&&x.score.value!=null?x.score.value:x.score);const seen={};
   const all=[cur,...prev].filter(Boolean).flatMap(sc=>(sc.events||[]).filter(e=>{const c=e.competitions[0];return c.status.type.completed&&c.competitors.some(x=>x.team.id===aid)&&c.competitors.some(x=>x.team.id===hid);}).map(e=>{const c=e.competitions[0];const me=c.competitors.find(x=>x.team.id===hid),op=c.competitors.find(x=>x.team.id===aid);return{id:e.id,date:e.date,home:me.homeAway==='home',ph:v(me),pa:v(op)};})).filter(g=>!seen[g.id]&&(seen[g.id]=1)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,10);
-  const fut=((ss&&ss.events)||[]).filter(e=>{const cs=e.competitors||[];return !cs.some(c=>+c.score>0)&&new Date(e.date)>Date.now()-6*3600000;});
+  const fut=((ss&&ss.events)||[]).filter(e=>{const cs=e.competitors||[];return String(e.id)!==String(cur0)&&!cs.some(c=>+c.score>0)&&new Date(e.date)>Date.now()-6*3600000;});
   const abH=esc(tri(H.team.abbreviation)),abA=esc(tri(A.team.abbreviation));
   const L=ab=>logo(ab).replace('class="logo','style="width:20px;height:20px" class="logo');
   const dmy=iso=>new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'});
