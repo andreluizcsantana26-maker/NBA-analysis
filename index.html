@@ -71,6 +71,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cmp .bar2 i{animation:bx .9s cubic-bezier(.2,.8,.2,1) both}.cmp .bar2>div:first-child i{transform-origin:right}.cmp .bar2>div:last-child i{transform-origin:left}@keyframes bx{from{transform:scaleX(0)}}
 .ctop{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;padding-bottom:10px;border-bottom:1px solid var(--line2)}.ch{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--f-h);letter-spacing:.05em;font-size:13px}.cvs{font-family:var(--f-h);font-size:22px;color:var(--acc);text-align:center;line-height:1.1}.cvs i{font-style:normal;color:var(--t3);font-size:14px}.cvs small{display:block;font-family:Inter,sans-serif;font-size:10px;color:var(--t3);letter-spacing:.02em}
 .ssr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13px}.ssr>span:first-child{display:flex;align-items:center;gap:6px}.ssr i{font-style:normal;color:var(--t3);margin:0 2px}
+.sq{display:grid;grid-template-columns:1fr minmax(0,1.1fr) 1fr;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:13px}.sq>span{color:var(--t2);font-size:12px;text-align:center}.sq>div{display:flex;flex-direction:column;gap:5px}.sq>div:last-child{align-items:flex-end}.sq b{font-family:var(--f-n);color:var(--t2)}.sq b.win{color:var(--acc)}.sq b.up{color:var(--up)}.sq b.down{color:var(--down)}
+.dots{display:flex;gap:2px;flex-wrap:nowrap}.dots i{width:7px;height:7px;border-radius:50%;background:var(--s3);animation:dpop .4s ease both}.dots i.u{background:var(--up)}.dots i.d{background:var(--down)}@keyframes dpop{from{transform:scale(0)}}
+.sub-h{margin:16px 0 4px;font-family:var(--f-h);letter-spacing:.06em;text-transform:uppercase;font-size:12px;color:var(--t3)}.tot{text-align:center;font-size:12px;color:var(--t2);margin:6px 0 2px}.tot b{font-family:var(--f-n);color:var(--t1);margin-left:4px}
 .bar2{display:flex;gap:3px;height:6px}
 .bar2>div{flex:1;background:var(--s2);border-radius:3px;display:flex}
 .bar2>div:first-child{justify-content:flex-end}
@@ -487,16 +490,78 @@ async function confrontoTab(body,s,H,A){
     if(vh==null||va==null)continue;
     const w=vh===va?-1:((vh>va)!==!!r[2]?0:1);if(w>=0)lead[w]++;
     const mx=Math.max(vh,va,0.1);
-    rows+=`<div class="cr"><div class="cr-n"><b class="${w===0?'win':''}">${esc(dh)}</b><span>${r[0]}${r[2]?' <em>(menos é melhor)</em>':''}</span><b class="${w===1?'win':''}">${esc(da)}</b></div><div class="bar2"><div><i style="width:${vh/mx*100}%;background:var(--home);opacity:${w===0||w<0?1:.35}"></i></div><div><i style="width:${va/mx*100}%;background:var(--away);opacity:${w===1||w<0?1:.35}"></i></div></div></div>`;
+    rows+=`<div class="cr"><div class="cr-n"><b class="${w===0?'win':''}">${esc(String(dh).replace(/(\d)\.(\d)/,'$1,$2'))}</b><span>${r[0]}${r[2]?' <em>(menos é melhor)</em>':''}</span><b class="${w===1?'win':''}">${esc(String(da).replace(/(\d)\.(\d)/,'$1,$2'))}</b></div><div class="bar2"><div><i style="width:${vh/mx*100}%;background:var(--home);opacity:${w===0||w<0?1:.35}"></i></div><div><i style="width:${va/mx*100}%;background:var(--away);opacity:${w===1||w<0?1:.35}"></i></div></div></div>`;
   }
   const ab=T=>esc(tri(T.team.abbreviation));
   const head=T=>`<span class="ch">${logo(T.team.abbreviation).replace('class="logo','style="width:34px;height:34px" class="logo')}<b>${ab(T)}</b></span>`;
-  const extra=pre?[['Últimos 10','Last Ten Games'],['Sequência','streak']].map(([l,k])=>{const x=st(tH,k),y=st(tA,k);return x&&y?`<div class="cr-n" style="margin:10px 0 0"><b>${esc(x.replace('W','V').replace('L','D'))}</b><span>${l}</span><b>${esc(y.replace('W','V').replace('L','D'))}</b></div>`:'';}).join(''):'';
   let h='';
-  if(rows){const tot=lead[0]+lead[1];h+=`<div class="sec"><div class="card pad cmp"><div class="sec-t" style="flex-direction:column;align-items:flex-start;gap:2px"><h2>Equipe x equipe</h2><span class="muted" style="font-size:12px">${hasLive?(state.state==='post'?'Números deste jogo':'Números deste jogo até agora'):'Médias da temporada'}</span></div><div class="ctop">${head(H)}<span class="cvs">${lead[0]} <i>x</i> ${lead[1]}<small>categorias vencidas</small></span>${head(A)}</div>${rows}${extra}</div></div>`;}
+  if(rows){h+=`<div class="sec"><div class="card pad cmp"><div class="sec-t" style="flex-direction:column;align-items:flex-start;gap:2px"><h2>Equipe x equipe</h2><span class="muted" style="font-size:12px">${hasLive?(state.state==='post'?'Números deste jogo':'Números deste jogo até agora'):'Médias da temporada'}</span></div><div class="ctop">${head(H)}<span class="cvs">${lead[0]} <i>x</i> ${lead[1]}<small>categorias vencidas</small></span>${head(A)}</div>${rows}</div></div>`;}
+  const box=(id,tt,sub)=>`<div class="sec"><div class="card pad cmp" id="${id}"><div class="sec-t" style="flex-direction:column;align-items:flex-start;gap:2px"><h2>${tt}</h2><span class="muted" style="font-size:12px">${sub}</span></div><div class="spin"></div></div></div>`;
+  h+=box('cseq','Sequências','Últimos 10 jogos de cada time · bolinhas do mais antigo para o mais recente');
+  h+=box('ch2h','Confrontos diretos','Últimos jogos entre os dois times');
+  body.innerHTML=h;
   const ss=(s.seasonseries||[])[0];
-  if(ss){h+=`<div class="sec"><div class="card pad"><div class="sec-t"><h2>Confrontos na temporada</h2><span class="t2" style="font-size:12px">${esc(serPt(ss.summary||''))}</span></div>${(ss.events||[]).map(e=>{const cs=e.competitors||[];const a=cs.find(c=>c.homeAway==='away')||cs[0]||{},b=cs.find(c=>c.homeAway==='home')||cs[1]||{};const sa=num(a.score),sb=num(b.score);const fut=!(sa||sb);const L=x=>x.team?logo(x.team.abbreviation).replace('class="logo','style="width:20px;height:20px" class="logo'):'';return `<div class="ssr"><span>${L(a)}<b class="${sa>sb?'win':''}">${esc(a.team&&tri(a.team.abbreviation))}${fut?'':' '+esc(a.score||'')}</b><i>@</i>${L(b)}<b class="${sb>sa?'win':''}">${esc(b.team&&tri(b.team.abbreviation))}${fut?'':' '+esc(b.score||'')}</b></span><span class="muted">${e.date?ddmm(e.date):''}${fut?' · a jogar':''}</span></div>`;}).join('')||'<div class="muted" style="font-size:13px">Ainda não se enfrentaram nesta temporada.</div>'}</div></div>`;}
-  body.innerHTML=h||'<div class="empty">Sem dados de confronto.</div>';
+  const err=(el,m)=>{const sp=el.querySelector('.spin');if(sp)sp.outerHTML='<div class="muted" style="font-size:13px">'+m+'</div>';};
+  const se=body.querySelector('#cseq'),he=body.querySelector('#ch2h');
+  seqFill(se,H,A).catch(e=>{console.error(e);err(se,'Não foi possível carregar as sequências agora.');});
+  h2hFill(he,H,A,ss).catch(e=>{console.error(e);err(he,'Não foi possível carregar os confrontos agora.');});
+}
+function cmpRow(label,vh,va,dh,da,mode){
+  const w=(mode==='n'||vh===va)?-1:((vh>va)!==(mode==='lo')?0:1);const mx=Math.max(vh||0,va||0,0.1);
+  return `<div class="cr"><div class="cr-n"><b class="${w===0?'win':''}">${dh}</b><span>${label}${mode==='lo'?' <em>(menos é melhor)</em>':''}</span><b class="${w===1?'win':''}">${da}</b></div><div class="bar2"><div><i style="width:${(vh||0)/mx*100}%;background:var(--home);opacity:${w===1?.35:1}"></i></div><div><i style="width:${(va||0)/mx*100}%;background:var(--away);opacity:${w===0?.35:1}"></i></div></div></div>`;
+}
+const cHead=T=>`<span class="ch">${logo(T.team.abbreviation).replace('class="logo','style="width:34px;height:34px" class="logo')}<b>${esc(tri(T.team.abbreviation))}</b></span>`;
+const etDate=iso=>new Date(iso).toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,'');
+async function lineScores(games){
+  const dates=[...new Set(games.map(g=>etDate(g.date)))];
+  const boards=await Promise.all(dates.map(d=>get(`${ESPN}/scoreboard?dates=${d}`,600000).catch(()=>null)));
+  const m={};boards.forEach(b=>b&&(b.events||[]).forEach(e=>{const c=e.competitions[0];m[e.id]={};c.competitors.forEach(x=>{m[e.id][x.team.id]=(x.linescores||[]).map(l=>+l.value);});}));
+  return m;
+}
+async function seqFill(el,H,A){
+  const [sh,sa]=await Promise.all([teamSplits(H.team.id),teamSplits(A.team.id)]);
+  const gh=sh.games.slice(-10),ga=sa.games.slice(-10);
+  const ls=await lineScores([...gh,...ga]);
+  if(!el.isConnected)return;
+  const sum=(a,i,j)=>a.slice(i,j).reduce((p,c)=>p+c,0);
+  const calc=(T,g)=>{const id=String(T.team.id);
+    const res=g.map(x=>{const q=ls[x.id]||{};const me=q[id];const ok=Object.keys(q).find(k=>k!==id);const o=ok&&q[ok];const has=me&&o&&me.length>=4&&o.length>=4;
+      return{w:x.w?1:-1,q1:has?Math.sign(me[0]-o[0]):null,h1:has?Math.sign(sum(me,0,2)-sum(o,0,2)):null,h2:has?Math.sign(sum(me,2,4)-sum(o,2,4)):null};});
+    let k=0;const lw=g.length?g[g.length-1].w:null;for(let i=g.length-1;i>=0&&g[i].w===lw;i--)k++;
+    return{res,streak:k,sw:lw,pf:avg(g.map(x=>x.pf)),pa:avg(g.map(x=>x.pa)),tot:avg(g.map(x=>x.pf+x.pa))};};
+  const ch=calc(H,gh),ca=calc(A,ga);
+  const dots=arr=>`<span class="dots">${arr.map(v=>`<i class="${v>0?'u':v<0?'d':'n'}"></i>`).join('')}</span>`;
+  const cnt=(c,key)=>{const v=c.res.map(r=>r[key]);const n=v.filter(x=>x!=null).length;return{v,won:v.filter(x=>x>0).length,n};};
+  const sq=(label,key)=>{const x=cnt(ch,key),y=cnt(ca,key);if(!x.n&&!y.n)return '';const px=x.n?x.won/x.n:0,py=y.n?y.won/y.n:0;
+    return `<div class="sq"><div><b class="${px>py?'win':''}">${x.won}/${x.n}</b>${dots(x.v)}</div><span>${label}</span><div><b class="${py>px?'win':''}">${y.won}/${y.n}</b>${dots(y.v)}</div></div>`;};
+  const stk=c=>c.streak?`<b class="${c.sw?'up':'down'}">${c.streak} ${c.sw?(c.streak>1?'vitórias':'vitória'):(c.streak>1?'derrotas':'derrota')}</b>`:'<b>–</b>';
+  el.querySelector('.spin').outerHTML=`<div class="ctop">${cHead(H)}<span class="cvs" style="font-size:13px;color:var(--t3)">últimos 10</span>${cHead(A)}</div>
+  <div class="sq"><div>${stk(ch)}</div><span>Sequência atual</span><div>${stk(ca)}</div></div>
+  ${sq('Vitórias','w')}${sq('Venceu o 1º quarto','q1')}${sq('Venceu o 1º tempo','h1')}${sq('Venceu o 2º tempo','h2')}
+  <div class="sub-h">Médias nos últimos 10 jogos</div>
+  ${cmpRow('Pontos marcados',ch.pf,ca.pf,f1(ch.pf),f1(ca.pf))}${cmpRow('Pontos sofridos',ch.pa,ca.pa,f1(ch.pa),f1(ca.pa),'lo')}${cmpRow('Total médio dos jogos',ch.tot,ca.tot,f1(ch.tot),f1(ca.tot),'n')}`;
+}
+async function h2hFill(el,H,A,ss){
+  const hid=String(H.team.id),aid=String(A.team.id);
+  const cur=await get(`${ESPN}/teams/${hid}/schedule`,600000);
+  const yr=(cur.season&&cur.season.year)||new Date().getFullYear()+1;
+  const prev=await Promise.all([yr-1,yr-2,yr-3].map(y=>get(`${ESPN}/teams/${hid}/schedule?season=${y}`,86400000).catch(()=>null)));
+  if(!el.isConnected)return;
+  const v=x=>+(x.score&&x.score.value!=null?x.score.value:x.score);const seen={};
+  const all=[cur,...prev].filter(Boolean).flatMap(sc=>(sc.events||[]).filter(e=>{const c=e.competitions[0];return c.status.type.completed&&c.competitors.some(x=>x.team.id===aid)&&c.competitors.some(x=>x.team.id===hid);}).map(e=>{const c=e.competitions[0];const me=c.competitors.find(x=>x.team.id===hid),op=c.competitors.find(x=>x.team.id===aid);return{id:e.id,date:e.date,home:me.homeAway==='home',ph:v(me),pa:v(op)};})).filter(g=>!seen[g.id]&&(seen[g.id]=1)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,10);
+  const fut=((ss&&ss.events)||[]).filter(e=>{const cs=e.competitors||[];return !cs.some(c=>+c.score>0)&&new Date(e.date)>Date.now()-6*3600000;});
+  const abH=esc(tri(H.team.abbreviation)),abA=esc(tri(A.team.abbreviation));
+  const L=ab=>logo(ab).replace('class="logo','style="width:20px;height:20px" class="logo');
+  const dmy=iso=>new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'});
+  if(!all.length&&!fut.length){el.querySelector('.spin').outerHTML='<div class="muted" style="font-size:13px">Sem confrontos recentes entre os dois times.</div>';return;}
+  const wH=all.filter(g=>g.ph>g.pa).length,wA=all.length-wH;
+  const mh=avg(all.map(g=>g.ph)),ma=avg(all.map(g=>g.pa)),tt=avg(all.map(g=>g.ph+g.pa));
+  const list=all.map(g=>{const aw=g.home?[abA,g.pa,A]:[abH,g.ph,H],hm=g.home?[abH,g.ph,H]:[abA,g.pa,A];return `<div class="ssr"><span>${L(aw[2].team.abbreviation)}<b class="${aw[1]>hm[1]?'win':''}">${aw[0]} ${aw[1]}</b><i>@</i>${L(hm[2].team.abbreviation)}<b class="${hm[1]>aw[1]?'win':''}">${hm[0]} ${hm[1]}</b></span><span class="muted">${dmy(g.date)}</span></div>`;}).join('');
+  const nx=fut.map(e=>{const cs=e.competitors||[];const a=cs.find(c=>c.homeAway==='away')||cs[0]||{},b=cs.find(c=>c.homeAway==='home')||cs[1]||{};return `<div class="ssr"><span>${a.team?L(a.team.abbreviation):''}<b>${esc(a.team&&tri(a.team.abbreviation))}</b><i>@</i>${b.team?L(b.team.abbreviation):''}<b>${esc(b.team&&tri(b.team.abbreviation))}</b></span><span class="muted">${e.date?dmy(e.date):''} · a jogar</span></div>`;}).join('');
+  el.querySelector('.muted').textContent=all.length?`Últimos ${all.length} jogos entre os dois times (temporada regular)${ss&&ss.summary?' · nesta temporada: '+serPt(ss.summary):''}`:'Próximos jogos entre os dois times';
+  el.querySelector('.spin').outerHTML=(all.length?`<div class="ctop">${cHead(H)}<span class="cvs">${wH} <i>x</i> ${wA}<small>vitórias</small></span>${cHead(A)}</div>
+  ${cmpRow('Média de pontos marcados',mh,ma,f1(mh),f1(ma))}<div class="tot">Total médio dos jogos <b>${f1(tt)}</b></div>
+  <div class="sub-h">Jogos</div>${list}`:'')+(nx?`<div class="sub-h">Próximos</div>${nx}`:'');
 }
 
 /* ---------- Tela: Jogador ---------- */
