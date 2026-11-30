@@ -362,6 +362,7 @@ async function renderJogador(id,a,gl){
   <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0;gap:8px;flex-wrap:wrap">${seg([[5,'L5'],[10,'L10'],[20,'L20'],[0,'Todos']],pRange,'rg')}${seg([['todos','Todos'],['casa','Casa'],['fora','Fora']],pFilter,'ft')}</div>
   ${list.length?`<div class="chart"><div class="ln" style="bottom:${Math.round(line/max*HH)}px"></div>${bars}</div><div class="xl">${xl}</div>`:'<div class="empty">Sem jogos com esse filtro.</div>'}</div></div>
   <div class="sec"><div class="hits">${H.map(([l,r])=>`<div class="card hit"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600" class="muted"><span>${esc(l)}</span><span>${r?r.n+'/'+r.t:''}</span></div><div class="disp" style="font-size:20px;color:${hcol(r&&r.p)}">${r?r.p+'%':'–'}</div><div style="height:4px;background:var(--s2);border-radius:2px"><div style="height:4px;border-radius:2px;width:${r?r.p:0}%;background:${hcol(r&&r.p)}"></div></div></div>`).join('')}</div></div>
+  <div class="sec" id="court"></div>
   <div class="sec"><div class="card pad"><div class="sec-t"><h2>Arremessos por jogo</h2></div><table class="tbl"><thead><tr><th></th><th>GERAL</th><th>CASA</th><th>FORA</th></tr></thead><tbody>
   <tr><td class="t2">Cestas de 2<br><span class="muted" style="font-size:10px">acertadas de tentadas</span></td><td>${f1(sA.dm)} de ${f1(sA.da)}</td><td>${f1(sH.dm)} de ${f1(sH.da)}</td><td>${f1(sW.dm)} de ${f1(sW.da)}</td></tr>
   <tr><td class="t2">Aproveitamento de 2</td><td><b>${p2(sA)}</b></td><td><b>${p2(sH)}</b></td><td><b>${p2(sW)}</b></td></tr>
@@ -374,7 +375,107 @@ async function renderJogador(id,a,gl){
   app.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{pFilter=b.dataset.ft;viewJogador(id);});
   document.getElementById('lm').onclick=()=>{pLines[id+pStat]=Math.max(0.5,line-1);viewJogador(id);};
   document.getElementById('lp').onclick=()=>{pLines[id+pStat]=line+1;viewJogador(id);};
+  courtSection(id,played);
   document.getElementById('fav').onclick=()=>{let fv=store.get('favs',[]);if(isFav)fv=fv.filter(x=>x.id!==id);else fv.push({id,name:at.displayName,team:ab});store.set('favs',fv);viewJogador(id);};
+}
+
+/* ---------- Mini quadra animada (mapa de jogadas) ---------- */
+let cType='tres',cRange=5,cTok=0;
+const CTYPES=[['tres','Cestas de 3'],['dois','Cestas de 2'],['toco','Tocos'],['roubo','Roubos']];
+const reduceMotion=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const BX=25,BY=5.25; // cesta (pés, a partir da linha de fundo)
+function courtLines(){
+  const L='stroke="#3A4250" stroke-width=".28" fill="none"';
+  const a3=`M3 0 L3 14 A23.75 23.75 0 0 0 47 14 L47 0`;
+  return `<rect x="0" y="0" width="50" height="47" fill="#14181F" rx=".6"/>
+  <path d="${a3} Z" fill="#171C24"/>
+  <rect x="17" y="0" width="16" height="19" fill="#1B212B" ${L}/>
+  <path d="M19 19 A6 6 0 0 0 31 19" ${L}/><path d="M19 19 A6 6 0 0 1 31 19" ${L} stroke-dasharray=".8 .8"/>
+  <path d="${a3}" ${L}/>
+  <path d="M21 ${BY} A4 4 0 0 0 29 ${BY}" ${L}/>
+  <path d="M19 47 A6 6 0 0 1 31 47" ${L}/>
+  <rect x="0" y="0" width="50" height="47" ${L} rx=".6"/>
+  <line x1="22" y1="4" x2="28" y2="4" stroke="#C9D0DA" stroke-width=".35"/>
+  <circle cx="${BX}" cy="${BY}" r=".75" fill="none" stroke="#FF7A2F" stroke-width=".3"/>`;
+}
+function zoneOf(e){const d=Math.hypot(e.x-BX,e.y-BY);if(e.three){if(e.y<14)return e.x<25?'Esquina esquerda':'Esquina direita';return Math.abs(e.x-25)<8?'Topo do arco':(e.x<25?'Lateral esquerda':'Lateral direita');}
+  if(d<=4.5)return 'Embaixo da cesta';if(e.x>=17&&e.x<=33&&e.y<=19)return 'Garrafão';return 'Meia distância';}
+async function courtEvents(pid,games){
+  const out=[];
+  await pool(games,4,async g=>{const s=await get(`${ESPN}/summary?event=${g.id}`,g.res?86400000:60000);
+    for(const p of s.plays||[]){const c=p.coordinate;if(!c||c.x<-50||c.y<-50)continue;const pa=(p.participants||[]).map(x=>x.athlete&&x.athlete.id);const txt=p.text||'';
+      const base={x:Math.max(0,Math.min(50,c.x)),y:Math.max(0,Math.min(47,c.y+BY)),g,txt,q:p.period&&p.period.number,clock:p.clock&&p.clock.displayValue};
+      if(p.shootingPlay&&pa[0]===pid&&!/free throw/i.test(txt)){const three=/three point/i.test(txt)||p.pointsAttempted===3||p.scoreValue===3;out.push({...base,kind:three?'tres':'dois',three,made:!!p.scoringPlay});}
+      if(/ blocks /i.test(txt)&&pa[1]===pid)out.push({...base,kind:'toco',made:true});
+      if(/steal/i.test(txt)&&pa[1]===pid)out.push({...base,kind:'roubo',made:true});}
+  });
+  return out;
+}
+async function courtSection(pid,played){
+  const box=document.getElementById('court');if(!box)return;const tok=++cTok;
+  const seg=(arr,cur,attr)=>`<div class="seg">${arr.map(x=>`<button class="${cur===x[0]?'on':''}" data-${attr}="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  box.innerHTML=`<div class="card pad"><div class="sec-t" style="display:flex;justify-content:space-between;align-items:center"><h2>Mapa na quadra</h2><button class="chip" id="creplay" style="height:30px;font-size:12px">↻ Repetir</button></div>
+  <div class="tabs" style="padding:8px 0 4px">${CTYPES.map(t=>`<button class="chip ${cType===t[0]?'on':''}" data-ct="${t[0]}">${t[1]}</button>`).join('')}</div>
+  <div style="margin:6px 0 10px">${seg([[5,'Últ. 5 jogos'],[10,'Últ. 10'],[0,'Todos']],cRange,'cr')}</div>
+  <div id="cwrap" style="position:relative"><svg id="csvg" viewBox="-1 -1 52 49" style="width:100%;display:block;border-radius:12px" role="img" aria-label="Meia quadra com as jogadas">${courtLines()}<g id="cmk"></g><g id="cball"></g></svg>
+  <div id="cload" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div class="spin" style="margin:0"></div></div></div>
+  <div id="ctip" class="t2" style="font-size:12px;min-height:18px;margin-top:8px"></div>
+  <div id="csum"></div></div>`;
+  box.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{cType=b.dataset.ct;courtSection(pid,played);});
+  box.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{cRange=+b.dataset.cr;courtSection(pid,played);});
+  const games=(cRange?played.slice(-cRange):played.slice(-30));
+  let ev;try{ev=await courtEvents(pid,games);}catch(e){if(tok===cTok)document.getElementById('cload').innerHTML='<div class="muted" style="font-size:12px">Não consegui carregar as jogadas.</div>';return;}
+  if(tok!==cTok)return;
+  document.getElementById('cload').remove();
+  const list=ev.filter(e=>e.kind===cType);
+  const lab=CTYPES.find(t=>t[0]===cType)[1];
+  const isShot=cType==='tres'||cType==='dois';
+  const made=list.filter(e=>e.made).length;
+  const sumEl=document.getElementById('csum');
+  const per=games.length?f1(list.length/games.length):'–';
+  let zones='';
+  if(isShot&&list.length){const z={};list.forEach(e=>{const k=zoneOf(e);z[k]=z[k]||{m:0,t:0};z[k].t++;if(e.made)z[k].m++;});
+    const zs=Object.entries(z).sort((a,b)=>b[1].t-a[1].t);const best=zs.filter(x=>x[1].t>=3).sort((a,b)=>b[1].m/b[1].t-a[1].m/a[1].t)[0];
+    zones=`<div style="margin-top:10px">${zs.map(([k,v])=>{const p=Math.round(v.m/v.t*100);const c=p>=50?'var(--up)':p>=35?'var(--mid)':'var(--down)';return `<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:6px 0;border-bottom:1px solid var(--line2)"><span class="t2">${k}</span><span><b>${v.m}</b> <span class="muted">de</span> <b>${v.t}</b> · <b style="color:${c}">${p}%</b></span></div>`;}).join('')}</div>`+(best?`<div class="ia" style="margin-top:10px;padding:10px;border-radius:10px;font-size:12px"><span class="iatag">IA</span> Zona mais certeira: <b>${best[0]}</b> (${best[1].m} de ${best[1].t}).</div>`:'');}
+  sumEl.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px">${isShot?`<div style="text-align:center;background:var(--s2);border-radius:10px;padding:8px 2px"><div class="disp" style="font-size:20px;color:var(--up)">${made}</div><div class="muted" style="font-size:10px;font-weight:600">ACERTADAS</div></div><div style="text-align:center;background:var(--s2);border-radius:10px;padding:8px 2px"><div class="disp" style="font-size:20px">${list.length}</div><div class="muted" style="font-size:10px;font-weight:600">TENTADAS</div></div><div style="text-align:center;background:var(--s2);border-radius:10px;padding:8px 2px"><div class="disp" style="font-size:20px">${list.length?Math.round(made/list.length*100)+'%':'–'}</div><div class="muted" style="font-size:10px;font-weight:600">APROVEITAMENTO</div></div>`:`<div style="text-align:center;background:var(--s2);border-radius:10px;padding:8px 2px"><div class="disp" style="font-size:20px">${list.length}</div><div class="muted" style="font-size:10px;font-weight:600">${lab.toUpperCase()}</div></div><div style="text-align:center;background:var(--s2);border-radius:10px;padding:8px 2px"><div class="disp" style="font-size:20px">${per}</div><div class="muted" style="font-size:10px;font-weight:600">POR JOGO</div></div><div style="text-align:center;background:var(--s2);border-radius:10px;padding:8px 2px"><div class="disp" style="font-size:20px">${games.length}</div><div class="muted" style="font-size:10px;font-weight:600">JOGOS</div></div>`}</div>${zones}
+  <div class="muted" style="font-size:11px;margin-top:10px;display:flex;flex-wrap:wrap;gap:12px">${isShot?'<span><span style="color:var(--up)">●</span> acertou</span><span><span style="color:var(--down)">✕</span> errou</span>':cType==='toco'?'<span><span style="color:#B48CFF">⬢</span> onde deu o toco</span>':'<span><span style="color:#4FB3FF">◆</span> onde roubou a bola</span>'}<span>Toque num ponto para ver o lance.</span></div>`;
+  if(!list.length){document.getElementById('cmk').innerHTML='';document.getElementById('ctip').textContent=`Nenhum registro de ${lab.toLowerCase()} nesse período.`;}
+  drawCourt(list,isShot);
+  document.getElementById('creplay').onclick=()=>drawCourt(list,isShot);
+}
+function markerSvg(e,i,isShot){
+  const t=`data-i="${i}" style="cursor:pointer"`;
+  if(isShot)return e.made?`<circle ${t} cx="${e.x}" cy="${e.y}" r=".85" fill="#3DD68C" fill-opacity=".85" stroke="#0A0C0F" stroke-width=".15"/>`:`<g ${t} stroke="#FF6B6B" stroke-width=".35" stroke-linecap="round"><line x1="${e.x-.6}" y1="${e.y-.6}" x2="${e.x+.6}" y2="${e.y+.6}"/><line x1="${e.x+.6}" y1="${e.y-.6}" x2="${e.x-.6}" y2="${e.y+.6}"/><circle cx="${e.x}" cy="${e.y}" r="1" fill="transparent" stroke="none"/></g>`;
+  if(e.kind==='toco'){const r=1;const pts=[...Array(6)].map((_,k)=>{const a=Math.PI/3*k;return (e.x+r*Math.cos(a))+','+(e.y+r*Math.sin(a));}).join(' ');return `<polygon ${t} points="${pts}" fill="#B48CFF" fill-opacity=".85" stroke="#0A0C0F" stroke-width=".15"/>`;}
+  return `<polygon ${t} points="${e.x},${e.y-1.1} ${e.x+1},${e.y} ${e.x},${e.y+1.1} ${e.x-1},${e.y}" fill="#4FB3FF" fill-opacity=".85" stroke="#0A0C0F" stroke-width=".15"/>`;
+}
+let cAnim=0;
+function drawCourt(list,isShot){
+  const mk=document.getElementById('cmk'),bl=document.getElementById('cball');if(!mk)return;
+  const run=++cAnim;mk.innerHTML='';bl.innerHTML='';
+  const tip=document.getElementById('ctip');
+  const bindTips=()=>mk.querySelectorAll('[data-i]').forEach(n=>n.onclick=()=>{const e=list[+n.dataset.i];tip.innerHTML=`<b>${e.made?(isShot?'Acertou':''):'Errou'}</b> ${esc(e.txt)} <span class="muted">· ${e.g.home?'vs':'@'} ${esc(tri(e.g.opp))} · ${ddmm(e.g.date)} · ${e.q}º quarto ${esc(e.clock||'')}</span>`;});
+  if(reduceMotion()||!list.length){mk.innerHTML=list.map((e,i)=>markerSvg(e,i,isShot)).join('');bindTips();return;}
+  const NS='http://www.w3.org/2000/svg';
+  const ordered=list.map((e,i)=>[e,i]);
+  const stagger=Math.max(35,Math.min(140,2200/ordered.length)),dur=isShot?750:520;
+  const t0=performance.now();
+  const balls=ordered.map(([e,i],k)=>{const c=document.createElementNS(NS,'circle');c.setAttribute('r','.7');c.setAttribute('fill',isShot?'#FF7A2F':e.kind==='toco'?'#B48CFF':'#4FB3FF');c.setAttribute('opacity','0');bl.appendChild(c);
+    const sh=document.createElementNS(NS,'ellipse');sh.setAttribute('rx','.6');sh.setAttribute('ry','.25');sh.setAttribute('fill','#000');sh.setAttribute('opacity','0');bl.insertBefore(sh,bl.firstChild);
+    return{e,i,c,sh,start:k*stagger,done:false};});
+  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  function frame(now){if(run!==cAnim)return;const el=now-t0;let alive=false;
+    for(const b of balls){const t=(el-b.start)/dur;if(t<0){alive=true;continue;}
+      if(t>=1){if(!b.done){b.done=true;b.c.remove();b.sh.remove();mk.insertAdjacentHTML('beforeend',markerSvg(b.e,b.i,isShot));const m=mk.lastElementChild;m.style.transformOrigin=`${b.e.x}px ${b.e.y}px`;m.style.transformBox='fill-box';m.animate([{transform:'scale(0)',opacity:0},{transform:'scale(1.5)',opacity:1},{transform:'scale(1)',opacity:1}],{duration:260,easing:'ease-out'});}continue;}
+      alive=true;const e=b.e;let x,y,h,s;
+      if(isShot){const k=ease(Math.min(1,t/.85));
+        if(e.made){x=e.x+(BX-e.x)*k;y=e.y+(BY-e.y)*k;h=Math.sin(Math.PI*k)*(2+Math.hypot(e.x-BX,e.y-BY)*.12);if(t>.85){const d=(t-.85)/.15;x=BX;y=BY+d*.6;h=0;}s=1+h*.09;}
+        else{const rx=BX+(e.x<BX?-.9:.9),ry=BY+.4;x=e.x+(rx-e.x)*k;y=e.y+(ry-e.y)*k;h=Math.sin(Math.PI*k)*(2+Math.hypot(e.x-BX,e.y-BY)*.12);if(t>.85){const d=(t-.85)/.15;x=rx+(e.x<BX?-1:1)*d*2.2;y=ry+d*2.5;h=Math.sin(Math.PI*d)*1.2;}s=1+h*.09;}}
+      else{const k=ease(t);x=e.x;y=e.y-(1-k)*6;h=Math.abs(Math.sin(k*Math.PI*2))*(1-k)*1.5;s=1;}
+      b.c.setAttribute('cx',x);b.c.setAttribute('cy',y-h*.35);b.c.setAttribute('r',(.7*s).toFixed(3));b.c.setAttribute('opacity',Math.min(1,t*6).toFixed(2));
+      b.sh.setAttribute('cx',x);b.sh.setAttribute('cy',y+.4);b.sh.setAttribute('opacity',(.35/(1+h*.4)).toFixed(2));}
+    if(alive)requestAnimationFrame(frame);else bindTips();}
+  requestAnimationFrame(frame);
 }
 
 /* ---------- Tela: Jogadores (líderes, por time, busca) ---------- */
