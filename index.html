@@ -103,11 +103,79 @@ button{font:inherit;color:inherit;cursor:pointer}
 .prow:last-child{border-bottom:0}
 input.search{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--t1);padding:0 14px;font:inherit;font-size:14px}
 .foot{font-size:11px;color:var(--t3);text-align:center;padding:18px 16px 0;line-height:1.5}
+
+/* ---------- Animações ---------- */
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.85)}60%{opacity:1;transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes gy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes gx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#app.pg>*{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+#app.pg>*:nth-child(2){animation-delay:.05s}#app.pg>*:nth-child(3){animation-delay:.1s}#app.pg>*:nth-child(4){animation-delay:.15s}#app.pg>*:nth-child(5){animation-delay:.2s}#app.pg>*:nth-child(6){animation-delay:.25s}#app.pg>*:nth-child(n+7){animation-delay:.3s}
+.grow,.prow,.pick,.hit,.teams-grid button,.day{animation:up .4s cubic-bezier(.2,.8,.2,1) both}
+.grow:nth-child(2),.prow:nth-child(2),.pick:nth-child(2),.hit:nth-child(2){animation-delay:.04s}.grow:nth-child(3),.prow:nth-child(3),.pick:nth-child(3),.hit:nth-child(3){animation-delay:.08s}.grow:nth-child(4),.prow:nth-child(4),.pick:nth-child(4),.hit:nth-child(4){animation-delay:.12s}.grow:nth-child(5),.prow:nth-child(5),.pick:nth-child(5),.hit:nth-child(5){animation-delay:.16s}.grow:nth-child(n+6),.prow:nth-child(n+6),.pick:nth-child(n+6),.hit:nth-child(n+6){animation-delay:.2s}
+.head.xl{animation:pop .6s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 0 0 3px #1C2A24,0 0 0 4px var(--acc)}
+.chart .b{transform-origin:bottom;animation:gy .7s cubic-bezier(.2,.8,.2,1) both}
+.hit>div:last-child>div{transform-origin:left;animation:gx .8s .2s cubic-bezier(.2,.8,.2,1) both}
+.mom .c i{animation:fade .6s both}
+.chip,.seg button,.day,.iconbtn,.stepper button,.teams-grid button{transition:transform .15s,background-color .2s,color .2s,border-color .2s}
+.chip:active,.seg button:active,.day:active,.iconbtn:active,.stepper button:active,.teams-grid button:active{transform:scale(.94)}
+.grow,.prow,.card{transition:background-color .2s,transform .2s,border-color .2s}
+@media(hover:hover){.grow:hover,.prow:hover{background:var(--s2)}a.card:hover,.pick:hover{transform:translateY(-2px);border-color:#334}}
+.nav a{transition:color .2s,background-color .2s}
+.nav a svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.nav a.on svg{transform:translateY(-2px) scale(1.08)}
+#splash{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s,visibility .45s}
+#splash.out{opacity:0;visibility:hidden}
+#splash .ball{width:64px;height:64px;animation:bounce .9s cubic-bezier(.5,0,.5,1) infinite alternate}
+#splash .sh{width:46px;height:8px;border-radius:50%;background:#000;opacity:.6;animation:shd .9s cubic-bezier(.5,0,.5,1) infinite alternate}
+#splash b{font-family:Archivo,sans-serif;font-size:26px;letter-spacing:-.02em;animation:up .6s .15s both}
+#splash span{font-size:12px;color:var(--t3);animation:up .6s .3s both}
+@keyframes bounce{from{transform:translateY(-34px) rotate(-20deg)}to{transform:translateY(0) rotate(25deg)}}
+@keyframes shd{from{transform:scaleX(.55);opacity:.25}to{transform:scaleX(1);opacity:.6}}
+.brand{display:none}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+
+/* ---------- Telas maiores ---------- */
+html,body{overflow-x:hidden}
+#app{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.nav{height:calc(76px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
+img{max-width:100%}
+@media(min-width:700px){
+  #app,.nav{max-width:760px}
+  .hdr{padding:24px 24px 12px}.sec{padding:16px 24px 0}.days{padding:0 24px}.tabs{padding:12px 24px 0}.picks{padding:0 24px 4px}.top{padding:10px 24px 0}
+  .teams-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .hits{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .pick{flex-basis:280px}
+}
+@media(min-width:1024px){
+  body{padding-left:240px}
+  #app{max-width:1200px;margin:0 auto;padding:12px 24px 48px}
+  .nav{left:0;top:0;bottom:0;transform:none;width:240px;max-width:none;height:auto;display:flex;flex-direction:column;gap:4px;padding:20px 14px;border-top:0;border-right:1px solid var(--line2)}
+  .nav a{flex-direction:row;justify-content:flex-start;gap:12px;height:48px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:500}
+  .nav a.on{background:var(--s2)}
+  .nav a.on svg{transform:none}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 10px 22px;font-family:Archivo,sans-serif;font-weight:800;font-size:19px;letter-spacing:-.02em}
+  .hdr h1{font-size:34px}
+  .teams-grid{grid-template-columns:repeat(10,minmax(0,1fr))}
+  .chart{height:220px}
+  #app[data-v=jogador]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;align-content:start}
+  #app[data-v=jogador]>*{grid-column:1/-1}
+  #app[data-v=jogador]>.sec{grid-column:auto;padding-left:0;padding-right:0}
+  #app[data-v=jogador]>.top{border-radius:18px;margin-top:8px;border:1px solid var(--line2);padding:16px 24px}
+  #app[data-v=jogador]>.tabs{padding-left:0}
+  #hj .card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #hj .card .grow{border-bottom:1px solid var(--line2)}
+  #hj .card .grow:nth-child(odd){border-right:1px solid var(--line2)}
+  .picks{padding-left:24px}
+}
+@media(min-width:1500px){#app{max-width:1320px}}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<nav class="nav" id="nav">
+<div id="splash" aria-hidden="true"><svg class="ball" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#FF7A2F"/><g fill="none" stroke="#1A0B02" stroke-width="2.6"><circle cx="32" cy="32" r="29"/><path d="M3 32h58M32 3v58M12 11c10 10 10 32 0 42M52 11c-10 10-10 32 0 42"/></g></svg><div class="sh"></div><b>NBA Análises</b><span>carregando os jogos de hoje…</span></div>
+<nav class="nav" id="nav"><div class="brand"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#FF7A2F"/><g fill="none" stroke="#1A0B02" stroke-width="3"><path d="M3 32h58M32 3v58M12 11c10 10 10 32 0 42M52 11c-10 10-10 32 0 42"/></g></svg>NBA Análises</div>
   <a href="#/" data-k="hoje"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/></svg>Jogos</a>
   <a href="#/jogadores" data-k="jogadores"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Jogadores</a>
   <a href="#/tabela" data-k="tabela"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Tabela</a>
@@ -561,7 +629,7 @@ function viewFavoritos(){
 }
 
 /* ---------- Rotas ---------- */
-function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.replace(/^#\/?/,'');const[p,id]=h.split('/');
+function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.replace(/^#\/?/,'');const[p,id]=h.split('/');app.dataset.v=p||'hoje';
   if(p==='jogo'&&id){loading();gameTab=gameTab||'resumo';viewJogo(id);}
   else if(p==='jogador'&&id){loading();viewJogador(id);}
   else if(p==='jogadores'){loading();viewJogadores();}
@@ -571,6 +639,19 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
 let lastGame=null;
 window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#\/jogo\/(\d+)/);if(m&&m[1]!==lastGame){lastGame=m[1];gameTab='resumo';boxTeam=0;boxMode='jogo';}route();});
 const m0=location.hash.match(/^#\/jogo\/(\d+)/);if(m0)lastGame=m0[1];
+
+/* ---------- Animações (abertura, troca de tela, números) ---------- */
+(function(){
+  const sp=document.getElementById('splash');const t0=Date.now();let gone=false;
+  const hide=()=>{if(gone)return;gone=true;setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),600);},Math.max(0,1100-(Date.now()-t0)));};
+  new MutationObserver(()=>{if(!app.querySelector('.spin:only-child'))hide();}).observe(app,{childList:true,subtree:true});
+  setTimeout(hide,4000);
+  const rm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+  let last=null,lastH=null;
+  new MutationObserver(()=>{const first=app.firstElementChild;if(!first||first===last)return;last=first;if(location.hash===lastH&&!first.classList.contains('spin'))return;if(first.classList&&first.classList.contains('spin'))return;lastH=location.hash;app.classList.remove('pg');void app.offsetWidth;app.classList.add('pg');countUp(app);}).observe(app,{childList:true});
+  window.countUp=function(root){if(rm())return;root.querySelectorAll('.disp').forEach(el=>{if(el.dataset.cu||el.children.length)return;const m=el.textContent.trim().match(/^(\d+)(?:,(\d))?(%?)$/);if(!m)return;el.dataset.cu=1;const target=parseFloat(m[1]+'.'+(m[2]||0)),dec=m[2]!=null,suf=m[3];const st=performance.now(),d=700;
+    const f=now=>{const k=Math.min(1,(now-st)/d),e=1-Math.pow(1-k,3),v=target*e;el.textContent=(dec?v.toFixed(1).replace('.',','):Math.round(v))+suf;if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);});};
+})();
 route();
 </script>
 </body>
