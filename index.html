@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NBA Análises">
+<meta name="theme-color" content="#0A0C0F">
+<title>NBA Análises</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0C0F;--s1:#12151A;--s2:#191D24;--s3:#232833;--line:#232833;--line2:#1C2028;--t1:#EDF0F4;--t2:#A9B1BE;--t3:#7D8796;--acc:#FF7A2F;--up:#3DD68C;--down:#FF6B6B;--mid:#F5C451;--home:#22A06B;--away:#3B82F6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--t1);font-family:Inter,system-ui,sans-serif;font-feature-settings:'tnum' 1;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:92px;position:relative}
+.disp{font-family:Archivo,sans-serif;font-weight:800;letter-spacing:-.01em}
+.muted{color:var(--t3)}.t2{color:var(--t2)}
+.hdr{padding:18px 16px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.hdr h1{margin:0;font-family:Archivo,sans-serif;font-size:28px;font-weight:800;letter-spacing:-.02em}
+.sec{padding:14px 16px 0}
+.sec-t{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.sec-t h2{margin:0;font-size:15px;font-weight:700}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px}
+.pad{padding:14px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:0 16px}
+.day{height:58px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--t2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px}
+.day b{font-family:Archivo,sans-serif;font-size:16px}
+.day.on{background:var(--acc);border-color:var(--acc);color:#170A02}
+.logo{width:28px;height:28px;object-fit:contain;flex-shrink:0}
+.logo.lg{width:52px;height:52px}
+.head{border-radius:50%;background:var(--s2);overflow:hidden;flex-shrink:0;object-fit:cover;object-position:top}
+.head.sm{width:40px;height:40px}.head.md{width:46px;height:46px}.head.xl{width:96px;height:96px}
+.grow{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line2)}
+.grow:last-child{border-bottom:0}
+.trow{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.live{color:var(--down);font-weight:700;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+.live:before{content:'';width:6px;height:6px;border-radius:3px;background:var(--down)}
+.picks{display:flex;gap:10px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none}
+.picks::-webkit-scrollbar{display:none}
+.pick{flex:0 0 250px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.spark{display:flex;align-items:flex-end;gap:2px;height:30px}
+.spark i{display:block;width:5px;border-radius:1px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 16px 0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--s1);color:var(--t2);font-size:13px;font-weight:500}
+.chip.on{background:var(--t1);color:var(--bg);border-color:var(--t1);font-weight:600}
+.seg{display:inline-flex;gap:3px;background:var(--bg);border-radius:10px;padding:3px}
+.seg button{height:30px;padding:0 10px;border-radius:8px;border:0;background:transparent;color:var(--t3);font-size:12px;font-weight:500}
+.seg button.on{background:var(--s3);color:var(--t1);font-weight:600}
+.ttabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.ttabs button{height:44px;border:0;background:transparent;color:var(--t3);font-size:13px;border-bottom:2px solid transparent}
+.ttabs button.on{color:var(--t1);font-weight:600;border-bottom-color:var(--acc)}
+.top{background:#0E1014;border-bottom:1px solid var(--line2);padding:8px 16px 0}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;height:76px;background:#0E1014;border-top:1px solid var(--line2);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:5}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--t3)}
+.nav a.on{color:var(--acc)}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--t2);display:flex;align-items:center;justify-content:center}
+.back{width:44px;height:44px;display:flex;align-items:center;color:var(--t2)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:10px;font-weight:600;color:var(--t3);text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line2);white-space:nowrap}
+.scroll{overflow-x:auto}
+.bar2{display:flex;gap:3px;height:6px}
+.bar2>div{flex:1;background:var(--s2);border-radius:3px;display:flex}
+.bar2>div:first-child{justify-content:flex-end}
+.bar2 i{display:block;height:6px;border-radius:3px}
+.form{display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr));gap:6px;align-items:center;font-size:11px}
+.fc{height:40px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fc.W{background:#123526;color:#7CF0B5}.fc.L{background:#3A1717;color:#FFB1B1}
+.ia{border-color:#2E3A52}
+.iatag{font-size:11px;font-weight:800;color:var(--bg);background:var(--acc);border-radius:6px;padding:3px 6px}
+.bul{display:flex;flex-direction:column;gap:7px;font-size:13px;line-height:1.5;color:#C9D0DA;margin-top:10px}
+.hits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hit{padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.chart{position:relative;height:180px;display:flex;align-items:flex-end;gap:4px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%;min-width:0}
+.chart .b{width:100%;max-width:26px;border-radius:4px 4px 1px 1px}
+.chart .ln{position:absolute;left:0;right:0;border-top:2px dashed var(--t1);opacity:.7;pointer-events:none}
+.xl{display:flex;gap:4px;margin-top:6px}
+.xl div{flex:1;min-width:0;text-align:center;font-size:9px;line-height:1.35;color:var(--t3);overflow:hidden}
+.mom{position:relative;display:flex;gap:1px;height:120px}
+.mom .c{flex:1;display:flex;flex-direction:column}
+.mom .c>div{flex:1;display:flex}
+.mom .c>div:first-child{align-items:flex-end}
+.mom .c i{display:block;width:100%}
+.mid{position:absolute;left:0;right:0;top:50%;height:1px;background:#2E3440}
+.empty{padding:28px 16px;text-align:center;color:var(--t3);font-size:14px}
+.spin{width:22px;height:22px;border:2px solid var(--s3);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;margin:40px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.stepper button{width:44px;height:44px;border-radius:12px;border:1px solid #2E3440;background:var(--s2);color:var(--t1);font-size:20px;font-weight:600}
+.pill{font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px}
+.pill.away{background:#3A1717;color:#FFB1B1}.pill.home{background:#123526;color:#7CF0B5}
+.teams-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.teams-grid button{height:64px;border-radius:12px;border:1px solid var(--line);background:var(--s1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;color:var(--t2)}
+.teams-grid button.on{border-color:var(--acc)}
+.prow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line2)}
+.prow:last-child{border-bottom:0}
+input.search{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--t1);padding:0 14px;font:inherit;font-size:14px}
+.foot{font-size:11px;color:var(--t3);text-align:center;padding:18px 16px 0;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="nav" id="nav">
+  <a href="#/" data-k="hoje"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/></svg>Jogos</a>
+  <a href="#/jogadores" data-k="jogadores"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Jogadores</a>
+  <a href="#/tabela" data-k="tabela"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Tabela</a>
+  <a href="#/favoritos" data-k="favoritos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>Favoritos</a>
+</nav>
+<script>
+'use strict';
+/* ---------- Fontes de dados ---------- */
+const ESPN='https://site.api.espn.com/apis/site/v2/sports/basketball/nba';
+const ESPNW='https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba';
+const ESPNS='https://site.api.espn.com/apis/v2/sports/basketball/nba/standings';
+const NBA_TEAM={ATL:1610612737,BOS:1610612738,CLE:1610612739,NO:1610612740,CHI:1610612741,DAL:1610612742,DEN:1610612743,GS:1610612744,HOU:1610612745,LAC:1610612746,LAL:1610612747,MIA:1610612748,MIL:1610612749,MIN:1610612750,BKN:1610612751,NY:1610612752,ORL:1610612753,IND:1610612754,PHI:1610612755,PHX:1610612756,POR:1610612757,SAC:1610612758,SA:1610612759,OKC:1610612760,TOR:1610612761,UTAH:1610612762,MEM:1610612763,WSH:1610612764,DET:1610612765,CHA:1610612766};
+const TRI={GS:'GSW',NO:'NOP',NY:'NYK',SA:'SAS',UTAH:'UTA',WSH:'WAS'};
+const PMAP=Object.fromEntries('precious achiuwa=1630173;darius acuff=1643411;steven adams=203500;bam adebayo=1628389;jonas aidoo=1643265;michael ajayi=1642369;jaden akins=1643022;santi aldama=1630583;nickeil alexanderwalker=1629638;grayson allen=1628960;jarrett allen=1628386;jose alvarado=1630631;nate ament=1643417;christian anderson=1643515;kyle anderson=203937;giannis antetokounmpo=203507;og anunoby=1628384;zack austin=1643113;deni avdija=1630166;tobe awaka=1643591;deandre ayton=1629028;marvin bagley=1628963;ace bailey=1642846;lamelo ball=1630163;mo bamba=1628964;paolo banchero=1631094;desmond bane=1630217;dominick barlow=1631230;harrison barnes=203084;scottie barnes=1630567;brooks barnhizer=1642964;rj barrett=1629628;charles bassey=1629646;jamison battle=1642419;bradley beal=203078;reece beekman=1641736;joan beringer=1642866;saddiq bey=1630180;tarik biberovic=1641844;tyler bilodeau=1643548;goga bitadze=1629048;nate bittle=1642927;anthony black=1641710;leaky black=1641778;bogdan bogdanovic=203992;adem bona=1641737;devin booker=1626164;cameron boozer=1643409;kylan boswell=1643573;jamaree bouyea=1631123;jaden bradley=1643558;tony bradley=1628396;christian braun=1631128;trevon brazile=1642350;mikal bridges=1628969;miles bridges=1628970;dillon brooks=1628415;johni broome=1641780;jaylen brown=1627759;kobe brown=1641738;maliq brown=1643576;mikel brown=1643414;jalen brunson=1628973;carter bryant=1642868;thomas bryant=1628418;kobe bufkin=1641723;brayden burries=1643415;jimmy butler=202710;matas buzelis=1641824;jamal cain=1631288;kentavious caldwellpope=203484;toumani camara=1641739;clint capela=203991;dylan cardwell=1642928;branden carlson=1642382;cameron carr=1643418;bub carrington=1642267;devin carter=1642269;jevon carter=1628975;wendell carter=1628976;alex caruso=1627936;stephon castle=1642264;colin castleton=1630658;rafael castro=1643572;chris cenac=1643416;julian champagnie=1630577;justin champagnie=1630551;cam christie=1642353;max christie=1631108;sidy cissoko=1631321;moussa cisse=1630619;jaylen clark=1641740;jordan clarkson=203903;nic claxton=1629651;walter clayton=1642383;nique clifford=1642363;donovan clingan=1642270;noah clowney=1641730;isaiah collier=1642268;john collins=1628381;zach collins=1628380;mike conley=201144;ryan conwell=1643553;carson cooper=1643721;quadir copeland=1643595;bilal coulibaly=1641731;cedric coward=1642907;isaiah crawford=1642384;lj cryer=1643018;cade cunningham=1630595;stephen curry=201939;pacome dadiet=1642359;dyson daniels=1630700;anthony davis=203076;demar derozan=201942;rayj dennis=1642484;donte divincenzo=1628978;malik dia=1643738;moussa diabate=1631217;alpha diallo=1643813;mohamed diawara=1642885;gradey dick=1641711;ousmane dieng=1631172;khalifa diop=1631215;josh dix=1643717;tre donaldson=1643621;luka doncic=1629029;luguentz dort=1629652;ayo dosunmu=1630245;andre drummond=203083;kris dunn=1627739;ryan dunn=1642346;kevin durant=201142;jalen duren=1631105;aj dybantsa=1643407;egor demin=1642856;tari eason=1631106;zach edey=1641744;vj edgecombe=1642845;anthony edwards=1630162;justin edwards=1642348;zuby ejiofor=1643544;keon ellis=1631165;joel embiid=203954;tristan enaruna=1642400;noa essengue=1642855;isaiah evans=1642912;tacko fall=1629605;jeremiah fears=1642847;kyle filipowski=1642271;dorian finneysmith=1627827;cooper flagg=1642843;rasheer fleming=1642853;kingston flemings=1643412;simone fontecchio=1631323;deaaron fox=1628368;johnny furphy=1642277;daniel gafford=1629655;myron gardner=1642066;darius garland=1629636;luka garza=1630568;keyonte george=1641718;kyshawn george=1642273;paul george=202331;josh giddey=1630581;shai gilgeousalexander=1628983;anthony gill=1630264;collin gillespie=1631221;jakobi gillespie=1643551;rudy gobert=203497;vladislav goldin=1642884;hugo gonzalez=1642864;jordan goodwin=1630692;aaron gordon=203932;jerami grant=203924;allen graves=1643512;aj green=1631260;draymond green=203110;jalen green=1630224;javonte green=1629750;josh green=1630182;quentin grimes=1629656;mouhamed gueye=1631243;rui hachimura=1629060;tyrese haliburton=1630169;pj hall=1641790;tim hardaway=203501;james harden=201935;jaden hardy=1630702;elijah harkless=1641989;dylan harper=1642844;ron harper=1631199;tobias harris=202699;josh hart=1628404;isaiah hartenstein=1628392;sam hauser=1630573;jordan hawkins=1641722;jaxson hayes=1629637;scoot henderson=1630703;taylor hendricks=1641707;tyler herro=1629639;mario hezonja=1626209;buddy hield=1627741;jrue holiday=201950;ronald holland=1641842;daron holmes=1641747;chet holmgren=1631096;bryce hopkins=1643624;al horford=201143;jett howard=1641724;kevin huerter=1628989;jay huff=1630643;ariel hukporti=1630574;deandre hunter=1629631;bones hyland=1630538;oso ighodaro=1642345;graham ike=1643633;brandon ingram=1627742;harrison ingram=1631127;kyrie irving=202681;jonathan isaac=1628371;gg jackson=1641713;isaiah jackson=1630543;quenton jackson=1631245;jaren jackson=1628991;trayce jacksondavis=1631218;kasparas jakucionis=1642857;bronny james=1642355;lebron james=2544;sion james=1642883;jaime jaquez=1631170;joshua jefferson=1643538;daniss jenkins=1642450;ty jerome=1629660;isaiah joe=1630198;aj johnson=1642358;cameron johnson=1629661;chaney johnson=1643052;jalen johnson=1630552;keldon johnson=1629640;keshad johnson=1642352;tre johnson=1642848;morez johnson=1643516;nikola jokic=203999;herbert jones=1630529;isaac jones=1642403;kam jones=1642880;spencer jones=1642461;tre jones=1630200;tyus jones=1626145;david jones garcia=1642357;derrick jones=1627884;deandre jordan=201599;nikola jovic=1631107;ryan kalkbrenner=1641750;arthur kaluma=1641751;alex karaban=1642284;luke kennard=1628379;jayson kent=1643257;walker kessler=1631117;corey kispert=1630557;dalton knecht=1642261;kon knueppel=1642851;tyler kolek=1642278;luke kornet=1628436;vit krejci=1630249;jonathan kuminga=1630228;kyle kuzma=1628398;jake laravia=1631222;zach lavine=203897;jock landale=1629111;chaz lanier=1642404;pelle larsson=1641796;tobi lawal=1643588;caris levert=1627747;yaxel lendeborg=1642865;kawhi leonard=202695;malevy leons=1642502;damian lillard=203081;dereck lively=1641726;kevon looney=1626172;brook lopez=201572;caleb love=1631126;lawson lovering=1643133;trey lyles=1626168;karim lopez=1643510;khaman maluach=1642863;sandro mamukelashvili=1630572;terance mann=1629611;tre mann=1630544;aday mara=1643530;lauri markkanen=1628374;bogoljub markovic=1642881;naji marshall=1630230;alijah martin=1642918;caleb martin=1628997;nick martinelli=1643568;jahmai mashack=1642942;bennedict mathurin=1631097;karlo matkovic=1631255;tyrese maxey=1630178;chris manon=1643024;miles mcbride=1630540;jared mccain=1642272;cj mccollum=203468;tj mcconnell=204456;kevin mccullar=1641755;jaden mcdaniels=1630183;bryce mcgowens=1631121;jordan mclaughlin=1629162;liam mcneeley=1642862;deanthony melton=1629001;sam merrill=1630241;khris middleton=203114;baba miller=1642394;brandon miller=1641706;jordan miller=1641757;leonard miller=1631159;riley minix=1642434;josh minott=1631169;yves missi=1642274;ajay mitchell=1642349;davion mitchell=1630558;dillon mitchell=1641759;donovan mitchell=1628378;evan mobley=1630596;jonathan mogbo=1642367;malik monk=1628370;moses moody=1630541;alex morales=1631457;ja morant=1629630;trey murphy=1630530;dejounte murray=1627749;jamal murray=1627750;keegan murray=1631099;kris murray=1631200;collin murrayboyles=1642867;svi mykhailiuk=1629004;pete nance=1631250;larry nance=1626204;grant nelson=1641761;izaiyah nelson=1643593;andrew nembhard=1629614;ryan nembhard=1642948;aaron nesmith=1630174;asa newell=1642854;georges niang=1627777;tyler nickel=1643589;yanic konan niederhauser=1642949;zeke nnaji=1630192;jusuf nurkic=203994;royce oneale=1626220;josh okogie=1629006;onyeka okongwu=1630168;ebuka okorie=1643536;isaac okoro=1630171;felix okpara=1643590;norchad omier=1641807;ugonna onyenso=1642391;kelly oubre=1626162;gary payton=1627780;koa peat=1643520;micah peavy=1642877;sean pedulla=1642951;noah penda=1642869;darryn peterson=1643408;julian phillips=1641763;labaron philon=1642889;jalen pickett=1629618;jaron pierre=1643555;scotty pippen=1630590;daeqwon plowden=1631342;mason plumlee=203486;brandin podziemski=1641764;jakob poeltl=1627751;jordan poole=1629673;craig porter=1641854;kevin porter=1629645;michael porter=1629008;bobby portis=1626171;kristaps porzingis=204001;quinten post=1642366;micah potter=1630695;drake powell=1642962;norman powell=1626181;taurean prince=1627752;payton pritchard=1630202;tyrese proctor=1642878;oliviermaxence prosper=1641765;zyon pullin=1642389;jayden quaintance=1643519;derik queen=1642852;neemias queta=1629674;immanuel quickley=1630193;julius randle=203944;maxime raynaud=1642875;duop reath=1641871;austin reaves=1630559;paul reed=1630194;tarris reed=1643542;julian reese=1642882;naz reid=1629675;will richard=1642954;nick richards=1630208;jase richardson=1642859;will riley=1642860;zaccharie risacher=1642258;duncan robinson=1629130;mitchell robinson=1629011;ryan rollins=1631157;rayan rupert=1641712;cormac ryan=1642504;domantas sabonis=1627734;tidjane salaun=1642275;kobe sanders=1642920;gui santos=1630611;ben saraf=1642879;alex sarr=1642259;marcus sasser=1631204;richie saunders=1643563;baylor scheierman=1631248;dennis schroder=203471;jaylin sellers=1643637;alperen sengun=1630578;brice sensabaugh=1641729;collin sexton=1629012;landry shamet=1629013;terrence shannon=1630545;emanuel sharp=1643567;dayron sharpe=1630549;shaedon sharpe=1631101;jamal shead=1642347;ben sheppard=1641767;reed sheppard=1642263;pascal siakam=1627783;ben simmons=1627732;anfernee simons=1629014;jericho sims=1630579;jalen slawson=1641771;javon small=1642914;marcus smart=203935;braden smith=1643552;dru smith=1630696;jalen smith=1630188;malachi smith=1641869;tolu smith=1642449;jabari smith=1631095;thomas sorber=1642850;cam spencer=1642285;pat spencer=1630311;hannes steinbach=1643419;isaiah stewart=1630191;bennett stirtz=1642892;julian strawther=1631124;max strus=1629622;jalen suggs=1630591;dailyn swain=1643517;jaesean tate=1630256;jayson tatum=1628369;dalen terry=1631207;adou thiero=1642876;meleek thomas=1643509;amen thompson=1641708;ausar thompson=1641709;klay thompson=202691;bruce thornton=1643570;matisse thybulle=1629680;drew timme=1631166;naeqwan tomlin=1641772;john tonje=1642910;nikola topic=1642260;obi toppin=1630167;karlanthony towns=1626157;nolan traore=1642849;gary trent=1629018;oscar tshiebwe=1631131;myles turner=1626167;jaylon tyson=1642281;ernest udeh=1643640;fred vanvleet=1627832;jarred vanderbilt=1629020;devin vassell=1630170;henri veesaar=1643539;gabe vincent=1629216;tristan vukcevic=1641774;nikola vucevic=202696;dean wade=1629731;keaton wagler=1643413;franz wagner=1630532;moritz wagner=1629021;jabari walker=1631133;jarace walker=1641716;cason wallace=1641717;jordan walsh=1641775;jakobe walter=1642266;kelel ware=1642276;pj washington=1629023;trendon watford=1630570;jamir watkins=1642364;peyton watson=1631212;jaylen wells=1642377;victor wembanyama=1641705;blake wesley=1631104;coby white=1629632;derrick white=1628401;cam whitmore=1641715;aaron wiggins=1630598;andrew wiggins=203952;amari williams=1642873;brandon williams=1630314;cody williams=1642262;grant williams=1629684;jalen williams=1631114;jaylin williams=1631119;kenrich williams=1629026;mark williams=1631109;patrick williams=1630172;ziaire williams=1630533;robert williams=1629057;zion williamson=1629627;caleb wilson=1643410;jalen wilson=1630592;james wiseman=1630164;danny wolf=1642874;yang hansen=1642905;trae young=1629027;chris youngblood=1642959;rocco zikarsky=1642911;ivica zubac=1627826;tristan da silva=1641783;sergio de larrea=1643547'.split(';').map(s=>{const i=s.lastIndexOf('=');return [s.slice(0,i),s.slice(i+1)];}));
+const norm=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]/g,'').replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/\s+/g,' ').trim();
+const tri=ab=>TRI[ab]||ab;
+const logoUrl=ab=>NBA_TEAM[ab]?`https://cdn.nba.com/logos/nba/${NBA_TEAM[ab]}/primary/L/logo.svg`:'';
+function headUrl(name,espnId){const id=PMAP[norm(name)];return id?`https://cdn.nba.com/headshots/nba/latest/260x190/${id}.png`:(espnId?`https://a.espncdn.com/i/headshots/nba/players/full/${espnId}.png`:'');}
+const SIL="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#191D24"/><circle cx="20" cy="15" r="8" fill="#3A4150"/><path d="M4 40c2-10 9-14 16-14s14 4 16 14z" fill="#3A4150"/></svg>');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img=(src,cls,alt)=>`<img class="${cls}" src="${esc(src||SIL)}" alt="${esc(alt||'')}" loading="lazy" onerror="this.onerror=null;this.src='${SIL}'">`;
+const logo=(ab,cls)=>`<img class="logo ${cls||''}" src="${esc(logoUrl(ab))}" alt="${esc(tri(ab))}" loading="lazy" onerror="this.style.visibility='hidden'">`;
+const f1=n=>(n==null||isNaN(n))?'–':(Math.round(n*10)/10).toFixed(1).replace('.',',');
+const pct=n=>(n==null||isNaN(n))?'–':Math.round(n)+'%';
+const cache=new Map();
+async function get(url,ttl=60000){const c=cache.get(url);if(c&&Date.now()-c.t<ttl)return c.d;const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();cache.set(url,{t:Date.now(),d});return d;}
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+const hhmm=iso=>new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const ddmm=iso=>new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+function statusPt(st){const t=st.type;if(t.state==='post')return 'Encerrado';if(t.state==='in'){const p=st.period>4?'Prorrogação':st.period+'º quarto';return t.description==='Halftime'?'Intervalo':(t.name==='STATUS_END_PERIOD'?'Fim do '+st.period+'º quarto':p+' · '+st.displayClock);}return null;}
+const app=document.getElementById('app');
+let timer=null;
+function setNav(k){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===k));}
+function loading(){app.innerHTML='<div class="spin" role="status" aria-label="Carregando"></div>';}
+function fail(e){app.innerHTML=`<div class="empty">Não consegui carregar os dados agora (${esc(e.message)}).<br>Verifique a internet e toque para tentar de novo.<br><br><button class="chip" onclick="route()">Tentar de novo</button></div>`;}
+
+/* ---------- Histórico do jogador (gamelog) ---------- */
+async function gamelog(id){
+  const j=await get(`${ESPNW}/athletes/${id}/gamelog`,300000);
+  const N=j.names||[];const ix=k=>N.indexOf(k);
+  const iMin=ix('minutes'),iFG=ix('fieldGoalsMade-fieldGoalsAttempted'),i3=ix('threePointFieldGoalsMade-threePointFieldGoalsAttempted'),iR=ix('totalRebounds'),iA=ix('assists'),iP=ix('points'),iS=ix('steals'),iB=ix('blocks');
+  const st=(j.seasonTypes||[]).find(s=>/Regular Season/i.test(s.displayName))||(j.seasonTypes||[])[0];
+  const out=[];
+  if(st)for(const c of st.categories||[])for(const e of c.events||[]){const m=j.events[e.eventId];if(!m)continue;const s=e.stats;const sp=v=>(v||'0-0').split('-').map(Number);const[fgm,fga]=sp(s[iFG]);const[tm,ta]=sp(s[i3]);
+    out.push({id:e.eventId,date:m.gameDate,home:m.atVs==='vs',opp:m.opponent&&m.opponent.abbreviation,res:m.gameResult,score:m.score,min:+s[iMin]||0,pts:+s[iP]||0,reb:+s[iR]||0,ast:+s[iA]||0,stl:+s[iS]||0,blk:+s[iB]||0,tm,ta,dm:fgm-tm,da:fga-ta});}
+  out.sort((a,b)=>new Date(a.date)-new Date(b.date));
+  return out;
+}
+const STATS={pts:['Pontos',g=>g.pts],reb:['Rebotes',g=>g.reb],ast:['Assistências',g=>g.ast],pra:['P+R+A',g=>g.pts+g.reb+g.ast],tres:['Cestas de 3',g=>g.tm],dois:['Cestas de 2',g=>g.dm],ta:['Tentativas de 3',g=>g.ta],da:['Tentativas de 2',g=>g.da]};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const lineFor=v=>{let l=Math.round(v*2)/2;if(l%1===0)l-=0.5;return Math.max(0.5,l);};
+function hitRate(arr,line){if(!arr.length)return null;const n=arr.filter(v=>v>line).length;return{p:Math.round(n/arr.length*100),n,t:arr.length};}
+const hcol=p=>p==null?'var(--t3)':p>=70?'var(--up)':p>=50?'var(--mid)':'var(--down)';
+
+/* ---------- Tela: Hoje ---------- */
+let dayOffset=0;
+async function viewHoje(){
+  setNav('hoje');
+  const base=new Date();base.setDate(base.getDate()+dayOffset);
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i-3);return d;});
+  const wd=['dom','seg','ter','qua','qui','sex','sáb'];
+  const dayHtml=days.map((d,i)=>`<button class="day ${i-3===dayOffset?'on':''}" data-off="${i-3}"><span>${wd[d.getDay()]}</span><b>${d.getDate()}</b></button>`).join('');
+  const titulo=dayOffset===0?'Hoje':dayOffset===-1?'Ontem':dayOffset===1?'Amanhã':base.toLocaleDateString('pt-BR',{weekday:'long'});
+  app.innerHTML=`<div class="hdr"><div><div class="muted" style="font-size:12px">${esc(base.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))}</div><h1>${esc(titulo)}</h1></div><a class="iconbtn" href="#/jogadores" aria-label="Buscar jogador"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a></div><div class="days">${dayHtml}</div><div id="hj"><div class="spin"></div></div>`;
+  app.querySelectorAll('.day').forEach(b=>b.onclick=()=>{dayOffset=+b.dataset.off;viewHoje();});
+  let sb;try{sb=await get(`${ESPN}/scoreboard?dates=${ymd(base)}`,20000);}catch(e){document.getElementById('hj').innerHTML=`<div class="empty">Não consegui carregar os jogos (${esc(e.message)}).</div>`;return;}
+  const evs=sb.events||[];
+  if(!evs.length){document.getElementById('hj').innerHTML='<div class="empty">Nenhum jogo da NBA nesta data.</div>';return;}
+  const live=evs.filter(e=>e.status.type.state==='in'),pre=evs.filter(e=>e.status.type.state==='pre'),post=evs.filter(e=>e.status.type.state==='post');
+  const row=e=>{const c=e.competitions[0];const h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away');const rec=(t,type)=>((t.records||[]).find(r=>r.type===type)||{}).summary||'';const st=e.status.type.state;
+    const right=st==='pre'?`<span class="muted" style="font-size:11px">${esc((c.broadcasts&&c.broadcasts[0]&&c.broadcasts[0].names||[]).join(', '))}</span>`:`<span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px" class="disp"><span style="font-size:18px">${esc(h.score)}</span><span style="font-size:18px;color:var(--t2)">${esc(a.score)}</span></span>`;
+    const left=st==='pre'?`<span class="disp" style="font-size:15px">${hhmm(e.date)}</span>`:st==='in'?`<span class="live" style="font-size:10px">${esc(e.status.period)}º</span>`:`<span class="muted" style="font-size:11px">Final</span>`;
+    return `<a class="grow" href="#/jogo/${e.id}">${left}<span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="trow">${logo(h.team.abbreviation)}${esc(h.team.shortDisplayName)} <span class="muted" style="font-size:11px;font-weight:500">casa ${esc(rec(h,'home'))}</span></span><span class="trow">${logo(a.team.abbreviation)}${esc(a.team.shortDisplayName)} <span class="muted" style="font-size:11px;font-weight:500">fora ${esc(rec(a,'road'))}</span></span></span>${right}</a>`;};
+  let html='';
+  if(pre.length||live.length)html+=`<div class="sec"><div class="sec-t"><h2>Destaques da análise</h2><span class="muted" style="font-size:11px">linha = média da temporada</span></div></div><div class="picks" id="picks"><div class="muted" style="font-size:13px;padding:8px 0">Analisando jogadores…</div></div>`;
+  if(live.length)html+=`<div class="sec"><div class="sec-t"><h2>Ao vivo</h2></div><div class="card">${live.map(row).join('')}</div></div>`;
+  if(pre.length)html+=`<div class="sec"><div class="sec-t"><h2>${dayOffset===0?'Mais tarde':'Jogos'}</h2></div><div class="card">${pre.map(row).join('')}</div></div>`;
+  if(post.length)html+=`<div class="sec"><div class="sec-t"><h2>Encerrados</h2></div><div class="card">${post.map(row).join('')}</div></div>`;
+  html+=`<p class="foot">Dados: ESPN (estatísticas) · Fotos e logos: NBA.com · Atualiza sozinho a cada 30 s nos jogos ao vivo.</p>`;
+  document.getElementById('hj').innerHTML=html;
+  if(live.length&&dayOffset===0){clearTimeout(timer);timer=setTimeout(()=>{if(location.hash===''||location.hash==='#/')viewHoje();},30000);}
+  if(pre.length||live.length)buildPicks([...live,...pre]);
+}
+async function buildPicks(evs){
+  const box=document.getElementById('picks');if(!box)return;
+  const cands=[];
+  for(const e of evs){const c=e.competitions[0];for(const t of c.competitors){for(const L of (t.leaders||[])){const key={points:'pts',rebounds:'reb',assists:'ast',pointsPerGame:'pts',reboundsPerGame:'reb',assistsPerGame:'ast'}[L.name];if(!key||!L.leaders||!L.leaders[0])continue;const a=L.leaders[0].athlete;cands.push({id:a.id,name:a.displayName,team:t.team.abbreviation,home:t.homeAway==='home',opp:c.competitors.find(x=>x!==t).team.abbreviation,key});}}}
+  const seen=new Set();const list=cands.filter(c=>{const k=c.id+c.key;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,24);
+  const res=[];
+  await Promise.all(list.map(async c=>{try{const gl=await gamelog(c.id);if(gl.length<5)return;const f=STATS[c.key][1];const vals=gl.map(f);const line=lineFor(avg(vals));const l10=vals.slice(-10);const hr=hitRate(l10,line);const side=gl.filter(g=>g.home===c.home).map(f);const hs=hitRate(side,line);res.push({...c,line,l10,hr,hs,score:hr.p*0.7+(hs?hs.p:50)*0.3});}catch(e){}}));
+  res.sort((a,b)=>b.score-a.score);
+  if(!document.body.contains(box))return;
+  if(!res.length){box.innerHTML='<div class="muted" style="font-size:13px;padding:8px 0">Sem destaques para esta data.</div>';return;}
+  box.innerHTML=res.slice(0,8).map(p=>{const max=Math.max(...p.l10,p.line);const bars=p.l10.map(v=>`<i style="height:${Math.max(2,Math.round(v/max*30))}px;background:${v>p.line?'var(--up)':'var(--down)'}"></i>`).join('');
+    return `<a class="card pick" href="#/jogador/${p.id}"><div style="display:flex;gap:10px;align-items:center">${img(headUrl(p.name,p.id),'head md',p.name)}<div style="min-width:0"><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div><div class="muted" style="font-size:12px">${esc(tri(p.team))} ${p.home?'vs':'@'} ${esc(tri(p.opp))}</div></div></div><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="t2" style="font-size:12px">${STATS[p.key][0]}</div><div class="disp" style="font-size:22px;color:${hcol(p.hr.p)}">${p.hr.p>=50?'▲':'▼'} ${f1(p.line)}</div></div><div class="spark">${bars}</div></div><div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid var(--line);padding-top:10px" class="t2"><span>Últimos ${p.hr.t}: <b style="color:var(--t1)">${p.hr.n} de ${p.hr.t}</b></span><span>${p.home?'Casa':'Fora'}: <b style="color:var(--t1)">${p.hs?p.hs.p+'%':'–'}</b></span></div></a>`;}).join('');
+}
+
+/* ---------- Tela: Jogo ---------- */
+let gameTab='resumo',boxTeam=0,boxMode='jogo';
+async function viewJogo(id){
+  setNav('hoje');
+  let s;try{s=await get(`${ESPN}/summary?event=${id}`,15000);}catch(e){return fail(e);}
+  const comp=s.header.competitions[0];const H=comp.competitors.find(c=>c.homeAway==='home'),A=comp.competitors.find(c=>c.homeAway==='away');
+  const st=comp.status;const state=st.type.state;
+  const rec=(t,type)=>((t.record||[]).find(r=>r.type===type)||{}).summary||((t.record||[]).find(r=>r.type===type)||{}).displayValue||'';
+  const stTxt=state==='pre'?ddmm(comp.date)+' · '+hhmm(comp.date):statusPt(st);
+  const teamHead=(t,side)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">${logo(t.team.abbreviation,'lg')}<span style="font-size:14px;font-weight:600">${esc(t.team.shortDisplayName||t.team.displayName)}</span><span class="muted" style="font-size:11px">${esc(rec(t,'total'))} · ${side==='home'?'casa '+esc(rec(t,'home')):'fora '+esc(rec(t,'road'))}</span></div>`;
+  const tabs=[['resumo','Resumo'],['jogadores','Jogadores'],['equipes','Equipes'],['confronto','Confronto']];
+  app.innerHTML=`<div class="top"><div style="display:flex;justify-content:space-between;align-items:center"><a class="back" href="#/" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span class="${state==='in'?'live':'muted'}" style="font-size:12px">${esc(stTxt)}</span><span style="width:44px"></span></div>
+  <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:4px 0 12px">${teamHead(H,'home')}<div style="text-align:center"><div class="disp" style="font-size:42px">${state==='pre'?'<span class="muted" style="font-size:22px">vs</span>':esc(H.score)+'<span style="color:#3A4150"> : </span><span style="color:var(--t2)">'+esc(A.score)+'</span>'}</div><div class="muted" style="font-size:11px">${esc((s.gameInfo&&s.gameInfo.venue&&s.gameInfo.venue.fullName)||'')}</div></div>${teamHead(A,'away')}</div>
+  <div class="ttabs">${tabs.map(t=>`<button class="${gameTab===t[0]?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div></div><div id="gbody"></div>`;
+  app.querySelectorAll('.ttabs button').forEach(b=>b.onclick=()=>{gameTab=b.dataset.t;viewJogo(id);});
+  const body=document.getElementById('gbody');
+  try{
+    if(gameTab==='resumo')body.innerHTML=resumoHtml(s,H,A,state);
+    else if(gameTab==='jogadores')await jogadoresTab(body,s,H,A,state,id);
+    else if(gameTab==='equipes')await equipesTab(body,H,A);
+    else await confrontoTab(body,s,H,A);
+  }catch(e){body.innerHTML=`<div class="empty">Não consegui carregar esta parte (${esc(e.message)}).</div>`;}
+  if(state==='in'){clearTimeout(timer);timer=setTimeout(()=>{if(location.hash==='#/jogo/'+id){cache.delete(`${ESPN}/summary?event=${id}`);viewJogo(id);}},30000);}
+}
+function momentum(s,H){
+  const plays=s.plays||[];if(!plays.length)return null;
+  const sec=p=>{const per=p.period.number;const parts=(p.clock.displayValue||'0:0').split(':').map(Number);const left=parts.length>1?parts[0]*60+parts[1]:parts[0];const len=per<=4?720:300;const start=per<=4?(per-1)*720:2880+(per-5)*300;return start+(len-left);};
+  const last=sec(plays[plays.length-1]);const total=Math.max(2880,last);const N=Math.ceil(total/60);const buck=Array(N).fill(0);
+  let ph=0,pa=0;for(const p of plays){if(p.homeScore==null)continue;const dh=p.homeScore-ph,da=p.awayScore-pa;ph=p.homeScore;pa=p.awayScore;if(!dh&&!da)continue;const b=Math.min(N-1,Math.floor(sec(p)/60));buck[b]+=dh-da;}
+  // suaviza (média móvel de 3 min) para mostrar pressão
+  const sm=buck.map((_,i)=>{let t=0,c=0;for(let k=i-1;k<=i+1;k++)if(k>=0&&k<N&&k*60<=last){t+=buck[k];c++;}return c?t/c:0;});
+  const upTo=Math.ceil(last/60);
+  return {vals:sm.map((v,i)=>i<upTo?v:0),N};
+}
+function runs(s){const plays=(s.plays||[]).filter(p=>p.scoringPlay);let best={len:0};let cur=null;let ph=0,pa=0;for(const p of plays){const side=p.homeScore>ph?'home':'away';const pts=side==='home'?p.homeScore-ph:p.awayScore-pa;ph=p.homeScore;pa=p.awayScore;if(!cur||cur.side!==side){cur={side,pts:0,opp:0};}cur.pts+=pts;if(cur.pts>best.len)best={len:cur.pts,side};}return best;}
+function resumoHtml(s,H,A,state){
+  let h='';
+  const m=momentum(s,H);
+  if(m){const max=Math.max(4,...m.vals.map(Math.abs));h+=`<div class="sec"><div class="card pad"><div class="sec-t"><h2>Momento</h2><span style="display:flex;gap:12px;font-size:11px" class="t2"><span style="display:flex;align-items:center;gap:5px"><i style="width:8px;height:8px;border-radius:2px;background:var(--home);display:inline-block"></i>${esc(tri(H.team.abbreviation))}</span><span style="display:flex;align-items:center;gap:5px"><i style="width:8px;height:8px;border-radius:2px;background:var(--away);display:inline-block"></i>${esc(tri(A.team.abbreviation))}</span></span></div><div class="mom"><div class="mid"></div>${m.vals.map(v=>{const hh=Math.round(Math.abs(v)/max*58);return `<div class="c"><div>${v>0?`<i style="height:${hh}px;background:var(--home);border-radius:2px 2px 0 0"></i>`:''}</div><div>${v<0?`<i style="height:${hh}px;background:var(--away);border-radius:0 0 2px 2px"></i>`:''}</div></div>`;}).join('')}</div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:11px;text-align:center;margin-top:6px" class="muted"><span>1º Q</span><span>2º Q</span><span>3º Q</span><span>4º Q</span></div>${quarters(H,A)}</div></div>`;}
+  else if(state==='pre'){h+=`<div class="sec"><div class="card pad t2" style="font-size:13px">O jogo ainda não começou. O gráfico de momento aparece aqui assim que a bola subir. Veja as abas Equipes e Confronto para a pré-análise.</div></div>`;}
+  const wp=s.winprobability;if(wp&&wp.length){const last=wp[wp.length-1].homeWinPercentage;h+=`<div class="sec"><div class="card pad"><div class="sec-t"><h2>Chance de vitória</h2></div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><b>${esc(tri(H.team.abbreviation))} ${Math.round(last*100)}%</b><b>${Math.round((1-last)*100)}% ${esc(tri(A.team.abbreviation))}</b></div><div style="display:flex;height:8px;border-radius:4px;overflow:hidden"><div style="width:${last*100}%;background:var(--home)"></div><div style="flex:1;background:var(--away)"></div></div></div></div>`;}
+  const box=s.boxscore&&s.boxscore.teams;
+  if(box&&box.length===2&&box[0].statistics&&box[0].statistics.length){const g=(t,n)=>{const x=t.statistics.find(z=>z.name===n);return x?x.displayValue:'–';};const th=box.find(t=>t.team.id===H.team.id)||box[1],ta=box.find(t=>t.team.id===A.team.id)||box[0];
+    const rows=[['Arremessos','fieldGoalsMade-fieldGoalsAttempted','fieldGoalPct'],['Bolas de 3','threePointFieldGoalsMade-threePointFieldGoalsAttempted','threePointFieldGoalPct'],['Lances livres','freeThrowsMade-freeThrowsAttempted','freeThrowPct'],['Rebotes','totalRebounds'],['Assistências','assists'],['Roubos','steals'],['Tocos','blocks'],['Erros','turnovers'],['Pontos no garrafão','pointsInPaint']];
+    h+=`<div class="sec"><div class="card pad"><div class="sec-t"><h2>Estatísticas do jogo</h2></div>${rows.map(r=>{const a=g(th,r[1]),b=g(ta,r[1]);const pa=r[2]?' ('+g(th,r[2])+'%)':'',pb=r[2]?' ('+g(ta,r[2])+'%)':'';const na=parseFloat(r[2]?g(th,r[2]):a)||0,nb=parseFloat(r[2]?g(ta,r[2]):b)||0;const mx=Math.max(na,nb,1);return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><b>${esc(a)}${esc(pa)}</b><span class="t2" style="font-size:12px">${r[0]}</span><b>${esc(b)}${esc(pb)}</b></div><div class="bar2"><div><i style="width:${na/mx*100}%;background:var(--home)"></i></div><div><i style="width:${nb/mx*100}%;background:var(--away)"></i></div></div></div>`;}).join('')}</div></div>`;}
+  const L=s.leaders;if(L&&L.length===2&&state!=='pre'){const lh=L.find(x=>x.team.id===H.team.id)||L[0],la=L.find(x=>x.team.id===A.team.id)||L[1];const cats=[['points','Pontos'],['rebounds','Rebotes'],['assists','Assistências']];
+    const one=(t,k)=>{const c=(t.leaders||[]).find(z=>z.name===k);return c&&c.leaders&&c.leaders[0];};
+    h+=`<div class="sec"><div class="card pad"><div class="sec-t"><h2>Líderes do jogo</h2></div>${cats.map(([k,lab])=>{const x=one(lh,k),y=one(la,k);if(!x||!y)return '';return `<div style="display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;gap:6px;margin:10px 0"><a href="#/jogador/${x.athlete.id}" style="display:flex;gap:8px;align-items:center;min-width:0">${img(headUrl(x.athlete.displayName,x.athlete.id),'head sm',x.athlete.displayName)}<span style="min-width:0"><span class="disp" style="font-size:20px;display:block">${esc(x.displayValue.split(' ')[0])}</span><span class="t2" style="font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.athlete.shortName||x.athlete.displayName)}</span></span></a><span class="muted" style="text-align:center;font-size:11px;font-weight:600">${lab}</span><a href="#/jogador/${y.athlete.id}" style="display:flex;gap:8px;align-items:center;justify-content:flex-end;text-align:right;min-width:0"><span style="min-width:0"><span class="disp" style="font-size:20px;display:block">${esc(y.displayValue.split(' ')[0])}</span><span class="t2" style="font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(y.athlete.shortName||y.athlete.displayName)}</span></span>${img(headUrl(y.athlete.displayName,y.athlete.id),'head sm',y.athlete.displayName)}</a></div>`;}).join('')}</div></div>`;}
+  if(state!=='pre'){const r=runs(s);const bul=[];if(r.len>=8)bul.push(`Maior sequência do jogo: ${r.len} pontos seguidos do ${esc(tri((r.side==='home'?H:A).team.abbreviation))}.`);
+    if(box&&box[0].statistics&&box[0].statistics.length){const g=(t,n)=>parseFloat((t.statistics.find(z=>z.name===n)||{}).displayValue)||0;const th=box.find(t=>t.team.id===H.team.id),ta=box.find(t=>t.team.id===A.team.id);if(th&&ta){const d3=g(th,'threePointFieldGoalPct')-g(ta,'threePointFieldGoalPct');if(Math.abs(d3)>=8)bul.push(`${esc(tri((d3>0?H:A).team.abbreviation))} acerta ${Math.abs(Math.round(d3))} pontos percentuais a mais nas bolas de 3.`);const dr=g(th,'totalRebounds')-g(ta,'totalRebounds');if(Math.abs(dr)>=6)bul.push(`${esc(tri((dr>0?H:A).team.abbreviation))} domina os rebotes (+${Math.abs(dr)}).`);const dt=g(th,'turnovers')-g(ta,'turnovers');if(Math.abs(dt)>=4)bul.push(`${esc(tri((dt>0?H:A).team.abbreviation))} comete ${Math.abs(dt)} erros a mais.`);}}
+    if(bul.length)h+=`<div class="sec"><div class="card pad ia"><div style="display:flex;align-items:center;gap:8px"><span class="iatag">IA</span><b style="font-size:15px">Leitura do jogo</b></div><div class="bul">${bul.map(b=>'<span>• '+b+'</span>').join('')}</div></div></div>`;}
+  return h;
+}
+function quarters(H,A){const lh=H.linescores||[],la=A.linescores||[];if(!lh.length)return '';const n=Math.max(4,lh.length);const cols=`grid-template-columns:1.3fr repeat(${n+1},minmax(0,1fr))`;const cell=(v,b)=>`<span style="text-align:right${b?';font-weight:700':''}">${esc(v)}</span>`;const lab=[...Array(n)].map((_,i)=>i<4?(i+1)+'º':'P'+(i-3));
+  return `<div style="display:grid;${cols};font-size:12px;row-gap:6px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><span></span>${lab.map(l=>`<span class="muted" style="text-align:right">${l}</span>`).join('')}<span class="muted" style="text-align:right">T</span><span>${esc(tri(H.team.abbreviation))}</span>${[...Array(n)].map((_,i)=>cell(lh[i]?lh[i].displayValue:'–')).join('')}${cell(H.score,1)}<span>${esc(tri(A.team.abbreviation))}</span>${[...Array(n)].map((_,i)=>cell(la[i]?la[i].displayValue:'–')).join('')}${cell(A.score,1)}</div>`;}
+async function jogadoresTab(body,s,H,A,state,id){
+  const teams=[H,A];const T=teams[boxTeam];
+  let players=[];const bp=(s.boxscore&&s.boxscore.players)||[];const tb=bp.find(p=>p.team.id===T.team.id);
+  if(tb&&tb.statistics&&tb.statistics[0]&&tb.statistics[0].athletes&&tb.statistics[0].athletes.length){const L=tb.statistics[0].names;const ix=k=>L.indexOf(k);
+    players=tb.statistics[0].athletes.filter(a=>a.stats&&a.stats.length).map(a=>{const v=a.stats;const sp=x=>(x||'0-0').split('-').map(Number);const[fm,fa]=sp(v[ix('FG')]);const[tm,ta]=sp(v[ix('3PT')]);return{id:a.athlete.id,name:a.athlete.displayName,pos:a.athlete.position&&a.athlete.position.abbreviation,min:v[ix('MIN')],pts:+v[ix('PTS')],reb:+v[ix('REB')],ast:+v[ix('AST')],dm:fm-tm,da:fa-ta,tm,ta};});}
+  else{const ro=await get(`${ESPN}/teams/${T.team.id}/roster`,3600000);players=(ro.athletes||[]).map(a=>({id:a.id,name:a.displayName,pos:a.position&&a.position.abbreviation}));if(boxMode==='jogo')boxMode='casa';}
+  const modes=state==='pre'?[['casa','Média em casa'],['fora','Média fora']]:[['jogo','Este jogo'],['casa','Média em casa'],['fora','Média fora']];
+  body.innerHTML=`<div class="sec"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${teams.map((t,i)=>`<button class="chip ${i===boxTeam?'on':''}" data-tm="${i}" style="height:44px;display:flex;align-items:center;justify-content:center;gap:8px">${logo(t.team.abbreviation).replace('class="logo','style="width:20px;height:20px" class="logo')}${esc(t.team.shortDisplayName)}</button>`).join('')}</div><div style="margin-top:10px" class="seg">${modes.map(m=>`<button class="${boxMode===m[0]?'on':''}" data-md="${m[0]}">${m[1]}</button>`).join('')}</div></div><div class="sec"><div class="card" style="padding:4px 12px" id="boxt"><div class="spin"></div></div><p class="foot" style="text-align:left;padding:8px 2px 0">2PT e 3PT = cestas certas/tentadas. Toque no jogador para ver a análise completa.</p></div>`;
+  body.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{boxTeam=+b.dataset.tm;jogadoresTab(body,s,H,A,state,id);});
+  body.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{boxMode=b.dataset.md;jogadoresTab(body,s,H,A,state,id);});
+  let rows=players;
+  if(boxMode!=='jogo'){const home=boxMode==='casa';rows=(await Promise.all(players.slice(0,15).map(async p=>{try{const gl=(await gamelog(p.id)).filter(g=>g.home===home&&g.min>0);if(!gl.length)return null;const a=k=>avg(gl.map(g=>g[k]));return{...p,min:f1(a('min')),pts:a('pts'),reb:a('reb'),ast:a('ast'),dm:a('dm'),da:a('da'),tm:a('tm'),ta:a('ta'),n:gl.length};}catch(e){return null;}}))).filter(Boolean).sort((x,y)=>y.pts-x.pts);}
+  const fx=v=>boxMode==='jogo'?esc(v):f1(v);
+  const el=document.getElementById('boxt');if(!el)return;
+  el.innerHTML=rows.length?`<div class="scroll"><table class="tbl"><thead><tr><th>JOGADOR</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>2PT</th><th>3PT</th></tr></thead><tbody>${rows.map(p=>`<tr><td><a href="#/jogador/${p.id}" style="display:flex;align-items:center;gap:8px">${img(headUrl(p.name,p.id),'head',p.name).replace('class="head','style="width:30px;height:30px" class="head')}<span><b style="font-size:13px">${esc(p.name)}</b><br><span class="muted" style="font-size:11px">${esc(p.pos||'')}${p.n?' · '+p.n+' jogos':''}</span></span></a></td><td class="t2">${esc(p.min)}</td><td><b>${fx(p.pts)}</b></td><td>${fx(p.reb)}</td><td>${fx(p.ast)}</td><td class="t2">${fx(p.dm)}/${fx(p.da)}</td><td class="t2">${fx(p.tm)}/${fx(p.ta)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Sem dados de jogadores ainda.</div>';
+}
+async function teamSplits(teamId){
+  const sc=await get(`${ESPN}/teams/${teamId}/schedule`,600000);
+  const done=(sc.events||[]).filter(e=>e.competitions[0].status.type.completed);
+  const g=done.map(e=>{const c=e.competitions[0];const me=c.competitors.find(x=>x.team.id===String(teamId)),op=c.competitors.find(x=>x.team.id!==String(teamId));const ms=+(me.score&&me.score.value!=null?me.score.value:me.score),os=+(op.score&&op.score.value!=null?op.score.value:op.score);return{date:e.date,home:me.homeAway==='home',pf:ms,pa:os,w:ms>os,opp:op.team.abbreviation};});
+  const part=arr=>({n:arr.length,w:arr.filter(x=>x.w).length,pf:avg(arr.map(x=>x.pf)),pa:avg(arr.map(x=>x.pa))});
+  const next=(sc.events||[]).find(e=>!e.competitions[0].status.type.completed);
+  return{all:part(g),home:part(g.filter(x=>x.home)),away:part(g.filter(x=>!x.home)),last:g.slice(-5),games:g,next};
+}
+async function equipesTab(body,H,A){
+  body.innerHTML='<div class="spin"></div>';
+  const [sh,sa]=await Promise.all([teamSplits(H.team.id),teamSplits(A.team.id)]);
+  const P=x=>x.n?x.w/x.n*100:null;
+  const rows=[['Vitórias em casa (%)',P(sh.home),P(sa.home),100,pct],['Vitórias fora (%)',P(sh.away),P(sa.away),100,pct],['Pontos feitos em casa',sh.home.pf,sa.home.pf,130,f1],['Pontos sofridos em casa',sh.home.pa,sa.home.pa,130,f1],['Pontos feitos fora',sh.away.pf,sa.away.pf,130,f1],['Pontos sofridos fora',sh.away.pa,sa.away.pa,130,f1]];
+  const form=(t,sp)=>`<span style="font-weight:700">${esc(tri(t.team.abbreviation))}</span>${sp.last.map(x=>`<span class="fc ${x.w?'W':'L'}"><b>${x.w?'V':'D'}</b><span style="opacity:.85;font-size:10px">${x.pf}-${x.pa}</span></span>`).join('')}`;
+  const bul=[];const hh=P(sh.home),aa=P(sa.away);if(hh!=null&&aa!=null)bul.push(`${esc(tri(H.team.abbreviation))} vence ${Math.round(hh)}% em casa; ${esc(tri(A.team.abbreviation))} vence ${Math.round(aa)}% fora.`);
+  if(sh.home.pf&&sa.away.pa)bul.push(`Projeção simples de pontos: ${esc(tri(H.team.abbreviation))} ${f1((sh.home.pf+sa.away.pa)/2)} x ${f1((sa.away.pf+sh.home.pa)/2)} ${esc(tri(A.team.abbreviation))} (média do ataque de um com a defesa do outro).`);
+  const w5h=sh.last.filter(x=>x.w).length,w5a=sa.last.filter(x=>x.w).length;bul.push(`Últimos 5: ${esc(tri(H.team.abbreviation))} ${w5h}-${5-w5h}, ${esc(tri(A.team.abbreviation))} ${w5a}-${5-w5a}.`);
+  body.innerHTML=`<div class="sec"><div class="card pad"><div class="sec-t" style="flex-direction:column;align-items:flex-start;gap:2px"><h2>Casa x fora na temporada</h2><span class="muted" style="font-size:12px">${esc(H.team.shortDisplayName)} em casa contra ${esc(A.team.shortDisplayName)} fora</span></div>${rows.map(r=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><b>${r[4](r[1])}</b><span class="t2" style="font-size:12px">${r[0]}</span><b>${r[4](r[2])}</b></div><div class="bar2"><div><i style="width:${(r[1]||0)/r[3]*100}%;background:var(--home)"></i></div><div><i style="width:${(r[2]||0)/r[3]*100}%;background:var(--away)"></i></div></div></div>`).join('')}</div></div>
+  <div class="sec"><div class="card pad"><div class="sec-t"><h2>Últimos 5 jogos</h2></div><div class="form">${form(H,sh)}${form(A,sa)}</div></div></div>
+  <div class="sec"><div class="card pad ia"><div style="display:flex;align-items:center;gap:8px"><span class="iatag">IA</span><b style="font-size:15px">Pré-análise</b></div><div class="bul">${bul.map(b=>'<span>• '+b+'</span>').join('')}</div></div></div>`;
+}
+async function confrontoTab(body,s,H,A){
+  const ss=(s.seasonseries||[])[0];
+  let h='';
+  if(ss){h+=`<div class="sec"><div class="card pad"><div class="sec-t"><h2>Confrontos na temporada</h2><span class="t2" style="font-size:12px">${esc(ss.summary||'')}</span></div>${(ss.events||[]).map(e=>{const cs=e.competitors||[];const a=cs.find(c=>c.homeAway==='away')||cs[0]||{},b=cs.find(c=>c.homeAway==='home')||cs[1]||{};return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13px"><span>${esc(a.team&&tri(a.team.abbreviation))} ${esc(a.score||'')} @ ${esc(b.team&&tri(b.team.abbreviation))} ${esc(b.score||'')}</span><span class="muted">${e.date?ddmm(e.date):''}</span></div>`;}).join('')||'<div class="muted" style="font-size:13px">Ainda não se enfrentaram nesta temporada.</div>'}</div></div>`;}
+  const inj=s.injuries||[];
+  if(inj.length){h+=`<div class="sec"><div class="card pad"><div class="sec-t"><h2>Desfalques</h2></div>${inj.map(t=>`<div style="margin:8px 0"><div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px">${logo(t.team.abbreviation).replace('class="logo','style="width:18px;height:18px" class="logo')}${esc(t.team.displayName)}</div>${(t.injuries||[]).map(i=>`<div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid var(--line2)"><span>${esc(i.athlete&&i.athlete.displayName)}</span><span class="t2">${esc(i.status)}${i.details&&i.details.type?' · '+esc(i.details.type):''}</span></div>`).join('')||'<div class="muted" style="font-size:12px">Nenhum</div>'}</div>`).join('')}</div></div>`;}
+  body.innerHTML=h||'<div class="empty">Sem dados de confronto.</div>';
+}
+
+/* ---------- Tela: Jogador ---------- */
+let pStat='pts',pRange=10,pFilter='todos';const pLines={};
+async function viewJogador(id){
+  setNav('jogadores');const tok=location.hash;
+  let a,gl;try{[a,gl]=await Promise.all([get(`${ESPNW}/athletes/${id}`,3600000),gamelog(id).catch(()=>[])]);}catch(e){return fail(e);}
+  if(location.hash!==tok)return;
+  try{await renderJogador(id,a,gl);}catch(e){console.error(e);fail(e);}
+}
+async function renderJogador(id,a,gl){
+  const at=a.athlete;const team=at.team||{};const ab=team.abbreviation;
+  let nextTxt='';let nextOpp=null;let nextHome=null;
+  try{if(team.id){const sp=await teamSplits(team.id);const n=sp.next;if(n){const c=n.competitions[0];const me=c.competitors.find(x=>x.team.id===team.id),op=c.competitors.find(x=>x.team.id!==team.id);nextOpp=op.team.abbreviation;nextHome=me.homeAway==='home';nextTxt=`<span class="pill ${nextHome?'home':'away'}">${nextHome?'CASA':'FORA'}</span> ${nextHome?'vs':'@'} ${esc(op.team.shortDisplayName||op.team.displayName)} · ${ddmm(n.date)} ${hhmm(n.date)}`;}}}catch(e){}
+  const favs=store.get('favs',[]);const isFav=favs.some(f=>f.id===id);
+  const ss=(at.statsSummary&&at.statsSummary.statistics)||[];
+  const played=gl.filter(g=>g.min>0);
+  const sAvg=k=>avg(played.map(g=>g[k]));
+  const season=[[f1(sAvg('pts')),'PTS'],[f1(sAvg('reb')),'REB'],[f1(sAvg('ast')),'AST'],[f1(sAvg('tm')),'3PM'],[f1(sAvg('min')),'MIN']];
+  const f=STATS[pStat][1];const all=played.map(f);
+  if(pLines[id+pStat]==null)pLines[id+pStat]=lineFor(avg(all)||0);
+  const line=pLines[id+pStat];
+  let pool=played.filter(g=>pFilter==='todos'||(pFilter==='casa'?g.home:!g.home));const list=pRange?pool.slice(-pRange):pool;const vals=list.map(f);
+  const max=Math.max(...vals,line,1)*1.15;const HH=150;
+  const bars=list.map(g=>{const v=f(g);const ok=v>line;return `<div class="col"><span style="font-size:10px;font-weight:700;color:${ok?'var(--up)':'var(--down)'}">${v}</span><div class="b" style="height:${Math.max(4,Math.round(v/max*HH))}px;background:${ok?'var(--up)':'var(--down)'}"></div></div>`;}).join('');
+  const xl=list.map(g=>`<div><b style="color:var(--t2)">${g.home?'':'@'}${esc(tri(g.opp))}</b><br>${ddmm(g.date)}<br>${g.min}′</div>`).join('');
+  const home=played.filter(g=>g.home).map(f),away=played.filter(g=>!g.home).map(f);
+  const vsOpp=nextOpp?played.filter(g=>g.opp===nextOpp).map(f):[];
+  const H=[['Temporada',hitRate(all,line)],['Em casa',hitRate(home,line)],['Fora',hitRate(away,line)],['Últ. 5',hitRate(all.slice(-5),line)],['Últ. 10',hitRate(all.slice(-10),line)],[nextOpp?'vs '+tri(nextOpp):'H2H',hitRate(vsOpp,line)]];
+  const sh=arr=>{const m=k=>avg(arr.map(g=>g[k]));return{dm:m('dm'),da:m('da'),tm:m('tm'),ta:m('ta')};};
+  const sA=sh(played),sH=sh(played.filter(g=>g.home)),sW=sh(played.filter(g=>!g.home));
+  const p2=x=>x.da?Math.round(x.dm/x.da*100)+'%':'–',p3=x=>x.ta?Math.round(x.tm/x.ta*100)+'%':'–';
+  const avgSel=avg(vals);
+  const l10=hitRate(all.slice(-10),line),l5=hitRate(all.slice(-5),line),side=nextHome==null?null:hitRate(nextHome?home:away,line);
+  const conf=l10?Math.round(l10.p*0.5+(l5?l5.p:50)*0.3+(side?side.p:50)*0.2):null;
+  const bul=[];if(l10)bul.push(`Passou de ${f1(line)} ${STATS[pStat][0].toLowerCase()} em ${l10.n} dos últimos ${l10.t} jogos.`);
+  const ha=avg(home),aw=avg(away);if(ha!=null&&aw!=null)bul.push(`Média em casa ${f1(ha)} contra ${f1(aw)} fora (${ha>=aw?'rende mais em casa':'rende mais fora'}).`);
+  if(sH.ta&&sW.ta){const a3=sH.tm/sH.ta*100,b3=sW.tm/sW.ta*100;bul.push(`Acerto de 3: ${Math.round(a3)}% em casa, ${Math.round(b3)}% fora.`);}
+  const mins=played.slice(-5).map(g=>g.min);if(mins.length===5){const dm=avg(mins)-avg(played.map(g=>g.min));if(Math.abs(dm)>=3)bul.push(`Minutos ${dm>0?'subindo':'caindo'}: ${f1(avg(mins))} nos últimos 5 contra ${f1(avg(played.map(g=>g.min)))} na temporada.`);}
+  if(vsOpp.length)bul.push(`Contra ${esc(tri(nextOpp))} nesta temporada: média ${f1(avg(vsOpp))} em ${vsOpp.length} jogo(s).`);
+  const seg=(arr,cur,attr)=>`<div class="seg">${arr.map(x=>`<button class="${cur===x[0]?'on':''}" data-${attr}="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  if(!location.hash.includes('/jogador/'+id))return;
+  app.innerHTML=`<div class="top" style="background:#0E1A15;padding-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center"><a class="back" href="javascript:history.back()" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><button class="back" id="fav" aria-label="${isFav?'Remover dos favoritos':'Favoritar jogador'}" style="justify-content:flex-end;border:0;background:transparent;color:${isFav?'var(--acc)':'var(--t2)'}"><svg width="22" height="22" viewBox="0 0 24 24" fill="${isFav?'currentColor':'none'}" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></button></div>
+  <div style="display:flex;gap:14px;align-items:center">${img(headUrl(at.displayName,id),'head xl',at.displayName)}<div style="min-width:0"><div class="disp" style="font-size:24px">${esc(at.displayName)}</div><div class="t2" style="font-size:13px;display:flex;align-items:center;gap:6px;margin-top:4px">${ab?logo(ab).replace('class="logo','style="width:18px;height:18px" class="logo'):''}${esc(at.displayJersey||'')} · ${esc(at.position&&at.position.abbreviation||'')} · ${esc(team.displayName||'')}</div>${nextTxt?`<div style="font-size:12px;margin-top:6px;color:#C9D0DA">${nextTxt}</div>`:''}</div></div>
+  <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border:1px solid #1C2A24;border-radius:12px;padding:10px 4px;margin-top:14px">${season.map(s=>`<div style="text-align:center"><div class="disp" style="font-size:18px">${s[0]}</div><div class="muted" style="font-size:10px;font-weight:600">${s[1]}</div></div>`).join('')}</div></div>
+  <div class="tabs">${Object.entries(STATS).map(([k,v])=>`<button class="chip ${pStat===k?'on':''}" data-st="${k}">${v[0]}</button>`).join('')}</div>
+  <div class="sec"><div class="card pad"><div style="display:flex;align-items:center;justify-content:space-between"><div><div class="muted" style="font-size:11px;font-weight:600">LINHA · ${esc(STATS[pStat][0].toUpperCase())}</div><div class="disp" style="font-size:26px">${f1(line)}</div></div><div class="stepper" style="display:flex;gap:6px"><button id="lm" aria-label="Diminuir linha">−</button><button id="lp" aria-label="Aumentar linha">+</button></div><div style="text-align:right"><div class="muted" style="font-size:11px;font-weight:600">MÉDIA</div><div class="disp" style="font-size:26px;color:${avgSel>line?'var(--up)':'var(--down)'}">${f1(avgSel)}</div></div></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0;gap:8px;flex-wrap:wrap">${seg([[5,'L5'],[10,'L10'],[20,'L20'],[0,'Todos']],pRange,'rg')}${seg([['todos','Todos'],['casa','Casa'],['fora','Fora']],pFilter,'ft')}</div>
+  ${list.length?`<div class="chart"><div class="ln" style="bottom:${Math.round(line/max*HH)}px"></div>${bars}</div><div class="xl">${xl}</div>`:'<div class="empty">Sem jogos com esse filtro.</div>'}</div></div>
+  <div class="sec"><div class="hits">${H.map(([l,r])=>`<div class="card hit"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600" class="muted"><span>${esc(l)}</span><span>${r?r.n+'/'+r.t:''}</span></div><div class="disp" style="font-size:20px;color:${hcol(r&&r.p)}">${r?r.p+'%':'–'}</div><div style="height:4px;background:var(--s2);border-radius:2px"><div style="height:4px;border-radius:2px;width:${r?r.p:0}%;background:${hcol(r&&r.p)}"></div></div></div>`).join('')}</div></div>
+  <div class="sec"><div class="card pad"><div class="sec-t"><h2>Arremessos por jogo</h2></div><table class="tbl"><thead><tr><th></th><th>GERAL</th><th>CASA</th><th>FORA</th></tr></thead><tbody>
+  <tr><td class="t2">Cestas de 2</td><td>${f1(sA.dm)}/${f1(sA.da)}</td><td>${f1(sH.dm)}/${f1(sH.da)}</td><td>${f1(sW.dm)}/${f1(sW.da)}</td></tr>
+  <tr><td class="t2">Acerto de 2</td><td><b>${p2(sA)}</b></td><td><b>${p2(sH)}</b></td><td><b>${p2(sW)}</b></td></tr>
+  <tr><td class="t2">Cestas de 3</td><td>${f1(sA.tm)}/${f1(sA.ta)}</td><td>${f1(sH.tm)}/${f1(sH.ta)}</td><td>${f1(sW.tm)}/${f1(sW.ta)}</td></tr>
+  <tr><td class="t2">Acerto de 3</td><td><b>${p3(sA)}</b></td><td><b>${p3(sH)}</b></td><td><b>${p3(sW)}</b></td></tr></tbody></table></div></div>
+  <div class="sec"><div class="card pad ia"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:8px"><span class="iatag">IA</span><b style="font-size:15px">Análise</b></div>${conf!=null?`<span style="font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--s2);color:${hcol(conf)}">Confiança ${conf}%</span>`:''}</div><div class="bul">${bul.map(b=>'<span>• '+b+'</span>').join('')||'<span>Poucos jogos para analisar.</span>'}</div></div></div>
+  <p class="foot">Linha inicial = média da temporada. Ajuste com − e + para testar outros valores.</p>`;
+  app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{pStat=b.dataset.st;viewJogador(id);});
+  app.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{pRange=+b.dataset.rg;viewJogador(id);});
+  app.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{pFilter=b.dataset.ft;viewJogador(id);});
+  document.getElementById('lm').onclick=()=>{pLines[id+pStat]=Math.max(0.5,line-1);viewJogador(id);};
+  document.getElementById('lp').onclick=()=>{pLines[id+pStat]=line+1;viewJogador(id);};
+  document.getElementById('fav').onclick=()=>{let fv=store.get('favs',[]);if(isFav)fv=fv.filter(x=>x.id!==id);else fv.push({id,name:at.displayName,team:ab});store.set('favs',fv);viewJogador(id);};
+}
+
+/* ---------- Tela: Jogadores (líderes, por time, busca) ---------- */
+const ESPNL='https://site.api.espn.com/apis/site/v3/sports/basketball/nba/leaders';
+const LCATS=[['pointsPerGame','Pontos'],['reboundsPerGame','Rebotes'],['assistsPerGame','Assistências'],['3PointsMadePerGame','Cestas de 3'],['stealsPerGame','Roubos'],['blocksPerGame','Tocos'],['3PointPct','% de 3'],['fieldGoalPercentage','% de arremesso'],['doubleDouble','Duplos-duplos'],['minutesPerGame','Minutos']];
+let pjTab='lideres',pjCat='pointsPerGame',rosterTeam=null,allTeams=null;
+const rosterAvgs={};
+async function rosterOf(tid){const ro=await get(`${ESPN}/teams/${tid}/roster`,3600000);return ro.athletes||[];}
+async function playerAvgs(id){if(rosterAvgs[id])return rosterAvgs[id];const gl=(await gamelog(id)).filter(g=>g.min>0);const m=k=>avg(gl.map(g=>g[k]));const r={n:gl.length,pts:m('pts'),reb:m('reb'),ast:m('ast'),tm:m('tm'),min:m('min')};rosterAvgs[id]=r;return r;}
+async function pool(items,n,fn){let i=0;await Promise.all([...Array(n)].map(async()=>{while(i<items.length){const it=items[i++];try{await fn(it);}catch(e){}}}));}
+const chev='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const miniStats=r=>r&&r.n?`<span style="display:grid;grid-template-columns:repeat(4,34px);gap:2px;text-align:center;font-size:13px;font-weight:700">${[[r.pts,'PTS'],[r.reb,'REB'],[r.ast,'AST'],[r.tm,'3PM']].map(s=>`<span>${f1(s[0])}<br><span class="muted" style="font-size:9px;font-weight:600">${s[1]}</span></span>`).join('')}</span>`:(r?'<span class="muted" style="font-size:11px">sem jogos</span>':'<span class="muted" style="font-size:11px">…</span>');
+async function viewJogadores(){
+  setNav('jogadores');
+  if(!allTeams){try{const t=await get(`${ESPN}/teams`,86400000);allTeams=t.sports[0].leagues[0].teams.map(x=>x.team).sort((a,b)=>a.displayName.localeCompare(b.displayName));}catch(e){return fail(e);}}
+  if(!rosterTeam)rosterTeam=allTeams[0].id;
+  const tabs=[['lideres','Líderes da NBA'],['time','Por time']];
+  app.innerHTML=`<div class="hdr"><h1>Jogadores</h1></div>
+  <div class="sec" style="padding-top:0"><input class="search" id="q" placeholder="Buscar qualquer jogador da NBA" aria-label="Buscar jogador" autocomplete="off"></div>
+  <div id="sr"></div>
+  <div id="pjmain"><div class="sec" style="padding-top:0"><div class="seg" style="display:grid;grid-template-columns:1fr 1fr;background:var(--s1);border:1px solid var(--line)">${tabs.map(t=>`<button class="${pjTab===t[0]?'on':''}" data-pj="${t[0]}" style="height:40px">${t[1]}</button>`).join('')}</div></div><div id="pjbody"></div></div>
+  <p class="foot">Toque em qualquer jogador para ver gráfico jogo a jogo, linhas, casa/fora e a análise.</p>`;
+  app.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{pjTab=b.dataset.pj;viewJogadores();});
+  const q=document.getElementById('q');let qt=null;
+  q.oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>searchAll(q.value),250);};
+  if(pjTab==='lideres')leadersPanel();else teamPanel();
+}
+async function searchAll(txt){
+  const sr=document.getElementById('sr'),main=document.getElementById('pjmain');if(!sr)return;
+  const t=norm(txt);if(t.length<2){sr.innerHTML='';main.style.display='';return;}
+  main.style.display='none';sr.innerHTML='<div class="sec"><div class="card"><div class="spin"></div></div></div>';
+  const found=[];
+  await pool(allTeams,6,async tm=>{const ath=await rosterOf(tm.id);ath.forEach(a=>{if(norm(a.displayName).includes(t))found.push({a,tm});});});
+  if(norm(document.getElementById('q')?.value||'')!==t)return;
+  found.sort((x,y)=>x.a.displayName.localeCompare(y.a.displayName));
+  sr.innerHTML=`<div class="sec"><div class="card">${found.slice(0,40).map(({a,tm})=>`<a class="prow" href="#/jogador/${a.id}">${img(headUrl(a.displayName,a.id),'head sm',a.displayName)}<span style="flex:1;min-width:0"><b style="font-size:14px">${esc(a.displayName)}</b><br><span class="muted" style="font-size:12px;display:inline-flex;align-items:center;gap:5px">${logo(tm.abbreviation).replace('class="logo','style="width:14px;height:14px" class="logo')}${esc(tri(tm.abbreviation))} · ${esc(a.position&&a.position.abbreviation||'')}</span></span>${chev}</a>`).join('')||'<div class="empty">Ninguém encontrado com esse nome.</div>'}</div></div>`;
+}
+async function leadersPanel(){
+  const body=document.getElementById('pjbody');
+  body.innerHTML=`<div class="tabs" style="padding-top:0">${LCATS.map(c=>`<button class="chip ${pjCat===c[0]?'on':''}" data-lc="${c[0]}">${c[1]}</button>`).join('')}</div><div class="sec" style="padding-top:0"><div class="card" id="ld"><div class="spin"></div></div></div>`;
+  body.querySelectorAll('[data-lc]').forEach(b=>b.onclick=()=>{pjCat=b.dataset.lc;leadersPanel();});
+  let j;try{j=await get(ESPNL,600000);}catch(e){document.getElementById('ld').innerHTML=`<div class="empty">Não consegui carregar os líderes (${esc(e.message)}).</div>`;return;}
+  const cat=(j.leaders&&j.leaders.categories||[]).find(c=>c.name===pjCat);const el=document.getElementById('ld');if(!el)return;
+  if(!cat||!cat.leaders||!cat.leaders.length){el.innerHTML='<div class="empty">Sem dados para esta categoria ainda.</div>';return;}
+  const lab=LCATS.find(c=>c[0]===pjCat)[1];
+  el.innerHTML=cat.leaders.map((l,i)=>{const a=l.athlete||{};const ab=(l.team&&l.team.abbreviation)||'';return `<a class="prow" href="#/jogador/${a.id}"><span class="disp" style="width:20px;font-size:15px;color:${i<3?'var(--acc)':'var(--t3)'}">${i+1}</span>${img(headUrl(a.displayName,a.id),'head sm',a.displayName)}<span style="flex:1;min-width:0"><b style="font-size:14px">${esc(a.displayName)}</b><br><span class="muted" style="font-size:12px;display:inline-flex;align-items:center;gap:5px">${ab?logo(ab).replace('class="logo','style="width:14px;height:14px" class="logo'):''}${esc(tri(ab))} · ${esc(a.position&&a.position.abbreviation||'')}</span></span><span style="text-align:right"><span class="disp" style="font-size:20px">${esc(String(l.displayValue).replace('.',','))}</span><br><span class="muted" style="font-size:10px;font-weight:600">${esc(lab.toUpperCase())}</span></span>${chev}</a>`;}).join('');
+}
+async function teamPanel(){
+  const body=document.getElementById('pjbody');
+  body.innerHTML=`<div class="sec" style="padding-top:0"><div class="teams-grid">${allTeams.map(t=>`<button class="${t.id===rosterTeam?'on':''}" data-tid="${t.id}" aria-label="${esc(t.displayName)}">${logo(t.abbreviation)}${esc(tri(t.abbreviation))}</button>`).join('')}</div></div><div class="sec"><div class="card" id="ros"><div class="spin"></div></div></div>`;
+  body.querySelectorAll('[data-tid]').forEach(b=>b.onclick=()=>{rosterTeam=b.dataset.tid;teamPanel();});
+  const tid=rosterTeam;let ath;try{ath=await rosterOf(tid);}catch(e){document.getElementById('ros').innerHTML='<div class="empty">Não consegui carregar o elenco.</div>';return;}
+  const draw=()=>{const el=document.getElementById('ros');if(!el||rosterTeam!==tid)return;
+    const list=[...ath].sort((x,y)=>((rosterAvgs[y.id]||{}).pts||-1)-((rosterAvgs[x.id]||{}).pts||-1));
+    el.innerHTML=`<div style="display:flex;justify-content:space-between;padding:10px 14px 4px" class="muted"><span style="font-size:11px;font-weight:600">ELENCO · ORDENADO POR PONTOS</span><span style="font-size:11px;font-weight:600">MÉDIAS NA TEMPORADA</span></div>`+list.map(a=>`<a class="prow" href="#/jogador/${a.id}">${img(headUrl(a.displayName,a.id),'head sm',a.displayName)}<span style="flex:1;min-width:0"><b style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.displayName)}</b><span class="muted" style="font-size:12px">#${esc(a.jersey||'–')} · ${esc(a.position&&a.position.abbreviation||'')}${a.injuries&&a.injuries.length?' · <span style="color:var(--down)">lesionado</span>':''}</span></span>${miniStats(rosterAvgs[a.id])}</a>`).join('');};
+  draw();
+  let pend=0;await pool(ath,5,async a=>{await playerAvgs(a.id).catch(()=>{rosterAvgs[a.id]={n:0};});if(++pend%3===0)draw();});
+  draw();
+}
+
+/* ---------- Tela: Classificação ---------- */
+let tConf=0,tView='geral';
+async function viewTabela(){
+  setNav('tabela');loading();
+  let st;try{st=await get(ESPNS,300000);}catch(e){return fail(e);}
+  const conf=st.children[tConf];const S=(en,n)=>{const x=en.stats.find(s=>s.name===n||s.type===n);return x?(x.displayValue!=null?x.displayValue:x.summary):'';};const V=(en,n)=>{const x=en.stats.find(s=>s.name===n);return x?x.value:0;};
+  const ent=[...conf.standings.entries].sort((a,b)=>(V(b,'winPercent')-V(a,'winPercent'))||(V(b,'wins')-V(a,'wins')));
+  const rec=en=>tView==='casa'?S(en,'home'):tView==='fora'?S(en,'road'):S(en,'total')||(V(en,'wins')+'-'+V(en,'losses'));
+  const pc=r=>{const[w,l]=String(r).split('-').map(Number);return(w+l)?(w/(w+l)).toFixed(3).replace(/^0/,''):'–';};
+  app.innerHTML=`<div class="hdr"><h1>Classificação</h1></div><div class="sec" style="padding-top:0;display:flex;flex-direction:column;gap:10px"><div class="seg" style="display:grid;grid-template-columns:1fr 1fr;background:var(--s1);border:1px solid var(--line)">${['Leste','Oeste'].map((c,i)=>`<button class="${i===tConf?'on':''}" data-cf="${i}" style="height:40px">${c}</button>`).join('')}</div><div style="display:flex;gap:6px">${[['geral','Geral'],['casa','Em casa'],['fora','Fora de casa']].map(v=>`<button class="chip ${tView===v[0]?'on':''}" data-vw="${v[0]}">${v[1]}</button>`).join('')}</div></div>
+  <div class="sec"><div class="card" style="padding:4px 10px"><div class="scroll"><table class="tbl"><thead><tr><th>#&nbsp; TIME</th><th>V-D</th><th>%</th><th>PF</th><th>PS</th><th>ÚLT 10</th><th>SEQ</th></tr></thead><tbody>${ent.map((en,i)=>{const r=rec(en);const sep=i===5?'2px solid var(--up)':i===9?'2px solid var(--mid)':'';const sk=S(en,'streak');return `<tr style="${sep?'border-bottom:'+sep:''}"><td style="${sep?'border-bottom:'+sep:''}"><span style="display:inline-flex;align-items:center;gap:8px"><span class="muted" style="width:16px;font-size:12px">${i+1}</span>${logo(en.team.abbreviation).replace('class="logo','style="width:22px;height:22px" class="logo')}<b>${esc(en.team.shortDisplayName||en.team.name)}</b></span></td><td style="${sep?'border-bottom:'+sep:''}"><b>${esc(r)}</b></td><td class="t2" style="${sep?'border-bottom:'+sep:''}">${pc(r)}</td><td class="t2" style="${sep?'border-bottom:'+sep:''}">${f1(V(en,'avgPointsFor'))}</td><td class="t2" style="${sep?'border-bottom:'+sep:''}">${f1(V(en,'avgPointsAgainst'))}</td><td style="${sep?'border-bottom:'+sep:''}">${esc(S(en,'lasttengames'))}</td><td style="color:${/^W/.test(sk)?'var(--up)':'var(--down)'};font-weight:700;${sep?'border-bottom:'+sep:''}">${esc(String(sk).replace('W','V').replace('L','D'))}</td></tr>`;}).join('')}</tbody></table></div>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;padding:10px 4px;font-size:11px" class="t2"><span>— verde: playoffs (1º–6º)</span><span>— amarelo: play-in (7º–10º)</span><span>PF/PS: pontos feitos/sofridos por jogo na temporada</span></div></div></div>`;
+  app.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{tConf=+b.dataset.cf;viewTabela();});
+  app.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{tView=b.dataset.vw;viewTabela();});
+}
+
+/* ---------- Tela: Favoritos ---------- */
+function viewFavoritos(){
+  setNav('favoritos');const fv=store.get('favs',[]);
+  app.innerHTML=`<div class="hdr"><h1>Favoritos</h1></div><div class="sec" style="padding-top:0"><div class="card">${fv.map(a=>`<a class="prow" href="#/jogador/${a.id}">${img(headUrl(a.name,a.id),'head sm',a.name)}<span style="flex:1"><b style="font-size:14px">${esc(a.name)}</b><br><span class="muted" style="font-size:12px">${esc(tri(a.team||''))}</span></span></a>`).join('')||'<div class="empty">Toque na estrela na página de um jogador para salvar aqui.</div>'}</div></div>`;
+}
+
+/* ---------- Rotas ---------- */
+function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.replace(/^#\/?/,'');const[p,id]=h.split('/');
+  if(p==='jogo'&&id){loading();gameTab=gameTab||'resumo';viewJogo(id);}
+  else if(p==='jogador'&&id){loading();viewJogador(id);}
+  else if(p==='jogadores'){loading();viewJogadores();}
+  else if(p==='tabela')viewTabela();
+  else if(p==='favoritos')viewFavoritos();
+  else{loading();viewHoje();}}
+let lastGame=null;
+window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#\/jogo\/(\d+)/);if(m&&m[1]!==lastGame){lastGame=m[1];gameTab='resumo';boxTeam=0;boxMode='jogo';}route();});
+const m0=location.hash.match(/^#\/jogo\/(\d+)/);if(m0)lastGame=m0[1];
+route();
+</script>
+</body>
+</html>
