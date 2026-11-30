@@ -93,6 +93,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pch{display:flex;align-items:center;gap:10px;padding-right:18px}.pch .head{width:44px;height:44px}.pch b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pch .muted{display:flex;align-items:center;gap:4px;font-size:11px}
 .pcs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.pcs span{background:var(--s1);border-radius:6px;padding:6px 4px;text-align:center}.pcs b{display:block;font-family:var(--f-n);font-size:16px;color:var(--t1)}.pcs small{font-size:9px;color:var(--t3);font-weight:700;letter-spacing:.06em}
 .pcgo{display:block;margin-top:10px;text-align:center;background:var(--acc);color:var(--bg);font-family:var(--f-h);text-transform:uppercase;letter-spacing:.05em;font-size:13px;padding:9px;border-radius:6px;text-decoration:none}.pcx{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--t3);font-size:20px;line-height:1;cursor:pointer}
+#langbtn{display:flex;gap:2px;border:1px solid var(--line);background:var(--s1);border-radius:6px;padding:3px;font-family:var(--f-h);font-size:11px;letter-spacing:.06em;color:var(--t3);cursor:pointer;position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:30}#langbtn span{padding:4px 8px;border-radius:4px}#langbtn span.on{background:var(--acc);color:var(--bg)}
+@media(max-width:1023px){body .hdr{padding-right:96px}}@media(min-width:1024px){#langbtn{position:static;margin-top:auto;align-self:flex-start;margin-left:6px}}
 .bar2{display:flex;gap:3px;height:6px}
 .bar2>div{flex:1;background:var(--s2);border-radius:3px;display:flex}
 .bar2>div:first-child{justify-content:flex-end}
@@ -287,6 +289,97 @@ img{max-width:100%}
 </nav>
 <script>
 'use strict';
+/* ---------- Idioma (PT / EN) ---------- */
+const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch(e){return 'pt';}})();
+const LOC=LANG==='en'?'en-US':'pt-BR';
+document.documentElement.lang=LANG==='en'?'en':'pt-BR';
+const I18N_RULES=[
+ [/^Passou de ([\d.,]+) (.+?) em (\d+) dos últimos (\d+) jogos\.$/,'Went over $1 $2 in $3 of the last $4 games.'],
+ [/^Média em casa ([\d.,–]+) contra ([\d.,–]+) fora \(rende mais em casa\)\.$/,'Home average $1 vs $2 on the road (better at home).'],
+ [/^Média em casa ([\d.,–]+) contra ([\d.,–]+) fora \(rende mais fora\)\.$/,'Home average $1 vs $2 on the road (better on the road).'],
+ [/^Acerto de 3: (\d+)% em casa, (\d+)% fora\.$/,'3PT accuracy: $1% at home, $2% on the road.'],
+ [/^Minutos subindo: ([\d.,]+) nos últimos 5 contra ([\d.,]+) na temporada\.$/,'Minutes rising: $1 in the last 5 vs $2 on the season.'],
+ [/^Minutos caindo: ([\d.,]+) nos últimos 5 contra ([\d.,]+) na temporada\.$/,'Minutes falling: $1 in the last 5 vs $2 on the season.'],
+ [/^Contra (\S+) nesta temporada: média ([\d.,]+) em (\d+) jogo\(s\)\.$/,'Vs $1 this season: $2 average in $3 game(s).'],
+ [/^Maior sequência do jogo: (\d+) pontos seguidos do (\S+)\.$/,'Biggest run of the game: $1 straight points by $2.'],
+ [/^(\S+) acerta ([\d.,]+) pontos percentuais a mais nas bolas de 3\.$/,'$1 shoots $2 percentage points better from three.'],
+ [/^(\S+) comete ([\d.,]+) erros a mais\.$/,'$1 commits $2 more turnovers.'],
+ [/^(\S+) domina os rebotes \(\+([\d.,]+)\)\.$/,'$1 controls the boards (+$2).'],
+ [/^(\S+) vence (\d+)% em casa; (\S+) vence (\d+)% fora\.$/,'$1 wins $2% at home; $3 wins $4% on the road.'],
+ [/^Projeção simples de pontos: (.+) \(média do ataque de um com a defesa do outro\)\.$/,'Simple points projection: $1 (each offense averaged with the other defense).'],
+ [/^Últimos 5: (.+)\.$/,'Last 5: $1.'],
+ [/^Nenhum registro de (.+) nesse período\.$/,'No $1 recorded in this period.'],
+ [/^Base: titulares do último jogo \((vs|@) (\S+), ([\d/]+)\), trocando quem está fora\.$/,'Based on: starters from the last game ($1 $2, $3), replacing players who are out.'],
+ [/^(\S+) lidera a série (\S+)$/,'$1 leads the series $2'],[/^(\S+) venceu a série (\S+)$/,'$1 won the series $2'],[/^Série empatada (\S+)$/,'Series tied $1'],
+ [/^Fim do (\d)º quarto$/,'End of Q$1'],[/^(\d)º quarto$/,'Q$1'],[/^(\d)º Q$/,'Q$1'],
+ [/^Derrota contra (.+)$/,'Loss vs $1'],[/^Vitória contra (.+)$/,'Win vs $1'],[/^Derrota na casa do (.+)$/,'Loss at $1'],[/^Vitória na casa do (.+)$/,'Win at $1'],
+ [/^"([\d.,]+) acertadas de ([\d.,]+) tentadas" quer dizer que, em média, ele arremessa ([\d.,]+) bolas de (\d) pontos por jogo e acerta ([\d.,]+)\. A porcentagem é o aproveitamento:$/,'"$1 made of $2 attempted" means that, on average, he takes $3 $4-point shots per game and makes $5. The percentage is the accuracy:'],
+ [/^(\d+) (vitórias|vitória|derrotas|derrota)$/,(m,n,w)=>n+' '+({vitórias:'wins',vitória:'win',derrotas:'losses',derrota:'loss'})[w]],
+ [/^(\d+) V$/,'$1 W'],[/^(\d+) D$/,'$1 L'],[/^([VD])(\d+)$/,(m,a,n)=>(a==='V'?'W':'L')+n]
+];
+const I18N={
+'carregando os jogos de hoje…':'loading today’s games…','NBA Análises':'NBA Analytics',
+'Jogos':'Games','JOGOS':'GAMES','Jogadores':'Players','Rankings':'Rankings','Tabela':'Standings','Favoritos':'Favorites','Classificação':'Standings',
+'Hoje':'Today','Ontem':'Yesterday','Amanhã':'Tomorrow','Mais tarde':'Later','Encerrados':'Final','Encerrado':'Final','Ao vivo':'Live','● AO VIVO ·':'● LIVE ·','Intervalo':'Halftime','Prorrogação':'Overtime','Final ·':'Final ·',
+'Nenhum jogo da NBA nesta data.':'No NBA games on this date.','Sem destaques para esta data.':'No highlights for this date.','Destaques da análise':'Analysis highlights','Ver análise ›':'See analysis ›','Analisando jogadores…':'Analyzing players…',
+'Toque em um jogador para ver o gráfico jogo a jogo e a análise completa.':'Tap a player to see the game-by-game chart and the full analysis.',
+'Toque em qualquer jogador para ver gráfico jogo a jogo, linhas, casa/fora e a análise.':'Tap any player to see the game-by-game chart, lines, home/away and the analysis.',
+'Dados: ESPN (estatísticas) · Fotos e logos: NBA.com · Atualiza sozinho a cada 30 s nos jogos ao vivo.':'Data: ESPN (stats) · Photos and logos: NBA.com · Updates by itself every 30 s during live games.',
+'Não consegui carregar os jogos (':'Couldn’t load the games (','Não consegui carregar os dados agora (':'Couldn’t load the data right now (','Não consegui carregar esta parte (':'Couldn’t load this part (','Verifique a internet e toque para tentar de novo.':'Check your connection and tap to try again.','Tentar de novo':'Try again','↻ Repetir':'↻ Replay','Voltar':'Back','Carregando':'Loading',
+'Resumo':'Summary','Escalação':'Lineups','Equipes':'Teams','Confronto':'Matchup','Chance de vitória':'Win probability','Momento':'Momentum','Leitura do jogo':'Game read','Líderes do jogo':'Game leaders','Estatísticas do jogo':'Game stats','Números de cada jogador':'Each player’s numbers',
+'O jogo ainda não começou. O gráfico de momento aparece aqui assim que a bola subir. Veja as abas Equipes e Confronto para a pré-análise.':'The game hasn’t started yet. The momentum chart shows up here at tip-off. See the Teams and Matchup tabs for the pre-game analysis.',
+'Sem dados de jogadores ainda.':'No player data yet.','Titulares':'Starters','Reservas que entraram':'Bench players who played','Podem não jogar':'May not play','Nenhum desfalque informado.':'No injuries reported.','Sem escalação disponível ainda.':'No lineup available yet.','Não consegui montar a provável escalação.':'Couldn’t build the probable lineup.',
+'Confirmada':'Confirmed','Provável':'Probable','provável':'probable','prováveis':'probable','confirmada (jogo começou) ·':'confirmed (game started) ·','provável. Desfalques e titulares: ESPN. Antes do jogo, a escalação oficial só sai perto do horário.':'probable. Injuries and starters: ESPN. Before the game, the official lineup only comes out close to tip-off.',
+'Formação em quadra':'Court formation','Titulares confirmados':'Confirmed starters','Titulares prováveis':'Probable starters','· toque no jogador para ver as médias':'· tap a player to see his averages','Ir para estatísticas →':'Go to stats →','Fechar':'Close','visitante':'away','mandante':'home','no lugar de':'in place of',
+'Fora':'Away','Dia a dia':'Day-to-day','Dúvida':'Questionable','Improvável':'Doubtful','Suspenso':'Suspended','Suspensão':'Suspension','Posterior da coxa':'Hamstring','Joelho':'Knee','Tornozelo':'Ankle','Pé':'Foot','Quadril':'Hip','Costas':'Back','Ombro':'Shoulder','Panturrilha':'Calf','Virilha':'Groin','Punho':'Wrist','Mão':'Hand','Doença':'Illness','Concussão':'Concussion','Tendão de Aquiles':'Achilles','Coxa':'Thigh','Cotovelo':'Elbow','Descanso':'Rest','Motivo pessoal':'Personal','· volta':'· back',
+'Casa x fora na temporada':'Home vs away this season','em casa contra':'at home vs','fora':'away','Vitórias em casa (%)':'Home wins (%)','Vitórias fora (%)':'Road wins (%)','Pontos feitos em casa':'Points scored at home','Pontos sofridos em casa':'Points allowed at home','Pontos feitos fora':'Points scored on the road','Pontos sofridos fora':'Points allowed on the road','Últimos 5 jogos':'Last 5 games','Pré-análise':'Pre-game analysis',
+'Equipe x equipe':'Team vs team','Médias da temporada':'Season averages','Números deste jogo':'This game’s numbers','Números deste jogo até agora':'This game’s numbers so far','categorias vencidas':'categories won','Pontos por jogo':'Points per game','Pontos sofridos por jogo':'Points allowed per game','Aproveitamento de quadra':'Field goal %','Aproveitamento de 3':'3-point %','Aproveitamento de 2':'2-point %','Rebotes por jogo':'Rebounds per game','Assistências por jogo':'Assists per game','Roubos por jogo':'Steals per game','Tocos por jogo':'Blocks per game','Erros por jogo':'Turnovers per game','(menos é melhor)':'(lower is better)',
+'Pontos':'Points','Arremessos de quadra':'Field goals','Bolas de 3':'3-pointers','Lances livres':'Free throws','Rebotes':'Rebounds','Rebotes ofensivos':'Offensive rebounds','Assistências':'Assists','Roubos':'Steals','Tocos':'Blocks','Erros (turnovers)':'Turnovers','Pontos no garrafão':'Points in the paint','Pontos de contra-ataque':'Fast-break points','Maior vantagem':'Largest lead',
+'Sequências':'Streaks','Últimos 10 jogos de cada time · bolinhas do mais antigo para o mais recente':'Each team’s last 10 games · dots from oldest to newest','últimos 10':'last 10','Sequência atual':'Current streak','Vitórias':'Wins','Venceu o 1º quarto':'Won the 1st quarter','Venceu o 1º tempo':'Won the 1st half','Venceu o 2º tempo':'Won the 2nd half','Médias nos últimos 10 jogos':'Averages over the last 10 games','Pontos marcados':'Points scored','Pontos sofridos':'Points allowed','Total médio dos jogos':'Average game total',
+'Confrontos diretos':'Head to head','Últimos jogos entre os dois times':'Latest games between the two teams','jogos entre os dois times (temporada regular)':'games between the two teams (regular season)','Próximos jogos entre os dois times':'Upcoming games between the two teams','vitórias':'wins','Média de pontos marcados':'Average points scored','Próximos':'Upcoming','· a jogar':'· upcoming','· nesta temporada:':'· this season:','Sem confrontos recentes entre os dois times.':'No recent games between the two teams.','Não foi possível carregar as sequências agora.':'Couldn’t load the streaks right now.','Não foi possível carregar os confrontos agora.':'Couldn’t load the head-to-head right now.','Confrontos na temporada':'Season series',
+'Raio-X do jogador':'Player X-ray','Raio-X e chance':'X-ray and odds','Confiança':'Confidence','Chance de passar':'Chance to go over','Chance de passar a linha:':'Chance to go over the line:','de passar':'to go over','vs líder da liga':'vs league leader','do líder':'of the leader','. A borda é o melhor da NBA em cada número.':'. The edge is the NBA best in each number.',
+'Gráfico jogo a jogo':'Game-by-game chart','Linha de tendência':'Trend line','LINHA ·':'LINE ·','linha':'line','linha = média da temporada':'line = season average','Linha inicial = média da temporada. Ajuste com − e + para testar outros valores.':'Starting line = season average. Use − and + to test other values.','Aumentar linha':'Raise line','Diminuir linha':'Lower line','Acertos da linha':'Line hit rate','Sem jogos com esse filtro.':'No games with this filter.','→ estável':'→ steady','↗ subindo':'↗ rising','↘ caindo':'↘ falling',
+'Temporada':'Season','Em casa':'Home','Fora de casa':'Away','Últ. 5':'Last 5','Últ. 10':'Last 10','Últ. 5 jogos':'Last 5 games','Todos':'All','Geral':'Overall','GERAL':'OVERALL','Casa':'Home','CASA':'HOME','FORA':'AWAY','Contra':'Against',
+'Cestas de 2':'2-pointers made','Cestas de 3':'3-pointers made','Cestas de 2 pontos':'2-point shots','Cestas de 3 pontos':'3-point shots','Tentativas de 2':'2-point attempts','Tentativas de 3':'3-point attempts','P+R+A':'P+R+A','Minutos':'Minutes','Arremessos':'Shots','Arremessos por jogo':'Shots per game','Média':'Average','MÉDIA':'AVERAGE','POR JOGO':'PER GAME','por jogo':'per game','ACERTADAS':'MADE','TENTADAS':'ATTEMPTED','APROVEITAMENTO':'ACCURACY','acertadas de':'made of','tentadas':'attempted','acertadas de tentadas':'made of attempted','Como ler:':'How to read:','50% ou mais,':'50% or more,','abaixo de 35%.':'below 35%.','Média em casa':'Home average','Média fora':'Away average','de cada jogador quando joga':'of each player when he plays','· média de':'· average of','· forma, casa/fora':'· form, home/away',
+'Mapa na quadra':'Court map','Meia quadra com as jogadas':'Half court with the plays','Toque num ponto para ver o lance.':'Tap a dot to see the play.','Não consegui carregar as jogadas.':'Couldn’t load the plays.','Acertou':'Made','Errou':'Missed','acertou':'made','errou':'missed','onde deu o toco':'where he blocked','onde roubou a bola':'where he stole the ball','Zona mais certeira:':'Most accurate zone:','arremesso(s) do meio da quadra para trás entram na conta mas não aparecem no desenho.':'shot(s) from beyond half court count but are not drawn.','Embaixo da cesta':'At the rim','Garrafão':'Paint','Meia distância':'Mid-range','Esquina esquerda':'Left corner','Esquina direita':'Right corner','Lateral esquerda':'Left wing','Lateral direita':'Right wing','Topo do arco':'Top of the key','Do meio da quadra (arremesso desesperado)':'From half court (heave)','toco':'block','roubo':'steal',
+'Análise':'Analysis','Análise IA':'AI analysis','Poucos jogos para analisar.':'Too few games to analyze.','Favoritar jogador':'Favorite player','Remover dos favoritos':'Remove from favorites','Ocultar':'Hide','Mostrar':'Show','Este jogo':'This game','neste jogo':'in this game','na temporada.':'on the season.','nesta temporada.':'this season.',
+'Líderes da NBA':'NBA leaders','Por time':'By team','Buscar jogador':'Search player','Buscar qualquer jogador da NBA':'Search any NBA player','Ninguém encontrado com esse nome.':'No one found with that name.','Não consegui carregar os líderes da liga.':'Couldn’t load the league leaders.','Não consegui carregar os líderes (':'Couldn’t load the leaders (','Não consegui carregar o elenco.':'Couldn’t load the roster.','Sem dados para esta categoria ainda.':'No data for this category yet.','ELENCO · ORDENADO POR PONTOS':'ROSTER · SORTED BY POINTS','MÉDIAS NA TEMPORADA':'SEASON AVERAGES','lesionado':'injured','sem jogos':'no games','sem dados':'no data',
+'% de 3':'3P%','% de arremesso':'FG%','% DE 3':'3P%','% DE ARREMESSO':'FG%','PONTOS':'POINTS','REBOTES':'REBOUNDS','ASSIST.':'ASSISTS','ASSISTÊNCIAS':'ASSISTS','ROUBOS':'STEALS','TOCOS':'BLOCKS','Duplos-duplos':'Double-doubles','Roubos de bola':'Steals',
+'Jogadores':'Players','Times':'Teams','Líderes da NBA na temporada · atualiza sozinho a cada rodada · toque no jogador para ver os detalhes':'NBA season leaders · updates by itself every game day · tap a player for details','média de pontos por jogo':'points per game','média de rebotes por jogo':'rebounds per game','média de assistências por jogo':'assists per game','média de tocos por jogo':'blocks per game','média de roubos por jogo':'steals per game','bolas de 3 convertidas por jogo':'3-pointers made per game','% dos arremessos convertidos':'% of shots made','% das bolas de 3 convertidas':'% of 3-pointers made','% dos lances livres convertidos':'% of free throws made','jogos com 10+ em duas estatísticas':'games with 10+ in two stats','minutos em quadra por jogo':'minutes on court per game','Ver o top 10':'See the top 10','Mostrar só o top 5':'Show only the top 5','Ver os 30 times':'See all 30 teams',
+'Melhores':'Best','Piores':'Worst','Liga inteira · atualiza sozinho a cada rodada':'Whole league · updates by itself every game day','Melhor ataque':'Best offense','Pior ataque':'Worst offense','Melhor defesa':'Best defense','Pior defesa':'Worst defense','Melhor saldo':'Best point differential','Pior saldo':'Worst point differential','Melhor mandante':'Best home team','Pior mandante':'Worst home team','Melhor visitante':'Best road team','Pior visitante':'Worst road team','Melhor momento':'Best form','Pior momento':'Worst form','Maior sequência de vitórias':'Longest winning streak','Maior sequência de derrotas':'Longest losing streak','Melhor contra a conferência':'Best vs conference','Pior contra a conferência':'Worst vs conference','pontos feitos por jogo':'points scored per game','pontos sofridos por jogo':'points allowed per game','saldo de pontos por jogo':'point differential per game','vitórias jogando em casa':'wins at home','vitórias jogando fora':'wins on the road','últimos 10 jogos':'last 10 games','jogos seguidos agora':'games in a row right now','vitórias contra times da mesma conferência':'wins against teams in the same conference',
+'Leste':'East','Oeste':'West','# TIME':'# TEAM','#  TIME':'# TEAM','V-D':'W-L','PF':'PF','PS':'PA','ÚLT 10':'L10','SEQ':'STRK','— verde: playoffs (1º–6º)':'— green: playoffs (1st–6th)','— amarelo: play-in (7º–10º)':'— yellow: play-in (7th–10th)','PF/PS: pontos feitos/sofridos por jogo na temporada':'PF/PA: points for/against per game this season','% de vitórias':'win %',
+'Toque na estrela na página de um jogador para salvar aqui.':'Tap the star on a player’s page to save them here.',
+'Média em':'Average over','min por jogo':'min per game','Sem jogos nesta temporada.':'No games this season.','jogo(s)':'game(s)','jogo(s).':'game(s).','jogos ·':'games ·','jogos':'games','jogo':'game','Últimos':'Last','dos últimos':'of the last','casa':'home','em casa':'at home','fora de casa':'away','na casa do':'at','vs':'vs','Vitória':'Win','Derrota':'Loss','vitória':'win','derrota':'loss','derrotas':'losses','Final':'Final','Média em casa':'Home average'
+};
+const I18N_KEYS=Object.keys(I18N).sort((a,b)=>b.length-a.length);
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+let I18N_RE;try{I18N_RE=new RegExp('(?<![\\p{L}\\d])('+I18N_KEYS.map(reEsc).join('|')+')(?![\\p{L}])','gu');}catch(e){I18N_RE=new RegExp('\\b('+I18N_KEYS.map(reEsc).join('|')+')\\b','g');}
+function trText(s){
+  if(!s||!/[A-Za-zÀ-ú]/.test(s))return s;
+  const lead=s.match(/^\s*/)[0],trail=s.match(/\s*$/)[0];let core=s.trim();
+  if(I18N[core]!=null)return lead+I18N[core]+trail;
+  for(const[re,rep]of I18N_RULES){if(re.test(core)){core=core.replace(re,rep);break;}}
+  core=core.replace(I18N_RE,m=>I18N[m]);
+  return lead+core+trail;
+}
+const trNum=s=>s.replace(/(\d),(\d)/g,'$1.$2');
+const trDone=new WeakMap();
+function trNode(root){
+  if(LANG!=='en'||!root)return;
+  if(root.nodeType===3){const p=root.parentElement;if(!p||p.closest('script,style'))return;if(trDone.get(root)===root.nodeValue)return;const v=trNum(trText(root.nodeValue));if(v!==root.nodeValue)root.nodeValue=v;trDone.set(root,root.nodeValue);return;}
+  if(root.nodeType!==1)return;
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const list=[];while(n=tw.nextNode())list.push(n);list.forEach(trNode);
+  const els=root.querySelectorAll?[root,...root.querySelectorAll('[title],[aria-label],[placeholder]')]:[];
+  els.forEach(e=>['title','aria-label','placeholder'].forEach(a=>{const v=e.getAttribute&&e.getAttribute(a);if(v){const t=trNum(trText(v));if(t!==v)e.setAttribute(a,t);}}));
+}
+if(LANG==='en'){
+  const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode);}});
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+  trNode(document.body);
+}
+function setLang(l){try{localStorage.setItem('lang',l);}catch(e){}location.reload();}
+(()=>{const nav=document.getElementById('nav');if(!nav)return;const b=document.createElement('button');b.id='langbtn';b.type='button';b.setAttribute('aria-label',LANG==='en'?'Mudar para português':'Switch to English');b.innerHTML=`<span class="${LANG==='pt'?'on':''}">PT</span><span class="${LANG==='en'?'on':''}">EN</span>`;b.onclick=()=>setLang(LANG==='en'?'pt':'en');nav.appendChild(b);})();
+
 /* ---------- Fontes de dados ---------- */
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/basketball/nba';
 const ESPNW='https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba';
@@ -308,8 +401,8 @@ const cache=new Map();
 async function get(url,ttl=60000){const c=cache.get(url);if(c&&Date.now()-c.t<ttl)return c.d;const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();cache.set(url,{t:Date.now(),d});return d;}
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
-const hhmm=iso=>new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-const ddmm=iso=>new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+const hhmm=iso=>new Date(iso).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
+const ddmm=iso=>new Date(iso).toLocaleDateString(LOC,{day:'2-digit',month:'2-digit'});
 function statusPt(st){const t=st.type;if(t.state==='post')return 'Encerrado';if(t.state==='in'){const p=st.period>4?'Prorrogação':st.period+'º quarto';return t.description==='Halftime'?'Intervalo':(t.name==='STATUS_END_PERIOD'?'Fim do '+st.period+'º quarto':p+' · '+st.displayClock);}return null;}
 const app=document.getElementById('app');
 let timer=null;
@@ -341,10 +434,10 @@ async function viewHoje(){
   setNav('hoje');
   const base=new Date();base.setDate(base.getDate()+dayOffset);
   const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i-3);return d;});
-  const wd=['dom','seg','ter','qua','qui','sex','sáb'];
+  const wd=LANG==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['dom','seg','ter','qua','qui','sex','sáb'];
   const dayHtml=days.map((d,i)=>`<button class="day ${i-3===dayOffset?'on':''}" data-off="${i-3}"><span>${wd[d.getDay()]}</span><b>${d.getDate()}</b></button>`).join('');
-  const titulo=dayOffset===0?'Hoje':dayOffset===-1?'Ontem':dayOffset===1?'Amanhã':base.toLocaleDateString('pt-BR',{weekday:'long'});
-  app.innerHTML=`<div class="hdr"><div><div class="muted" style="font-size:12px">${esc(base.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))}</div><h1>${esc(titulo)}</h1></div><a class="iconbtn" href="#/jogadores" aria-label="Buscar jogador"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a></div><div class="days">${dayHtml}</div><div id="hj"><div class="spin"></div></div>`;
+  const titulo=dayOffset===0?'Hoje':dayOffset===-1?'Ontem':dayOffset===1?'Amanhã':base.toLocaleDateString(LOC,{weekday:'long'});
+  app.innerHTML=`<div class="hdr"><div><div class="muted" style="font-size:12px">${esc(base.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'}))}</div><h1>${esc(titulo)}</h1></div><a class="iconbtn" href="#/jogadores" aria-label="Buscar jogador"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a></div><div class="days">${dayHtml}</div><div id="hj"><div class="spin"></div></div>`;
   app.querySelectorAll('.day').forEach(b=>b.onclick=()=>{dayOffset=+b.dataset.off;viewHoje();});
   let sb;try{sb=await get(`${ESPN}/scoreboard?dates=${ymd(base)}`,20000);}catch(e){document.getElementById('hj').innerHTML=`<div class="empty">Não consegui carregar os jogos (${esc(e.message)}).</div>`;return;}
   const evs=sb.events||[];
@@ -488,7 +581,7 @@ async function equipesTab(body,H,A){
   <div class="sec"><div class="card pad"><div class="sec-t"><h2>Últimos 5 jogos</h2></div><div class="form">${form(H,sh)}${form(A,sa)}</div></div></div>
   <div class="sec"><div class="card pad ia"><div style="display:flex;align-items:center;gap:8px"><span class="iatag">IA</span><b style="font-size:15px">Pré-análise</b></div><div class="bul">${bul.map(b=>'<span>• '+b+'</span>').join('')}</div></div></div>`;
 }
-const serPt=x=>x.replace(/^Series tied (\S+)/i,'Série empatada $1').replace(/^(\w+) leads series (\S+)/i,'$1 lidera a série $2').replace(/^(\w+) (won|wins) series (\S+)/i,'$1 venceu a série $3');
+const serPt=x=>LANG==='en'?x:x.replace(/^Series tied (\S+)/i,'Série empatada $1').replace(/^(\w+) leads series (\S+)/i,'$1 lidera a série $2').replace(/^(\w+) (won|wins) series (\S+)/i,'$1 venceu a série $3');
 async function confrontoTab(body,s,H,A){
   const bt=(s.boxscore&&s.boxscore.teams)||[];
   const tH=bt.find(x=>x.team&&x.team.id===H.team.id),tA=bt.find(x=>x.team&&x.team.id===A.team.id);
@@ -572,7 +665,7 @@ async function h2hFill(el,H,A,ss,cur0){
   const fut=((ss&&ss.events)||[]).filter(e=>{const cs=e.competitors||[];return String(e.id)!==String(cur0)&&!cs.some(c=>+c.score>0)&&new Date(e.date)>Date.now()-6*3600000;});
   const abH=esc(tri(H.team.abbreviation)),abA=esc(tri(A.team.abbreviation));
   const L=ab=>logo(ab).replace('class="logo','style="width:20px;height:20px" class="logo');
-  const dmy=iso=>new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'});
+  const dmy=iso=>new Date(iso).toLocaleDateString(LOC,{day:'2-digit',month:'2-digit',year:'2-digit'});
   if(!all.length&&!fut.length){el.querySelector('.spin').outerHTML='<div class="muted" style="font-size:13px">Sem confrontos recentes entre os dois times.</div>';return;}
   const wH=all.filter(g=>g.ph>g.pa).length,wA=all.length-wH;
   const mh=avg(all.map(g=>g.ph)),ma=avg(all.map(g=>g.pa)),tt=avg(all.map(g=>g.ph+g.pa));
@@ -655,7 +748,7 @@ async function renderJogador(id,a,gl){
 
 /* ---------- Aba Escalação ---------- */
 const POS_ORD={PG:0,G:1,SG:1,SF:2,F:3,PF:3,C:4};
-const stPt=t=>{t=String(t||'');if(/^out/i.test(t))return['Fora','var(--down)'];if(/day/i.test(t))return['Dia a dia','var(--mid)'];if(/question/i.test(t))return['Dúvida','var(--mid)'];if(/doubt/i.test(t))return['Improvável','var(--down)'];if(/prob/i.test(t))return['Provável','var(--up)'];if(/susp/i.test(t))return['Suspenso','var(--down)'];return[t||'—','var(--t3)'];};
+const stPt=t=>{t=String(t||'');if(/^out/i.test(t))return[LANG==='en'?'Out':'Fora','var(--down)'];if(/day/i.test(t))return['Dia a dia','var(--mid)'];if(/question/i.test(t))return['Dúvida','var(--mid)'];if(/doubt/i.test(t))return['Improvável','var(--down)'];if(/prob/i.test(t))return['Provável','var(--up)'];if(/susp/i.test(t))return['Suspenso','var(--down)'];return[t||'—','var(--t3)'];};
 async function teamLineup(T,s,state){
   const tid=T.team.id;const bp=((s.boxscore&&s.boxscore.players)||[]).find(p=>p.team.id===tid);
   const ath=bp&&bp.statistics&&bp.statistics[0]&&bp.statistics[0].athletes||[];
@@ -1005,7 +1098,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261130192038';
+const BUILD='r20261130194444';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
