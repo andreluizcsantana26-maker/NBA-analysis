@@ -164,6 +164,16 @@ img{max-width:100%}
   #app[data-v=jogador]>.sec{grid-column:auto;padding-left:0;padding-right:0}
   #app[data-v=jogador]>.top{border-radius:18px;margin-top:8px;border:1px solid var(--line2);padding:16px 24px}
   #app[data-v=jogador]>.tabs{padding-left:0}
+  #app[data-v=jogador]>*{align-self:start}
+  #app[data-v=jogador]>:nth-child(3){grid-column:1;grid-row:3}
+  #app[data-v=jogador]>:nth-child(4){grid-column:2;grid-row:3}
+  #app[data-v=jogador]>:nth-child(5){grid-column:1;grid-row:4/span 2}
+  #app[data-v=jogador]>:nth-child(6){grid-column:2;grid-row:4}
+  #app[data-v=jogador]>:nth-child(7){grid-column:2;grid-row:5}
+  #app[data-v=jogador]>:nth-child(8){grid-column:1/-1;grid-row:6}
+  #app[data-v=jogador] .hits{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #app[data-v=jogador] .hit{padding:16px;gap:10px}
+  #app[data-v=jogador] .hit .disp{font-size:28px!important}
   #hj .card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   #hj .card .grow{border-bottom:1px solid var(--line2)}
   #hj .card .grow:nth-child(odd){border-right:1px solid var(--line2)}
