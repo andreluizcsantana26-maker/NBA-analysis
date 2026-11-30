@@ -94,7 +94,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pcs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.pcs span{background:var(--s1);border-radius:6px;padding:6px 4px;text-align:center}.pcs b{display:block;font-family:var(--f-n);font-size:16px;color:var(--t1)}.pcs small{font-size:9px;color:var(--t3);font-weight:700;letter-spacing:.06em}
 .pcgo{display:block;margin-top:10px;text-align:center;background:var(--acc);color:var(--bg);font-family:var(--f-h);text-transform:uppercase;letter-spacing:.05em;font-size:13px;padding:9px;border-radius:6px;text-decoration:none}.pcx{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--t3);font-size:20px;line-height:1;cursor:pointer}
 #langbtn{display:flex;gap:2px;border:1px solid var(--line);background:var(--s1);border-radius:6px;padding:3px;font-family:var(--f-h);font-size:11px;letter-spacing:.06em;color:var(--t3);cursor:pointer;position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:30}#langbtn span{padding:4px 8px;border-radius:4px}#langbtn span.on{background:var(--acc);color:var(--bg)}
-@media(max-width:1023px){body .hdr{padding-right:96px}}@media(min-width:1024px){#langbtn{position:static;margin-top:auto;align-self:flex-start;margin-left:6px}}
+@media(max-width:1023px){body .hdr{padding-right:96px}}@media(min-width:1024px){#langbtn{top:auto;bottom:22px;left:28px;right:auto}}@media(max-width:1023px){body:has(#app[data-v="jogo"]) #langbtn,body:has(#app[data-v="jogador"]) #langbtn{display:none}}
 .bar2{display:flex;gap:3px;height:6px}
 .bar2>div{flex:1;background:var(--s2);border-radius:3px;display:flex}
 .bar2>div:first-child{justify-content:flex-end}
@@ -352,7 +352,7 @@ const I18N={
 'Média em':'Average over','min por jogo':'min per game','Sem jogos nesta temporada.':'No games this season.','jogo(s)':'game(s)','jogo(s).':'game(s).','jogos ·':'games ·','jogos':'games','jogo':'game','Últimos':'Last','dos últimos':'of the last','casa':'home','em casa':'at home','fora de casa':'away','na casa do':'at','vs':'vs','Vitória':'Win','Derrota':'Loss','vitória':'win','derrota':'loss','derrotas':'losses','Final':'Final','Média em casa':'Home average'
 };
 const I18N_EXACT={'de':'of','MINUTOS':'MINUTES','Erros':'Turnovers'};
-Object.assign(I18N,{'pontos':'points','rebotes':'rebounds','assistências':'assists','cestas de 3':'3-pointers made','cestas de 2':'2-pointers made','tentativas de 3':'3-point attempts','tentativas de 2':'2-point attempts','roubos':'steals','tocos':'blocks','minutos':'minutes','minutos em quadra':'minutes on court','CESTAS DE 3':'3-POINTERS MADE','CESTAS DE 2':'2-POINTERS MADE','TENTATIVAS DE 3':'3-POINT ATTEMPTS','TENTATIVAS DE 2':'2-POINT ATTEMPTS','ASSISTÊNCIAS':'ASSISTS','A borda é o melhor da NBA em cada número.':'The edge is the NBA best in each number.','% de vitórias':'win %','Erros':'Turnovers'});
+Object.assign(I18N,{'pontos':'points','rebotes':'rebounds','assistências':'assists','cestas de 3':'3-pointers made','cestas de 2':'2-pointers made','tentativas de 3':'3-point attempts','tentativas de 2':'2-point attempts','roubos':'steals','tocos':'blocks','minutos':'minutes','minutos em quadra':'minutes on court','CESTAS DE 3':'3-POINTERS MADE','CESTAS DE 2':'2-POINTERS MADE','TENTATIVAS DE 3':'3-POINT ATTEMPTS','TENTATIVAS DE 2':'2-POINT ATTEMPTS','ASSISTÊNCIAS':'ASSISTS','A borda é o melhor da NBA em cada número.':'The edge is the NBA best in each number.','% de vitórias':'% wins','Erros':'Turnovers'});
 I18N_RULES.push([/^#\s+TIME$/,'# TEAM']);
 const I18N_KEYS=Object.keys(I18N).sort((a,b)=>b.length-a.length);
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -384,7 +384,7 @@ if(LANG==='en'){
   trNode(document.body);
 }
 function setLang(l){try{localStorage.setItem('lang',l);}catch(e){}location.reload();}
-(()=>{const nav=document.getElementById('nav');if(!nav)return;const b=document.createElement('button');b.id='langbtn';b.type='button';b.setAttribute('aria-label','Português / English');b.innerHTML=`<span class="${LANG==='pt'?'on':''}">PT</span><span class="${LANG==='en'?'on':''}">EN</span>`;b.onclick=()=>setLang(LANG==='en'?'pt':'en');nav.appendChild(b);})();
+(()=>{const nav=document.getElementById('nav');if(!nav)return;const b=document.createElement('button');b.id='langbtn';b.type='button';b.setAttribute('aria-label','Português / English');b.innerHTML=`<span class="${LANG==='pt'?'on':''}">PT</span><span class="${LANG==='en'?'on':''}">EN</span>`;b.onclick=()=>setLang(LANG==='en'?'pt':'en');document.body.appendChild(b);})();
 
 /* ---------- Fontes de dados ---------- */
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/basketball/nba';
@@ -1104,7 +1104,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261130194816';
+const BUILD='r20261130195113';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
