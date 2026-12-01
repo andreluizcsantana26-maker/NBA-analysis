@@ -321,6 +321,7 @@ html[data-theme=light] .nav{box-shadow:0 -4px 16px rgba(20,35,26,.06)}
  .tabs{margin:0 -28px;padding:0 30px}
  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start}
  .hits{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .rkg{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}
  .vs .tm img{width:84px;height:84px}
  .pitchw.v{max-width:520px;margin:0 auto}
 }
@@ -342,7 +343,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201131345';
+const BUILD='r20261201131455';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -933,7 +934,7 @@ async function viewRank(lg){lg=lg||'eng.1';const tok=++NAV;const l=lgOf(lg);
  if(tok!==NAV)return;
  const card=c=>rkCard(c.t,c.sub,c.ls.map(x=>({img:x.tid?crest(x.tid):headshot(x.id),cr:!!x.tid,n:NM[x.id]||'—',s:'',v:Math.round(x.v),h:x.tid?`#/jogador/${lg}/${x.tid}/${x.id}`:''})));
  const half=Math.ceil(cats.length/2);
- box().innerHTML=`<div class="cols"><div>${cats.filter((_,i)=>i%2===0).map(card).join('')}</div><div>${cats.filter((_,i)=>i%2===1).map(card).join('')}</div></div><div class="note" style="padding:0 16px">${tx('Números da temporada no campeonato, fonte ESPN.','Season numbers in this competition, source ESPN.')}</div>`;
+ box().innerHTML=`<div class="rkg">${cats.map(card).join('')}</div><div class="note" style="padding:0 16px">${tx('Números da temporada no campeonato, fonte ESPN.','Season numbers in this competition, source ESPN.')}</div>`;
  bind();}
 function rkCard(title,sub,items){if(!items.length)return '';return `<div class="sec"><div class="st">${title}${sub?`<small>${sub}</small>`:''}</div><div class="card pad">${items.map((x,i)=>`<div class="rkr" data-h="${esc(x.h||'')}" ${i>=10?'hidden':''}><span class="i">${i+1}</span><div class="pn"><img class="${x.cr?'cr':''}" src="${x.img}" alt="" loading="lazy" ${x.cr?imgErr:phErr}><span>${esc(x.n)}<small>${esc(x.s||'')}</small></span></div><span class="v">${esc(x.v)}</span></div>`).join('')}${items.length>10?`<button class="more">${tx('Ver todos','See all')} (${items.length})</button>`:''}</div></div>`;}
 
