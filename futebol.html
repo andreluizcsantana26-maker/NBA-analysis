@@ -343,7 +343,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201140510';
+const BUILD='r20261201140621';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -356,7 +356,7 @@ const LG=[
  {k:'fra.1',n:'Ligue 1',c:'#3DDC97',logo:9},
  {k:'uefa.champions',n:'Champions League',c:'#22C3E6',logo:2},
  {k:'uefa.europa',n:'Europa League',c:'#FF8A00',logo:2310},
- {k:'fifa.intercontinental_cup',n:'Intercontinental',c:'#E6B422',logo:0,ko:1},
+ {k:'fifa.intercontinental_cup',n:'Copa Intercontinental',c:'#E6B422',logo:0,ko:1},
  {k:'fifa.cwc',n:'Mundial de Clubes',c:'#D4AF37',logo:1932,ko:1}];
 const OTHER={'eng.fa':'FA Cup','eng.league_cup':'Carabao Cup','esp.copa_del_rey':'Copa del Rey','ita.coppa_italia':'Coppa Italia','ger.dfb_pokal':'DFB-Pokal','bra.1':'Brasileirão','bra.copa_do_brazil':'Copa do Brasil','conmebol.libertadores':'Libertadores','conmebol.sudamericana':'Sul-Americana','mex.1':'Liga MX','concacaf.champions':'Concacaf Champions','fra.coupe_de_france':'Coupe de France','fra.super_cup':'Supercopa da França','uefa.europa.conf':'Conference League','uefa.super_cup':'Supercopa UEFA','esp.super_cup':'Supercopa','ita.super_cup':'Supercoppa','ger.super_cup':'Supercup','eng.charity':'Community Shield','fifa.cwc':'Mundial de Clubes'};
 const lgOf=k=>LG.find(l=>l.k===k)||{k,n:OTHER[k]||k||'',c:'#7C9384',logo:0};
@@ -773,18 +773,18 @@ const TVBR={
  'uefa.champions':[['HBO Max','streaming',1],['TNT Sports','TV fechada',0],['SBT','TV aberta',0],['TNT Sports (YouTube)','YouTube grátis',0]],
  'fra.1':[['CazéTV','YouTube grátis',0],['Xsports','TV aberta · 3 jogos por rodada',0],['CNN Brasil / Itatiaia','YouTube · 1 jogo por rodada',0]],
  'uefa.europa':[['CazéTV','YouTube grátis',0],['CNN Brasil / Itatiaia','YouTube · 1 jogo por rodada',0]],
- 'fifa.intercontinental_cup':[['Globo / Sportv','TV aberta / fechada',0],['CazéTV','YouTube grátis',0],['FIFA+','streaming',0]],
+ 'fifa.intercontinental_cup':[],
  'fifa.cwc':[]};
 const TVNOTE={
  'fra.1':['A CazéTV tem os direitos da Ligue 1 no Brasil e repassa alguns jogos para a Xsports e a CNN/Itatiaia.','CazéTV holds Ligue 1 rights in Brazil and sublicenses some games to Xsports and CNN/Itatiaia.'],
  'uefa.europa':['A CazéTV tem os direitos da Europa League nesta temporada e repassa um jogo por rodada para a CNN/Itatiaia. Da próxima temporada em diante, passa para ESPN/Disney+.','CazéTV holds Europa League rights this season and sublicenses one game per round to CNN/Itatiaia. From next season it moves to ESPN/Disney+.'],
- 'fifa.intercontinental_cup':['As emissoras de 2026 ainda não foram confirmadas. Em 2025 a final passou na Globo, Sportv, CazéTV e FIFA+.','2026 broadcasters are not confirmed yet. In 2025 the final was on Globo, Sportv, CazéTV and FIFA+.']};
+ 'fifa.intercontinental_cup':['As emissoras de 2026 ainda não foram confirmadas. Em 2025 a final passou na Globo, Sportv, CazéTV e FIFA+, então vale conferir a grade delas no dia.','2026 broadcasters are not confirmed yet. In 2025 the final was on Globo, Sportv, CazéTV and FIFA+.']};
 const tvIco=t=>/youtube/i.test(t)?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>':/streaming/i.test(t)?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg>';
-function whereWatch(){const L=TVBR[G.lg];if(!L||!L.length)return '';const tn=TVNOTE[G.lg];const sure=L.filter(x=>x[2]),maybe=L.filter(x=>!x[2]);
+function whereWatch(){const L=TVBR[G.lg];const tn=TVNOTE[G.lg];if(!L||(!L.length&&!tn))return '';const sure=L.filter(x=>x[2]),maybe=L.filter(x=>!x[2]);
  const item=([n,t],ok)=>`<div class="tv"><span class="ic">${tvIco(t)}</span><span><b>${esc(n)}</b><small>${esc(t)}</small></span><span class="tg2 ${ok?'ok':''}">${ok?tx('✓ passa este jogo','✓ shows this game'):tx('só alguns jogos','some games only')}</span></div>`;
  return `<div class="sec"><div class="st">${tx('Onde assistir','Where to watch')}<small>🇧🇷 ${tx('Brasil','Brazil')}</small></div><div class="card pad">${sure.length?`<div class="tvl">${sure.map(x=>item(x,1)).join('')}</div>`:`<div class="muted" style="font-size:12.5px;padding:2px 0 6px">${tn?tx(tn[0],tn[1]):tx('Nenhuma emissora passa todos os jogos desta liga no Brasil.','No broadcaster shows every game of this league in Brazil.')}</div>`}
  ${maybe.length?`<div class="grp" style="margin-top:12px">${tx('Pode passar (escolhem jogos por rodada)','May show it (they pick games each round)')}</div><div class="tvl">${maybe.map(x=>item(x,0)).join('')}</div>`:''}
- <div class="note">${sure.length?tx('“Passa este jogo” vale para quem tem todos os jogos da competição.','“Shows this game” applies to broadcasters with every game of the competition.')+' ':''}${tx('As outras emissoras escolhem só alguns jogos por rodada, então confirme na grade delas no dia. A ESPN não informa a transmissão de cada jogo no Brasil.','The others pick only some games per round, so check their schedule on the day. ESPN does not list per-game TV for Brazil.')}</div></div></div>`;}
+ ${L.length?`<div class="note">${sure.length?tx('“Passa este jogo” vale para quem tem todos os jogos da competição.','“Shows this game” applies to broadcasters with every game of the competition.')+' ':''}${tx('As outras emissoras escolhem só alguns jogos por rodada, então confirme na grade delas no dia. A ESPN não informa a transmissão de cada jogo no Brasil.','The others pick only some games per round, so check their schedule on the day. ESPN does not list per-game TV for Brazil.')}</div>`:''}</div></div>`;}
 function icsHref(){const c=G.comp;const d=new Date(c.date);const e=new Date(d.getTime()+115*60000);const f=x=>x.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
  const v=G.s.gameInfo&&G.s.gameInfo.venue;const t=`${G.H.team.displayName} x ${G.A.team.displayName}`;
  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Futebol Analises//PT','BEGIN:VEVENT','UID:'+G.id+'@futebol-analises','DTSTAMP:'+f(new Date()),'DTSTART:'+f(d),'DTEND:'+f(e),'SUMMARY:'+t+' ('+lgOf(G.lg).n+')',v?'LOCATION:'+(v.fullName||''):'','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
