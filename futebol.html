@@ -283,7 +283,7 @@ html[data-theme=light] .hero{background:repeating-linear-gradient(90deg,rgba(255
 .tv{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.tv:first-child{border-top:0;padding-top:2px}
 .tv .ic,.inf .ic{width:36px;height:36px;border-radius:10px;background:var(--s2);display:flex;align-items:center;justify-content:center;color:var(--t2);flex-shrink:0}
 .tv .ic svg,.inf .ic svg{width:18px;height:18px}
-.tv b{display:block;font-size:14px}.tv small{color:var(--t3);font-size:11.5px}
+.tv b{display:block;font-size:14px}.tv .tg2{margin-left:auto;font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--s2);color:var(--t3);white-space:nowrap}.tv .tg2.ok{background:rgba(61,220,132,.15);color:var(--up)}.tv small{color:var(--t3);font-size:11.5px}
 .infl{display:flex;flex-direction:column}
 .inf{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.inf:first-child{border-top:0;padding-top:2px}
 .inf small{display:block;color:var(--t3);font-size:11px}.inf b{font-size:13.5px;font-weight:600}
@@ -343,7 +343,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201131455';
+const BUILD='r20261201132426';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -762,14 +762,17 @@ function gameRow(v){const l=lgOf(v.lg);return `<a class="gr" href="#/jogo/${v.lg
 
 /* ---- onde assistir + info do jogo ---- */
 const TVBR={
- 'eng.1':[['Disney+','streaming','todos os jogos','all matches'],['ESPN','TV fechada','jogos selecionados','selected matches'],['CazéTV','YouTube grátis','1 jogo por rodada','1 match per round']],
- 'esp.1':[['CazéTV','YouTube grátis','todos os jogos','all matches']],
- 'ita.1':[['SportyNet','YouTube grátis','jogos selecionados','selected matches']],
- 'ger.1':[['SportyNet','YouTube / canal pago','3 jogos por rodada','3 matches per round'],['Jovem Pan','TV aberta','1 jogo por rodada','1 match per round'],['Xsports','TV aberta','jogos selecionados','selected matches']],
- 'uefa.champions':[['HBO Max','streaming','todos os jogos','all matches'],['TNT Sports','TV fechada','jogos selecionados','selected matches'],['SBT','TV aberta','1 jogo às terças','1 match on Tuesdays'],['TNT Sports (YouTube)','YouTube grátis','jogos selecionados','selected matches']]};
+ 'eng.1':[['Disney+','streaming',1],['ESPN','TV fechada',0],['ESPN (YouTube)','YouTube grátis',0],['CazéTV','YouTube grátis',0]],
+ 'esp.1':[['CazéTV','YouTube grátis',1]],
+ 'ita.1':[['SportyNet','YouTube grátis',0]],
+ 'ger.1':[['SportyNet','YouTube / canal pago',0],['Jovem Pan','TV aberta',0],['Xsports','TV aberta',0]],
+ 'uefa.champions':[['HBO Max','streaming',1],['TNT Sports','TV fechada',0],['SBT','TV aberta',0],['TNT Sports (YouTube)','YouTube grátis',0]]};
 const tvIco=t=>/youtube/i.test(t)?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>':/streaming/i.test(t)?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg>';
-function whereWatch(){const L=TVBR[G.lg];if(!L)return '';
- return `<div class="sec"><div class="st">${tx('Onde assistir','Where to watch')}<small>🇧🇷 ${tx('Brasil','Brazil')}</small></div><div class="card pad"><div class="tvl">${L.map(([n,t,c,ce])=>`<div class="tv"><span class="ic">${tvIco(t)}</span><span><b>${esc(n)}</b><small>${esc(t)} · ${esc(tx(c,ce))}</small></span></div>`).join('')}</div><div class="note">${tx('Detentores dos direitos no Brasil na temporada 2026/27. A ESPN não informa o canal de cada jogo, então confira a grade do dia.','Brazilian rights holders for 2026/27. ESPN does not list the channel per match, so check the day\'s schedule.')}</div></div></div>`;}
+function whereWatch(){const L=TVBR[G.lg];if(!L)return '';const sure=L.filter(x=>x[2]),maybe=L.filter(x=>!x[2]);
+ const item=([n,t],ok)=>`<div class="tv"><span class="ic">${tvIco(t)}</span><span><b>${esc(n)}</b><small>${esc(t)}</small></span><span class="tg2 ${ok?'ok':''}">${ok?tx('✓ passa este jogo','✓ shows this game'):tx('só alguns jogos','some games only')}</span></div>`;
+ return `<div class="sec"><div class="st">${tx('Onde assistir','Where to watch')}<small>🇧🇷 ${tx('Brasil','Brazil')}</small></div><div class="card pad">${sure.length?`<div class="tvl">${sure.map(x=>item(x,1)).join('')}</div>`:`<div class="muted" style="font-size:12.5px;padding:2px 0 6px">${tx('Nenhuma emissora passa todos os jogos desta liga no Brasil.','No broadcaster shows every game of this league in Brazil.')}</div>`}
+ ${maybe.length?`<div class="grp" style="margin-top:12px">${tx('Pode passar (escolhem jogos por rodada)','May show it (they pick games each round)')}</div><div class="tvl">${maybe.map(x=>item(x,0)).join('')}</div>`:''}
+ <div class="note">${sure.length?tx('“Passa este jogo” vale para quem tem todos os jogos da competição.','“Shows this game” applies to broadcasters with every game of the competition.')+' ':''}${tx('As outras emissoras escolhem só alguns jogos por rodada, então confirme na grade delas no dia. A ESPN não informa a transmissão de cada jogo no Brasil.','The others pick only some games per round, so check their schedule on the day. ESPN does not list per-game TV for Brazil.')}</div></div></div>`;}
 function icsHref(){const c=G.comp;const d=new Date(c.date);const e=new Date(d.getTime()+115*60000);const f=x=>x.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
  const v=G.s.gameInfo&&G.s.gameInfo.venue;const t=`${G.H.team.displayName} x ${G.A.team.displayName}`;
  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Futebol Analises//PT','BEGIN:VEVENT','UID:'+G.id+'@futebol-analises','DTSTAMP:'+f(new Date()),'DTSTART:'+f(d),'DTEND:'+f(e),'SUMMARY:'+t+' ('+lgOf(G.lg).n+')',v?'LOCATION:'+(v.fullName||''):'','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
