@@ -482,6 +482,9 @@ html[data-theme=light] .top.tcol .jn{-webkit-text-stroke-color:color-mix(in srgb
 .top.tcol .head.xl{box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 70%,#fff)}
 .top.tcol>div[style*="repeat(6"]{background:color-mix(in srgb,var(--bg) 78%,transparent)!important;border-color:transparent!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 @media(min-width:1024px){#app[data-v=jogador]>.top.tcol{border:0}}
+.tg span,.sub-h,.lus{font-family:var(--f-h);text-transform:none;letter-spacing:.005em;font-size:17px;font-weight:800;color:var(--t2)}
+.tg button,.rkm,.pcgo,.lupill,.mtag,.tmk span,.lad small{text-transform:none;letter-spacing:0;font-family:var(--f-b);font-weight:600}
+.tg button{font-size:12px;border-radius:999px}.mtag{font-size:11px}.tmk span{font-size:11px}.lad small{font-size:11px}
 </style>
 </head>
 <body>
@@ -1801,7 +1804,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261201215450';
+const BUILD='r20261201215642';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
