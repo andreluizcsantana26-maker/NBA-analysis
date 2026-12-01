@@ -200,6 +200,20 @@ html[data-theme=light] .hero{background:repeating-linear-gradient(90deg,rgba(255
 .gpleg{display:flex;gap:12px;font-size:11px;color:var(--t2);margin-top:8px;flex-wrap:wrap}
 .gpleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 /* campo */
+.lp{position:relative;container-type:inline-size;max-width:480px;margin:0 auto;aspect-ratio:68/122;border-radius:20px;overflow:hidden;background:#196238;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.lp svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lp .pk{--c:#C8F23D;--ink:#0B1606;position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;animation:pkIn .45s cubic-bezier(.2,.9,.3,1) both}
+.lp .pk.a{--c:#5EA8FF;--ink:#06142A}
+.lp .pf{position:relative;width:clamp(30px,10.5cqw,46px);aspect-ratio:1;border-radius:32%;background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));box-shadow:0 0 0 2px var(--c),0 4px 10px rgba(0,0,0,.35);overflow:hidden}
+.lp .tight .pf{width:clamp(26px,8.6cqw,38px)}
+.lp .pf i{position:absolute;inset:0;display:grid;place-items:center;font:800 italic clamp(14px,5cqw,21px)/1 var(--f-h);color:var(--ink)}
+.lp .pf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;background:#E9EEE6}
+.lp .pf b{display:none;position:absolute;left:0;bottom:0;min-width:42%;padding:1px 4px 1px 3px;background:var(--c);color:var(--ink);font:800 italic clamp(9px,2.7cqw,11.5px)/1.15 var(--f-h);border-top-right-radius:7px;text-align:center}
+.lp .pk.ok .pf b{display:block}.lp .pk.ok .pf i{display:none}
+.lp .pn{max-width:100%;padding:2px 6px 1px;border-radius:6px;background:rgba(6,16,10,.78);color:#fff;font:700 clamp(10px,3.2cqw,12.5px)/1.15 var(--f-h);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+.lp .pk:focus-visible .pf{outline:2px solid #fff;outline-offset:2px}
+@keyframes pkIn{from{opacity:0;transform:translate(-50%,-40%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%)}}
+@media (prefers-reduced-motion:reduce){.lp .pk{animation:none}}
 .pitchw{position:relative;border-radius:18px;overflow:hidden;background:#155C32}
 .pitch{display:block;width:100%;height:auto}
 .pitch .pl{cursor:pointer}.pitch .pl .bd{display:none}.pitch .pl.ph .bd{display:inline}.pitch .pl.ph .num{display:none}.fmt .fcr{width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:7px}
@@ -614,7 +628,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201162231';
+const BUILD='r20261201163158';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -785,15 +799,18 @@ function placeXI(lu,fm){const gk=lu.find(p=>/^G/i.test(p.ps))||lu.find(p=>p.fp==
  const out=[];if(gk)out.push(Object.assign({},gk,{row:-1,x:.5,nr:R.length}));
  R.forEach((r,ri)=>{const n=r.length;const sp=Math.min(.84,.22*n);r.forEach((p,k)=>out.push(Object.assign({},p,{row:ri,x:n===1?.5:.5-sp/2+sp*k/(n-1),nr:R.length})));});
  return out;}
-function lineupPitch(sides){ // sides:[{side:'h'|'a',pl:[{id,ps,fp,n,j}],fm,href}]
- let g='';let d=0;
- for(const S of sides){const pts=placeXI(S.pl,S.fm);const home=S.side==='h';const fill=home?'#C8F23D':'#5EA8FF';
-  for(const p of pts){let y=p.row<0?101:89-p.row*(28/Math.max(1,p.nr-1));let x=4+p.x*60;if(!home){y=105-y;x=68-x;}
-   const nmS=esc(lastName(p.n).slice(0,13));
-   const X=x.toFixed(1),Y=y.toFixed(1),r=3.5;
-   g+=`<g class="pl pop" style="animation-delay:${(d++)*40}ms" data-h="${esc(S.href(p.id))}"><circle cx="${X}" cy="${Y}" r="${r}" fill="${fill}" stroke="${fill}" stroke-width=".55"/><text class="num" x="${X}" y="${(y+1.15).toFixed(1)}" text-anchor="middle" font-size="3.1" font-weight="800" fill="#0B1606" font-family="JetBrains Mono,monospace">${esc(p.j||'')}</text><image href="${headshot(p.id)}" x="${(x-r).toFixed(2)}" y="${(y-r).toFixed(2)}" width="${2*r}" height="${2*r}" clip-path="url(#pcl)" preserveAspectRatio="xMidYMin slice" data-n="${esc(p.n||'')}" onload="this.parentNode.classList.add('ph')" onerror="phFb(this)"/>${p.j?`<g class="bd"><circle cx="${(x+2.9).toFixed(1)}" cy="${(y+2.5).toFixed(1)}" r="1.45" fill="#0B1606" stroke="${fill}" stroke-width=".35"/><text x="${(x+2.9).toFixed(1)}" y="${(y+3.05).toFixed(1)}" text-anchor="middle" font-size="1.6" font-weight="800" fill="#fff" font-family="JetBrains Mono,monospace">${esc(p.j)}</text></g>`:''}<text x="${X}" y="${(y+6.1).toFixed(1)}" text-anchor="middle" font-size="2.35" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.6)" stroke-width=".5" paint-order="stroke" font-family="Inter,sans-serif">${nmS}</text></g>`;}}
- const wm=sides.map(S=>S.crest?`<image href="${S.crest}" x="24" y="${S.side==='h'?70:15}" width="20" height="20" opacity=".16" style="pointer-events:none" onerror="this.remove()"/>`:'').join('');
- return `<div class="pitchw v"><svg class="pitch" viewBox="0 -2 68 111" onclick="pitchClick(event)"><defs><clipPath id="pcl" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>${pitchLines(true)}${wm}${g}</svg></div>`;}
+function lineupPitch(sides){ // sides:[{side:'h'|'a',pl:[{id,ps,fp,n,j}],fm,href,crest}]
+ // campo em HTML sobre SVG: cada jogador é um "card" com foto, número e nome, posicionado em % sem colisão
+ let t='';let d=0;
+ for(const S of sides){const pts=placeXI(S.pl,S.fm);const home=S.side==='h';const nr=Math.max(1,(pts.find(p=>p.row>=0)||{nr:1}).nr);
+  const top=84,bot=55.5;const gap=nr>1?(top-bot)/(nr-1):0;
+  const rowN={};pts.forEach(p=>{rowN[p.row]=(rowN[p.row]||0)+1;});
+  for(const p of pts){let y=p.row<0?93:(nr===1?70:top-p.row*gap);let x=(4+p.x*60)/68*100;if(!home){y=100-y;x=100-x;}
+   const n=rowN[p.row]||1;const w=Math.min(26,n>1?Math.max(15,(p.x!=null?60/68*100*Math.min(.84,.22*n)/(n-1):26)-1.5):26);
+   const nm=lastName(p.n)||p.n||'';
+   t+=`<a class="pk ${home?'h':'a'} ${nr>=5?'tight':''}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;width:${w.toFixed(1)}cqw;animation-delay:${(d++)*28}ms" href="${esc(S.href(p.id))}" aria-label="${esc(p.n)}"><span class="pf"><i>${esc(p.j||'')}</i><img src="${headshot(p.id)}" alt="" data-n="${esc(p.n||'')}" onload="this.closest('.pk').classList.add('ok')" onerror="phFbI(this)"><b>${esc(p.j||'')}</b></span><span class="pn">${esc(nm)}</span></a>`;}}
+ const wm=sides.map(S=>S.crest?`<image href="${S.crest}" x="22" y="${S.side==='h'?68:15}" width="24" height="24" opacity=".13" onerror="this.remove()"/>`:'').join('');
+ return `<div class="lp"><svg viewBox="0 -8.5 68 122" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="-8.5" width="68" height="122" fill="#196238"/>${pitchLines(true)}${wm}</svg>${t}</div>`;}
 /* foto: ESPN primeiro; se não houver, foto livre da Wikipédia (Wikimedia Commons) */
 const WPK='wph1';let WP={};try{WP=JSON.parse(localStorage.getItem(WPK)||'{}')||{};}catch(e){WP={};}
 const nrm=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -805,6 +822,7 @@ function wikiPhoto(n){if(!n)return Promise.resolve('');if(n in WP)return Promise
   WP[n]=u;try{if(Object.keys(WP).length>3000)WP={};localStorage.setItem(WPK,JSON.stringify(WP));}catch(e){}return u;}).catch(()=>'');
  WPQ.set(n,pr);return pr;}
 function phFb(im){im.removeAttribute('onerror');im.onerror=()=>im.remove();wikiPhoto(im.dataset.n).then(u=>{if(u)im.setAttribute('href',u);else im.remove();});}
+function phFbI(im){im.removeAttribute('onerror');im.onerror=()=>im.remove();wikiPhoto(im.dataset.n).then(u=>{if(u)im.src=u;else im.remove();});}
 function pitchClick(e){const g=e.target.closest&&e.target.closest('[data-h]');if(g&&g.dataset.h)location.hash=g.dataset.h;}
 function shotMap(shots,opt){opt=opt||{};const col={g:'#C8F23D',on:'#FFFFFF',o:'rgba(255,255,255,.0)',b:'#FF8A7A'};
  const pts=shots.filter(s=>s.x!=null&&s.y!=null);let g='';
