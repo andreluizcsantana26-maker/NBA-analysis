@@ -284,7 +284,7 @@ html[data-theme=light] .hero{background:repeating-linear-gradient(90deg,rgba(255
 .fx .fl{width:18px;height:18px;object-fit:contain;background:#fff;border-radius:5px;padding:1px}
 .fx img{width:20px;height:20px;object-fit:contain;flex-shrink:0}
 .fh,.fa{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t2)}
-.fh{justify-content:flex-end;text-align:right}.fh.w,.fa.w{color:var(--t1);font-weight:700}
+.fh .t,.fa .t{overflow:hidden;text-overflow:ellipsis;min-width:0}.fx:has(.fl){font-size:12.5px;gap:5px;padding:10px 10px}.fh{justify-content:flex-end;text-align:right}.fh.w,.fa.w{color:var(--t1);font-weight:700}
 .fxs{text-align:center;font:700 14px/1 var(--f-n);color:var(--t1)}.fxs i{font-style:normal;color:var(--t3);margin:0 3px}.fxs.pre{font-size:12.5px;color:var(--acc-t)}.fxs.lv{color:var(--down)}
 .nxt{margin:26px 0 0;padding:16px 16px 6px;border-top:1px dashed var(--line);background:linear-gradient(var(--s2),transparent 120px)}
 .nxt .nxh{display:flex;align-items:baseline;gap:8px;font:800 italic 21px/1 var(--f-h);text-transform:uppercase}.nxt .nxh small{font:600 11px Inter,sans-serif;color:var(--t3);text-transform:none}
@@ -614,7 +614,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201142709';
+const BUILD='r20261201142804';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1225,7 +1225,7 @@ async function koFixtures(lg){if(FXC[lg])return FXC[lg];const t=new Date();t.set
 function fxRow(x,showLg){const done=x.state==='post'&&!x.post,live=x.state==='in';const l=lgOf(x.lg);
  const sc=done||live?`<b class="fxs ${live?'lv':''}">${esc(x.hs)}<i>–</i>${esc(x.as)}</b>`:`<b class="fxs pre">${x.post?tx('adiado','postp.'):hm(x.date)}</b>`;
  const w=(a,b)=>done&&+a>+b?'w':'';
- return `<a class="fx" href="#/jogo/${x.lg}/${x.id}">${showLg?`<img class="fl" src="${lgLogo(l)}" alt="" ${imgErr}>`:''}<span class="fh ${w(x.hs,x.as)}">${esc(x.h.n)}<img src="${crest(x.h.id)}" alt="" loading="lazy" ${imgErr}></span>${sc}<span class="fa ${w(x.as,x.hs)}"><img src="${crest(x.a.id)}" alt="" loading="lazy" ${imgErr}>${esc(x.a.n)}</span></a>`;}
+ return `<a class="fx" href="#/jogo/${x.lg}/${x.id}">${showLg?`<img class="fl" src="${lgLogo(l)}" alt="" ${imgErr}>`:''}<span class="fh ${w(x.hs,x.as)}"><span class="t">${esc(x.h.n)}</span><img src="${crest(x.h.id)}" alt="" loading="lazy" ${imgErr}></span>${sc}<span class="fa ${w(x.as,x.hs)}"><img src="${crest(x.a.id)}" alt="" loading="lazy" ${imgErr}><span class="t">${esc(x.a.n)}</span></span></a>`;}
 function fxByDay(list,showLg){const m=new Map();list.forEach(x=>{const d=ymd(new Date(x.date));if(!m.has(d))m.set(d,[]);m.get(d).push(x);});
  return [...m].map(([d,g])=>`<div class="fxd">${esc(new Date(d+'T12:00').toLocaleDateString(LOC,{weekday:'long',day:'2-digit',month:'2-digit'}))}</div><div class="card fxc">${g.map(x=>fxRow(x,showLg)).join('')}</div>`).join('');}
 async function viewTabela(lg){lg=lg||'eng.1';const tok=++NAV;const l=lgOf(lg);
