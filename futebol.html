@@ -343,7 +343,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201140621';
+const BUILD='r20261201140751';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -942,7 +942,7 @@ async function viewRank(lg){lg=lg||'eng.1';const tok=++NAV;const l=lgOf(lg);
  let L;try{L=await J(`https://sports.core.api.espn.com/v2/sports/soccer/leagues/${lg}/seasons/${yr}/types/1/leaders?limit=10`);}catch(e){if(tok===NAV)box().innerHTML=errBox(e);return;}
  if(tok!==NAV)return;
  const want=[['goals',tx('Artilharia','Top scorers'),tx('gols','goals')],['assists',tx('Assistências','Assists'),''],['totalShots',tx('Mais finalizações','Most shots'),''],['shotsOnTarget',tx('Mais chutes no alvo','Most shots on target'),''],['yellowCards',tx('Mais cartões amarelos','Most yellow cards'),''],['redCards',tx('Mais cartões vermelhos','Most red cards'),''],['foulsCommitted',tx('Mais faltas cometidas','Most fouls committed'),''],['foulsSuffered',tx('Mais faltas sofridas','Most fouls suffered'),''],['accuratePasses',tx('Mais passes certos','Most accurate passes'),''],['saves',tx('Mais defesas (goleiros)','Most saves (keepers)'),'']];
- const cats=want.map(([k,t,sub])=>{const c=(L.categories||[]).find(x=>x.name===k)||(k==='goals'?(L.categories||[]).find(x=>x.name==='goalsLeaders'):k==='assists'?(L.categories||[]).find(x=>x.name==='assistsLeaders'):null);return c?{k,t,sub,ls:(c.leaders||[]).map(x=>{const ar=(x.athlete&&x.athlete.$ref)||'',tr=(x.team&&x.team.$ref)||'';return {id:(ar.match(/athletes\/(\d+)/)||[])[1],tid:(tr.match(/teams\/(\d+)/)||[])[1],ref:ar,v:x.value};}).filter(x=>x.id)}:null;}).filter(Boolean);
+ const cats=want.map(([k,t,sub])=>{const c=(L.categories||[]).find(x=>x.name===k)||(k==='goals'?(L.categories||[]).find(x=>x.name==='goalsLeaders'):k==='assists'?(L.categories||[]).find(x=>x.name==='assistsLeaders'):null);return c?{k,t,sub,ls:(c.leaders||[]).map(x=>{const ar=(x.athlete&&x.athlete.$ref)||'',tr=(x.team&&x.team.$ref)||'';return {id:(ar.match(/athletes\/(\d+)/)||[])[1],tid:(tr.match(/teams\/(\d+)/)||[])[1],ref:ar,v:x.value};}).filter(x=>x.id&&x.v>0)}:null;}).filter(Boolean);
  const ids=new Map();cats.forEach(c=>c.ls.forEach(x=>ids.set(x.id,x.ref)));
  if([...ids.keys()].some(id=>!NM[id]))box().innerHTML=spin(tx('buscando os nomes dos jogadores…','fetching player names…'));
  await pool([...ids.entries()],([id,ref])=>athName(id,ref),8);
