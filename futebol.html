@@ -614,7 +614,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201162115';
+const BUILD='r20261201162231';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -788,12 +788,12 @@ function placeXI(lu,fm){const gk=lu.find(p=>/^G/i.test(p.ps))||lu.find(p=>p.fp==
 function lineupPitch(sides){ // sides:[{side:'h'|'a',pl:[{id,ps,fp,n,j}],fm,href}]
  let g='';let d=0;
  for(const S of sides){const pts=placeXI(S.pl,S.fm);const home=S.side==='h';const fill=home?'#C8F23D':'#5EA8FF';
-  for(const p of pts){let y=p.row<0?99.5:91-p.row*(30/Math.max(1,p.nr-1));let x=4+p.x*60;if(!home){y=105-y;x=68-x;}
+  for(const p of pts){let y=p.row<0?101:89-p.row*(28/Math.max(1,p.nr-1));let x=4+p.x*60;if(!home){y=105-y;x=68-x;}
    const nmS=esc(lastName(p.n).slice(0,13));
    const X=x.toFixed(1),Y=y.toFixed(1),r=3.5;
    g+=`<g class="pl pop" style="animation-delay:${(d++)*40}ms" data-h="${esc(S.href(p.id))}"><circle cx="${X}" cy="${Y}" r="${r}" fill="${fill}" stroke="${fill}" stroke-width=".55"/><text class="num" x="${X}" y="${(y+1.15).toFixed(1)}" text-anchor="middle" font-size="3.1" font-weight="800" fill="#0B1606" font-family="JetBrains Mono,monospace">${esc(p.j||'')}</text><image href="${headshot(p.id)}" x="${(x-r).toFixed(2)}" y="${(y-r).toFixed(2)}" width="${2*r}" height="${2*r}" clip-path="url(#pcl)" preserveAspectRatio="xMidYMin slice" data-n="${esc(p.n||'')}" onload="this.parentNode.classList.add('ph')" onerror="phFb(this)"/>${p.j?`<g class="bd"><circle cx="${(x+2.9).toFixed(1)}" cy="${(y+2.5).toFixed(1)}" r="1.45" fill="#0B1606" stroke="${fill}" stroke-width=".35"/><text x="${(x+2.9).toFixed(1)}" y="${(y+3.05).toFixed(1)}" text-anchor="middle" font-size="1.6" font-weight="800" fill="#fff" font-family="JetBrains Mono,monospace">${esc(p.j)}</text></g>`:''}<text x="${X}" y="${(y+6.1).toFixed(1)}" text-anchor="middle" font-size="2.35" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.6)" stroke-width=".5" paint-order="stroke" font-family="Inter,sans-serif">${nmS}</text></g>`;}}
  const wm=sides.map(S=>S.crest?`<image href="${S.crest}" x="24" y="${S.side==='h'?70:15}" width="20" height="20" opacity=".16" style="pointer-events:none" onerror="this.remove()"/>`:'').join('');
- return `<div class="pitchw v"><svg class="pitch" viewBox="0 -2 68 109" onclick="pitchClick(event)"><defs><clipPath id="pcl" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>${pitchLines(true)}${wm}${g}</svg></div>`;}
+ return `<div class="pitchw v"><svg class="pitch" viewBox="0 -2 68 111" onclick="pitchClick(event)"><defs><clipPath id="pcl" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>${pitchLines(true)}${wm}${g}</svg></div>`;}
 /* foto: ESPN primeiro; se não houver, foto livre da Wikipédia (Wikimedia Commons) */
 const WPK='wph1';let WP={};try{WP=JSON.parse(localStorage.getItem(WPK)||'{}')||{};}catch(e){WP={};}
 const nrm=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
