@@ -614,7 +614,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201142521';
+const BUILD='r20261201142709';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1203,7 +1203,7 @@ const FXC={};let tbTab='r';const RSEL={};
 const scv=x=>{const v=x&&x.score;return v==null?null:(typeof v==='object'?(v.displayValue!=null?v.displayValue:v.value):v);};
 function fxRec(ev,lg){const c=ev.competitions&&ev.competitions[0];if(!c)return null;const cs=c.competitors||[];const H=cs.find(x=>x.homeAway==='home'),A=cs.find(x=>x.homeAway==='away');if(!H||!A)return null;
  const st=(c.status&&c.status.type)||(ev.status&&ev.status.type)||{};
- const tn=t=>({id:String(t.team.id),n:t.team.shortDisplayName||t.team.displayName||''});
+ const tn=t=>{const n=t.team.shortDisplayName||t.team.displayName||'';return {id:String(t.team.id),n:/^TBD\b/.test(n)?tx('A definir','TBD'):n};};
  return {id:String(ev.id),lg,date:ev.date,h:tn(H),a:tn(A),hs:scv(H),as:scv(A),state:st.state||'pre',post:/postp|cancel/i.test(st.name||''),stage:(ev.seasonType&&ev.seasonType.name)||''};}
 const STG={'Knockout Round Playoffs':['Playoffs','Playoffs'],'Round of 16':['Oitavas','Round of 16'],'Rd of 16':['Oitavas','Round of 16'],'Quarterfinals':['Quartas','Quarter-finals'],'Semifinals':['Semifinais','Semi-finals'],'Final':['Final','Final']};
 async function leagueRounds(lg){if(FXC[lg])return FXC[lg];
