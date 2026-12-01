@@ -256,15 +256,12 @@ img{max-width:100%}
   #app[data-v=jogador]>.top{border-radius:18px;margin-top:8px;border:1px solid var(--line2);padding:16px 24px}
   #app[data-v=jogador]>.tabs{padding-left:0}
   #app[data-v=jogador]>*{align-self:start}
-  #app[data-v=jogador]>:nth-child(1){grid-row:1}
-  #app[data-v=jogador]>:nth-child(2){grid-column:1/-1;grid-row:2}
-  #app[data-v=jogador]>:nth-child(3){grid-row:3}
-  #app[data-v=jogador]>:nth-child(4){grid-column:1;grid-row:4}
-  #app[data-v=jogador]>:nth-child(5){grid-column:2;grid-row:4}
-  #app[data-v=jogador]>:nth-child(6){grid-column:1;grid-row:5/span 2}
-  #app[data-v=jogador]>:nth-child(7){grid-column:2;grid-row:5}
-  #app[data-v=jogador]>:nth-child(8){grid-column:2;grid-row:6}
-  #app[data-v=jogador]>:nth-child(9){grid-column:1/-1;grid-row:7}
+  #app[data-v=jogador]{grid-template-areas:"top top" "xray xray" "tabs tabs" "graf hits" "court smu" "court arr" "court ." "ia ia" "foot foot"}
+  #app[data-v=jogador]>.top{grid-area:top}#app[data-v=jogador]>#xray{grid-area:xray}#app[data-v=jogador]>.tabs{grid-area:tabs}
+  #app[data-v=jogador]>#sgraf{grid-area:graf}#app[data-v=jogador]>#shits{grid-area:hits}#app[data-v=jogador]>#court{grid-area:court}
+  #app[data-v=jogador]>#smu{grid-area:smu}#app[data-v=jogador]>#sarr{grid-area:arr}#app[data-v=jogador]>#sia{grid-area:ia}#app[data-v=jogador]>.foot{grid-area:foot}
+  #gbody:has(#cseq){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  #gbody:has(#cseq)>.sec:first-child{padding-right:10px}#gbody:has(#cseq)>.sec:has(#cseq){padding-left:10px}#gbody:has(#cseq)>.sec:has(#ch2h){grid-column:1/-1}
   #app[data-v=jogador] .hits{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   #app[data-v=jogador] .hit{padding:16px;gap:10px}
   #app[data-v=jogador] .hit .disp{font-size:28px!important}
@@ -1499,7 +1496,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261201110133';
+const BUILD='r20261201113152';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
