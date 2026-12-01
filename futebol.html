@@ -570,7 +570,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201141658';
+const BUILD='r20261201141917';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -581,8 +581,11 @@ const LG=[
  {k:'ita.1',n:'Serie A',c:'#2F80ED',logo:12},
  {k:'ger.1',n:'Bundesliga',c:'#E53935',logo:10},
  {k:'fra.1',n:'Ligue 1',c:'#3DDC97',logo:9},
+ {k:'bra.1',n:'Brasileirão',c:'#2BB673',logo:85},
+ {k:'ksa.1',n:'Saudi Pro League',c:'#1FA67A',logo:2488},
  {k:'uefa.champions',n:'Champions League',c:'#22C3E6',logo:2},
  {k:'uefa.europa',n:'Europa League',c:'#FF8A00',logo:2310},
+ {k:'uefa.europa.conf',n:'Conference League',c:'#00BE5A',logo:20296},
  {k:'fifa.intercontinental_cup',n:'Copa Intercontinental',c:'#E6B422',logo:0,ko:1},
  {k:'fifa.cwc',n:'Mundial de Clubes',c:'#D4AF37',logo:1932,ko:1}];
 const OTHER={'eng.fa':'FA Cup','eng.league_cup':'Carabao Cup','esp.copa_del_rey':'Copa del Rey','ita.coppa_italia':'Coppa Italia','ger.dfb_pokal':'DFB-Pokal','bra.1':'Brasileirão','bra.copa_do_brazil':'Copa do Brasil','conmebol.libertadores':'Libertadores','conmebol.sudamericana':'Sul-Americana','mex.1':'Liga MX','concacaf.champions':'Concacaf Champions','fra.coupe_de_france':'Coupe de France','fra.super_cup':'Supercopa da França','uefa.europa.conf':'Conference League','uefa.super_cup':'Supercopa UEFA','esp.super_cup':'Supercopa','ita.super_cup':'Supercoppa','ger.super_cup':'Supercup','eng.charity':'Community Shield','fifa.cwc':'Mundial de Clubes'};
