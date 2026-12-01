@@ -11,6 +11,7 @@
 <title>StatsZone</title>
 <script id="themeboot">(function(){var m="dark";try{m=localStorage.getItem("theme")==="light"?"light":"dark";}catch(e){}document.documentElement.dataset.theme=m;if(m==="light"){var a=document.querySelector("meta[name=theme-color]");if(a)a.content="#FFFFFF";var b=document.querySelector("meta[name=apple-mobile-web-app-status-bar-style]");if(b)b.content="default";}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#06080F;--s1:#0C1120;--s2:#111628;--s3:#1B2236;--line:#1B2236;--line2:#151B2C;--t1:#E9EEF8;--t2:#A7B1C6;--t3:#7A86A0;--acc:#FFD23F;--up:#3DE08F;--down:#FF5A6E;--mid:#F5C451;--f-h:Oswald,Impact,sans-serif;--f-n:"JetBrains Mono",ui-monospace,monospace;--home:#22A06B;--away:#3B82F6;--acc-t:#FFD23F;--on-acc:#06080F;--bar:#0E1014}
@@ -431,6 +432,56 @@ a,button{-webkit-tap-highlight-color:transparent}
 .tmax small{font-size:9px}
 @media(max-width:400px){.ttabs button{letter-spacing:.02em}}
 .preavg{font-size:12px;margin:-2px 0 6px}
+
+/* StatsZone redesenho 2 (frontend-design + impeccable): as cores dos times sao a cor do app.
+   Tipo: Big Shoulders Display (titulos, placar, numeros grandes) + Barlow (texto e dados, algarismos tabulares). */
+:root{--f-h:"Big Shoulders Display",Oswald,sans-serif;--f-n:Barlow,system-ui,sans-serif;--f-b:Barlow,system-ui,sans-serif;
+ --bg:#0A1020;--s1:#111A2E;--s2:#16203A;--s3:#212C49;--line:#1E2842;--line2:#172038;--t1:#EEF2FA;--t2:#B1BACF;--t3:#8992AB;--bar:rgba(10,16,32,.94)}
+html[data-theme=light]{--bg:#EEF1F6;--s1:#FFFFFF;--s2:#F4F6FA;--s3:#E1E6EF;--line:#DDE3EC;--line2:#E8ECF2;--bar:rgba(255,255,255,.94)}
+body{font-family:var(--f-b);font-size-adjust:.52;font-feature-settings:'tnum' 1,'lnum' 1}
+::selection{background:var(--acc);color:var(--on-acc)}
+/* titulos: frase normal, sem caixa-alta espacada */
+.sec-t h2{font-family:var(--f-h);text-transform:none;font-size:21px;font-weight:800;letter-spacing:.005em;color:var(--t1);line-height:1.05}
+.hdr h1{font-family:var(--f-h);font-size:46px;font-weight:900;letter-spacing:-.01em;line-height:.9;text-transform:none}
+.chip,.seg button,.day,.nav a,.ttabs button,.tbl th,.brand{text-transform:none;letter-spacing:0;font-family:var(--f-b)}
+.chip{font-size:13px;font-weight:600;border-radius:999px}
+.seg button{font-weight:600;font-size:13px}
+.ttabs button{font-size:14px;font-weight:600}
+@media(max-width:400px){.ttabs button{font-size:13px;letter-spacing:0}}
+.nav a{font-size:11px;font-weight:600}
+@media(max-width:400px){.nav a{font-size:10.5px;letter-spacing:0}}
+.day{font-size:11px;font-weight:600;border-radius:12px}
+.day b{font-family:var(--f-h);font-size:24px;font-weight:800;line-height:1}
+.disp{font-family:var(--f-h);font-weight:800;letter-spacing:0}
+.iatag{font-family:var(--f-b);font-weight:700}
+/* menos moldura: blocos de informacao sem borda; so o que e tocavel tem contorno */
+.card{border-color:transparent;border-radius:16px}
+/* placar do jogo = "score bug" de TV, faixa inteira na cor do time */
+.board{border:0;border-radius:16px;background:var(--s1)}
+@media(hover:hover){.board:hover{transform:none;box-shadow:0 0 0 1px var(--s3)}}
+.board .bh{font-family:var(--f-b);font-size:12px;font-weight:500;text-transform:none;border-bottom:0;padding:10px 14px 6px;color:var(--t3)}
+.board .bh .lv{letter-spacing:.02em}
+.board .bt{position:relative;grid-template-columns:30px minmax(0,1fr) auto auto;gap:12px;padding:9px 14px;isolation:isolate}
+.board .bt+.bt{margin-top:2px}
+.board .bt i{position:absolute;inset:0;height:auto;border-radius:0;opacity:.26;z-index:-1}
+html[data-theme=light] .board .bt i{opacity:.14}
+.board .bt .logo{width:30px;height:30px}
+.board .bt .n{font-family:var(--f-h);font-size:24px;font-weight:800;letter-spacing:.01em;line-height:1}
+.board .bt em{font-family:var(--f-b);font-size:12px;color:var(--t2)}
+.board .bt b{font-family:var(--f-h);font-size:28px;font-weight:800;color:var(--t1);line-height:1}
+.board .bt b.lo{color:var(--t3)}
+.board .wp{height:3px;margin-top:2px}
+.board .wl{font-family:var(--f-b);font-size:11.5px;font-weight:500;padding:8px 14px 10px;color:var(--t2)}
+/* cabecalho do jogador / time: campo na cor do time + numero da camisa gigante */
+.top.tcol{position:relative;overflow:hidden;isolation:isolate;background:color-mix(in srgb,var(--tc) 34%,var(--s1))!important;border-bottom:0}
+html[data-theme=light] .top.tcol{background:color-mix(in srgb,var(--tc) 16%,#fff)!important}
+.top.tcol .jn{position:absolute;right:-6px;top:-18px;z-index:-1;font:900 190px/1 var(--f-h);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px color-mix(in srgb,#fff 24%,transparent);pointer-events:none;user-select:none}
+html[data-theme=light] .top.tcol .jn{-webkit-text-stroke-color:color-mix(in srgb,var(--tc) 30%,transparent)}
+.top.tcol .nm-a{font-family:var(--f-h);font-weight:900;font-size:34px!important;letter-spacing:.005em;line-height:.92!important}
+.top.tcol .t2,.top.tcol [style*="#C9D0DA"]{color:color-mix(in srgb,var(--t1) 82%,transparent)!important}
+.top.tcol .head.xl{box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 70%,#fff)}
+.top.tcol>div[style*="repeat(6"]{background:color-mix(in srgb,var(--bg) 78%,transparent)!important;border-color:transparent!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media(min-width:1024px){#app[data-v=jogador]>.top.tcol{border:0}}
 </style>
 </head>
 <body>
@@ -1255,7 +1306,8 @@ async function renderJogador(id,a,gl){
   if(vsOpp.length)bul.push(`Contra ${esc(tri(nextOpp))} nesta temporada: média ${f1(avg(vsOpp))} em ${vsOpp.length} jogo(s).`);
   const seg=(arr,cur,attr)=>`<div class="seg">${arr.map(x=>`<button class="${cur===x[0]?'on':''}" data-${attr}="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   if(!location.hash.includes('/jogador/'+id))return;
-  app.innerHTML=`<div class="top" style="background:linear-gradient(90deg,var(--acc) 0 4px,var(--s1) 4px);padding-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center"><a class="back" href="javascript:history.back()" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><button class="back" id="fav" aria-label="${isFav?'Remover dos favoritos':'Favoritar jogador'}" style="justify-content:flex-end;border:0;background:transparent;color:${isFav?'var(--acc)':'var(--t2)'}"><svg width="22" height="22" viewBox="0 0 24 24" fill="${isFav?'currentColor':'none'}" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></button></div>
+  const tcHex=(()=>{const c=String(team.color||'').replace('#','');const a2=String(team.alternateColor||'').replace('#','');return /^[0-9a-f]{6}$/i.test(c)&&c!=='000000'?c:(/^[0-9a-f]{6}$/i.test(a2)?a2:(TCOL[ab]||'FFD23F'));})();
+  app.innerHTML=`<div class="top tcol" style="--tc:#${tcHex};padding-bottom:16px"><span class="jn" aria-hidden="true">${esc(String(at.displayJersey||'').replace('#',''))}</span><div style="display:flex;justify-content:space-between;align-items:center"><a class="back" href="javascript:history.back()" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><button class="back" id="fav" aria-label="${isFav?'Remover dos favoritos':'Favoritar jogador'}" style="justify-content:flex-end;border:0;background:transparent;color:${isFav?'var(--acc)':'var(--t2)'}"><svg width="22" height="22" viewBox="0 0 24 24" fill="${isFav?'currentColor':'none'}" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></button></div>
   <div style="display:flex;gap:14px;align-items:center">${img(headUrl(at.displayName,id),'head xl',at.displayName)}<div style="min-width:0"><div class="nm-a" style="font-size:28px;font-weight:700;line-height:1">${esc(at.displayName)}</div><div class="t2" style="font-size:13px;display:flex;align-items:center;gap:6px;margin-top:4px">${ab?logo(ab).replace('class="logo','style="width:18px;height:18px" class="logo'):''}${esc(at.displayJersey||'')} · ${esc(at.position&&at.position.abbreviation||'')} · ${esc(team.displayName||'')}</div>${nextTxt?`<div style="font-size:12px;margin-top:6px;color:#C9D0DA">${nextTxt}</div>`:''}</div></div>
   <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 4px;margin-top:14px">${season.map(s=>`<div style="text-align:center"><div class="disp" style="font-size:18px">${s[0]}</div><div class="muted" style="font-size:10px;font-weight:600">${s[1]}</div></div>`).join('')}</div>${(()=>{const c=g=>[g.pts,g.reb,g.ast,g.stl,g.blk].filter(x=>x>=10).length;const dd=played.filter(g=>c(g)>=2).length,td=played.filter(g=>c(g)>=3).length;return `<div class="ddrow"><span><b>${dd}</b> Duplos-duplos</span><span class="${td?'hot':''}"><b>${td}</b> Triplos-duplos</span><span class="muted">na temporada</span></div>`;})()}</div>
   <div class="sec" id="xray"><div class="xray"><div class="card"><div class="sec-t"><h2>Raio-X do jogador</h2><span class="muted" style="font-size:11px">vs líder da liga</span></div><div id="radar"><div class="spin" style="margin:30px auto"></div></div></div><div class="card"><div class="sec-t"><h2>Chance de passar</h2><span class="muted" style="font-size:11px">${esc(STATS[pStat][0].toLowerCase())}</span></div>${gaugeSvg(conf,line)}</div></div></div>
@@ -1659,6 +1711,7 @@ function viewRankings(st,S,V){
 /* ---------- Tela: Time (abre ao tocar no escudo) ---------- */
 function ensureTeams(){if(!allTeams){allTeams='1:ATL:Atlanta Hawks;2:BOS:Boston Celtics;17:BKN:Brooklyn Nets;30:CHA:Charlotte Hornets;4:CHI:Chicago Bulls;5:CLE:Cleveland Cavaliers;6:DAL:Dallas Mavericks;7:DEN:Denver Nuggets;8:DET:Detroit Pistons;9:GS:Golden State Warriors;10:HOU:Houston Rockets;11:IND:Indiana Pacers;12:LAC:LA Clippers;13:LAL:Los Angeles Lakers;29:MEM:Memphis Grizzlies;14:MIA:Miami Heat;15:MIL:Milwaukee Bucks;16:MIN:Minnesota Timberwolves;3:NO:New Orleans Pelicans;18:NY:New York Knicks;25:OKC:Oklahoma City Thunder;19:ORL:Orlando Magic;20:PHI:Philadelphia 76ers;21:PHX:Phoenix Suns;22:POR:Portland Trail Blazers;23:SAC:Sacramento Kings;24:SA:San Antonio Spurs;28:TOR:Toronto Raptors;26:UTAH:Utah Jazz;27:WSH:Washington Wizards'.split(';').map(x=>{const[id,abbreviation,displayName]=x.split(':');return{id,abbreviation,displayName};}).sort((a,b)=>a.displayName.localeCompare(b.displayName));}return allTeams;}
 const TRI_INV=Object.fromEntries(Object.entries(TRI).map(([k,v])=>[v,k]));
+const TCOL={ATL:"E03A3E",BOS:"007A33",BKN:"5F6368",CHA:"1D1160",CHI:"CE1141",CLE:"860038",DAL:"00538C",DEN:"0E2240",DET:"C8102E",GS:"1D428A",HOU:"CE1141",IND:"002D62",LAC:"C8102E",LAL:"552583",MEM:"5D76A9",MIA:"98002E",MIL:"00471B",MIN:"236192",NO:"0C2340",NY:"006BB6",OKC:"007AC1",ORL:"0077C0",PHI:"006BB6",PHX:"E56020",POR:"E03A3E",SAC:"5A2D81",SA:"8A8D8F",TOR:"CE1141",UTAH:"4E2A84",WSH:"002B5C"};
 function teamByAb(ab){ab=String(ab||'').toUpperCase();ab=TRI_INV[ab]||ab;return ensureTeams().find(t=>t.abbreviation===ab||t.id===ab);}
 let tmWin=10,tmSide='todos';
 async function viewTime(key){
@@ -1678,7 +1731,7 @@ async function viewTime(key){
   const nx=sp.next&&sp.next.competitions&&sp.next.competitions[0];let nextTxt='';
   if(nx){const me=nx.competitors.find(x=>x.team.id===String(T.id)),op=nx.competitors.find(x=>x.team.id!==String(T.id));if(me&&op){const d=new Date(nx.date||sp.next.date);nextTxt=`Próximo jogo: ${me.homeAway==='home'?'vs':'@'} ${logo(op.team.abbreviation).replace('class="logo','style="width:16px;height:16px;vertical-align:-3px" class="logo')} ${esc(tri(op.team.abbreviation))} · ${esc(d.toLocaleDateString(LOC,{weekday:'short',day:'2-digit',month:'2-digit'}))} ${esc(hhmm(d.toISOString()))}`;}}
   const kp=(v,l,c)=>`<div class="tmk"><b style="${c?'color:'+c:''}">${v}</b><span>${l}</span></div>`;
-  app.innerHTML=`<div class="top" style="background:linear-gradient(90deg,var(--acc) 0 4px,var(--s1) 4px);padding-bottom:16px"><a class="back" href="javascript:history.back()" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+  app.innerHTML=`<div class="top tcol" style="--tc:#${TCOL[T.abbreviation]||'FFD23F'};padding-bottom:16px"><a class="back" href="javascript:history.back()" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
   <div style="display:flex;gap:14px;align-items:center">${logo(T.abbreviation).replace('class="logo','style="width:72px;height:72px;pointer-events:none" class="logo')}<div style="min-width:0"><div class="nm-a" style="font-size:26px;font-weight:700;line-height:1.05">${esc(T.displayName)}</div><div class="t2" style="font-size:13px;margin-top:4px">${esc(total)}${pos?` · ${pos}º no ${conf}`:''}</div>${nextTxt?`<div style="font-size:12px;margin-top:6px;color:#C9D0DA">${nextTxt}</div>`:''}</div></div>
   <div class="tmkpis">${kp(esc(total),'Campanha')}${kp(esc(home),'Em casa')}${kp(esc(road),'Fora')}${kp(esc(streak||'–'),'Sequência',/^V/.test(streak)?'var(--up)':'var(--down)')}${kp(f1(sp.all.pf),'Pontos feitos')}${kp(f1(sp.all.pa),'Pontos sofridos')}</div></div>
   <div class="tabs" style="padding:12px 16px 0">${[[5,'Últimos 5'],[10,'Últimos 10'],[0,'Temporada']].map(x=>`<button class="chip ${tmWin===x[0]?'on':''}" data-tw="${x[0]}">${x[1]}</button>`).join('')}</div>
@@ -1748,7 +1801,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261201214801';
+const BUILD='r20261201215450';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;

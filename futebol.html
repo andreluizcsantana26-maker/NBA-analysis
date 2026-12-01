@@ -11,6 +11,7 @@
 <title>StatsZone</title>
 <script id="themeboot">(function(){var m="dark";try{m=localStorage.getItem("theme")==="light"?"light":"dark";}catch(e){}document.documentElement.dataset.theme=m;if(m==="light"){var a=document.querySelector("meta[name=theme-color]");if(a)a.content="#F1EEE4";var b=document.querySelector("meta[name=apple-mobile-web-app-status-bar-style]");if(b)b.content="default";}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Oswald:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--phbg:radial-gradient(110% 90% at 50% 15%,#3E6450 0%,#1A3324 60%,#10221A 100%);--bg:#07100B;--s1:#0D1812;--s2:#132219;--s3:#1D3226;--line:#1B2E22;--t1:#EAF3EC;--t2:#A9BDB0;--t3:#7C9384;--acc:#C8F23D;--acc-t:#C8F23D;--on-acc:#0B1606;--away:#5EA8FF;--away-t:#7DB8FF;--up:#3DDC84;--down:#FF6B5B;--mid:#F2C94C;--bar:#0A140E;--f-h:"Barlow Condensed",Impact,sans-serif;--f-n:"JetBrains Mono",ui-monospace,monospace;--shadow:none}
@@ -430,6 +431,16 @@ a,button{-webkit-tap-highlight-color:transparent}
 }
 @media(max-width:1023px){#topctl{top:calc(env(safe-area-inset-top) + 10px)}}
 .tk .tm small{font-size:10px}
+
+/* StatsZone redesenho 2: mesma familia de texto (Barlow) dos dois lados; numeros em Barlow Condensed, sem monoespacada */
+:root{--f-n:"Barlow Condensed",Barlow,sans-serif;--f-b:Barlow,system-ui,sans-serif}
+body{font-family:var(--f-b);font-size-adjust:.52;font-feature-settings:'tnum' 1,'lnum' 1}
+::selection{background:var(--acc);color:var(--on-acc)}
+.tk::before{display:none}
+.tk .tm b{font:800 italic 20px/1 var(--f-h)}
+.tk .tm small{text-transform:none;letter-spacing:0;font-size:11px}
+.tr .sc{font:800 italic 22px/1 var(--f-h)}
+.tr .nm{font-size:15px}
 </style>
 </head>
 <body>
@@ -641,7 +652,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201214801';
+const BUILD='r20261201215450';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
