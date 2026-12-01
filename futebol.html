@@ -423,6 +423,7 @@ html[data-theme=light] #splash .szsp .szn .z{color:#A87800}
 :where(a,button,input,select,summary,[tabindex]):focus-visible{outline:2px solid var(--acc-t);outline-offset:2px}
 a,button{-webkit-tap-highlight-color:transparent}
 #topctl>*{position:relative}
+@media(max-width:400px){#topctl{gap:4px;right:6px}}
 #topctl>*::after{content:"";position:absolute;inset:-6px -3px}
 @media(max-width:1023px){
  #topctl{padding:4px;border-radius:12px;right:8px;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);box-shadow:0 6px 20px rgba(0,0,0,.18)}
@@ -640,7 +641,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201214634';
+const BUILD='r20261201214801';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
