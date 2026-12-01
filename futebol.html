@@ -23,10 +23,10 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 #app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .n{font-family:var(--f-n);font-variant-numeric:tabular-nums}
 .muted{color:var(--t3)}.t2{color:var(--t2)}
-.top{padding:calc(env(safe-area-inset-top) + 18px) 172px 6px 16px}
+.top{padding:calc(env(safe-area-inset-top) + 18px) 208px 6px 16px}
 .top h1{margin:0;font:800 italic 36px/.9 var(--f-h);text-transform:uppercase;letter-spacing:.005em}
 .top h1 em{color:var(--acc-t);font-style:italic}
-.top .sub{font-size:12px;color:var(--t3);margin-top:6px}
+.top .sub{font-size:12px;color:var(--t3);margin-top:6px}@media(max-width:1023px){.top .sub{margin-right:-192px}}
 .sec{padding:18px 16px 0}
 .st{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:800 italic 19px/1 var(--f-h);text-transform:uppercase;letter-spacing:.02em}
 .st::before{content:"";width:14px;height:5px;background:var(--acc);border-radius:2px;transform:skewX(-24deg);flex-shrink:0}
@@ -543,7 +543,7 @@ function cnt(urls){return Promise.all(urls.map(function(u){return J(u).catch(fun
 function chip(el,r,word){if(!el||!r)return;var t;if(r.l){t=r.l+' '+T('ao vivo','live')+' · '+r.n+' '+T('hoje','today');el.classList.add('live');}else t=r.n?r.n+' '+(r.n>1?T('jogos','games'):T('jogo','game'))+' '+T('hoje','today'):T('Sem jogos hoje','No games today');el.innerHTML='<i></i>'+t;el.classList.add('ok');}
 var lb=null;
 function lobby(){
- if(lb)return;
+ if(lb)return;try{sessionStorage.setItem('szlbopen','1');}catch(e){}
  if(!document.getElementById('szlbcss')){var st=document.createElement('style');st.id='szlbcss';st.textContent=LCSS;document.head.appendChild(st);}
  var last='';try{last=localStorage.getItem('szlast')||'';}catch(e){}
  var now=new Date(),dt=now.toLocaleDateString(EN?'en-GB':'pt-BR',{weekday:'long',day:'numeric',month:'long'});
@@ -566,18 +566,23 @@ function lobby(){
  cnt(['eng.1','esp.1','ita.1','ger.1','fra.1','uefa.champions','uefa.europa'].map(function(l){return S+'soccer/'+l+'/scoreboard?dates='+d;})).then(function(r){chip(lb&&lb.querySelector('#szcf'),r);});
  var sp=document.getElementById('splash');if(sp)sp.remove();
  document.documentElement.style.overflow='hidden';}
-function closeLobby(){if(!lb)return;var o=lb;lb=null;document.documentElement.style.overflow='';o.classList.add('out');setTimeout(function(){o.remove();},380);if(location.hash&&location.hash!=='#/')location.hash='#/';}
+function closeLobby(){if(!lb)return;try{sessionStorage.removeItem('szlbopen');}catch(e){}var o=lb;lb=null;document.documentElement.style.overflow='';o.classList.add('out');setTimeout(function(){o.remove();},380);if(location.hash&&location.hash!=='#/')location.hash='#/';}
 window.szLobby=function(){if(HERE==='n')lobby();else location.href='./?lobby';};
 /* tocar no letreiro StatsZone abre o lobby */
 document.addEventListener('click',function(ev){var w=ev.target.closest&&ev.target.closest('.szw');if(!w||w.closest('#sztr,#szlb,#splash'))return;ev.preventDefault();window.szLobby();});
 if(!document.getElementById('szcur')){var c2=document.createElement('style');c2.id='szcur';c2.textContent='#app .szw,.nav .szw{cursor:pointer}';document.head.appendChild(c2);}
 if(HERE==='n'){
- var q=/[?&]lobby\b/.test(location.search),seen=false;try{seen=!!sessionStorage.getItem('szlb');}catch(e){}
+ var q=/[?&]lobby\b/.test(location.search),seen=false,lopen=false;try{lopen=!!sessionStorage.getItem('szlbopen');}catch(e){}try{seen=!!sessionStorage.getItem('szlb');}catch(e){}
  if(q){try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}}
- if(q||(!ARR&&!seen&&(!location.hash||location.hash==='#/'))){
+ if(q||(lopen&&!ARR)||(!ARR&&!seen&&(!location.hash||location.hash==='#/'))){
   var lbStart=function(){lobby();};if(document.body)lbStart();else document.addEventListener('DOMContentLoaded',lbStart);
   document.addEventListener('DOMContentLoaded',function(){var sp=document.getElementById('splash');if(sp&&lb)sp.remove();});}
 }
+if(!document.getElementById('szlbb')){var c3=document.createElement('style');c3.id='szlbb';c3.textContent='#lobbybtn{width:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--s1);border-radius:6px;padding:0;color:var(--t2);cursor:pointer;-webkit-tap-highlight-color:transparent}#lobbybtn svg{width:16px;height:16px}';document.head.appendChild(c3);}
+function addLobbyBtn(){var w=document.getElementById('topctl');if(!w||document.getElementById('lobbybtn'))return;var b=document.createElement('button');b.id='lobbybtn';b.type='button';b.title=EN?'Lobby':'Voltar ao lobby';b.setAttribute('aria-label',b.title);
+ b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>';
+ b.onclick=function(){window.szLobby();};w.insertBefore(b,w.firstChild);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addLobbyBtn);else addLobbyBtn();
 })();</script>
 <div id="app"></div>
 <nav class="nav" id="nav">
@@ -594,7 +599,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201142014';
+const BUILD='r20261201142125';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
