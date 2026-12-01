@@ -448,6 +448,18 @@ html[data-theme=light] .tk .tr{background:color-mix(in srgb,var(--tm,transparent
 .day,.nav a,.nav a span,.dh,.lgh b{letter-spacing:0}
 .day span{text-transform:none;font-size:11px;display:block}.day span::first-letter{text-transform:uppercase}
 .nav a{text-transform:none!important;font-family:var(--f-b)!important;font-weight:600}
+/* redesenho 3 (unslop): fundo neutro, cor so nos times e na selecao; titulos em frase normal */
+:root{--bg:#0C110F;--s1:#131A16;--s2:#18211C;--s3:#232E28;--line:#1F2924;--bar:#0E1411;--t3:#869A8D}
+body{background-image:none}
+.st,.lgh b,.nxt .nxh,.stm>.sth b,.top h1,.rnav b,.tabs button,.empty b,.grp{text-transform:none;letter-spacing:0}
+.lgh b{font-size:22px}.st{font-size:22px}.nxt .nxh{font-size:24px}.top h1{font-size:40px}.tabs button{font-size:18px}.grp{font-size:16px}
+.tk .tm small,.cmphd em,.hit .rt em,.pbig small,.tbl th,.hcap th,.fmt .tag,.ab .tg,.kp small,.phero .bdg span,.fxd,.stag,.vs .stt,.hprob .lb{text-transform:none;letter-spacing:0}
+.cmphd em,.hit .rt em,.tbl th,.hcap th,.fmt .tag,.ab .tg,.kp small,.hprob .lb{font-size:11px}
+.fxd{font-size:13px;font-weight:600}.stag{font:600 12px var(--f-b)}
+.fxd::first-letter{text-transform:uppercase}
+.card{border-color:transparent}
+.tk{border-color:transparent;box-shadow:none}
+html[data-theme=light] .tk{box-shadow:0 1px 2px rgba(20,35,26,.06)}
 </style>
 </head>
 <body>
@@ -659,7 +671,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201215750';
+const BUILD='r20261201220409';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -921,7 +933,7 @@ function evCard(e,lg){const c=e.competitions[0];const cs=c.competitors||[];const
  return `<a class="tk rv" style="--lc:${lgOf(lg).c}" href="#/jogo/${lg}/${e.id}">${tm}<div class="rows">${row(H,A)}${row(A,H)}</div>${pr}</a>`;}
 async function viewJogos(refresh){const tok=++NAV;
  if(!curDate)curDate=ymd(new Date());
- if(!refresh){app.innerHTML=topHdr(`<span class="szw szf"><span>Stats</span><span class="z">Z<i></i>ne</span></span>`,tx('Premier League · La Liga · Serie A · Bundesliga · Champions','Premier League · La Liga · Serie A · Bundesliga · Champions'))+`<div class="days" id="days">${dayStrip()}</div><div class="chips" id="lgc"></div><div id="list">${spin(tx('buscando os jogos…','fetching games…'))}</div>`;
+ if(!refresh){app.innerHTML=topHdr(`<span class="szw szf"><span>Stats</span><span class="z">Z<i></i>ne</span></span>`,tx('Ligas da Europa, Brasileirão e Champions, jogo a jogo','European leagues, Brasileirão and Champions, game by game'))+`<div class="days" id="days">${dayStrip()}</div><div class="chips" id="lgc"></div><div id="list">${spin(tx('buscando os jogos…','fetching games…'))}</div>`;
   app.querySelector('#days').onclick=e=>{const b=e.target.closest('.day');if(!b)return;curDate=b.dataset.d;autoJumped=true;viewJogos();};
   const on=app.querySelector('.day.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});}
  const res=await Promise.all(LG.map(l=>J(B+l.k+'/scoreboard?dates='+curDate.replace(/-/g,''),refresh).catch(()=>null)));
