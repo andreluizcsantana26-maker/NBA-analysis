@@ -589,15 +589,15 @@ var LCSS='#szlb{position:fixed;inset:0;z-index:9998;overflow:auto;-webkit-overfl
 '#szlb .cd:active{transform:scale(.985)}'+
 '@media(hover:hover){#szlb .cd:hover{background:#181E28}}'+
 '#szlb .cd:focus-visible{outline:2px solid #EEF1F6;outline-offset:3px}'+
-'#szlb .ch{display:flex;align-items:center;gap:10px;padding:0 4px 12px}'+
-'#szlb .ch svg.ball{width:26px;height:26px;flex:none}'+
-'#szlb .ch h2{margin:0;flex:1;min-width:0}'+
+'#szlb .szh{display:flex;flex-direction:row;align-items:center;gap:10px;padding:0 4px 12px;text-align:left}'+
+'#szlb .szh svg.ball{width:26px;height:26px;flex:none}'+
+'#szlb .szh h2{margin:0;flex:1;min-width:0}'+
 '#szlb .cd.n h2{font:800 32px/1 "Big Shoulders Display",Oswald,sans-serif}'+
 '#szlb .cd.f h2{font:800 italic 32px/1 "Barlow Condensed",Oswald,sans-serif}'+
-'#szlb .ch .ct{font-size:14px;font-weight:500;color:#9AA3B2;white-space:nowrap;display:flex;align-items:center;gap:6px}'+
-'#szlb .ch .ct.live{color:#FF6B7D}'+
-'#szlb .ch .ct.live i{width:7px;height:7px;border-radius:50%;background:currentColor}'+
-'#szlb .ch svg.ar{width:18px;height:18px;color:#9AA3B2;flex:none}'+
+'#szlb .szh .szct{font-size:14px;font-weight:500;color:#9AA3B2;white-space:nowrap;display:flex;align-items:center;gap:6px}'+
+'#szlb .szh .szct.live{color:#FF6B7D}'+
+'#szlb .szh .szct.live i{width:7px;height:7px;border-radius:50%;background:currentColor}'+
+'#szlb .szh svg.szar{width:18px;height:18px;color:#9AA3B2;flex:none}'+
 '#szlb .bugs{display:grid;gap:4px}'+
 '#szlb .bug{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);align-items:center;height:44px;border-radius:10px;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--h) 34%,#141922) 0 50%,color-mix(in srgb,var(--a) 34%,#141922) 50% 100%)}'+
 '#szlb .bug .t{display:flex;align-items:center;gap:8px;min-width:0;padding:0 10px;font-size:15px;font-weight:600}'+
@@ -610,12 +610,12 @@ var LCSS='#szlb{position:fixed;inset:0;z-index:9998;overflow:auto;-webkit-overfl
 '#szlb .sk{height:44px;border-radius:10px;background:#1A2029}'+
 '#szlb .fo{font-size:13px;color:#6F7887;margin-top:auto}'+
 'html[data-theme=light] #szlb{background:#F2F3F5;color:#14181F}'+
-'html[data-theme=light] #szlb .hd,html[data-theme=light] #szlb .mk p,html[data-theme=light] #szlb .ch .ct,html[data-theme=light] #szlb .ch svg.ar,html[data-theme=light] #szlb .bugs .no{color:#5A6270}'+
+'html[data-theme=light] #szlb .hd,html[data-theme=light] #szlb .mk p,html[data-theme=light] #szlb .szh .szct,html[data-theme=light] #szlb .szh svg.szar,html[data-theme=light] #szlb .bugs .no{color:#5A6270}'+
 'html[data-theme=light] #szlb .cd{background:#fff;box-shadow:0 1px 2px rgba(20,24,31,.06)}'+
 'html[data-theme=light] #szlb .bug{background:linear-gradient(90deg,color-mix(in srgb,var(--h) 16%,#fff) 0 50%,color-mix(in srgb,var(--a) 16%,#fff) 50% 100%)}'+
 'html[data-theme=light] #szlb .bug b{background:#fff;box-shadow:0 0 0 1px rgba(20,24,31,.08)}'+
 'html[data-theme=light] #szlb .sk{background:#E6E8EC}'+
-'html[data-theme=light] #szlb .ch .ct.live,html[data-theme=light] #szlb .bug b.lv{color:#C8203A}'+
+'html[data-theme=light] #szlb .szh .szct.live,html[data-theme=light] #szlb .bug b.lv{color:#C8203A}'+
 'html[data-theme=light] #szlb .fo{color:#6A7280}'+
 '@media(prefers-reduced-motion:reduce){#szlb *{animation:none!important}}';
 var SPLITO='<svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="szhl"><rect width="32" height="64"/></clipPath><clipPath id="szhr"><rect x="32" width="32" height="64"/></clipPath></defs><g clip-path="url(#szhl)"><circle cx="32" cy="32" r="29" fill="#FF7A2F"/><g fill="none" stroke="#1A0B02" stroke-width="3"><path d="M3 32h58M32 3v58M12 11c10 10 10 32 0 42"/></g></g><g clip-path="url(#szhr)"><circle cx="32" cy="32" r="29" fill="#F4F7F1"/><path fill="#0B1606" d="M32 21l9.5 6.9-3.6 11.2H26.1l-3.6-11.2z"/><path stroke="#0B1606" stroke-width="2.6" d="M41.5 27.9 57 22.5M37.9 39.1l9.6 13.2"/></g><circle cx="32" cy="32" r="29" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="2.4"/><path d="M32 2v60" stroke="#05070A" stroke-width="2.4"/></svg>';
@@ -634,7 +634,7 @@ function bugs(r){if(!r||!r.ev.length)return '<div class="no">'+T('Sem jogos hoje
   var mid=st==='pre'?new Date(e.date).toLocaleTimeString(EN?'en-GB':'pt-BR',{hour:'2-digit',minute:'2-digit'}):es(H.score)+'–'+es(A.score);
   var tm=function(t,cl){return '<span class="t'+cl+'"><img src="'+es(t.team.logo||'')+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span>'+es(t.team.shortDisplayName||t.team.displayName)+'</span></span>';};
   return '<div class="bug" style="--h:'+hx(H.team)+';--a:'+hx(A.team)+'">'+tm(H,'')+'<b class="'+(st==='in'?'lv':'')+'">'+mid+'</b>'+tm(A,' r')+'</div>';}).join('');}
-function chip(el,r){if(!el)return;var c=el.querySelector('.ct'),b=el.querySelector('.bugs');if(!r){if(b)b.innerHTML='<div class="no">'+T('Não deu para carregar os jogos agora','Could not load games right now')+'</div>';return;}var t;if(r.l){t='<i></i>'+r.l+' '+T('ao vivo','live')+' · '+r.n+' '+T('hoje','today');c.classList.add('live');}else t=r.n?r.n+' '+(r.n>1?T('jogos','games'):T('jogo','game')):'';c.innerHTML=t;if(b)b.innerHTML=bugs(r);}
+function chip(el,r){if(!el)return;var c=el.querySelector('.szct'),b=el.querySelector('.bugs');if(!r){if(b)b.innerHTML='<div class="no">'+T('Não deu para carregar os jogos agora','Could not load games right now')+'</div>';return;}var t;if(r.l){t='<i></i>'+r.l+' '+T('ao vivo','live')+' · '+r.n+' '+T('hoje','today');c.classList.add('live');}else t=r.n?r.n+' '+(r.n>1?T('jogos','games'):T('jogo','game')):'';c.innerHTML=t;if(b)b.innerHTML=bugs(r);}
 var lb=null;
 function lobby(){
  if(lb)return;try{sessionStorage.setItem('szlbopen','1');}catch(e){}
@@ -643,13 +643,13 @@ function lobby(){
  var now=new Date(),dt=now.toLocaleDateString(EN?'en-GB':'pt-BR',{weekday:'long',day:'numeric',month:'long'});
  var arrow='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
  lb=document.createElement('div');lb.id='szlb';lb.setAttribute('role','dialog');lb.setAttribute('aria-label','StatsZone');
- var chev='<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',sk='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+ var chev='<svg class="szar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',sk='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
  lb.innerHTML='<div class="in">'+
   '<div class="hd">'+dt+'</div>'+
   '<div class="mk"><div class="w">Stats<em>Z'+SPLITO+'ne</em></div><p>'+T('Os jogos de hoje na NBA e no futebol europeu, com números e confrontos','Today’s NBA and European football games, with numbers and matchups')+'</p></div>'+
   '<div class="cards">'+
-   '<a class="cd n" href="./" data-sz="n" id="szcn"><div class="ch">'+BBALL+'<h2>NBA</h2><span class="ct"></span>'+chev+'</div><div class="bugs">'+sk+'</div></a>'+
-   '<a class="cd f" href="futebol.html" data-sz="f" id="szcf"><div class="ch">'+FBALL+'<h2>'+T('Futebol','Football')+'</h2><span class="ct"></span>'+chev+'</div><div class="bugs">'+sk+'</div></a>'+
+   '<a class="cd n" href="./" data-sz="n" id="szcn"><div class="szh">'+BBALL+'<h2>NBA</h2><span class="szct"></span>'+chev+'</div><div class="bugs">'+sk+'</div></a>'+
+   '<a class="cd f" href="futebol.html" data-sz="f" id="szcf"><div class="szh">'+FBALL+'<h2>'+T('Futebol','Football')+'</h2><span class="szct"></span>'+chev+'</div><div class="bugs">'+sk+'</div></a>'+
   '</div>'+
   '<div class="fo">'+T('Dados ESPN, atualizados ao vivo','ESPN data, updated live')+'</div>'+
  '</div>';
@@ -1802,7 +1802,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261201223041';
+const BUILD='r20261201223639';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
