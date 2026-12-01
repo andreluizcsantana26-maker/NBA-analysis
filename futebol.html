@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Futebol Análises">
+<meta name="apple-mobile-web-app-title" content="StatsZone">
 <meta name="theme-color" content="#07100B">
-<title>Futebol Análises</title>
+<title>StatsZone</title>
 <script id="themeboot">(function(){var m="dark";try{m=localStorage.getItem("theme")==="light"?"light":"dark";}catch(e){}document.documentElement.dataset.theme=m;if(m==="light"){var a=document.querySelector("meta[name=theme-color]");if(a)a.content="#F1EEE4";var b=document.querySelector("meta[name=apple-mobile-web-app-status-bar-style]");if(b)b.content="default";}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Oswald:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#07100B;--s1:#0D1812;--s2:#132219;--s3:#1D3226;--line:#1B2E22;--t1:#EAF3EC;--t2:#A9BDB0;--t3:#7C9384;--acc:#C8F23D;--acc-t:#C8F23D;--on-acc:#0B1606;--away:#5EA8FF;--away-t:#7DB8FF;--up:#3DDC84;--down:#FF6B5B;--mid:#F2C94C;--bar:#0A140E;--f-h:"Barlow Condensed",Impact,sans-serif;--f-n:"JetBrains Mono",ui-monospace,monospace;--shadow:none}
 html[data-theme=light]{--bg:#F1EEE4;--s1:#FFFFFF;--s2:#F8F5EC;--s3:#E7E2D3;--line:#E2DCCB;--t1:#14231A;--t2:#46594D;--t3:#6E7F73;--acc-t:#2F7D1E;--away-t:#1F66C9;--up:#1F9D55;--down:#D93C2C;--mid:#B7861A;--bar:#FFFFFF;--shadow:0 1px 2px rgba(20,35,26,.05),0 6px 18px rgba(20,35,26,.05)}
@@ -326,11 +326,132 @@ html[data-theme=light] .nav{box-shadow:0 -4px 16px rgba(20,35,26,.06)}
  .pitchw.v{max-width:520px;margin:0 auto}
 }
 </style>
+<style id="szcss">
+/* StatsZone: letreiros + transição entre esportes */
+.szw{display:inline-flex;align-items:baseline;white-space:nowrap;line-height:1;text-transform:uppercase}
+.szw i{display:inline-block;width:.74em;height:.74em;margin:0 .02em;background:center/contain no-repeat;align-self:center;transform:translateY(.03em)}
+.szf{position:relative;font:800 italic 1em/.9 "Barlow Condensed",Impact,sans-serif;letter-spacing:.01em;padding-bottom:.16em;color:#EAF3EC}
+.szf .z{color:#C8F23D;font-weight:800;margin-left:.08em}
+.szf i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23F4F7F1' stroke='%230B1606' stroke-width='3'/%3E%3Cpath fill='%230B1606' d='M32 21l9.5 6.9-3.6 11.2H26.1l-3.6-11.2z'/%3E%3Cpath stroke='%230B1606' stroke-width='2.6' d='M32 21V4M41.5 27.9 57 22.5M37.9 39.1l9.6 13.2M26.1 39.1l-9.6 13.2M22.5 27.9 7 22.5'/%3E%3C/svg%3E")}
+.szf::after{content:"";position:absolute;left:.04em;right:-.06em;bottom:0;height:.07em;min-height:2px;background:linear-gradient(90deg,#C8F23D 0 44%,transparent 44% 47%,#C8F23D 47%);transform:skewX(-14deg);border-radius:1px}
+.szf::before{content:"";position:absolute;left:45.5%;bottom:-.11em;width:.3em;height:.3em;margin-left:-.15em;border:.06em solid #C8F23D;border-radius:50%;box-sizing:border-box;min-width:7px;min-height:7px}
+.szn{font:700 1em/.95 Oswald,Impact,sans-serif;letter-spacing:.02em;color:#E9EEF8}
+.szn .z{color:#FFD23F;font-weight:700;margin-left:.06em}
+.szn i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23FF7A2F'/%3E%3Cg fill='none' stroke='%231A0B02' stroke-width='3.2'%3E%3Ccircle cx='32' cy='32' r='29'/%3E%3Cpath d='M3 32h58M32 3v58M12 11c10 10 10 32 0 42M52 11c-10 10-10 32 0 42'/%3E%3C/g%3E%3C/svg%3E")}
+html[data-theme=light] .szf{color:#0B1606}
+html[data-theme=light] .szf .z{color:#4E7A00}
+html[data-theme=light] .szf::after{background:linear-gradient(90deg,#4E7A00 0 44%,transparent 44% 47%,#4E7A00 47%)}
+html[data-theme=light] .szf::before{border-color:#4E7A00}
+html[data-theme=light] .szn{color:#0B1020}
+html[data-theme=light] .szn .z{color:#A87800}
+#sztr .szf,#sztr .szn{color:#fff}
+#sztr .szf .z{color:#C8F23D}#sztr .szn .z{color:#FFD23F}
+html[data-theme=light] #sztr .szf::after{background:linear-gradient(90deg,#C8F23D 0 44%,transparent 44% 47%,#C8F23D 47%)}
+html[data-theme=light] #sztr .szf::before{border-color:#C8F23D}
+#sztr{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .32s ease}
+#sztr.f{background:radial-gradient(120% 80% at 50% 45%,#0F2A19 0,#07100B 70%)}
+#sztr.n{background:radial-gradient(120% 80% at 50% 45%,#131B33 0,#06080F 70%)}
+#sztr.out{opacity:0;pointer-events:none}
+#sztr svg{width:min(88vw,440px);height:auto;display:block;filter:drop-shadow(0 10px 30px rgba(0,0,0,.45))}
+#sztr .szw{font-size:clamp(42px,12vw,64px);opacity:0;transform:translateY(10px) scale(.96);transition:opacity .3s ease,transform .45s cubic-bezier(.2,1.4,.4,1)}
+#sztr.on .szw{opacity:1;transform:none}
+#sztr small{font:600 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);opacity:0;transition:opacity .3s .25s}
+#sztr.on small{opacity:1}
+.szw .z{margin-left:.07em}
+#splash .szsp{font-size:44px;animation:up .6s .15s both}
+#splash .szsp .szw,#splash .szsp span{font-size:inherit;animation:none;color:inherit}
+#splash .szsp .szn .z{color:#FFD23F}
+html[data-theme=light] #splash .szsp .szn .z{color:#A87800}
+.szhome{display:flex;width:max-content;font-size:17px;margin-bottom:5px}
+@media(min-width:1024px){.szhome{display:none}}
+</style>
 </head>
 <body>
+<script id="szjs">(function(){
+/* StatsZone: transição rápida ao trocar NBA <-> Futebol (toque para pular) */
+var HERE=/futebol\.html$/.test(location.pathname)?'f':'n';
+var RM=false;try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+var EN=false;try{EN=localStorage.getItem('lang')==='en';}catch(e){}
+function wm(k){return k==='f'?'<span class="szw szf"><span>Stats</span><span class="z">Z<i></i>ne</span></span>':'<span class="szw szn"><span>Stats</span><span class="z">Z<i></i>ne</span></span>';}
+window.szWordmark=wm;
+var FB='<g id="szb"><circle r="7.5" fill="#F4F7F1" stroke="#0B1606" stroke-width="1.2"/><path fill="#0B1606" d="M0-3.4l3.2 2.3-1.2 3.8h-4l-1.2-3.8z"/><path stroke="#0B1606" stroke-width="1" d="M0-3.4V-7.3M3.2-1.1 7-2.3M2 2.7l2.4 3.3M-2 2.7-4.4 6M-3.2-1.1-7-2.3"/></g>';
+function pitch(){var s='';for(var i=0;i<11;i++)s+='<rect x="'+(i*32)+'" y="0" width="32" height="190" fill="'+(i%2?'#123222':'#0F2B1C')+'"/>';
+ return '<svg viewBox="0 0 340 190" aria-hidden="true"><defs><pattern id="sznet" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0L5 5M5 0L0 5" stroke="rgba(255,255,255,.55)" stroke-width=".7"/></pattern><clipPath id="szc"><rect width="340" height="190" rx="14"/></clipPath></defs><g clip-path="url(#szc)">'+s+
+ '<g fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.8"><path d="M8 10H318V180H8"/><path d="M64 10V180"/><circle cx="64" cy="95" r="34"/><rect x="244" y="45" width="74" height="100"/><rect x="292" y="72" width="26" height="46"/><path d="M244 74a24 24 0 0 0 0 42"/></g><circle cx="64" cy="95" r="2.4" fill="rgba(255,255,255,.8)"/><circle cx="268" cy="95" r="2.2" fill="rgba(255,255,255,.8)"/>'+
+ '<g id="sznt" style="transform-origin:318px 95px"><rect x="318" y="78" width="16" height="34" fill="url(#sznet)" stroke="#fff" stroke-width="1.4"/></g><path d="M318 78V112" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'+
+ '<circle id="szfl" cx="322" cy="95" r="4" fill="none" stroke="#C8F23D" stroke-width="3" opacity="0"/>'+
+ '<ellipse id="szsh" cx="0" cy="0" rx="7" ry="3" fill="rgba(0,0,0,.35)"/><g id="szbw">'+FB+'</g></g></svg>';}
+function court(){
+ return '<svg viewBox="0 0 340 190" aria-hidden="true"><defs><linearGradient id="szwd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A2340"/><stop offset="1" stop-color="#0B1022"/></linearGradient><clipPath id="szc"><rect width="340" height="190" rx="14"/></clipPath></defs><g clip-path="url(#szc)"><rect width="340" height="190" fill="url(#szwd)"/>'+
+ '<rect y="160" width="340" height="30" fill="#2A1C12"/><g stroke="#3A2717" stroke-width="1">'+[40,95,150,205,260,315].map(function(x){return '<path d="M'+x+' 160v30"/>';}).join('')+'</g><path d="M0 160H340" stroke="#FFD23F" stroke-width="2"/>'+
+ '<path d="M66 160v-6" stroke="#FFD23F" stroke-width="3"/><text x="66" y="150" text-anchor="middle" font-family="Oswald,Impact,sans-serif" font-weight="700" font-size="12" fill="#FFD23F">3PT</text>'+
+ '<rect x="318" y="30" width="5" height="130" fill="#2B3554"/><path d="M318 52h-10" stroke="#2B3554" stroke-width="4"/>'+
+ '<rect x="302" y="22" width="6" height="52" rx="1.5" fill="rgba(255,255,255,.92)"/><rect x="303.5" y="44" width="3" height="16" fill="none" stroke="#FF5A2F" stroke-width="1.2"/>'+
+ '<path d="M276 66H302" stroke="#C8501F" stroke-width="3" stroke-linecap="round"/>'+
+ '<g id="szball"><circle r="9" fill="#FF7A2F"/><g id="szbr" fill="none" stroke="#1A0B02" stroke-width="1.2"><circle r="9"/><path d="M-9 0H9M0-9V9M-6-6.4c3.2 3.2 3.2 9.6 0 12.8M6-6.4c-3.2 3.2-3.2 9.6 0 12.8"/></g></g>'+
+ '<g id="sznet2" style="transform-origin:289px 66px"><path d="M277 67l3 22h18l3-22M281 67l4 22M285 67l3 22M289 67v22M293 67l-3 22M297 67l-4 22M278.5 74h21M279.5 81h19" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1"/></g>'+
+ '<path d="M276 66H302" stroke="#FF7A2F" stroke-width="3.4" stroke-linecap="round"/>'+
+ '<circle id="szfl" cx="289" cy="68" r="5" fill="none" stroke="#FFD23F" stroke-width="3" opacity="0"/></g></svg>';}
+var ov=null;
+function build(k,arrive){
+ ov=document.createElement('div');ov.id='sztr';ov.className=k+(arrive?' on':'');ov.setAttribute('role','presentation');
+ ov.innerHTML=(k==='f'?pitch():court())+wm(k)+'<small>'+(EN?(k==='f'?'Football':'Basketball'):(k==='f'?'Futebol':'Basquete'))+'</small>';
+ document.body.appendChild(ov);return ov;}
+function flash(fl){fl.style.transformBox='fill-box';fl.style.transformOrigin='center';fl.setAttribute('opacity','1');fl.getBoundingClientRect();fl.style.transition='transform .4s ease-out,opacity .4s ease-in';fl.style.transform='scale(5)';fl.style.opacity='0';}
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+function qb(a,c,b,t){return (1-t)*(1-t)*a+2*(1-t)*t*c+t*t*b;}
+function animFoot(done){
+ var b=ov.querySelector('#szbw'),sh=ov.querySelector('#szsh'),nt=ov.querySelector('#sznt'),fl=ov.querySelector('#szfl');var t0=performance.now(),D=620;
+ function f(now){var t=Math.min(1,(now-t0)/D),e=ease(t);
+  var x=qb(40,190,326,e),y=qb(150,30,95,e),lift=Math.sin(Math.PI*e)*14;
+  b.setAttribute('transform','translate('+x.toFixed(1)+' '+(y-lift).toFixed(1)+') rotate('+(e*720).toFixed(0)+') scale('+(1+lift/60).toFixed(3)+')');
+  sh.setAttribute('cx',x.toFixed(1));sh.setAttribute('cy',(y+6).toFixed(1));sh.setAttribute('opacity',(1-lift/20).toFixed(2));
+  if(t<1)requestAnimationFrame(f);else{nt.style.transition='transform .14s ease-out';nt.style.transform='scaleX(1.35)';setTimeout(function(){nt.style.transition='transform .3s cubic-bezier(.3,1.8,.5,1)';nt.style.transform='';},140);
+   flash(fl);done&&done();}}
+ requestAnimationFrame(f);}
+function animHoop(done){
+ var b=ov.querySelector('#szball'),r=ov.querySelector('#szbr'),nt=ov.querySelector('#sznet2'),fl=ov.querySelector('#szfl');var t0=performance.now(),D=600,D2=200,swish=false;
+ function f(now){var el=now-t0,x,y,rot;
+  if(el<D){var t=el/D;x=qb(58,180,289,t);y=qb(140,-75,58,t);rot=-t*540;}
+  else{var u=Math.min(1,(el-D)/D2);x=289;y=58+u*44;rot=-540-u*60;if(!swish){swish=true;nt.style.transition='transform .12s ease-out';nt.style.transform='scaleY(1.25) scaleX(.9)';setTimeout(function(){nt.style.transition='transform .3s cubic-bezier(.3,1.8,.5,1)';nt.style.transform='';},120);
+    flash(fl);}
+   b.style.opacity=String(1-u*.9);}
+  b.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');r.setAttribute('transform','rotate('+rot.toFixed(0)+')');
+  if(el<D+D2)requestAnimationFrame(f);else done&&done();}
+ requestAnimationFrame(f);}
+function endFrame(k){if(k==='f'){var b=ov.querySelector('#szbw');b.setAttribute('transform','translate(326 95)');ov.querySelector('#szsh').setAttribute('opacity','0');}else{ov.querySelector('#szball').style.opacity='0';}}
+function go(href,k){
+ if(ov)return;var gone=false;
+ function nav(){if(gone)return;gone=true;try{sessionStorage.setItem('sztr',k+'|'+Date.now());}catch(e){}location.href=href;}
+ if(RM){nav();return;}
+ try{var l=document.createElement('link');l.rel='prefetch';l.href=href;document.head.appendChild(l);}catch(e){}
+ build(k,false);ov.addEventListener('click',nav);
+ requestAnimationFrame(function(){ov.classList.add('on');});
+ (k==='f'?animFoot:animHoop)();
+ setTimeout(nav,1050);}
+document.addEventListener('click',function(ev){
+ if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
+ var a=ev.target.closest&&ev.target.closest('a[href]');if(!a||a.target==='_blank')return;
+ var u;try{u=new URL(a.getAttribute('href'),location.href);}catch(e){return;}
+ if(u.origin!==location.origin)return;
+ var to=/futebol\.html$/.test(u.pathname)?'f':(/\/(index\.html)?$/.test(u.pathname)?'n':null);
+ if(!to||to===HERE)return;
+ ev.preventDefault();ev.stopPropagation();go(u.href,to);},true);
+window.addEventListener('pageshow',function(e){if(e.persisted&&ov){ov.remove();ov=null;}});
+/* chegada: mostra o quadro final e some quando a página estiver pronta */
+var flag='';try{flag=sessionStorage.getItem('sztr')||'';sessionStorage.removeItem('sztr');}catch(e){}
+var p=flag.split('|');
+if(p[0]===HERE&&Date.now()-(+p[1]||0)<8000&&!RM){
+ build(HERE,true);endFrame(HERE);
+ var out=function(){if(!ov)return;var o=ov;ov=null;o.classList.add('out');setTimeout(function(){o.remove();},400);};
+ ov.addEventListener('click',out);
+ var ready=function(){var sp=document.getElementById('splash');if(sp)sp.remove();setTimeout(out,180);};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
+ setTimeout(out,2500);}
+})();</script>
 <div id="app"></div>
 <nav class="nav" id="nav">
- <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#F4F7F1"/><path fill="#0B1606" d="M32 20l9 6.5-3.4 10.6H26.4L23 26.5z"/><g fill="none" stroke="#0B1606" stroke-width="2.4"><circle cx="32" cy="32" r="29"/><path d="M32 20V6M41 26.5l13-4.5M37.6 37.1l8.4 11.4M26.4 37.1L18 48.5M23 26.5L10 22"/></g></svg>Futebol</div>
+ <div class="brand"><span class="szw szf" style="font-size:30px"><span>Stats</span><span class="z">Z<i></i>ne</span></span></div>
  <a href="#/" data-k="jogos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l4 2.9-1.5 4.7h-5L8 10.4z"/></svg><span>Jogos</span></a>
  <a href="#/tabela" data-k="tabela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Tabela</span></a>
  <a href="#/rankings" data-k="rankings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20v-7h4v7M10 20V5h4v15M16 20v-10h4v10M3 20h18"/></svg><span>Rankings</span></a>
@@ -343,7 +464,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201140751';
+const BUILD='r20261201141303';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -546,7 +667,7 @@ function evCard(e,lg){const c=e.competitions[0];const cs=c.competitors||[];const
  return `<a class="tk rv" style="--lc:${lgOf(lg).c}" href="#/jogo/${lg}/${e.id}">${tm}<div class="rows">${row(H,A)}${row(A,H)}</div>${pr}</a>`;}
 async function viewJogos(refresh){const tok=++NAV;
  if(!curDate)curDate=ymd(new Date());
- if(!refresh){app.innerHTML=topHdr(`${tx('Futebol','Football')} <em>${tx('Análises','Analytics')}</em>`,tx('Premier League · La Liga · Serie A · Bundesliga · Champions','Premier League · La Liga · Serie A · Bundesliga · Champions'))+`<div class="days" id="days">${dayStrip()}</div><div class="chips" id="lgc"></div><div id="list">${spin(tx('buscando os jogos…','fetching games…'))}</div>`;
+ if(!refresh){app.innerHTML=topHdr(`<span class="szw szf"><span>Stats</span><span class="z">Z<i></i>ne</span></span>`,tx('Premier League · La Liga · Serie A · Bundesliga · Champions','Premier League · La Liga · Serie A · Bundesliga · Champions'))+`<div class="days" id="days">${dayStrip()}</div><div class="chips" id="lgc"></div><div id="list">${spin(tx('buscando os jogos…','fetching games…'))}</div>`;
   app.querySelector('#days').onclick=e=>{const b=e.target.closest('.day');if(!b)return;curDate=b.dataset.d;autoJumped=true;viewJogos();};
   const on=app.querySelector('.day.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});}
  const res=await Promise.all(LG.map(l=>J(B+l.k+'/scoreboard?dates='+curDate.replace(/-/g,''),refresh).catch(()=>null)));

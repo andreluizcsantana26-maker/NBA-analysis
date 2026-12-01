@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="NBA Análises">
+<meta name="apple-mobile-web-app-title" content="StatsZone">
 <meta name="theme-color" content="#0A0C0F">
-<title>NBA Análises</title>
+<title>StatsZone</title>
 <script id="themeboot">(function(){var m="dark";try{m=localStorage.getItem("theme")==="light"?"light":"dark";}catch(e){}document.documentElement.dataset.theme=m;if(m==="light"){var a=document.querySelector("meta[name=theme-color]");if(a)a.content="#FFFFFF";var b=document.querySelector("meta[name=apple-mobile-web-app-status-bar-style]");if(b)b.content="default";}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#06080F;--s1:#0C1120;--s2:#111628;--s3:#1B2236;--line:#1B2236;--line2:#151B2C;--t1:#E9EEF8;--t2:#A7B1C6;--t3:#7A86A0;--acc:#FFD23F;--up:#3DE08F;--down:#FF5A6E;--mid:#F5C451;--f-h:Oswald,Impact,sans-serif;--f-n:"JetBrains Mono",ui-monospace,monospace;--home:#22A06B;--away:#3B82F6;--acc-t:#FFD23F;--on-acc:#06080F;--bar:#0E1014}
 *{box-sizing:border-box}
@@ -375,11 +375,132 @@ html[data-theme=light] [style*="color:#3A4150"]{color:var(--t3)!important}
 @media(hover:hover){html[data-theme=light] a.card:hover,html[data-theme=light] .pick:hover,html[data-theme=light] .board:hover{border-color:#C9D2E0}}
 .nav a.fut svg{color:#7CC94A}@media(max-width:400px){.nav a{font-size:10px;letter-spacing:.03em}}
 </style>
+<style id="szcss">
+/* StatsZone: letreiros + transição entre esportes */
+.szw{display:inline-flex;align-items:baseline;white-space:nowrap;line-height:1;text-transform:uppercase}
+.szw i{display:inline-block;width:.74em;height:.74em;margin:0 .02em;background:center/contain no-repeat;align-self:center;transform:translateY(.03em)}
+.szf{position:relative;font:800 italic 1em/.9 "Barlow Condensed",Impact,sans-serif;letter-spacing:.01em;padding-bottom:.16em;color:#EAF3EC}
+.szf .z{color:#C8F23D;font-weight:800;margin-left:.08em}
+.szf i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23F4F7F1' stroke='%230B1606' stroke-width='3'/%3E%3Cpath fill='%230B1606' d='M32 21l9.5 6.9-3.6 11.2H26.1l-3.6-11.2z'/%3E%3Cpath stroke='%230B1606' stroke-width='2.6' d='M32 21V4M41.5 27.9 57 22.5M37.9 39.1l9.6 13.2M26.1 39.1l-9.6 13.2M22.5 27.9 7 22.5'/%3E%3C/svg%3E")}
+.szf::after{content:"";position:absolute;left:.04em;right:-.06em;bottom:0;height:.07em;min-height:2px;background:linear-gradient(90deg,#C8F23D 0 44%,transparent 44% 47%,#C8F23D 47%);transform:skewX(-14deg);border-radius:1px}
+.szf::before{content:"";position:absolute;left:45.5%;bottom:-.11em;width:.3em;height:.3em;margin-left:-.15em;border:.06em solid #C8F23D;border-radius:50%;box-sizing:border-box;min-width:7px;min-height:7px}
+.szn{font:700 1em/.95 Oswald,Impact,sans-serif;letter-spacing:.02em;color:#E9EEF8}
+.szn .z{color:#FFD23F;font-weight:700;margin-left:.06em}
+.szn i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23FF7A2F'/%3E%3Cg fill='none' stroke='%231A0B02' stroke-width='3.2'%3E%3Ccircle cx='32' cy='32' r='29'/%3E%3Cpath d='M3 32h58M32 3v58M12 11c10 10 10 32 0 42M52 11c-10 10-10 32 0 42'/%3E%3C/g%3E%3C/svg%3E")}
+html[data-theme=light] .szf{color:#0B1606}
+html[data-theme=light] .szf .z{color:#4E7A00}
+html[data-theme=light] .szf::after{background:linear-gradient(90deg,#4E7A00 0 44%,transparent 44% 47%,#4E7A00 47%)}
+html[data-theme=light] .szf::before{border-color:#4E7A00}
+html[data-theme=light] .szn{color:#0B1020}
+html[data-theme=light] .szn .z{color:#A87800}
+#sztr .szf,#sztr .szn{color:#fff}
+#sztr .szf .z{color:#C8F23D}#sztr .szn .z{color:#FFD23F}
+html[data-theme=light] #sztr .szf::after{background:linear-gradient(90deg,#C8F23D 0 44%,transparent 44% 47%,#C8F23D 47%)}
+html[data-theme=light] #sztr .szf::before{border-color:#C8F23D}
+#sztr{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .32s ease}
+#sztr.f{background:radial-gradient(120% 80% at 50% 45%,#0F2A19 0,#07100B 70%)}
+#sztr.n{background:radial-gradient(120% 80% at 50% 45%,#131B33 0,#06080F 70%)}
+#sztr.out{opacity:0;pointer-events:none}
+#sztr svg{width:min(88vw,440px);height:auto;display:block;filter:drop-shadow(0 10px 30px rgba(0,0,0,.45))}
+#sztr .szw{font-size:clamp(42px,12vw,64px);opacity:0;transform:translateY(10px) scale(.96);transition:opacity .3s ease,transform .45s cubic-bezier(.2,1.4,.4,1)}
+#sztr.on .szw{opacity:1;transform:none}
+#sztr small{font:600 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);opacity:0;transition:opacity .3s .25s}
+#sztr.on small{opacity:1}
+.szw .z{margin-left:.07em}
+#splash .szsp{font-size:44px;animation:up .6s .15s both}
+#splash .szsp .szw,#splash .szsp span{font-size:inherit;animation:none;color:inherit}
+#splash .szsp .szn .z{color:#FFD23F}
+html[data-theme=light] #splash .szsp .szn .z{color:#A87800}
+.szhome{display:flex;width:max-content;font-size:17px;margin-bottom:5px}
+@media(min-width:1024px){.szhome{display:none}}
+</style>
 </head>
 <body>
+<script id="szjs">(function(){
+/* StatsZone: transição rápida ao trocar NBA <-> Futebol (toque para pular) */
+var HERE=/futebol\.html$/.test(location.pathname)?'f':'n';
+var RM=false;try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+var EN=false;try{EN=localStorage.getItem('lang')==='en';}catch(e){}
+function wm(k){return k==='f'?'<span class="szw szf"><span>Stats</span><span class="z">Z<i></i>ne</span></span>':'<span class="szw szn"><span>Stats</span><span class="z">Z<i></i>ne</span></span>';}
+window.szWordmark=wm;
+var FB='<g id="szb"><circle r="7.5" fill="#F4F7F1" stroke="#0B1606" stroke-width="1.2"/><path fill="#0B1606" d="M0-3.4l3.2 2.3-1.2 3.8h-4l-1.2-3.8z"/><path stroke="#0B1606" stroke-width="1" d="M0-3.4V-7.3M3.2-1.1 7-2.3M2 2.7l2.4 3.3M-2 2.7-4.4 6M-3.2-1.1-7-2.3"/></g>';
+function pitch(){var s='';for(var i=0;i<11;i++)s+='<rect x="'+(i*32)+'" y="0" width="32" height="190" fill="'+(i%2?'#123222':'#0F2B1C')+'"/>';
+ return '<svg viewBox="0 0 340 190" aria-hidden="true"><defs><pattern id="sznet" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0L5 5M5 0L0 5" stroke="rgba(255,255,255,.55)" stroke-width=".7"/></pattern><clipPath id="szc"><rect width="340" height="190" rx="14"/></clipPath></defs><g clip-path="url(#szc)">'+s+
+ '<g fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.8"><path d="M8 10H318V180H8"/><path d="M64 10V180"/><circle cx="64" cy="95" r="34"/><rect x="244" y="45" width="74" height="100"/><rect x="292" y="72" width="26" height="46"/><path d="M244 74a24 24 0 0 0 0 42"/></g><circle cx="64" cy="95" r="2.4" fill="rgba(255,255,255,.8)"/><circle cx="268" cy="95" r="2.2" fill="rgba(255,255,255,.8)"/>'+
+ '<g id="sznt" style="transform-origin:318px 95px"><rect x="318" y="78" width="16" height="34" fill="url(#sznet)" stroke="#fff" stroke-width="1.4"/></g><path d="M318 78V112" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'+
+ '<circle id="szfl" cx="322" cy="95" r="4" fill="none" stroke="#C8F23D" stroke-width="3" opacity="0"/>'+
+ '<ellipse id="szsh" cx="0" cy="0" rx="7" ry="3" fill="rgba(0,0,0,.35)"/><g id="szbw">'+FB+'</g></g></svg>';}
+function court(){
+ return '<svg viewBox="0 0 340 190" aria-hidden="true"><defs><linearGradient id="szwd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A2340"/><stop offset="1" stop-color="#0B1022"/></linearGradient><clipPath id="szc"><rect width="340" height="190" rx="14"/></clipPath></defs><g clip-path="url(#szc)"><rect width="340" height="190" fill="url(#szwd)"/>'+
+ '<rect y="160" width="340" height="30" fill="#2A1C12"/><g stroke="#3A2717" stroke-width="1">'+[40,95,150,205,260,315].map(function(x){return '<path d="M'+x+' 160v30"/>';}).join('')+'</g><path d="M0 160H340" stroke="#FFD23F" stroke-width="2"/>'+
+ '<path d="M66 160v-6" stroke="#FFD23F" stroke-width="3"/><text x="66" y="150" text-anchor="middle" font-family="Oswald,Impact,sans-serif" font-weight="700" font-size="12" fill="#FFD23F">3PT</text>'+
+ '<rect x="318" y="30" width="5" height="130" fill="#2B3554"/><path d="M318 52h-10" stroke="#2B3554" stroke-width="4"/>'+
+ '<rect x="302" y="22" width="6" height="52" rx="1.5" fill="rgba(255,255,255,.92)"/><rect x="303.5" y="44" width="3" height="16" fill="none" stroke="#FF5A2F" stroke-width="1.2"/>'+
+ '<path d="M276 66H302" stroke="#C8501F" stroke-width="3" stroke-linecap="round"/>'+
+ '<g id="szball"><circle r="9" fill="#FF7A2F"/><g id="szbr" fill="none" stroke="#1A0B02" stroke-width="1.2"><circle r="9"/><path d="M-9 0H9M0-9V9M-6-6.4c3.2 3.2 3.2 9.6 0 12.8M6-6.4c-3.2 3.2-3.2 9.6 0 12.8"/></g></g>'+
+ '<g id="sznet2" style="transform-origin:289px 66px"><path d="M277 67l3 22h18l3-22M281 67l4 22M285 67l3 22M289 67v22M293 67l-3 22M297 67l-4 22M278.5 74h21M279.5 81h19" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1"/></g>'+
+ '<path d="M276 66H302" stroke="#FF7A2F" stroke-width="3.4" stroke-linecap="round"/>'+
+ '<circle id="szfl" cx="289" cy="68" r="5" fill="none" stroke="#FFD23F" stroke-width="3" opacity="0"/></g></svg>';}
+var ov=null;
+function build(k,arrive){
+ ov=document.createElement('div');ov.id='sztr';ov.className=k+(arrive?' on':'');ov.setAttribute('role','presentation');
+ ov.innerHTML=(k==='f'?pitch():court())+wm(k)+'<small>'+(EN?(k==='f'?'Football':'Basketball'):(k==='f'?'Futebol':'Basquete'))+'</small>';
+ document.body.appendChild(ov);return ov;}
+function flash(fl){fl.style.transformBox='fill-box';fl.style.transformOrigin='center';fl.setAttribute('opacity','1');fl.getBoundingClientRect();fl.style.transition='transform .4s ease-out,opacity .4s ease-in';fl.style.transform='scale(5)';fl.style.opacity='0';}
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+function qb(a,c,b,t){return (1-t)*(1-t)*a+2*(1-t)*t*c+t*t*b;}
+function animFoot(done){
+ var b=ov.querySelector('#szbw'),sh=ov.querySelector('#szsh'),nt=ov.querySelector('#sznt'),fl=ov.querySelector('#szfl');var t0=performance.now(),D=620;
+ function f(now){var t=Math.min(1,(now-t0)/D),e=ease(t);
+  var x=qb(40,190,326,e),y=qb(150,30,95,e),lift=Math.sin(Math.PI*e)*14;
+  b.setAttribute('transform','translate('+x.toFixed(1)+' '+(y-lift).toFixed(1)+') rotate('+(e*720).toFixed(0)+') scale('+(1+lift/60).toFixed(3)+')');
+  sh.setAttribute('cx',x.toFixed(1));sh.setAttribute('cy',(y+6).toFixed(1));sh.setAttribute('opacity',(1-lift/20).toFixed(2));
+  if(t<1)requestAnimationFrame(f);else{nt.style.transition='transform .14s ease-out';nt.style.transform='scaleX(1.35)';setTimeout(function(){nt.style.transition='transform .3s cubic-bezier(.3,1.8,.5,1)';nt.style.transform='';},140);
+   flash(fl);done&&done();}}
+ requestAnimationFrame(f);}
+function animHoop(done){
+ var b=ov.querySelector('#szball'),r=ov.querySelector('#szbr'),nt=ov.querySelector('#sznet2'),fl=ov.querySelector('#szfl');var t0=performance.now(),D=600,D2=200,swish=false;
+ function f(now){var el=now-t0,x,y,rot;
+  if(el<D){var t=el/D;x=qb(58,180,289,t);y=qb(140,-75,58,t);rot=-t*540;}
+  else{var u=Math.min(1,(el-D)/D2);x=289;y=58+u*44;rot=-540-u*60;if(!swish){swish=true;nt.style.transition='transform .12s ease-out';nt.style.transform='scaleY(1.25) scaleX(.9)';setTimeout(function(){nt.style.transition='transform .3s cubic-bezier(.3,1.8,.5,1)';nt.style.transform='';},120);
+    flash(fl);}
+   b.style.opacity=String(1-u*.9);}
+  b.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');r.setAttribute('transform','rotate('+rot.toFixed(0)+')');
+  if(el<D+D2)requestAnimationFrame(f);else done&&done();}
+ requestAnimationFrame(f);}
+function endFrame(k){if(k==='f'){var b=ov.querySelector('#szbw');b.setAttribute('transform','translate(326 95)');ov.querySelector('#szsh').setAttribute('opacity','0');}else{ov.querySelector('#szball').style.opacity='0';}}
+function go(href,k){
+ if(ov)return;var gone=false;
+ function nav(){if(gone)return;gone=true;try{sessionStorage.setItem('sztr',k+'|'+Date.now());}catch(e){}location.href=href;}
+ if(RM){nav();return;}
+ try{var l=document.createElement('link');l.rel='prefetch';l.href=href;document.head.appendChild(l);}catch(e){}
+ build(k,false);ov.addEventListener('click',nav);
+ requestAnimationFrame(function(){ov.classList.add('on');});
+ (k==='f'?animFoot:animHoop)();
+ setTimeout(nav,1050);}
+document.addEventListener('click',function(ev){
+ if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
+ var a=ev.target.closest&&ev.target.closest('a[href]');if(!a||a.target==='_blank')return;
+ var u;try{u=new URL(a.getAttribute('href'),location.href);}catch(e){return;}
+ if(u.origin!==location.origin)return;
+ var to=/futebol\.html$/.test(u.pathname)?'f':(/\/(index\.html)?$/.test(u.pathname)?'n':null);
+ if(!to||to===HERE)return;
+ ev.preventDefault();ev.stopPropagation();go(u.href,to);},true);
+window.addEventListener('pageshow',function(e){if(e.persisted&&ov){ov.remove();ov=null;}});
+/* chegada: mostra o quadro final e some quando a página estiver pronta */
+var flag='';try{flag=sessionStorage.getItem('sztr')||'';sessionStorage.removeItem('sztr');}catch(e){}
+var p=flag.split('|');
+if(p[0]===HERE&&Date.now()-(+p[1]||0)<8000&&!RM){
+ build(HERE,true);endFrame(HERE);
+ var out=function(){if(!ov)return;var o=ov;ov=null;o.classList.add('out');setTimeout(function(){o.remove();},400);};
+ ov.addEventListener('click',out);
+ var ready=function(){var sp=document.getElementById('splash');if(sp)sp.remove();setTimeout(out,180);};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
+ setTimeout(out,2500);}
+})();</script>
 <div id="app"></div>
-<div id="splash" aria-hidden="true"><svg class="ball" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#FF7A2F"/><g fill="none" stroke="#1A0B02" stroke-width="2.6"><circle cx="32" cy="32" r="29"/><path d="M3 32h58M32 3v58M12 11c10 10 10 32 0 42M52 11c-10 10-10 32 0 42"/></g></svg><div class="sh"></div><b>NBA Análises</b><span>carregando os jogos de hoje…</span></div>
-<nav class="nav" id="nav"><div class="brand"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#FF7A2F"/><g fill="none" stroke="#1A0B02" stroke-width="3"><path d="M3 32h58M32 3v58M12 11c10 10 10 32 0 42M52 11c-10 10-10 32 0 42"/></g></svg>NBA Análises</div>
+<div id="splash" aria-hidden="true"><svg class="ball" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#FF7A2F"/><g fill="none" stroke="#1A0B02" stroke-width="2.6"><circle cx="32" cy="32" r="29"/><path d="M3 32h58M32 3v58M12 11c10 10 10 32 0 42M52 11c-10 10-10 32 0 42"/></g></svg><div class="sh"></div><div class="szsp"><span class="szw szn"><span>Stats</span><span class="z">Z<i></i>ne</span></span></div><span>carregando os jogos de hoje…</span></div>
+<nav class="nav" id="nav"><div class="brand"><span class="szw szn" style="font-size:28px"><span>Stats</span><span class="z">Z<i></i>ne</span></span></div>
   <a href="#/" data-k="hoje"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/></svg>Jogos</a>
   <a href="#/jogadores" data-k="jogadores"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Jogadores</a>
   <a href="#/rankings" data-k="rankings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20v-7h4v7M10 20V5h4v15M16 20v-10h4v10M3 20h18"/></svg>Rankings</a>
@@ -558,7 +679,7 @@ async function viewHoje(){
   const wd=LANG==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['dom','seg','ter','qua','qui','sex','sáb'];
   const dayHtml=days.map((d,i)=>`<button class="day ${i-3===dayOffset?'on':''}" data-off="${i-3}"><span>${wd[d.getDay()]}</span><b>${d.getDate()}</b></button>`).join('');
   const titulo=dayOffset===0?'Hoje':dayOffset===-1?'Ontem':dayOffset===1?'Amanhã':base.toLocaleDateString(LOC,{weekday:'long'});
-  app.innerHTML=`<div class="hdr"><div><div class="muted" style="font-size:12px">${esc(base.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'}))}</div><h1>${esc(titulo)}</h1></div><a class="iconbtn" href="#/jogadores" aria-label="Buscar jogador"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a></div><div class="days">${dayHtml}</div><div id="hj"><div class="spin"></div></div>`;
+  app.innerHTML=`<div class="hdr"><div><span class="szw szn szhome"><span>Stats</span><span class="z">Z<i></i>ne</span></span><div class="muted" style="font-size:12px">${esc(base.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'}))}</div><h1>${esc(titulo)}</h1></div><a class="iconbtn" href="#/jogadores" aria-label="Buscar jogador"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a></div><div class="days">${dayHtml}</div><div id="hj"><div class="spin"></div></div>`;
   app.querySelectorAll('.day').forEach(b=>b.onclick=()=>{dayOffset=+b.dataset.off;viewHoje();});
   let sb;try{sb=await get(`${ESPN}/scoreboard?dates=${ymd(base)}`,20000);}catch(e){document.getElementById('hj').innerHTML=`<div class="empty">Não consegui carregar os jogos (${esc(e.message)}).</div>`;return;}
   const evs=sb.events||[];
@@ -1172,7 +1293,7 @@ function lineChart(list,f,line){const vals=list.map(f);const n=vals.length;const
   <path d="${d} L${X(n-1).toFixed(1)} ${Y(0).toFixed(1)} L${X(0).toFixed(1)} ${Y(0).toFixed(1)}Z" fill="var(--acc)" fill-opacity=".08" style="animation:fade .8s .3s both"/>
   <path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" pathLength="100" style="stroke-dasharray:100;stroke-dashoffset:100;animation:gz 1.1s cubic-bezier(.4,0,.2,1) forwards"/>
   <line x1="${pl}" x2="${W-pr}" y1="${Y(line).toFixed(1)}" y2="${Y(line).toFixed(1)}" stroke="var(--acc)" stroke-dasharray="4 3" opacity=".9"/><text x="${pl+3}" y="${(Y(line)+10).toFixed(1)}" font-size="8" fill="var(--acc)">linha ${f1(line)}</text>
-  ${pts.map((q,i)=>{const ok=vals[i]>line,g=list[i];return `<g style="animation:pop .4s ${(0.25+i*0.06).toFixed(2)}s both;transform-origin:${q[0].toFixed(1)}px ${q[1].toFixed(1)}px"><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${n>14?3.5:4.6}" fill="${ok?'var(--up)':'var(--down)'}" stroke="var(--s1)" stroke-width="2"><title>${vals[i]} · ${g.home?'vs':'@'} ${esc(tri(g.opp))} ${ddmm(g.date)}</title></circle>${showV?`<text x="${q[0].toFixed(1)}" y="${(q[1]-8).toFixed(1)}" font-size="8.5" font-weight="700" fill="${ok?'var(--up)':'var(--t2)'}" text-anchor="middle">${vals[i]}</text>`:''}</g>`;}).join('')}
+  ${pts.map((q,i)=>{const ok=vals[i]>line,g=list[i];return `<g style="animation:pop .4s ${(0.25+i*0.06).toFixed(2)}s both;transform-origin:${q[0].toFixed(1)}px ${q[1].toFixed(1)}px"><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${n>14?3.5:4.6}" fill="${ok?'var(--up)':'var(--down)'}" stroke="var(--s1)" stroke-width="2"><title>StatsZone</title></circle>${showV?`<text x="${q[0].toFixed(1)}" y="${(q[1]-8).toFixed(1)}" font-size="8.5" font-weight="700" fill="${ok?'var(--up)':'var(--t2)'}" text-anchor="middle">${vals[i]}</text>`:''}</g>`;}).join('')}
   ${list.map((g,i)=>(i%step&&i!==n-1)?'':`<text x="${X(i).toFixed(1)}" y="${H-18}" font-size="7.5" fill="var(--t2)" text-anchor="middle">${g.home?'':'@'}${esc(tri(g.opp))}</text><text x="${X(i).toFixed(1)}" y="${H-7}" font-size="7" fill="var(--t3)" text-anchor="middle">${ddmm(g.date)}</text>`).join('')}</svg></div>${W>320?'<div class="muted lch" style="display:none;font-size:10px;text-align:right;margin-top:4px">‹ deslize para ver os jogos anteriores</div>':''}`;}
 
 /* ---------- Mini quadra animada (mapa de jogadas) ---------- */
@@ -1498,7 +1619,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261201140751';
+const BUILD='r20261201141303';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
