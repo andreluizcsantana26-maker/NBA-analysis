@@ -356,7 +356,7 @@ img{max-width:100%}
 .bxt tbody tr{cursor:pointer}
 @media(hover:hover){.bxt tbody tr:hover td{background-color:var(--s2)}.bxt tbody tr:hover .bxn b{color:var(--acc-t)}}
 /* ===== Modo claro ===== */
-html[data-theme=light]{--bg:#F2F4F8;--s1:#FFFFFF;--s2:#F3F5F9;--s3:#E2E7EF;--line:#E1E6EE;--line2:#E9EDF3;--t1:#0F1526;--t2:#44506A;--t3:#6A758E;--acc:#F5B800;--acc-t:#9A6A00;--on-acc:#1A1203;--up:#0F9A55;--down:#D92D45;--mid:#A8780A;--bar:rgba(255,255,255,.92);color-scheme:light}
+html[data-theme=light]{--bg:#F2F4F8;--s1:#FFFFFF;--s2:#F3F5F9;--s3:#E2E7EF;--line:#E1E6EE;--line2:#E9EDF3;--t1:#0F1526;--t2:#44506A;--t3:#576279;--acc:#F5B800;--acc-t:#9A6A00;--on-acc:#1A1203;--up:#0A7F45;--down:#D92D45;--mid:#8A6200;--bar:rgba(255,255,255,.92);color-scheme:light}
 html[data-theme=light] .card,html[data-theme=light] .board{box-shadow:0 1px 2px rgba(16,24,40,.05)}
 html[data-theme=light] .nav{box-shadow:0 -4px 16px rgba(16,24,40,.06);-webkit-backdrop-filter:saturate(1.6) blur(12px);backdrop-filter:saturate(1.6) blur(12px)}
 html[data-theme=light] .tmres.W,html[data-theme=light] .fc.W,html[data-theme=light] .pill.home{background:#DDF4E8;color:#0B7A43;border-color:#B5E3CB}
@@ -413,6 +413,23 @@ html[data-theme=light] #sztr .szf::before{border-color:#C8F23D}
 html[data-theme=light] #splash .szsp .szn .z{color:#A87800}
 .szhome{display:flex;width:max-content;font-size:17px;margin-bottom:5px}
 @media(min-width:1024px){.szhome{display:none}}
+</style>
+<style id="uipass">
+/* Revisão de design (ui-ux-pro-max): foco visível, toque 44px, barra de controles com vidro, feedback de toque */
+:where(a,button,input,select,summary,[tabindex]):focus-visible{outline:2px solid var(--acc-t);outline-offset:2px}
+a,button{-webkit-tap-highlight-color:transparent}
+#topctl>*{position:relative}
+#topctl>*::after{content:"";position:absolute;inset:-6px -3px}
+@media(max-width:1023px){
+ #topctl{padding:4px;border-radius:12px;right:8px;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+}
+@media(max-width:1023px){#topctl{top:calc(env(safe-area-inset-top) + 8px)}}
+.board:active{transform:scale(.985)}
+.board .wl{font-size:10px}
+.pcs small{font-size:10px}
+.tmax small{font-size:9px}
+@media(max-width:400px){.ttabs button{letter-spacing:.02em}}
+.preavg{font-size:12px;margin:-2px 0 6px}
 </style>
 </head>
 <body>
@@ -672,7 +689,7 @@ const I18N={
 'Toque em qualquer jogador para ver gráfico jogo a jogo, linhas, casa/fora e a análise.':'Tap any player to see the game-by-game chart, lines, home/away and the analysis.',
 'Dados: ESPN (estatísticas) · Fotos e logos: NBA.com · Atualiza sozinho a cada 30 s nos jogos ao vivo.':'Data: ESPN (stats) · Photos and logos: NBA.com · Updates by itself every 30 s during live games.',
 'Não consegui carregar os jogos (':'Couldn’t load the games (','Não consegui carregar os dados agora (':'Couldn’t load the data right now (','Não consegui carregar esta parte (':'Couldn’t load this part (','Verifique a internet e toque para tentar de novo.':'Check your connection and tap to try again.','Tentar de novo':'Try again','↻ Repetir':'↻ Replay','Voltar':'Back','Carregando':'Loading',
-'Resumo':'Summary','Escalação':'Lineups','Equipes':'Teams','Confronto':'Matchup','Chance de vitória':'Win probability','Momento':'Momentum','Leitura do jogo':'Game read','Líderes do jogo':'Game leaders','Estatísticas do jogo':'Game stats','Números de cada jogador':'Each player’s numbers',
+'Resumo':'Summary','Escalação':'Lineups','Equipes':'Teams','Confronto':'Matchup','Chance de vitória':'Win probability','Momento':'Momentum','Leitura do jogo':'Game read','Líderes do jogo':'Game leaders','Estatísticas do jogo':'Game stats','Aproveitamento na temporada':'Season shooting','Os números do jogo aparecem aqui quando a bola subir.':'Game numbers show up here at tip-off.','Números de cada jogador':'Each player’s numbers',
 'O jogo ainda não começou. O gráfico de momento aparece aqui assim que a bola subir. Veja as abas Equipes e Confronto para a pré-análise.':'The game hasn’t started yet. The momentum chart shows up here at tip-off. See the Teams and Matchup tabs for the pre-game analysis.',
 'Sem dados de jogadores ainda.':'No player data yet.','Titulares':'Starters','Reservas que entraram':'Bench players who played','Podem não jogar':'May not play','Nenhum desfalque informado.':'No injuries reported.','Sem escalação disponível ainda.':'No lineup available yet.','Não consegui montar a provável escalação.':'Couldn’t build the probable lineup.',
 'Confirmada':'Confirmed','Provável':'Probable','provável':'probable','prováveis':'probable','confirmada (jogo começou) ·':'confirmed (game started) ·','provável. Desfalques e titulares: ESPN. Antes do jogo, a escalação oficial só sai perto do horário.':'probable. Injuries and starters: ESPN. Before the game, the official lineup only comes out close to tip-off.',
@@ -1036,7 +1053,7 @@ function resumoHtml(s,H,A,state){
   const box=s.boxscore&&s.boxscore.teams;
   if(box&&box.length===2&&box[0].statistics&&box[0].statistics.length){const g=(t,n)=>{const x=t.statistics.find(z=>z.name===n);return x?x.displayValue:'–';};const th=box.find(t=>t.team.id===H.team.id)||box[1],ta=box.find(t=>t.team.id===A.team.id)||box[0];
     const rows=[['Arremessos','fieldGoalsMade-fieldGoalsAttempted','fieldGoalPct'],['Bolas de 3','threePointFieldGoalsMade-threePointFieldGoalsAttempted','threePointFieldGoalPct'],['Lances livres','freeThrowsMade-freeThrowsAttempted','freeThrowPct'],['Rebotes','totalRebounds'],['Assistências','assists'],['Roubos','steals'],['Tocos','blocks'],['Erros','turnovers'],['Pontos no garrafão','pointsInPaint']];
-    h+=`<div class="sec"><div class="card pad"><div class="sec-t"><h2>Estatísticas do jogo</h2></div>${rows.map(r=>{const a=g(th,r[1]),b=g(ta,r[1]);const pa=r[2]?' ('+g(th,r[2])+'%)':'',pb=r[2]?' ('+g(ta,r[2])+'%)':'';const na=parseFloat(r[2]?g(th,r[2]):a)||0,nb=parseFloat(r[2]?g(ta,r[2]):b)||0;const mx=Math.max(na,nb,1);return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><b>${esc(a)}${esc(pa)}</b><span class="t2" style="font-size:12px">${r[0]}</span><b>${esc(b)}${esc(pb)}</b></div><div class="bar2"><div><i style="width:${na/mx*100}%;background:var(--home)"></i></div><div><i style="width:${nb/mx*100}%;background:var(--away)"></i></div></div></div>`;}).join('')}</div></div>`;}
+    const pre=state==='pre';h+=`<div class="sec"><div class="card pad"><div class="sec-t"><h2>${pre?'Aproveitamento na temporada':'Estatísticas do jogo'}</h2></div>${pre?'<div class="t2 preavg">Os números do jogo aparecem aqui quando a bola subir.</div>':''}${rows.map(r=>{if(pre&&(!r[2]||g(th,r[2])==='–'||g(ta,r[2])==='–'))return '';const a=pre?'':g(th,r[1]),b=pre?'':g(ta,r[1]);const pa=r[2]?(pre?g(th,r[2])+'%':' ('+g(th,r[2])+'%)'):'',pb=r[2]?(pre?g(ta,r[2])+'%':' ('+g(ta,r[2])+'%)'):'';const na=parseFloat(r[2]?g(th,r[2]):a)||0,nb=parseFloat(r[2]?g(ta,r[2]):b)||0;const mx=Math.max(na,nb,1);return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><b>${esc(a)}${esc(pa)}</b><span class="t2" style="font-size:12px">${r[0]}</span><b>${esc(b)}${esc(pb)}</b></div><div class="bar2"><div><i style="width:${na/mx*100}%;background:var(--home)"></i></div><div><i style="width:${nb/mx*100}%;background:var(--away)"></i></div></div></div>`;}).join('')}</div></div>`;}
   const L=s.leaders;if(L&&L.length===2&&state!=='pre'){const lh=L.find(x=>x.team.id===H.team.id)||L[0],la=L.find(x=>x.team.id===A.team.id)||L[1];const cats=[['points','Pontos'],['rebounds','Rebotes'],['assists','Assistências']];
     const one=(t,k)=>{const c=(t.leaders||[]).find(z=>z.name===k);return c&&c.leaders&&c.leaders[0];};
     h+=`<div class="sec"><div class="card pad"><div class="sec-t"><h2>Líderes do jogo</h2></div>${cats.map(([k,lab])=>{const x=one(lh,k),y=one(la,k);if(!x||!y)return '';return `<div style="display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;gap:6px;margin:10px 0"><a href="#/jogador/${x.athlete.id}" style="display:flex;gap:8px;align-items:center;min-width:0">${img(headUrl(x.athlete.displayName,x.athlete.id),'head sm',x.athlete.displayName)}<span style="min-width:0"><span class="disp" style="font-size:20px;display:block">${esc(x.displayValue.split(' ')[0])}</span><span class="t2" style="font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.athlete.shortName||x.athlete.displayName)}</span></span></a><span class="muted" style="text-align:center;font-size:11px;font-weight:600">${lab}</span><a href="#/jogador/${y.athlete.id}" style="display:flex;gap:8px;align-items:center;justify-content:flex-end;text-align:right;min-width:0"><span style="min-width:0"><span class="disp" style="font-size:20px;display:block">${esc(y.displayValue.split(' ')[0])}</span><span class="t2" style="font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(y.athlete.shortName||y.athlete.displayName)}</span></span>${img(headUrl(y.athlete.displayName,y.athlete.id),'head sm',y.athlete.displayName)}</a></div>`;}).join('')}</div></div>`;}
@@ -1730,7 +1747,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261201163731';
+const BUILD='r20261201214634';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;

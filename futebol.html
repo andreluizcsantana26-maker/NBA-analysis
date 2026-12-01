@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Oswald:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--phbg:radial-gradient(110% 90% at 50% 15%,#3E6450 0%,#1A3324 60%,#10221A 100%);--bg:#07100B;--s1:#0D1812;--s2:#132219;--s3:#1D3226;--line:#1B2E22;--t1:#EAF3EC;--t2:#A9BDB0;--t3:#7C9384;--acc:#C8F23D;--acc-t:#C8F23D;--on-acc:#0B1606;--away:#5EA8FF;--away-t:#7DB8FF;--up:#3DDC84;--down:#FF6B5B;--mid:#F2C94C;--bar:#0A140E;--f-h:"Barlow Condensed",Impact,sans-serif;--f-n:"JetBrains Mono",ui-monospace,monospace;--shadow:none}
-html[data-theme=light]{--bg:#F1EEE4;--s1:#FFFFFF;--s2:#F8F5EC;--s3:#E7E2D3;--line:#E2DCCB;--t1:#14231A;--t2:#46594D;--t3:#6E7F73;--acc-t:#2F7D1E;--away-t:#1F66C9;--up:#1F9D55;--down:#D93C2C;--mid:#B7861A;--bar:#FFFFFF;--shadow:0 1px 2px rgba(20,35,26,.05),0 6px 18px rgba(20,35,26,.05)}
+html[data-theme=light]{--bg:#F1EEE4;--s1:#FFFFFF;--s2:#F8F5EC;--s3:#E7E2D3;--line:#E2DCCB;--t1:#14231A;--t2:#46594D;--t3:#56685C;--acc-t:#2F7D1E;--away-t:#1F66C9;--up:#13804A;--down:#C4352A;--mid:#8A6210;--bar:#FFFFFF;--shadow:0 1px 2px rgba(20,35,26,.05),0 6px 18px rgba(20,35,26,.05)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--t1);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:'tnum' 1}
 body{background-image:radial-gradient(900px 420px at 50% -160px,rgba(200,242,61,.08),transparent 70%);background-repeat:no-repeat;min-height:100vh}
@@ -418,6 +418,18 @@ html[data-theme=light] #splash .szsp .szn .z{color:#A87800}
 .stag{font:700 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);padding:8px 12px 2px;border-top:1px solid var(--line)}
 #srchbtn{width:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--s1);border-radius:6px;padding:0;color:var(--t2);cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}#srchbtn svg{width:16px;height:16px}#srchbtn.on{color:var(--acc-t);border-color:var(--acc-t)}
 </style>
+<style id="uipass">
+/* Revisão de design (ui-ux-pro-max): foco visível, toque 44px, barra de controles com vidro, feedback de toque */
+:where(a,button,input,select,summary,[tabindex]):focus-visible{outline:2px solid var(--acc-t);outline-offset:2px}
+a,button{-webkit-tap-highlight-color:transparent}
+#topctl>*{position:relative}
+#topctl>*::after{content:"";position:absolute;inset:-6px -3px}
+@media(max-width:1023px){
+ #topctl{padding:4px;border-radius:12px;right:8px;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+}
+@media(max-width:1023px){#topctl{top:calc(env(safe-area-inset-top) + 10px)}}
+.tk .tm small{font-size:10px}
+</style>
 </head>
 <body>
 <script id="szjs">(function(){
@@ -628,7 +640,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201163731';
+const BUILD='r20261201214634';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
