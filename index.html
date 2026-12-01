@@ -276,6 +276,14 @@ img{max-width:100%}
 .lc text{font-family:var(--f-n)}
 @media(min-width:700px){.xray{grid-template-columns:3fr 2fr}}
 @media(min-width:1024px){#hj .boards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bxr{display:grid;grid-template-columns:34px minmax(0,1fr) 40px 36px 36px;align-items:center;gap:8px;padding:7px 10px 7px 12px;border-bottom:1px solid var(--line2);position:relative;color:inherit}
+.bxr.st:before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;border-radius:0 2px 2px 0;background:var(--acc)}
+.bxr:last-child{border-bottom:0}.bxtop{padding-top:9px;padding-bottom:9px;position:sticky;top:0;background:var(--s1);z-index:2;border-radius:12px 12px 0 0}
+.bxn{min-width:0;line-height:1.25}.bxn b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bxn small{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--t3);overflow:hidden;white-space:nowrap}
+.bxn em{font-style:normal;font-size:9px;font-weight:700;color:#06080F;background:var(--acc);border-radius:3px;padding:0 4px;letter-spacing:.3px}
+.bxv{text-align:center;font-family:var(--f-n);font-size:15px;font-weight:500;color:var(--t2)}.bxv.on{color:var(--acc);font-weight:700}
+.bxh{background:none;border:0;padding:6px 0;font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--t3);display:flex;align-items:center;justify-content:center;gap:2px;min-height:32px}.bxh.on{color:var(--acc)}.bxh i{font-style:normal;font-size:8px}
+@media(hover:hover){a.bxr:hover{background:var(--s2)}a.bxr:hover .bxn b{color:var(--acc)}}
 </style>
 </head>
 <body>
@@ -323,7 +331,7 @@ const I18N={
 'Jogos':'Games','JOGOS':'GAMES','Jogadores':'Players','Rankings':'Rankings','Tabela':'Standings','Favoritos':'Favorites','Classificação':'Standings',
 'Hoje':'Today','Ontem':'Yesterday','Amanhã':'Tomorrow','Mais tarde':'Later','Encerrados':'Final','Encerrado':'Final','Ao vivo':'Live','● AO VIVO ·':'● LIVE ·','Intervalo':'Halftime','Prorrogação':'Overtime','Final ·':'Final ·',
 'Nenhum jogo da NBA nesta data.':'No NBA games on this date.','Sem destaques para esta data.':'No highlights for this date.','Destaques da análise':'Analysis highlights','Ver análise ›':'See analysis ›','Analisando jogadores…':'Analyzing players…',
-'Toque em um jogador para ver o gráfico jogo a jogo e a análise completa.':'Tap a player to see the game-by-game chart and the full analysis.',
+'Toque em um jogador para ver o gráfico jogo a jogo e a análise completa.':'Tap a player to see the game-by-game chart and the full analysis.','Toque em PTS, REB ou AST para ordenar (toque de novo para inverter). Toque em um jogador para ver a análise completa.':'Tap PTS, REB or AST to sort (tap again to reverse). Tap a player for the full analysis.','Números':'Stats','Média por jogo':'Per-game average','Titular':'Starter',
 'Toque em qualquer jogador para ver gráfico jogo a jogo, linhas, casa/fora e a análise.':'Tap any player to see the game-by-game chart, lines, home/away and the analysis.',
 'Dados: ESPN (estatísticas) · Fotos e logos: NBA.com · Atualiza sozinho a cada 30 s nos jogos ao vivo.':'Data: ESPN (stats) · Photos and logos: NBA.com · Updates by itself every 30 s during live games.',
 'Não consegui carregar os jogos (':'Couldn’t load the games (','Não consegui carregar os dados agora (':'Couldn’t load the data right now (','Não consegui carregar esta parte (':'Couldn’t load this part (','Verifique a internet e toque para tentar de novo.':'Check your connection and tap to try again.','Tentar de novo':'Try again','↻ Repetir':'↻ Replay','Voltar':'Back','Carregando':'Loading',
@@ -489,7 +497,7 @@ async function buildPicks(evs){
 }
 
 /* ---------- Tela: Jogo ---------- */
-let gameTab='resumo',boxTeam=0,boxMode='jogo';
+let gameTab='resumo',boxTeam=0,boxMode='jogo',boxSort={k:'pts',d:-1};
 async function viewJogo(id){
   setNav('hoje');
   let s;try{s=await get(`${ESPN}/summary?event=${id}`,15000);}catch(e){return fail(e);}
@@ -545,27 +553,34 @@ function resumoHtml(s,H,A,state){
 function quarters(H,A){const lh=H.linescores||[],la=A.linescores||[];if(!lh.length)return '';const n=Math.max(4,lh.length);const cols=`grid-template-columns:1.3fr repeat(${n+1},minmax(0,1fr))`;const cell=(v,b)=>`<span style="text-align:right${b?';font-weight:700':''}">${esc(v)}</span>`;const lab=[...Array(n)].map((_,i)=>i<4?(i+1)+'º':'P'+(i-3));
   return `<div style="display:grid;${cols};font-size:12px;row-gap:6px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><span></span>${lab.map(l=>`<span class="muted" style="text-align:right">${l}</span>`).join('')}<span class="muted" style="text-align:right">T</span><span>${esc(tri(H.team.abbreviation))}</span>${[...Array(n)].map((_,i)=>cell(lh[i]?lh[i].displayValue:'–')).join('')}${cell(H.score,1)}<span>${esc(tri(A.team.abbreviation))}</span>${[...Array(n)].map((_,i)=>cell(la[i]?la[i].displayValue:'–')).join('')}${cell(A.score,1)}</div>`;}
 async function jogadoresTab(body,s,H,A,state,id){
-  const teams=[H,A];const T=teams[boxTeam];
-  let players=[];const bp=(s.boxscore&&s.boxscore.players)||[];const tb=bp.find(p=>p.team.id===T.team.id);
-  if(tb&&tb.statistics&&tb.statistics[0]&&tb.statistics[0].athletes&&tb.statistics[0].athletes.length){const L=tb.statistics[0].names;const ix=k=>L.indexOf(k);
-    players=tb.statistics[0].athletes.filter(a=>a.stats&&a.stats.length).map(a=>{const v=a.stats;const sp=x=>(x||'0-0').split('-').map(Number);const[fm,fa]=sp(v[ix('FG')]);const[tm,ta]=sp(v[ix('3PT')]);return{id:a.athlete.id,name:a.athlete.displayName,pos:a.athlete.position&&a.athlete.position.abbreviation,min:v[ix('MIN')],pts:+v[ix('PTS')],reb:+v[ix('REB')],ast:+v[ix('AST')],dm:fm-tm,da:fa-ta,tm,ta};});}
-  else{const ro=await get(`${ESPN}/teams/${T.team.id}/roster`,3600000);players=(ro.athletes||[]).map(a=>({id:a.id,name:a.displayName,pos:a.position&&a.position.abbreviation}));if(boxMode==='jogo')boxMode='casa';}
+  const teams=[H,A];const pick=boxTeam===2?[0,1]:[boxTeam];
+  const bp=(s.boxscore&&s.boxscore.players)||[];
+  const fromBox=T=>{const tb=bp.find(p=>p.team.id===T.team.id);if(!(tb&&tb.statistics&&tb.statistics[0]&&tb.statistics[0].athletes&&tb.statistics[0].athletes.length))return null;const L=tb.statistics[0].names;const ix=k=>L.indexOf(k);
+    return tb.statistics[0].athletes.filter(a=>a.stats&&a.stats.length).map(a=>{const v=a.stats;const sp=x=>(x||'0-0').split('-').map(Number);const[fm,fa]=sp(v[ix('FG')]);const[tm,ta]=sp(v[ix('3PT')]);return{id:a.athlete.id,name:a.athlete.displayName,short:a.athlete.shortName,jersey:a.athlete.jersey,pos:a.athlete.position&&a.athlete.position.abbreviation,starter:!!a.starter,ab:T.team.abbreviation,min:v[ix('MIN')],pts:+v[ix('PTS')],reb:+v[ix('REB')],ast:+v[ix('AST')],dm:fm-tm,da:fa-ta,tm,ta};});};
+  let players=[];let noBox=false;
+  for(const i of pick){const b=fromBox(teams[i]);if(b)players.push(...b);else noBox=true;}
+  if(noBox){players=[];for(const i of pick){const T=teams[i];const ro=await get(`${ESPN}/teams/${T.team.id}/roster`,3600000);players.push(...(ro.athletes||[]).map(a=>({id:a.id,name:a.displayName,short:a.shortName,jersey:a.jersey,pos:a.position&&a.position.abbreviation,ab:T.team.abbreviation})));}if(boxMode==='jogo')boxMode='casa';}
   const modes=state==='pre'?[['casa','Média em casa'],['fora','Média fora']]:[['jogo','Este jogo'],['casa','Média em casa'],['fora','Média fora']];
-  body.innerHTML=`<div class="sec"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${teams.map((t,i)=>`<button class="chip ${i===boxTeam?'on':''}" data-tm="${i}" style="height:44px;display:flex;align-items:center;justify-content:center;gap:8px">${logo(t.team.abbreviation).replace('class="logo','style="width:20px;height:20px" class="logo')}${esc(t.team.shortDisplayName)}</button>`).join('')}</div><div style="margin-top:10px" class="seg">${modes.map(m=>`<button class="${boxMode===m[0]?'on':''}" data-md="${m[0]}">${m[1]}</button>`).join('')}</div></div><div class="sec"><div class="card" style="padding:4px 12px" id="boxt"><div class="spin"></div></div><p class="foot" style="text-align:left;padding:8px 2px 0">Toque em um jogador para ver o gráfico jogo a jogo e a análise completa.</p></div>`;
+  const lg=ab=>logo(ab).replace('class="logo','style="width:20px;height:20px" class="logo');
+  const chips=[[0,`${lg(H.team.abbreviation)}${esc(H.team.shortDisplayName)}`],[2,`${lg(H.team.abbreviation)}<span class="muted">+</span>${lg(A.team.abbreviation)}`],[1,`${lg(A.team.abbreviation)}${esc(A.team.shortDisplayName)}`]];
+  body.innerHTML=`<div class="sec"><div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px">${chips.map(c=>`<button class="chip ${c[0]===boxTeam?'on':''}" data-tm="${c[0]}" style="height:40px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;min-width:0;overflow:hidden;white-space:nowrap">${c[1]}</button>`).join('')}</div><div style="margin-top:10px" class="seg">${modes.map(m=>`<button class="${boxMode===m[0]?'on':''}" data-md="${m[0]}">${m[1]}</button>`).join('')}</div></div><div class="sec"><div class="card" style="padding:0" id="boxt"><div class="spin"></div></div><p class="foot" style="text-align:left;padding:8px 2px 0">Toque em PTS, REB ou AST para ordenar (toque de novo para inverter). Toque em um jogador para ver a análise completa.</p></div>`;
   body.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{boxTeam=+b.dataset.tm;jogadoresTab(body,s,H,A,state,id);});
   body.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{boxMode=b.dataset.md;jogadoresTab(body,s,H,A,state,id);});
   let rows=players;
-  if(boxMode!=='jogo'){const home=boxMode==='casa';rows=(await Promise.all(players.slice(0,15).map(async p=>{try{const gl=(await gamelog(p.id)).filter(g=>g.home===home&&g.min>0);if(!gl.length)return null;const a=k=>avg(gl.map(g=>g[k]));return{...p,min:f1(a('min')),pts:a('pts'),reb:a('reb'),ast:a('ast'),dm:a('dm'),da:a('da'),tm:a('tm'),ta:a('ta'),n:gl.length};}catch(e){return null;}}))).filter(Boolean).sort((x,y)=>y.pts-x.pts);}
-  const fx=v=>boxMode==='jogo'?esc(v):f1(v);
+  if(boxMode!=='jogo'){const home=boxMode==='casa';const per=boxTeam===2?12:15;const lim=pick.flatMap(i=>players.filter(p=>p.ab===teams[i].team.abbreviation).slice(0,per));
+    rows=(await Promise.all(lim.map(async p=>{try{const gl=(await gamelog(p.id)).filter(g=>g.home===home&&g.min>0);if(!gl.length)return null;const a=k=>avg(gl.map(g=>g[k]));return{...p,min:f1(a('min')),pts:a('pts'),reb:a('reb'),ast:a('ast'),dm:a('dm'),da:a('da'),tm:a('tm'),ta:a('ta'),n:gl.length};}catch(e){return null;}}))).filter(Boolean);}
   const el=document.getElementById('boxt');if(!el)return;
-  const pct=(m,t)=>(+t>0)?Math.round(+m/+t*100):null;
-  const intro=boxMode==='jogo'?'Números de cada jogador <b>neste jogo</b>.':`Média <b>por jogo</b> de cada jogador quando joga <b>${boxMode==='casa'?'em casa':'fora de casa'}</b> nesta temporada.`;
-  const shot=(lab,m,t)=>{const p=pct(m,t);return `<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:12px"><span class="t2">${lab}</span><span><b>${fx(m)}</b> <span class="muted">acertadas de</span> <b>${fx(t)}</b> <span class="muted">tentadas</span>${p!=null?` · <b style="color:${p>=50?'var(--up)':p>=35?'var(--mid)':'var(--down)'}">${p}%</b>`:''}</span></div><div style="height:6px;background:var(--s2);border-radius:3px;margin-top:4px"><div style="height:6px;border-radius:3px;width:${p||0}%;background:${p>=50?'var(--up)':p>=35?'var(--mid)':'var(--down)'}"></div></div></div>`;};
-  const big=(v,l)=>`<div style="text-align:center;background:var(--s2);border-radius:10px;padding:8px 2px"><div class="disp" style="font-size:20px">${v}</div><div class="muted" style="font-size:10px;font-weight:600">${l}</div></div>`;
-  el.style.padding='0';
-  el.innerHTML=rows.length?`<div style="padding:12px 14px;font-size:12px;border-bottom:1px solid var(--line2)" class="t2">${intro}</div>`+rows.map(p=>`<a href="#/jogador/${p.id}" style="display:block;padding:14px;border-bottom:1px solid var(--line2)"><div style="display:flex;align-items:center;gap:10px">${img(headUrl(p.name,p.id),'head',p.name).replace('class="head','style="width:40px;height:40px" class="head')}<span style="flex:1;min-width:0"><b style="font-size:15px">${esc(p.name)}</b><br><span class="muted" style="font-size:12px">${esc(p.pos||'')}${p.n?' · média de '+p.n+' jogos':''}${p.min?' · '+esc(p.min)+' minutos em quadra':''}</span></span><span class="muted" style="font-size:11px;white-space:nowrap">Ver análise ›</span></div>
-  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px">${big(fx(p.pts),'PONTOS')}${big(fx(p.reb),'REBOTES')}${big(fx(p.ast),'ASSISTÊNCIAS')}</div>
-  ${shot('Cestas de 2 pontos',p.dm,p.da)}${shot('Cestas de 3 pontos',p.tm,p.ta)}</a>`).join('')+`<div style="padding:12px 14px;font-size:11px;line-height:1.6" class="muted"><b class="t2">Como ler:</b> "8,0 acertadas de 13,6 tentadas" quer dizer que, em média, ele arremessa 13,6 bolas de 2 pontos por jogo e acerta 8,0. A porcentagem é o aproveitamento: <span style="color:var(--up)">verde</span> 50% ou mais, <span style="color:var(--mid)">amarelo</span> 35 a 49%, <span style="color:var(--down)">vermelho</span> abaixo de 35%.</div>`:'<div class="empty">Sem dados de jogadores ainda.</div>';
+  const fx=v=>boxMode==='jogo'?esc(v):f1(v);
+  const draw=()=>{
+    const k=boxSort.k,d=boxSort.d;
+    const list=rows.slice().sort((x,y)=>((+x[k]||0)-(+y[k]||0))*d||((+y.pts||0)-(+x.pts||0))||((+y.min||0)-(+x.min||0)));
+    const intro=boxMode==='jogo'?'Números <b>neste jogo</b>':`Média por jogo <b>${boxMode==='casa'?'em casa':'fora de casa'}</b>`;
+    const th=(kk,lab)=>`<button class="bxh ${k===kk?'on':''}" data-sk="${kk}" aria-label="Ordenar por ${lab}">${lab}${k===kk?`<i>${d<0?'▼':'▲'}</i>`:''}</button>`;
+    const sub=p=>{const bits=[];if(p.pos)bits.push(esc(p.pos));if(p.min&&p.min!=='0')bits.push(esc(p.min)+' min');if(+p.ta>0)bits.push('3PT '+fx(p.tm)+'/'+fx(p.ta));if(p.n)bits.push(p.n+' jogos');return bits.join(' · ');};
+    el.innerHTML=rows.length?`<div class="bxr bxtop"><span></span><span class="t2" style="font-size:11px">${intro}</span>${th('pts','PTS')}${th('reb','REB')}${th('ast','AST')}</div>`+list.map(p=>`<a href="#/jogador/${p.id}" class="bxr ${p.starter?'st':''}">${img(headUrl(p.name,p.id),'head',p.name).replace('class="head','style="width:34px;height:34px" class="head')}<span class="bxn"><b>${esc(p.name)}</b><small>${boxTeam===2?logo(p.ab).replace('class="logo','style="width:13px;height:13px" class="logo'):''}${p.starter?'<em>Titular</em>':''}${sub(p)}</small></span><span class="bxv ${k==='pts'?'on':''}">${fx(p.pts)}</span><span class="bxv ${k==='reb'?'on':''}">${fx(p.reb)}</span><span class="bxv ${k==='ast'?'on':''}">${fx(p.ast)}</span></a>`).join(''):'<div class="empty">Sem dados de jogadores ainda.</div>';
+    el.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{const kk=b.dataset.sk;boxSort=boxSort.k===kk?{k:kk,d:-boxSort.d}:{k:kk,d:-1};draw();});
+  };
+  draw();
 }
 async function teamSplits(teamId){
   const sc=await get(`${ESPN}/teams/${teamId}/schedule`,600000);
@@ -1112,7 +1127,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261130210043';
+const BUILD='r20261201004559';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
