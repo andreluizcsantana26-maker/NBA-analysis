@@ -628,7 +628,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201163158';
+const BUILD='r20261201163338';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -799,6 +799,9 @@ function placeXI(lu,fm){const gk=lu.find(p=>/^G/i.test(p.ps))||lu.find(p=>p.fp==
  const out=[];if(gk)out.push(Object.assign({},gk,{row:-1,x:.5,nr:R.length}));
  R.forEach((r,ri)=>{const n=r.length;const sp=Math.min(.84,.22*n);r.forEach((p,k)=>out.push(Object.assign({},p,{row:ri,x:n===1?.5:.5-sp/2+sp*k/(n-1),nr:R.length})));});
  return out;}
+function pitchName(n){const t=String(n||'').trim().split(/\s+/);if(t.length<2)return t[0]||'';
+ const part=/^(van|von|de|da|das|do|dos|di|del|della|der|den|le|la|el|al|ben|bin|mac|st\.?|ter|ten)$/i,suf=/^(j[uú]nior|jr\.?|filho|neto|sobrinho|ii|iii)$/i;
+ let i=t.length-1;if(suf.test(t[i])&&i>0)i--;while(i>1&&part.test(t[i-1]))i--;if(i>0&&part.test(t[i-1])&&i-1>0)i--;return t.slice(i).join(' ');}
 function lineupPitch(sides){ // sides:[{side:'h'|'a',pl:[{id,ps,fp,n,j}],fm,href,crest}]
  // campo em HTML sobre SVG: cada jogador é um "card" com foto, número e nome, posicionado em % sem colisão
  let t='';let d=0;
@@ -807,7 +810,7 @@ function lineupPitch(sides){ // sides:[{side:'h'|'a',pl:[{id,ps,fp,n,j}],fm,href
   const rowN={};pts.forEach(p=>{rowN[p.row]=(rowN[p.row]||0)+1;});
   for(const p of pts){let y=p.row<0?93:(nr===1?70:top-p.row*gap);let x=(4+p.x*60)/68*100;if(!home){y=100-y;x=100-x;}
    const n=rowN[p.row]||1;const w=Math.min(26,n>1?Math.max(15,(p.x!=null?60/68*100*Math.min(.84,.22*n)/(n-1):26)-1.5):26);
-   const nm=lastName(p.n)||p.n||'';
+   const nm=pitchName(p.n);
    t+=`<a class="pk ${home?'h':'a'} ${nr>=5?'tight':''}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;width:${w.toFixed(1)}cqw;animation-delay:${(d++)*28}ms" href="${esc(S.href(p.id))}" aria-label="${esc(p.n)}"><span class="pf"><i>${esc(p.j||'')}</i><img src="${headshot(p.id)}" alt="" data-n="${esc(p.n||'')}" onload="this.closest('.pk').classList.add('ok')" onerror="phFbI(this)"><b>${esc(p.j||'')}</b></span><span class="pn">${esc(nm)}</span></a>`;}}
  const wm=sides.map(S=>S.crest?`<image href="${S.crest}" x="22" y="${S.side==='h'?68:15}" width="24" height="24" opacity=".13" onerror="this.remove()"/>`:'').join('');
  return `<div class="lp"><svg viewBox="0 -8.5 68 122" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="-8.5" width="68" height="122" fill="#196238"/>${pitchLines(true)}${wm}</svg>${t}</div>`;}
