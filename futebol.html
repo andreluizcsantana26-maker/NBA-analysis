@@ -202,12 +202,12 @@ html[data-theme=light] .hero{background:repeating-linear-gradient(90deg,rgba(255
 /* campo */
 .pitchw{position:relative;border-radius:18px;overflow:hidden;background:#155C32}
 .pitch{display:block;width:100%;height:auto}
-.pitch .pl{cursor:pointer}
+.pitch .pl{cursor:pointer}.pitch .pl .bd{display:none}.pitch .pl.ph .bd{display:inline}.pitch .pl.ph .num{display:none}.fmt .fcr{width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:7px}
 .pitch .pl circle{transition:transform .2s}
 .pitch .pop{animation:pop .55s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:center}
 @keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
 .fmt{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin:0 0 8px;color:var(--t2);gap:8px}
-.fmt b{font:800 italic 16px var(--f-h);color:var(--t1);letter-spacing:.03em}
+.fmt>span{display:flex;align-items:center;gap:5px}.fmt b{font:800 italic 16px var(--f-h);color:var(--t1);letter-spacing:.03em}
 .fmt .tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;border-radius:999px;background:var(--s2);color:var(--t2)}
 .fmt .tag.ok{background:var(--acc);color:var(--on-acc)}
 .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--t2);margin-top:10px}
@@ -614,7 +614,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201150205';
+const BUILD='r20261201161948';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -790,8 +790,10 @@ function lineupPitch(sides){ // sides:[{side:'h'|'a',pl:[{id,ps,fp,n,j}],fm,href
  for(const S of sides){const pts=placeXI(S.pl,S.fm);const home=S.side==='h';const fill=home?'#C8F23D':'#5EA8FF';
   for(const p of pts){let y=p.row<0?99.5:91-p.row*(30/Math.max(1,p.nr-1));let x=4+p.x*60;if(!home){y=105-y;x=68-x;}
    const nmS=esc(lastName(p.n).slice(0,13));
-   g+=`<g class="pl pop" style="animation-delay:${(d++)*40}ms" data-h="${esc(S.href(p.id))}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.3" fill="${fill}" stroke="rgba(0,0,0,.35)" stroke-width=".3"/><text x="${x.toFixed(1)}" y="${(y+1.15).toFixed(1)}" text-anchor="middle" font-size="3.1" font-weight="800" fill="#0B1606" font-family="JetBrains Mono,monospace">${esc(p.j||'')}</text><text x="${x.toFixed(1)}" y="${(y+6.4).toFixed(1)}" text-anchor="middle" font-size="2.45" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.55)" stroke-width=".5" paint-order="stroke" font-family="Inter,sans-serif">${nmS}</text></g>`;}}
- return `<div class="pitchw v"><svg class="pitch" viewBox="0 -2 68 109" onclick="pitchClick(event)">${pitchLines(true)}${g}</svg></div>`;}
+   const X=x.toFixed(1),Y=y.toFixed(1),r=3.5;
+   g+=`<g class="pl pop" style="animation-delay:${(d++)*40}ms" data-h="${esc(S.href(p.id))}"><circle cx="${X}" cy="${Y}" r="${r}" fill="${fill}" stroke="${fill}" stroke-width=".55"/><text class="num" x="${X}" y="${(y+1.15).toFixed(1)}" text-anchor="middle" font-size="3.1" font-weight="800" fill="#0B1606" font-family="JetBrains Mono,monospace">${esc(p.j||'')}</text><image href="${headshot(p.id)}" x="${(x-r).toFixed(2)}" y="${(y-r).toFixed(2)}" width="${2*r}" height="${2*r}" clip-path="url(#pcl)" preserveAspectRatio="xMidYMin slice" onload="this.parentNode.classList.add('ph')" onerror="this.remove()"/>${p.j?`<g class="bd"><circle cx="${(x+2.9).toFixed(1)}" cy="${(y+2.5).toFixed(1)}" r="1.45" fill="#0B1606" stroke="${fill}" stroke-width=".35"/><text x="${(x+2.9).toFixed(1)}" y="${(y+3.05).toFixed(1)}" text-anchor="middle" font-size="1.6" font-weight="800" fill="#fff" font-family="JetBrains Mono,monospace">${esc(p.j)}</text></g>`:''}<text x="${X}" y="${(y+6.1).toFixed(1)}" text-anchor="middle" font-size="2.35" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.6)" stroke-width=".5" paint-order="stroke" font-family="Inter,sans-serif">${nmS}</text></g>`;}}
+ const wm=sides.map(S=>S.crest?`<image href="${S.crest}" x="24" y="${S.side==='h'?70:15}" width="20" height="20" opacity=".16" style="pointer-events:none" onerror="this.remove()"/>`:'').join('');
+ return `<div class="pitchw v"><svg class="pitch" viewBox="0 -2 68 109" onclick="pitchClick(event)"><defs><clipPath id="pcl" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>${pitchLines(true)}${wm}${g}</svg></div>`;}
 function pitchClick(e){const g=e.target.closest&&e.target.closest('[data-h]');if(g&&g.dataset.h)location.hash=g.dataset.h;}
 function shotMap(shots,opt){opt=opt||{};const col={g:'#C8F23D',on:'#FFFFFF',o:'rgba(255,255,255,.0)',b:'#FF8A7A'};
  const pts=shots.filter(s=>s.x!=null&&s.y!=null);let g='';
@@ -970,8 +972,8 @@ function absences(side){const views=(side==='h'?G.hh:G.ah).slice(0,6);const out=
  return out;}
 function tabEscalacao(){const XH=teamXI('h'),XA=teamXI('a');let h='';
  const tag=X=>X?(X.off?`<span class="tag ok">${tx('Confirmada','Confirmed')}</span>`:`<span class="tag">${tx('Provável','Probable')}</span>`):'';
- if(XH||XA){const sides=[];if(XH)sides.push({side:'h',pl:XH.pl,fm:XH.fm,href:id=>`#/jogador/${G.lg}/${G.H.team.id}/${id}`});if(XA)sides.push({side:'a',pl:XA.pl,fm:XA.fm,href:id=>`#/jogador/${G.lg}/${G.A.team.id}/${id}`});
-  h+=`<div class="sec"><div class="st">${tx('Formação em campo','On the pitch')}</div><div class="fmt"><span>${esc(G.A.team.shortDisplayName)} <b>${esc(XA?XA.fm:'')}</b></span>${tag(XA)}</div>${lineupPitch(sides)}<div class="fmt" style="margin-top:8px"><span>${esc(G.H.team.shortDisplayName)} <b>${esc(XH?XH.fm:'')}</b></span>${tag(XH)}</div>
+ if(XH||XA){const sides=[];if(XH)sides.push({side:'h',crest:crest(G.H.team.id),pl:XH.pl,fm:XH.fm,href:id=>`#/jogador/${G.lg}/${G.H.team.id}/${id}`});if(XA)sides.push({side:'a',crest:crest(G.A.team.id),pl:XA.pl,fm:XA.fm,href:id=>`#/jogador/${G.lg}/${G.A.team.id}/${id}`});
+  h+=`<div class="sec"><div class="st">${tx('Formação em campo','On the pitch')}</div><div class="fmt"><span><img class="fcr" src="${crest(G.A.team.id)}" alt="" ${imgErr}>${esc(G.A.team.shortDisplayName)} <b>${esc(XA?XA.fm:'')}</b></span>${tag(XA)}</div>${lineupPitch(sides)}<div class="fmt" style="margin-top:8px"><span><img class="fcr" src="${crest(G.H.team.id)}" alt="" ${imgErr}>${esc(G.H.team.shortDisplayName)} <b>${esc(XH?XH.fm:'')}</b></span>${tag(XH)}</div>
   <div class="note">${(XH&&XH.off)||(XA&&XA.off)?tx('Escalação oficial publicada pela ESPN.','Official line-up published by ESPN.'):tx('Provável = titulares do último jogo de cada time (a ESPN publica a oficial cerca de 1h antes). Toque no jogador para ver os números.','Probable = starters from each team\'s last game (ESPN posts the official one about 1h before). Tap a player for his numbers.')}${XH&&XH.from?` ${tx('Base','Based on')}: ${esc(G.H.team.abbreviation)} ${tx('vs','vs')} ${esc(XH.from.opp.ab)} (${dshort(XH.from.d)})`:''}${XA&&XA.from?`, ${esc(G.A.team.abbreviation)} ${tx('vs','vs')} ${esc(XA.from.opp.ab)} (${dshort(XA.from.d)})`:''}.</div></div>`;}
  else h+=`<div class="card empty" style="margin:16px"><b>${tx('Sem escalação','No line-up')}</b>${tx('A ESPN não tem a escalação desses times.','ESPN has no line-up for these teams.')}</div>`;
  const ab=(side)=>{const T=side==='h'?G.H:G.A;const L=absences(side);return `<div class="sec"><div class="st"><img src="${crest(T.team.id)}" alt="" style="width:20px;height:20px;object-fit:contain" ${imgErr}>${esc(T.team.shortDisplayName)}<small>${tx('possíveis desfalques','possible absences')}</small></div>${L.length?`<div class="abs">${L.map(x=>`<a class="ab" href="#/jogador/${G.lg}/${T.team.id}/${x.p.id}"><img src="${headshot(x.p.id)}" alt="" ${phErr}><span><b>${esc(x.p.n)}</b><small>${esc(x.why)}</small></span><span class="tg ${x.q?'q':''}">${esc(x.tag)}</span></a>`).join('')}</div>`:`<div class="card pad muted" style="font-size:12.5px">${tx('Nenhum titular frequente ficou fora do último jogo.','No regular starter missed the last game.')}</div>`}</div>`;};
