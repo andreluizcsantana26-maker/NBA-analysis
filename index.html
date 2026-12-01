@@ -69,6 +69,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .picks{display:flex;gap:10px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none}
 .picks::-webkit-scrollbar{display:none}
 .pick{flex:0 0 250px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.prail{display:flex;align-items:center;gap:12px;padding:12px 16px 2px}.prail[hidden]{display:none}
+.trk{position:relative;flex:1;height:24px;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}.trk:active{cursor:grabbing}
+.trk:before{content:'';position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--s3)}
+.trk .fill{position:absolute;left:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,210,63,0),var(--acc));width:0}
+.trk .tk{position:absolute;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--t3);opacity:.6}
+.trk .ball{position:absolute;top:0;left:0;width:24px;height:24px;will-change:transform}
+.trk .ball svg{width:24px;height:24px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.trk .ball span{display:block;animation:bhop 1.1s cubic-bezier(.3,0,.5,1) .6s 2}
+@keyframes bhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px)}70%{transform:translateY(0)}85%{transform:translateY(-3px)}}
+.phint{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--t3);white-space:nowrap;background:none;border:0;padding:4px 0;cursor:pointer;font-family:inherit}
+.phint b{font-family:var(--f-n,inherit);color:var(--acc-t);font-weight:700}
+.phint i{font-style:normal;display:inline-block;animation:nudge 1.2s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0);opacity:.5}50%{transform:translateX(4px);opacity:1}}
+.picks.more-r{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.picks.more-r.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 82%,transparent)}
+.picks.more-l:not(.more-r){-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%);mask-image:linear-gradient(90deg,transparent,#000 8%)}
+@media(min-width:700px){.prail{padding:12px 24px 2px}}
 .spark{display:flex;align-items:flex-end;gap:2px;height:30px}
 .spark i{display:block;width:5px;border-radius:1px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 16px 0;scrollbar-width:none}
@@ -402,7 +419,7 @@ const I18N={
 'carregando os jogos de hoje…':'loading today’s games…','NBA Análises':'NBA Analytics',
 'Jogos':'Games','JOGOS':'GAMES','Jogadores':'Players','Rankings':'Rankings','Tabela':'Standings','Favoritos':'Favorites','Classificação':'Standings',
 'Hoje':'Today','Ontem':'Yesterday','Amanhã':'Tomorrow','Mais tarde':'Later','Encerrados':'Final','Encerrado':'Final','Ao vivo':'Live','● AO VIVO ·':'● LIVE ·','Intervalo':'Halftime','Prorrogação':'Overtime','Final ·':'Final ·',
-'Nenhum jogo da NBA nesta data.':'No NBA games on this date.','Sem destaques para esta data.':'No highlights for this date.','Destaques da análise':'Analysis highlights','Ver análise ›':'See analysis ›','Analisando jogadores…':'Analyzing players…',
+'Nenhum jogo da NBA nesta data.':'No NBA games on this date.','Sem destaques para esta data.':'No highlights for this date.','Destaques da análise':'Analysis highlights','Ver análise ›':'See analysis ›','Analisando jogadores…':'Analyzing players…','Deslize':'Swipe','Voltar ao início':'Back to start',
 'Toque em um jogador para ver o gráfico jogo a jogo e a análise completa.':'Tap a player to see the game-by-game chart and the full analysis.','Toque no nome de uma coluna (PTS, REB, AST, 3PT…) para ordenar (toque de novo para inverter). Toque em um jogador para ver a análise completa.':'Tap a column name (PTS, REB, AST, 3PT…) to sort (tap again to reverse). Tap a player for the full analysis.','Números':'Stats','Média por jogo':'Per-game average','Titular':'Starter','‹ deslize para ver os jogos anteriores':'‹ swipe to see earlier games','deslize para o lado ›':'swipe sideways ›','Legenda:':'Key:','faixa amarela = titular · 3PT cestas de 3 · 2PT cestas de 2 · LL lances livres (acertados/tentados) · ROU roubos · TOC tocos · FAL faltas (6 = eliminado).':'yellow stripe = starter · 3PT threes · 2PT twos · LL free throws (made/attempted) · ROU steals · TOC blocks · FAL fouls (6 = fouled out).','Faltas':'Fouls','FALTAS':'FOULS','3PT cestas de 3 · 2PT cestas de 2 · LL lances livres (acertados/tentados) · ROU roubos · TOC tocos · FAL faltas.':'3PT threes · 2PT twos · LL free throws (made/attempted) · ROU steals · TOC blocks · FAL fouls.',
 'Toque em qualquer jogador para ver gráfico jogo a jogo, linhas, casa/fora e a análise.':'Tap any player to see the game-by-game chart, lines, home/away and the analysis.',
 'Dados: ESPN (estatísticas) · Fotos e logos: NBA.com · Atualiza sozinho a cada 30 s nos jogos ao vivo.':'Data: ESPN (stats) · Photos and logos: NBA.com · Updates by itself every 30 s during live games.',
@@ -546,7 +563,7 @@ async function viewHoje(){
       <div class="wp"><i style="flex:${sh};background:${col(h)}"></i><i style="flex:${100-sh};background:${col(a)}"></i></div>
       <div class="wl"><span>${tri(h.team.abbreviation)} ${esc(tl(h))} · ${Math.round(ph*100)}% de vitórias</span><span>${Math.round(pa*100)}% · ${esc(tl(a))} ${tri(a.team.abbreviation)}</span></div></a>`;};
   let html='';
-  if(pre.length||live.length)html+=`<div class="sec"><div class="sec-t"><h2>Destaques da análise</h2><span class="muted" style="font-size:11px">linha = média da temporada</span></div></div><div class="picks" id="picks"><div class="muted" style="font-size:13px;padding:8px 0">Analisando jogadores…</div></div>`;
+  if(pre.length||live.length)html+=`<div class="sec"><div class="sec-t"><h2>Destaques da análise</h2><span class="muted" style="font-size:11px">linha = média da temporada</span></div></div><div class="picks" id="picks"><div class="muted" style="font-size:13px;padding:8px 0">Analisando jogadores…</div></div><div class="prail" id="prail" hidden></div>`;
   if(live.length)html+=`<div class="sec"><div class="sec-t"><h2>Ao vivo</h2></div><div class="boards">${live.map(row).join('')}</div></div>`;
   if(pre.length)html+=`<div class="sec"><div class="sec-t"><h2>${dayOffset===0?'Mais tarde':'Jogos'}</h2></div><div class="boards">${pre.map(row).join('')}</div></div>`;
   if(post.length)html+=`<div class="sec"><div class="sec-t"><h2>Encerrados</h2></div><div class="boards">${post.map(row).join('')}</div></div>`;
@@ -554,6 +571,39 @@ async function viewHoje(){
   document.getElementById('hj').innerHTML=html;
   if(live.length&&dayOffset===0){clearTimeout(timer);timer=setTimeout(()=>{if(location.hash===''||location.hash==='#/')viewHoje();},30000);}
   if(pre.length||live.length)buildPicks([...live,...pre]);
+}
+/* barra de rolagem com bola de basquete nos destaques */
+const BALL_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#E8742A" stroke="#7A3510" stroke-width="1"/><g fill="none" stroke="#2A1408" stroke-width="1.2"><path d="M12 1v22M1 12h22"/><path d="M4.2 4.2c3.2 3.6 3.2 12 0 15.6M19.8 4.2c-3.2 3.6-3.2 12 0 15.6"/></g><circle cx="8" cy="7" r="2.2" fill="#fff" opacity=".22"/></svg>';
+function pickRail(box){
+  const rail=document.getElementById('prail');if(!rail)return;
+  const cards=box.querySelectorAll('.pick');
+  rail.innerHTML=`<div class="trk" role="scrollbar" aria-controls="picks" aria-orientation="horizontal" aria-label="Rolar destaques"><div class="fill"></div>${[...cards].map((c,n)=>`<span class="tk" style="left:${cards.length>1?n/(cards.length-1)*100:0}%"></span>`).join('')}<div class="ball"><span>${BALL_SVG}</span></div></div><button class="phint" type="button"></button>`;
+  const trk=rail.querySelector('.trk'),ball=rail.querySelector('.ball'),fill=rail.querySelector('.fill'),hint=rail.querySelector('.phint');
+  const B=24;let raf=0;
+  const max=()=>Math.max(0,box.scrollWidth-box.clientWidth);
+  const cardW=()=>cards[0]?cards[0].getBoundingClientRect().width+10:260;
+  const draw=()=>{raf=0;const m=max();
+    if(m<4){rail.hidden=true;box.classList.remove('more-r','more-l');return;}
+    rail.hidden=false;
+    const p=Math.min(1,Math.max(0,box.scrollLeft/m));const w=trk.clientWidth-B;const x=p*w;
+    ball.style.transform=`translateX(${x}px) rotate(${(x/(B/2))*57.3}deg)`;
+    fill.style.width=(x+B/2)+'px';
+    box.classList.toggle('more-r',p<.99);box.classList.toggle('more-l',p>.01);
+    const vis=Math.max(1,Math.round(box.clientWidth/cardW()));
+    const seen=Math.min(cards.length,Math.round(box.scrollLeft/cardW())+vis);
+    hint.innerHTML=p>=.99?`<i style="animation-direction:reverse">‹</i> Voltar ao início`:`<b>${seen}/${cards.length}</b> Deslize <i>›</i>`;
+  };
+  const tick=()=>{if(!raf)raf=requestAnimationFrame(draw);};
+  box.addEventListener('scroll',tick,{passive:true});
+  const onR=()=>{if(!document.body.contains(box)){removeEventListener('resize',onR);return;}tick();};
+  addEventListener('resize',onR);
+  const toP=e=>{const r=trk.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left-B/2)/(r.width-B)));};
+  let drag=false;
+  trk.addEventListener('pointerdown',e=>{drag=true;try{trk.setPointerCapture(e.pointerId)}catch(_){}box.scrollTo({left:toP(e)*max(),behavior:'smooth'});});
+  trk.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();box.scrollLeft=toP(e)*max();});
+  const up=()=>{drag=false;};trk.addEventListener('pointerup',up);trk.addEventListener('pointercancel',up);
+  hint.onclick=()=>{const m=max();box.scrollTo({left:box.scrollLeft>=m-4?0:Math.min(m,box.scrollLeft+cardW()),behavior:'smooth'});};
+  draw();setTimeout(tick,450);
 }
 async function buildPicks(evs){
   const box=document.getElementById('picks');if(!box)return;
@@ -567,6 +617,7 @@ async function buildPicks(evs){
   if(!res.length){box.innerHTML='<div class="muted" style="font-size:13px;padding:8px 0">Sem destaques para esta data.</div>';return;}
   box.innerHTML=res.slice(0,8).map(p=>{const max=Math.max(...p.l10,p.line);const bars=p.l10.map(v=>`<i style="height:${Math.max(2,Math.round(v/max*30))}px;background:${v>p.line?'var(--up)':'var(--down)'}"></i>`).join('');
     return `<a class="card pick" href="#/jogador/${p.id}"><div style="display:flex;gap:10px;align-items:center">${img(headUrl(p.name,p.id),'head md',p.name)}<div style="min-width:0"><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div><div class="muted" style="font-size:12px">${esc(tri(p.team))} ${p.home?'vs':'@'} ${esc(tri(p.opp))}</div></div></div><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="t2" style="font-size:12px">${STATS[p.key][0]}</div><div class="disp" style="font-size:22px;color:${hcol(p.hr.p)}">${p.hr.p>=50?'▲':'▼'} ${f1(p.line)}</div></div><div class="spark">${bars}</div></div><div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid var(--line);padding-top:10px" class="t2"><span>Últimos ${p.hr.t}: <b style="color:var(--t1)">${p.hr.n} de ${p.hr.t}</b></span><span>${p.home?'Casa':'Fora'}: <b style="color:var(--t1)">${p.hs?p.hs.p+'%':'–'}</b></span></div></a>`;}).join('');
+  pickRail(box);
 }
 
 /* ---------- Tela: Jogo ---------- */
@@ -1280,7 +1331,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261201102331';
+const BUILD='r20261201103239';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
