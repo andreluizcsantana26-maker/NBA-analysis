@@ -116,7 +116,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ttabs button{height:44px;border:0;background:transparent;color:var(--t3);font-size:13px;border-bottom:2px solid transparent}
 .ttabs button.on{color:var(--t1);font-weight:600;border-bottom-color:var(--acc)}
 .top{background:var(--bar);border-bottom:1px solid var(--line2);padding:8px 16px 0}
-.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;height:76px;background:var(--bar);border-top:1px solid var(--line2);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;height:76px;background:var(--bar);border-top:1px solid var(--line2);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));z-index:5}
 .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--t3)}
 .nav a.on{color:var(--acc-t)}
 .iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--t2);display:flex;align-items:center;justify-content:center}
@@ -373,6 +373,7 @@ html[data-theme=light] #splash .sh{opacity:.18}
 html[data-theme=light] [style*="color:#C9D0DA"]{color:var(--t2)!important}
 html[data-theme=light] [style*="color:#3A4150"]{color:var(--t3)!important}
 @media(hover:hover){html[data-theme=light] a.card:hover,html[data-theme=light] .pick:hover,html[data-theme=light] .board:hover{border-color:#C9D2E0}}
+.nav a.fut svg{color:#7CC94A}@media(max-width:400px){.nav a{font-size:10px;letter-spacing:.03em}}
 </style>
 </head>
 <body>
@@ -384,6 +385,7 @@ html[data-theme=light] [style*="color:#3A4150"]{color:var(--t3)!important}
   <a href="#/rankings" data-k="rankings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20v-7h4v7M10 20V5h4v15M16 20v-10h4v10M3 20h18"/></svg>Rankings</a>
   <a href="#/tabela" data-k="tabela"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Tabela</a>
   <a href="#/favoritos" data-k="favoritos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>Favoritos</a>
+  <a href="futebol.html" data-k="futebol" class="fut"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 7.5V3M16 10.4l4.2-1.4M14.5 15.1l2.6 3.6M9.5 15.1l-2.6 3.6M8 10.4L3.8 9"/></svg>Futebol</a>
 </nav>
 <script>
 'use strict';
@@ -431,7 +433,7 @@ const I18N_RULES=[
 const I18N={
 'Campanha':'Record','Sequência':'Streak','Pontos feitos':'Points scored','Saldo':'Margin','Últimos 5':'Last 5','Últimos 10':'Last 10','Casa e fora':'Home and away','Só em casa':'Home only','Só fora':'Away only','Próximo jogo:':'Next game:','Mais pontos':'Most points','Menos pontos':'Fewest points','Resumo do time':'Team summary','DESTAQUES DO ELENCO':'ROSTER LEADERS','Todos os jogos da temporada':'All season games','Time não encontrado.':'Team not found.','Nenhum jogo encerrado nesse filtro.':'No finished games for this filter.','Toque em um jogo para ver o resumo completo dele.':'Tap a game to see its full summary.','Vitória':'Win','Derrota':'Loss','Sofridos':'Allowed','Média':'Average',
 'carregando os jogos de hoje…':'loading today’s games…','NBA Análises':'NBA Analytics',
-'Jogos':'Games','JOGOS':'GAMES','Jogadores':'Players','Rankings':'Rankings','Tabela':'Standings','Favoritos':'Favorites','Classificação':'Standings',
+'Jogos':'Games','JOGOS':'GAMES','Jogadores':'Players','Rankings':'Rankings','Tabela':'Standings','Futebol':'Football','Favoritos':'Favorites','Classificação':'Standings',
 'Hoje':'Today','Ontem':'Yesterday','Amanhã':'Tomorrow','Mais tarde':'Later','Encerrados':'Final','Encerrado':'Final','Ao vivo':'Live','● AO VIVO ·':'● LIVE ·','Intervalo':'Halftime','Prorrogação':'Overtime','Final ·':'Final ·',
 'Nenhum jogo da NBA nesta data.':'No NBA games on this date.','Sem destaques para esta data.':'No highlights for this date.','Destaques da análise':'Analysis highlights','Próximo confronto':'Next matchup','Ver análise ›':'See analysis ›','Analisando jogadores…':'Analyzing players…','Deslize':'Swipe','Voltar ao início':'Back to start',
 'Toque em um jogador para ver o gráfico jogo a jogo e a análise completa.':'Tap a player to see the game-by-game chart and the full analysis.','Toque no nome de uma coluna (PTS, REB, AST, 3PT…) para ordenar (toque de novo para inverter). Toque em um jogador para ver a análise completa.':'Tap a column name (PTS, REB, AST, 3PT…) to sort (tap again to reverse). Tap a player for the full analysis.','Números':'Stats','Média por jogo':'Per-game average','Titular':'Starter','‹ deslize para ver os jogos anteriores':'‹ swipe to see earlier games','deslize para o lado ›':'swipe sideways ›','Legenda:':'Key:','faixa amarela = titular · 3PT cestas de 3 · 2PT cestas de 2 · LL lances livres (acertados/tentados) · ROU roubos · TOC tocos · FAL faltas (6 = eliminado).':'yellow stripe = starter · 3PT threes · 2PT twos · LL free throws (made/attempted) · ROU steals · TOC blocks · FAL fouls (6 = fouled out).','Faltas':'Fouls','FALTAS':'FOULS','3PT cestas de 3 · 2PT cestas de 2 · LL lances livres (acertados/tentados) · ROU roubos · TOC tocos · FAL faltas.':'3PT threes · 2PT twos · LL free throws (made/attempted) · ROU steals · TOC blocks · FAL fouls.',
@@ -1496,7 +1498,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261201113152';
+const BUILD='r20261201122022';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
