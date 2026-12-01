@@ -43,7 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tmres.W{background:#123526;color:#7CF0B5}.tmres.L{background:#3A1717;color:#FFB1B1}
 .tmg{gap:9px}
 .tmleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--t3);margin-top:2px}.tmleg span{display:inline-flex;align-items:center;gap:5px}.tmleg i{display:inline-block;width:9px;height:9px;border-radius:2px}.tmleg i.pa{height:2px;width:12px;background:var(--t1);border-radius:1px}.tmleg i.av{height:0;width:12px;border-top:1px dashed var(--acc);border-radius:0}
-.tmch{margin-top:12px;max-width:720px}
+.tmch{margin-top:12px}
 .tmpl{position:relative;height:130px;display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid var(--line);padding-top:14px}
 .tmch.dense .tmpl{gap:2px;height:110px}
 .tmcol{position:relative;flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;text-decoration:none;min-width:0}
@@ -1198,6 +1198,7 @@ async function viewTime(key){
   <div id="tmb"></div><div class="sec"><div class="card" id="tmros"><div class="spin"></div></div></div><p class="foot">Toque em um jogo para ver o resumo completo dele.</p>`;
   app.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{tmWin=+b.dataset.tw;app.querySelectorAll('[data-tw]').forEach(x=>x.classList.toggle('on',x===b));drawTm();});
   app.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{tmSide=b.dataset.ts;app.querySelectorAll('[data-ts]').forEach(x=>x.classList.toggle('on',x===b));drawTm();});
+  let chartHtml=null;
   function drawTm(){
     const el=document.getElementById('tmb');if(!el)return;
     let pool=G.filter(x=>tmSide==='todos'||(tmSide==='casa'?x.home:!x.home));
@@ -1209,9 +1210,10 @@ async function viewTime(key){
     const ln=lineFor(pf),hr=hitRate(L.map(x=>x.pf),ln),lt=lineFor(avg(L.map(x=>x.pf+x.pa))),ht=hitRate(L.map(x=>x.pf+x.pa),lt);
     const hm=L.filter(x=>x.home),aw=L.filter(x=>!x.home);
     // gráfico de pontos por jogo
-    const n=L.length,mx=Math.max(...L.map(x=>Math.max(x.pf,x.pa)))+4,mn=Math.max(0,Math.min(...L.map(x=>Math.min(x.pf,x.pa)))-12);
-    const yp=v=>Math.max(0,Math.min(100,(v-mn)/(mx-mn)*100));const lab=n<=12;
-    const svg=`<div class="tmch${lab?'':' dense'}" role="img" aria-label="Pontos por jogo"><div class="tmpl"><i class="tmavg" style="bottom:${yp(pf)}%"></i>${L.map(x=>`<a class="tmcol" href="#/jogo/${x.id}" title="${x.w?'V':'D'} ${x.pf}-${x.pa} ${x.home?'vs':'@'} ${esc(tri(x.opp))} · ${ddmm(x.date)}"><span class="tmbar ${x.w?'W':'L'}" style="height:${yp(x.pf)}%"></span>${lab?`<em style="bottom:${Math.max(yp(x.pf),yp(x.pa))}%">${x.pf}</em>`:''}<span class="tmpa" style="bottom:${yp(x.pa)}%"></span></a>`).join('')}</div>${lab?`<div class="tmax">${L.map(x=>`<span>${logo(x.opp).replace('class="logo','style="width:14px;height:14px" class="logo')}<b>${esc(tri(x.opp))}</b><small>${ddmm(x.date)}</small></span>`).join('')}</div>`:''}</div>`;
+    chartHtml=(L,pf)=>{const n=L.length,mx=Math.max(...L.map(x=>Math.max(x.pf,x.pa)))+4,mn=Math.max(0,Math.min(...L.map(x=>Math.min(x.pf,x.pa)))-12);
+    const yp=v=>Math.max(0,Math.min(100,(v-mn)/(mx-mn)*100));const lab=true;
+    return `<div class="tmch${lab?'':' dense'}" role="img" aria-label="Pontos por jogo"><div class="tmpl"><i class="tmavg" style="bottom:${yp(pf)}%"></i>${L.map(x=>`<a class="tmcol" href="#/jogo/${x.id}" title="${x.w?'V':'D'} ${x.pf}-${x.pa} ${x.home?'vs':'@'} ${esc(tri(x.opp))} · ${ddmm(x.date)}"><span class="tmbar ${x.w?'W':'L'}" style="height:${yp(x.pf)}%"></span>${lab?`<em style="bottom:${Math.max(yp(x.pf),yp(x.pa))}%">${x.pf}</em>`:''}<span class="tmpa" style="bottom:${yp(x.pa)}%"></span></a>`).join('')}</div>${lab?`<div class="tmax">${L.map(x=>`<span>${logo(x.opp).replace('class="logo','style="width:14px;height:14px" class="logo')}<b>${esc(tri(x.opp))}</b><small>${ddmm(x.date)}</small></span>`).join('')}</div>`:''}</div>`;};
+    const svg='<div id="tmchw"></div>';
     const bul=[];
     bul.push(`Campanha no período: ${w}-${L.length-w} (${Math.round(w/L.length*100)}% de vitórias).`);
     bul.push(`Ataque: ${f1(pf)} pontos por jogo · Defesa: ${f1(pa)} sofridos · Saldo ${mg>=0?'+':''}${f1(mg)}.`);
@@ -1223,11 +1225,16 @@ async function viewTime(key){
     if(worst&&worst.pf<worst.pa)bul.push(`Pior derrota: ${worst.pf}-${worst.pa} ${worst.home?'contra':'na casa do'} ${esc(tri(worst.opp))} (${ddmm(worst.date)}).`);
     const rows=[...L].reverse().map(x=>{const m=x.pf-x.pa;return `<a class="prow tmg" href="#/jogo/${x.id}"><span class="muted" style="width:38px;font-size:11px;font-family:var(--f-n)">${ddmm(x.date)}</span><span class="tmres ${x.w?'W':'L'}">${x.w?'V':'D'}</span><span style="flex:1;min-width:0;display:flex;align-items:center;gap:7px"><span class="muted" style="font-size:11px;width:20px">${x.home?'vs':'@'}</span>${logo(x.opp).replace('class="logo','style="width:24px;height:24px" class="logo')}<b style="font-size:14px">${esc(tri(x.opp))}</b><span class="muted" style="font-size:11px">${x.home?'casa':'fora'}</span></span><span style="text-align:right"><b style="font-family:var(--f-n);font-size:15px">${x.pf}-${x.pa}</b><br><span style="font-size:11px;font-weight:600;color:${m>0?'var(--up)':'var(--down)'}">${m>0?'+':''}${m}</span></span>${chev}</a>`;}).join('');
     el.innerHTML=`<div class="sec"><div class="card pad"><div class="tmkpis in">${kp(w+'-'+(L.length-w),'V-D')}${kp(f1(pf),'Pontos feitos')}${kp(f1(pa),'Pontos sofridos')}${kp((mg>=0?'+':'')+f1(mg),'Saldo',mg>=0?'var(--up)':'var(--down)')}${kp(hi,'Mais pontos')}${kp(lo,'Menos pontos')}</div></div></div>
-    <div class="sec"><div class="card pad"><div class="sec-t" style="flex-direction:column;align-items:flex-start;gap:2px"><h2>Pontos por jogo</h2><span class="tmleg"><span><i style="background:var(--up)"></i>Vitória</span><span><i style="background:var(--down)"></i>Derrota</span><span><i class="pa"></i>Sofridos</span><span><i class="av"></i>Média ${f1(pf)}</span></span></div>${svg}</div></div>
+    <div class="sec"><div class="card pad"><div class="sec-t" style="flex-direction:column;align-items:flex-start;gap:2px"><h2>Pontos por jogo</h2><span class="tmleg"><span><i style="background:var(--up)"></i>Vitória</span><span><i style="background:var(--down)"></i>Derrota</span><span><i class="pa"></i>Sofridos</span><span><i class="av"></i>Média <b id="tmchavg" style="font-weight:500"></b></span></span><span class="muted" id="tmchn" style="font-size:11px"></span></div>${svg}</div></div>
     <div class="sec"><div class="card pad ia"><div style="display:flex;align-items:center;gap:8px"><span class="iatag">IA</span><b style="font-size:15px">Resumo do time</b></div><div class="bul">${bul.map(b=>'<span>• '+b+'</span>').join('')}</div></div></div>
     <div class="sec"><div class="sec-t"><h2>${tmWin?'Últimos '+L.length+' jogos':'Todos os jogos da temporada'}</h2></div><div class="card">${rows}</div></div>`;
+    fillCh();
   }
   drawTm();
+  function fillCh(){const w=document.getElementById('tmchw');if(!w)return;const pool=G.filter(x=>tmSide==='todos'||(tmSide==='casa'?x.home:!x.home));if(!pool.length){w.innerHTML='';return;}
+    const fit=Math.max(5,Math.floor((w.clientWidth+6)/(innerWidth<700?34:44)));const L=pool.slice(-fit);const pf=avg(L.map(x=>x.pf));
+    w.innerHTML=chartHtml(L,pf);const a=document.getElementById('tmchavg');if(a)a.textContent=f1(pf);const nn=document.getElementById('tmchn');if(nn)nn.textContent=`Últimos ${L.length} jogos`;}
+  let tmRz=null;const onRz=()=>{if(!document.getElementById('tmchw')){removeEventListener('resize',onRz);return;}clearTimeout(tmRz);tmRz=setTimeout(fillCh,150);};addEventListener('resize',onRz);
   // destaques do elenco
   let ath;try{ath=await rosterOf(T.id);}catch(e){const r=document.getElementById('tmros');if(r)r.innerHTML='<div class="empty">Não consegui carregar o elenco.</div>';return;}
   const drawR=()=>{const r=document.getElementById('tmros');if(!r||location.hash!==tok)return;const list=[...ath].sort((x,y)=>((rosterAvgs[y.id]||{}).pts||-1)-((rosterAvgs[x.id]||{}).pts||-1)).slice(0,8);
@@ -1253,7 +1260,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261201012007';
+const BUILD='r20261201012435';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
