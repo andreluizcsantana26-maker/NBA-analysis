@@ -1498,7 +1498,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261201130321';
+const BUILD='r20261201131345';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;

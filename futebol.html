@@ -342,7 +342,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201130321';
+const BUILD='r20261201131345';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -907,16 +907,34 @@ function lgChips(view,cur){setTimeout(()=>{const c=app.querySelector('#lgs');if(
  return `<div class="chips" id="lgs" style="padding-top:8px">${LG.map(l=>`<button class="chip ${l.k===cur?'on':''}" data-l="${l.k}"><img src="${lgLogo(l)}" alt="" ${imgErr}>${esc(l.n)}</button>`).join('')}</div>`;}
 
 /* ================= RANKINGS ================= */
+let rkTab='j';
+const NMK='fnm1';let NM={};try{NM=JSON.parse(localStorage.getItem(NMK)||'{}')||{};}catch(e){NM={};}
+async function athName(id,ref){if(NM[id])return NM[id];const a=await J(String(ref).replace(/^http:/,'https:').replace('.espn.pvt','.espn.com'));const n=a.displayName||a.fullName||'';NM[id]=n;try{const k=Object.keys(NM);if(k.length>1500)NM={};localStorage.setItem(NMK,JSON.stringify(NM));}catch(e){}return n;}
 async function viewRank(lg){lg=lg||'eng.1';const tok=++NAV;const l=lgOf(lg);
- app.innerHTML=topHdr('Rankings',esc(l.n))+lgChips('rankings',lg)+`<div id="rk">${spin()}</div>`;
- const [st,sd]=await Promise.all([J(B+lg+'/statistics').catch(()=>null),J(B2+lg+'/standings').catch(()=>null)]);
+ app.innerHTML=topHdr('Rankings',esc(l.n))+lgChips('rankings',lg)+`<div class="sec" style="padding-top:12px"><div class="seg" id="rkt"><button data-k="j" class="${rkTab==='j'?'on':''}">${tx('Jogadores','Players')}</button><button data-k="t" class="${rkTab==='t'?'on':''}">${tx('Times','Teams')}</button></div></div><div id="rk">${spin()}</div>`;
+ app.querySelector('#rkt').onclick=e=>{const b=e.target.closest('button');if(!b)return;rkTab=b.dataset.k;viewRank(lg);};
+ const box=()=>app.querySelector('#rk');
+ const bind=()=>{const r=box();if(r)r.onclick=e=>{const m=e.target.closest('.more');if(m){const c=m.closest('.card');c.querySelectorAll('.rkr[hidden]').forEach(x=>x.hidden=false);m.remove();return;}const q=e.target.closest('.rkr[data-h]');if(q&&q.dataset.h)location.hash=q.dataset.h;};};
+ if(rkTab==='t'){const sd=await J(B2+lg+'/standings').catch(()=>null);if(tok!==NAV)return;
+  const en=((sd&&sd.children)||[]).flatMap(c=>(c.standings&&c.standings.entries)||[]);
+  if(!en.length){box().innerHTML=errBox(tx('sem tabela','no table'));return;}
+  const tcard=(title,sub,fn,dir,fmt)=>{const arr=en.slice().sort((a,b)=>dir*(fn(a)-fn(b))||stv(a,'rank')-stv(b,'rank'));return rkCard(title,sub,arr.map(e=>({img:crest(e.team.id),cr:1,n:e.team.displayName,s:`${stv(e,'gamesPlayed')} ${tx('jogos','games')} · ${stv(e,'points')} pts`,v:(fmt||(x=>x))(fn(e)),h:`#/time/${lg}/${e.team.id}`})));};
+  const gp=e=>Math.max(1,stv(e,'gamesPlayed'));
+  box().innerHTML=`<div class="cols"><div>${tcard(tx('Melhores ataques','Best attacks'),tx('gols marcados','goals scored'),e=>stv(e,'pointsFor'),-1)}${tcard(tx('Melhores defesas','Best defences'),tx('menos gols sofridos','fewest conceded'),e=>stv(e,'pointsAgainst'),1)}${tcard(tx('Melhor saldo de gols','Best goal difference'),'',e=>stv(e,'pointDifferential'),-1,v=>(v>0?'+':'')+v)}${tcard(tx('Mais vitórias','Most wins'),'',e=>stv(e,'wins'),-1)}${tcard(tx('Melhor aproveitamento','Best points %'),tx('pontos ganhos','points won'),e=>stv(e,'points')/(3*gp(e)),-1,v=>Math.round(v*100)+'%')}</div><div>${tcard(tx('Defesas mais vazadas','Worst defences'),tx('gols sofridos','goals conceded'),e=>stv(e,'pointsAgainst'),-1)}${tcard(tx('Piores ataques','Worst attacks'),tx('gols marcados','goals scored'),e=>stv(e,'pointsFor'),1)}${tcard(tx('Gols por jogo','Goals per game'),tx('marcados + sofridos','for + against'),e=>(stv(e,'pointsFor')+stv(e,'pointsAgainst'))/gp(e),-1,v=>f1(v))}${tcard(tx('Mais empates','Most draws'),'',e=>stv(e,'ties'),-1)}${tcard(tx('Mais derrotas','Most defeats'),'',e=>stv(e,'losses'),-1)}</div></div>`;
+  bind();return;}
+ const st=await J(B+lg+'/statistics').catch(()=>null);const yr=(st&&st.season&&st.season.year)||new Date().getFullYear();
+ let L;try{L=await J(`https://sports.core.api.espn.com/v2/sports/soccer/leagues/${lg}/seasons/${yr}/types/1/leaders?limit=10`);}catch(e){if(tok===NAV)box().innerHTML=errBox(e);return;}
  if(tok!==NAV)return;
- const en=((sd&&sd.children)||[]).flatMap(c=>(c.standings&&c.standings.entries)||[]);
- const tcard=(title,sub,fn,dir,fmt)=>{const arr=en.slice().sort((a,b)=>dir*(fn(a)-fn(b))||stv(a,'rank')-stv(b,'rank'));return rkCard(title,sub,arr.map(e=>({img:crest(e.team.id),cr:1,n:e.team.displayName,s:`${stv(e,'gamesPlayed')} ${tx('jogos','games')}`,v:(fmt||(x=>x))(fn(e)),u:'',h:`#/time/${lg}/${e.team.id}`})));};
- const pcard=(name,title)=>{const c=st&&(st.stats||[]).find(x=>x.name===name);if(!c)return '';return rkCard(title,'',(c.leaders||[]).map(x=>({img:x.athlete.team&&x.athlete.team.id?crest(x.athlete.team.id):headshot(x.athlete.id),cr:!!(x.athlete.team&&x.athlete.team.id),n:x.athlete.displayName,s:(String(x.displayValue||'').match(/\d+/)||[''])[0]+' '+tx('jogos','games'),v:x.value,h:x.athlete.team&&x.athlete.team.id?`#/jogador/${lg}/${x.athlete.team.id}/${x.athlete.id}`:''})));};
- const html=`<div class="cols"><div>${pcard('goalsLeaders',tx('Artilharia','Top scorers'))}${tcard(tx('Melhores ataques','Best attacks'),tx('gols marcados','goals scored'),e=>stv(e,'pointsFor'),-1)}${tcard(tx('Melhor saldo de gols','Best goal difference'),'',e=>stv(e,'pointDifferential'),-1,v=>(v>0?'+':'')+v)}</div><div>${pcard('assistsLeaders',tx('Assistências','Assists'))}${tcard(tx('Defesas menos vazadas','Best defences'),tx('gols sofridos','goals conceded'),e=>stv(e,'pointsAgainst'),1)}${tcard(tx('Defesas mais vazadas','Worst defences'),tx('gols sofridos','goals conceded'),e=>stv(e,'pointsAgainst'),-1)}</div></div>`;
- app.querySelector('#rk').innerHTML=html||errBox('');
- app.querySelector('#rk').onclick=e=>{const m=e.target.closest('.more');if(m){const c=m.closest('.card');c.querySelectorAll('.rkr[hidden]').forEach(x=>x.hidden=false);m.remove();return;}const r=e.target.closest('.rkr[data-h]');if(r&&r.dataset.h)location.hash=r.dataset.h;};}
+ const want=[['goals',tx('Artilharia','Top scorers'),tx('gols','goals')],['assists',tx('Assistências','Assists'),''],['totalShots',tx('Mais finalizações','Most shots'),''],['shotsOnTarget',tx('Mais chutes no alvo','Most shots on target'),''],['yellowCards',tx('Mais cartões amarelos','Most yellow cards'),''],['redCards',tx('Mais cartões vermelhos','Most red cards'),''],['foulsCommitted',tx('Mais faltas cometidas','Most fouls committed'),''],['foulsSuffered',tx('Mais faltas sofridas','Most fouls suffered'),''],['accuratePasses',tx('Mais passes certos','Most accurate passes'),''],['saves',tx('Mais defesas (goleiros)','Most saves (keepers)'),'']];
+ const cats=want.map(([k,t,sub])=>{const c=(L.categories||[]).find(x=>x.name===k)||(k==='goals'?(L.categories||[]).find(x=>x.name==='goalsLeaders'):k==='assists'?(L.categories||[]).find(x=>x.name==='assistsLeaders'):null);return c?{k,t,sub,ls:(c.leaders||[]).map(x=>{const ar=(x.athlete&&x.athlete.$ref)||'',tr=(x.team&&x.team.$ref)||'';return {id:(ar.match(/athletes\/(\d+)/)||[])[1],tid:(tr.match(/teams\/(\d+)/)||[])[1],ref:ar,v:x.value};}).filter(x=>x.id)}:null;}).filter(Boolean);
+ const ids=new Map();cats.forEach(c=>c.ls.forEach(x=>ids.set(x.id,x.ref)));
+ if([...ids.keys()].some(id=>!NM[id]))box().innerHTML=spin(tx('buscando os nomes dos jogadores…','fetching player names…'));
+ await pool([...ids.entries()],([id,ref])=>athName(id,ref),8);
+ if(tok!==NAV)return;
+ const card=c=>rkCard(c.t,c.sub,c.ls.map(x=>({img:x.tid?crest(x.tid):headshot(x.id),cr:!!x.tid,n:NM[x.id]||'—',s:'',v:Math.round(x.v),h:x.tid?`#/jogador/${lg}/${x.tid}/${x.id}`:''})));
+ const half=Math.ceil(cats.length/2);
+ box().innerHTML=`<div class="cols"><div>${cats.filter((_,i)=>i%2===0).map(card).join('')}</div><div>${cats.filter((_,i)=>i%2===1).map(card).join('')}</div></div><div class="note" style="padding:0 16px">${tx('Números da temporada no campeonato, fonte ESPN.','Season numbers in this competition, source ESPN.')}</div>`;
+ bind();}
 function rkCard(title,sub,items){if(!items.length)return '';return `<div class="sec"><div class="st">${title}${sub?`<small>${sub}</small>`:''}</div><div class="card pad">${items.map((x,i)=>`<div class="rkr" data-h="${esc(x.h||'')}" ${i>=10?'hidden':''}><span class="i">${i+1}</span><div class="pn"><img class="${x.cr?'cr':''}" src="${x.img}" alt="" loading="lazy" ${x.cr?imgErr:phErr}><span>${esc(x.n)}<small>${esc(x.s||'')}</small></span></div><span class="v">${esc(x.v)}</span></div>`).join('')}${items.length>10?`<button class="more">${tx('Ver todos','See all')} (${items.length})</button>`:''}</div></div>`;}
 
 /* ================= ROTAS ================= */
