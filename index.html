@@ -33,6 +33,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .day.on{background:var(--acc);border-color:var(--acc);color:#170A02}
 .logo{width:28px;height:28px;object-fit:contain;flex-shrink:0}
 .logo.lg{width:52px;height:52px}
+.logo[data-ab]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tmkpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.tmkpis.in{margin-top:0}
+.tmk{background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;min-width:0}
+.tmk b{display:block;font-family:var(--f-n);font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmk span{display:block;font-size:10px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.03em;margin-top:2px}
+.tmres{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--f-h);font-size:13px;flex:none}
+.tmres.W{background:#123526;color:#7CF0B5}.tmres.L{background:#3A1717;color:#FFB1B1}
+.tmg{gap:9px}
 .head{border-radius:50%;background:var(--s2);overflow:hidden;flex-shrink:0;object-fit:cover;object-position:top}
 .head.sm{width:40px;height:40px}.head.md{width:46px;height:46px}.head.xl{width:96px;height:96px}
 .grow{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line2)}
@@ -317,6 +326,19 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-US':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const I18N_RULES=[
+ [/^Campanha no período: (\d+)-(\d+) \((\d+)% de vitórias\)\.$/,'Record in this span: $1-$2 ($3% wins).'],
+ [/^Ataque: ([\d.,–]+) pontos por jogo · Defesa: ([\d.,–]+) sofridos · Saldo (\S+)\.$/,'Offense: $1 points per game · Defense: $2 allowed · Margin $3.'],
+ [/^O ataque está mais forte que a média da temporada \(([\d.,]+) contra ([\d.,]+)\)\.$/,'Offense is stronger than its season average ($1 vs $2).'],
+ [/^O ataque está mais fraco que a média da temporada \(([\d.,]+) contra ([\d.,]+)\)\.$/,'Offense is weaker than its season average ($1 vs $2).'],
+ [/^A defesa está melhor que a média da temporada \(([\d.,]+) sofridos contra ([\d.,]+)\)\.$/,'Defense is better than its season average ($1 allowed vs $2).'],
+ [/^A defesa está pior que a média da temporada \(([\d.,]+) sofridos contra ([\d.,]+)\)\.$/,'Defense is worse than its season average ($1 allowed vs $2).'],
+ [/^Em casa (\S+) com ([\d.,]+) pontos; fora (\S+) com ([\d.,]+) pontos\.$/,'Home $1 scoring $2; away $3 scoring $4.'],
+ [/^Fez mais de ([\d.,]+) pontos em (\d+) dos (\d+) jogos\.$/,'Scored over $1 points in $2 of $3 games.'],
+ [/^Total do jogo \(soma dos dois times\) passou de ([\d.,]+) em (\d+) dos (\d+) jogos\.$/,'Game total (both teams) went over $1 in $2 of $3 games.'],
+ [/^Maior vitória: (\S+) contra (\S+) \((\S+)\)\.$/,'Biggest win: $1 vs $2 ($3).'],
+ [/^Maior vitória: (\S+) na casa do (\S+) \((\S+)\)\.$/,'Biggest win: $1 at $2 ($3).'],
+ [/^Pior derrota: (\S+) contra (\S+) \((\S+)\)\.$/,'Worst loss: $1 vs $2 ($3).'],
+ [/^Pior derrota: (\S+) na casa do (\S+) \((\S+)\)\.$/,'Worst loss: $1 at $2 ($3).'],
  [/^Passou de ([\d.,]+) (.+?) em (\d+) dos últimos (\d+) jogos\.$/,'Went over $1 $2 in $3 of the last $4 games.'],
  [/^Média em casa ([\d.,–]+) contra ([\d.,–]+) fora \(rende mais em casa\)\.$/,'Home average $1 vs $2 on the road (better at home).'],
  [/^Média em casa ([\d.,–]+) contra ([\d.,–]+) fora \(rende mais fora\)\.$/,'Home average $1 vs $2 on the road (better on the road).'],
@@ -341,6 +363,7 @@ const I18N_RULES=[
  [/^([\d.,]+) de ([\d.,]+)$/,'$1 of $2'], [/^(\d+) V$/,'$1 W'],[/^(\d+) D$/,'$1 L'],[/^([VD])(\d+)$/,(m,a,n)=>(a==='V'?'W':'L')+n]
 ];
 const I18N={
+'Campanha':'Record','Sequência':'Streak','Pontos feitos':'Points scored','Saldo':'Margin','Últimos 5':'Last 5','Últimos 10':'Last 10','Casa e fora':'Home and away','Só em casa':'Home only','Só fora':'Away only','Próximo jogo:':'Next game:','Mais pontos':'Most points','Menos pontos':'Fewest points','Resumo do time':'Team summary','DESTAQUES DO ELENCO':'ROSTER LEADERS','Todos os jogos da temporada':'All season games','Time não encontrado.':'Team not found.','Nenhum jogo encerrado nesse filtro.':'No finished games for this filter.','Toque em um jogo para ver o resumo completo dele.':'Tap a game to see its full summary.','Barra = pontos feitos (verde vitória, vermelho derrota) · traço branco = pontos sofridos · linha amarela = média':'Bar = points scored (green win, red loss) · white tick = points allowed · yellow line = average',
 'carregando os jogos de hoje…':'loading today’s games…','NBA Análises':'NBA Analytics',
 'Jogos':'Games','JOGOS':'GAMES','Jogadores':'Players','Rankings':'Rankings','Tabela':'Standings','Favoritos':'Favorites','Classificação':'Standings',
 'Hoje':'Today','Ontem':'Yesterday','Amanhã':'Tomorrow','Mais tarde':'Later','Encerrados':'Final','Encerrado':'Final','Ao vivo':'Live','● AO VIVO ·':'● LIVE ·','Intervalo':'Halftime','Prorrogação':'Overtime','Final ·':'Final ·',
@@ -423,7 +446,7 @@ function headUrl(name,espnId){const id=PMAP[norm(name)];return id?`https://cdn.n
 const SIL="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#191D24"/><circle cx="20" cy="15" r="8" fill="#3A4150"/><path d="M4 40c2-10 9-14 16-14s14 4 16 14z" fill="#3A4150"/></svg>');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const img=(src,cls,alt)=>`<img class="${cls}" src="${esc(src||SIL)}" alt="${esc(alt||'')}" loading="lazy" onerror="this.onerror=null;this.src='${SIL}'">`;
-const logo=(ab,cls)=>`<img class="logo ${cls||''}" src="${esc(logoUrl(ab))}" alt="${esc(tri(ab))}" loading="lazy" onerror="this.style.visibility='hidden'">`;
+const logo=(ab,cls)=>`<img class="logo ${cls||''}" data-ab="${esc(ab||'')}" src="${esc(logoUrl(ab))}" alt="${esc(tri(ab))}" loading="lazy" onerror="this.style.visibility='hidden'">`;
 const f1=n=>(n==null||isNaN(n))?'–':(Math.round(n*10)/10).toFixed(1).replace('.',',');
 const pct=n=>(n==null||isNaN(n))?'–':Math.round(n)+'%';
 const cache=new Map();
@@ -1011,7 +1034,7 @@ const chev='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="
 const miniStats=r=>r&&r.n?`<span style="display:grid;grid-template-columns:repeat(4,34px);gap:2px;text-align:center;font-size:13px;font-weight:700">${[[r.pts,'PTS'],[r.reb,'REB'],[r.ast,'AST'],[r.tm,'3PM']].map(s=>`<span>${f1(s[0])}<br><span class="muted" style="font-size:9px;font-weight:600">${s[1]}</span></span>`).join('')}</span>`:(r?'<span class="muted" style="font-size:11px">sem jogos</span>':'<span class="muted" style="font-size:11px">…</span>');
 async function viewJogadores(){
   setNav('jogadores');
-  if(!allTeams){allTeams='1:ATL:Atlanta Hawks;2:BOS:Boston Celtics;17:BKN:Brooklyn Nets;30:CHA:Charlotte Hornets;4:CHI:Chicago Bulls;5:CLE:Cleveland Cavaliers;6:DAL:Dallas Mavericks;7:DEN:Denver Nuggets;8:DET:Detroit Pistons;9:GS:Golden State Warriors;10:HOU:Houston Rockets;11:IND:Indiana Pacers;12:LAC:LA Clippers;13:LAL:Los Angeles Lakers;29:MEM:Memphis Grizzlies;14:MIA:Miami Heat;15:MIL:Milwaukee Bucks;16:MIN:Minnesota Timberwolves;3:NO:New Orleans Pelicans;18:NY:New York Knicks;25:OKC:Oklahoma City Thunder;19:ORL:Orlando Magic;20:PHI:Philadelphia 76ers;21:PHX:Phoenix Suns;22:POR:Portland Trail Blazers;23:SAC:Sacramento Kings;24:SA:San Antonio Spurs;28:TOR:Toronto Raptors;26:UTAH:Utah Jazz;27:WSH:Washington Wizards'.split(';').map(x=>{const[id,abbreviation,displayName]=x.split(':');return{id,abbreviation,displayName};}).sort((a,b)=>a.displayName.localeCompare(b.displayName));}
+  ensureTeams();
   if(!rosterTeam)rosterTeam=allTeams[0].id;
   const tabs=[['lideres','Líderes da NBA'],['time','Por time']];
   app.innerHTML=`<div class="hdr"><h1>Jogadores</h1></div>
@@ -1129,6 +1152,75 @@ function viewRankings(st,S,V){
   app.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{const k=b.dataset.rk;rkOpen[k]=!rkOpen[k];const c=b.closest('.rk');c.querySelectorAll('.rkr').forEach((r,i)=>{if(i>=5)r.classList.toggle('hid',!rkOpen[k]);});b.textContent=rkOpen[k]?'Mostrar só o top 5':'Ver os 30 times';});
 }
 
+/* ---------- Tela: Time (abre ao tocar no escudo) ---------- */
+function ensureTeams(){if(!allTeams){allTeams='1:ATL:Atlanta Hawks;2:BOS:Boston Celtics;17:BKN:Brooklyn Nets;30:CHA:Charlotte Hornets;4:CHI:Chicago Bulls;5:CLE:Cleveland Cavaliers;6:DAL:Dallas Mavericks;7:DEN:Denver Nuggets;8:DET:Detroit Pistons;9:GS:Golden State Warriors;10:HOU:Houston Rockets;11:IND:Indiana Pacers;12:LAC:LA Clippers;13:LAL:Los Angeles Lakers;29:MEM:Memphis Grizzlies;14:MIA:Miami Heat;15:MIL:Milwaukee Bucks;16:MIN:Minnesota Timberwolves;3:NO:New Orleans Pelicans;18:NY:New York Knicks;25:OKC:Oklahoma City Thunder;19:ORL:Orlando Magic;20:PHI:Philadelphia 76ers;21:PHX:Phoenix Suns;22:POR:Portland Trail Blazers;23:SAC:Sacramento Kings;24:SA:San Antonio Spurs;28:TOR:Toronto Raptors;26:UTAH:Utah Jazz;27:WSH:Washington Wizards'.split(';').map(x=>{const[id,abbreviation,displayName]=x.split(':');return{id,abbreviation,displayName};}).sort((a,b)=>a.displayName.localeCompare(b.displayName));}return allTeams;}
+const TRI_INV=Object.fromEntries(Object.entries(TRI).map(([k,v])=>[v,k]));
+function teamByAb(ab){ab=String(ab||'').toUpperCase();ab=TRI_INV[ab]||ab;return ensureTeams().find(t=>t.abbreviation===ab||t.id===ab);}
+let tmWin=10,tmSide='todos';
+async function viewTime(key){
+  setNav('');const T=teamByAb(key);if(!T){app.innerHTML='<div class="empty">Time não encontrado.</div>';return;}
+  const tok=location.hash;
+  let sp,st=null;
+  try{[sp,st]=await Promise.all([teamSplits(T.id),get(ESPNS,300000).catch(()=>null)]);}catch(e){return fail(e);}
+  if(location.hash!==tok)return;
+  // classificação
+  let en=null,conf='',pos=null;
+  if(st)for(const c of st.children||[]){const ents=(c.standings&&c.standings.entries)||[];const V=(e,n)=>{const x=e.stats.find(s=>s.name===n);return x?x.value:0;};const sorted=[...ents].sort((a,b)=>(V(b,'winPercent')-V(a,'winPercent'))||(V(b,'wins')-V(a,'wins')));const i=sorted.findIndex(e=>e.team&&String(e.team.id)===String(T.id));if(i>=0){en=sorted[i];pos=i+1;conf=/east/i.test(c.name||c.abbreviation||'')?'Leste':'Oeste';}}
+  const S=n=>{if(!en)return '';const x=en.stats.find(s=>s.name===n||s.type===n);return x?(x.displayValue!=null?x.displayValue:x.summary):'';};
+  const G=sp.games;
+  const wl=a=>{const w=a.filter(x=>x.w).length;return w+'-'+(a.length-w);};
+  let streak='';if(G.length){const last=G[G.length-1].w;let n=0;for(let i=G.length-1;i>=0&&G[i].w===last;i--)n++;streak=(last?'V':'D')+n;}
+  const total=S('total')||wl(G),home=S('home')||wl(G.filter(x=>x.home)),road=S('road')||wl(G.filter(x=>!x.home));
+  const nx=sp.next&&sp.next.competitions&&sp.next.competitions[0];let nextTxt='';
+  if(nx){const me=nx.competitors.find(x=>x.team.id===String(T.id)),op=nx.competitors.find(x=>x.team.id!==String(T.id));if(me&&op){const d=new Date(nx.date||sp.next.date);nextTxt=`Próximo jogo: ${me.homeAway==='home'?'vs':'@'} ${logo(op.team.abbreviation).replace('class="logo','style="width:16px;height:16px;vertical-align:-3px" class="logo')} ${esc(tri(op.team.abbreviation))} · ${esc(d.toLocaleDateString(LOC,{weekday:'short',day:'2-digit',month:'2-digit'}))} ${esc(hhmm(d.toISOString()))}`;}}
+  const kp=(v,l,c)=>`<div class="tmk"><b style="${c?'color:'+c:''}">${v}</b><span>${l}</span></div>`;
+  app.innerHTML=`<div class="top" style="background:linear-gradient(90deg,var(--acc) 0 4px,var(--s1) 4px);padding-bottom:16px"><a class="back" href="javascript:history.back()" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <div style="display:flex;gap:14px;align-items:center">${logo(T.abbreviation).replace('class="logo','style="width:72px;height:72px;pointer-events:none" class="logo')}<div style="min-width:0"><div class="nm-a" style="font-size:26px;font-weight:700;line-height:1.05">${esc(T.displayName)}</div><div class="t2" style="font-size:13px;margin-top:4px">${esc(total)}${pos?` · ${pos}º no ${conf}`:''}</div>${nextTxt?`<div style="font-size:12px;margin-top:6px;color:#C9D0DA">${nextTxt}</div>`:''}</div></div>
+  <div class="tmkpis">${kp(esc(total),'Campanha')}${kp(esc(home),'Em casa')}${kp(esc(road),'Fora')}${kp(esc(streak||'–'),'Sequência',/^V/.test(streak)?'var(--up)':'var(--down)')}${kp(f1(sp.all.pf),'Pontos feitos')}${kp(f1(sp.all.pa),'Pontos sofridos')}</div></div>
+  <div class="tabs" style="padding:12px 16px 0">${[[5,'Últimos 5'],[10,'Últimos 10'],[0,'Temporada']].map(x=>`<button class="chip ${tmWin===x[0]?'on':''}" data-tw="${x[0]}">${x[1]}</button>`).join('')}</div>
+  <div class="tabs" style="padding:8px 16px 0">${[['todos','Casa e fora'],['casa','Só em casa'],['fora','Só fora']].map(x=>`<button class="chip ${tmSide===x[0]?'on':''}" data-ts="${x[0]}">${x[1]}</button>`).join('')}</div>
+  <div id="tmb"></div><div class="sec"><div class="card" id="tmros"><div class="spin"></div></div></div><p class="foot">Toque em um jogo para ver o resumo completo dele.</p>`;
+  app.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{tmWin=+b.dataset.tw;app.querySelectorAll('[data-tw]').forEach(x=>x.classList.toggle('on',x===b));drawTm();});
+  app.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{tmSide=b.dataset.ts;app.querySelectorAll('[data-ts]').forEach(x=>x.classList.toggle('on',x===b));drawTm();});
+  function drawTm(){
+    const el=document.getElementById('tmb');if(!el)return;
+    let pool=G.filter(x=>tmSide==='todos'||(tmSide==='casa'?x.home:!x.home));
+    const L=tmWin?pool.slice(-tmWin):pool;
+    if(!L.length){el.innerHTML='<div class="sec"><div class="card"><div class="empty">Nenhum jogo encerrado nesse filtro.</div></div></div>';return;}
+    const w=L.filter(x=>x.w).length,pf=avg(L.map(x=>x.pf)),pa=avg(L.map(x=>x.pa)),mg=pf-pa;
+    const best=[...L].sort((a,b)=>(b.pf-b.pa)-(a.pf-a.pa))[0],worst=[...L].sort((a,b)=>(a.pf-a.pa)-(b.pf-b.pa))[0];
+    const hi=Math.max(...L.map(x=>x.pf)),lo=Math.min(...L.map(x=>x.pf));
+    const ln=lineFor(pf),hr=hitRate(L.map(x=>x.pf),ln),lt=lineFor(avg(L.map(x=>x.pf+x.pa))),ht=hitRate(L.map(x=>x.pf+x.pa),lt);
+    const hm=L.filter(x=>x.home),aw=L.filter(x=>!x.home);
+    // gráfico de pontos por jogo
+    const W=320,H=150,pl=8,pr=8,pt=16,pb=22,n=L.length,mx=Math.max(...L.map(x=>Math.max(x.pf,x.pa)))+5,mn=Math.max(0,Math.min(...L.map(x=>Math.min(x.pf,x.pa)))-15);
+    const bw=(W-pl-pr)/n,y=v=>pt+(H-pt-pb)*(1-(v-mn)/(mx-mn));
+    const svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Pontos por jogo">${L.map((x,i)=>{const cx=pl+bw*i,wd=Math.max(2,bw*.62),x0=cx+(bw-wd)/2;return `<rect x="${x0}" y="${y(x.pf)}" width="${wd}" height="${H-pb-y(x.pf)}" rx="2" fill="${x.w?'var(--up)':'var(--down)'}" opacity=".85"/><line x1="${x0-1}" x2="${x0+wd+1}" y1="${y(x.pa)}" y2="${y(x.pa)}" stroke="var(--t1)" stroke-width="2"/>${n<=12?`<text x="${cx+bw/2}" y="${y(x.pf)-4}" text-anchor="middle" font-size="9" fill="var(--t2)">${x.pf}</text><text x="${cx+bw/2}" y="${H-8}" text-anchor="middle" font-size="8" fill="var(--t3)">${esc(tri(x.opp))}</text>`:''}`;}).join('')}<line x1="${pl}" x2="${W-pr}" y1="${y(pf)}" y2="${y(pf)}" stroke="var(--acc)" stroke-dasharray="4 3" stroke-width="1"/></svg>`;
+    const bul=[];
+    bul.push(`Campanha no período: ${w}-${L.length-w} (${Math.round(w/L.length*100)}% de vitórias).`);
+    bul.push(`Ataque: ${f1(pf)} pontos por jogo · Defesa: ${f1(pa)} sofridos · Saldo ${mg>=0?'+':''}${f1(mg)}.`);
+    if(sp.all.n&&L.length<sp.all.n){const d=pf-sp.all.pf;if(Math.abs(d)>=2)bul.push(`O ataque está ${d>0?'mais forte':'mais fraco'} que a média da temporada (${f1(pf)} contra ${f1(sp.all.pf)}).`);const e=pa-sp.all.pa;if(Math.abs(e)>=2)bul.push(`A defesa está ${e<0?'melhor':'pior'} que a média da temporada (${f1(pa)} sofridos contra ${f1(sp.all.pa)}).`);}
+    if(hm.length&&aw.length)bul.push(`Em casa ${wl(hm)} com ${f1(avg(hm.map(x=>x.pf)))} pontos; fora ${wl(aw)} com ${f1(avg(aw.map(x=>x.pf)))} pontos.`);
+    if(hr)bul.push(`Fez mais de ${f1(ln)} pontos em ${hr.n} dos ${hr.t} jogos.`);
+    if(ht)bul.push(`Total do jogo (soma dos dois times) passou de ${f1(lt)} em ${ht.n} dos ${ht.t} jogos.`);
+    if(best&&best.pf>best.pa)bul.push(`Maior vitória: ${best.pf}-${best.pa} ${best.home?'contra':'na casa do'} ${esc(tri(best.opp))} (${ddmm(best.date)}).`);
+    if(worst&&worst.pf<worst.pa)bul.push(`Pior derrota: ${worst.pf}-${worst.pa} ${worst.home?'contra':'na casa do'} ${esc(tri(worst.opp))} (${ddmm(worst.date)}).`);
+    const rows=[...L].reverse().map(x=>{const m=x.pf-x.pa;return `<a class="prow tmg" href="#/jogo/${x.id}"><span class="muted" style="width:38px;font-size:11px;font-family:var(--f-n)">${ddmm(x.date)}</span><span class="tmres ${x.w?'W':'L'}">${x.w?'V':'D'}</span><span style="flex:1;min-width:0;display:flex;align-items:center;gap:7px"><span class="muted" style="font-size:11px;width:20px">${x.home?'vs':'@'}</span>${logo(x.opp).replace('class="logo','style="width:24px;height:24px" class="logo')}<b style="font-size:14px">${esc(tri(x.opp))}</b><span class="muted" style="font-size:11px">${x.home?'casa':'fora'}</span></span><span style="text-align:right"><b style="font-family:var(--f-n);font-size:15px">${x.pf}-${x.pa}</b><br><span style="font-size:11px;font-weight:600;color:${m>0?'var(--up)':'var(--down)'}">${m>0?'+':''}${m}</span></span>${chev}</a>`;}).join('');
+    el.innerHTML=`<div class="sec"><div class="card pad"><div class="tmkpis in">${kp(w+'-'+(L.length-w),'V-D')}${kp(f1(pf),'Pontos feitos')}${kp(f1(pa),'Pontos sofridos')}${kp((mg>=0?'+':'')+f1(mg),'Saldo',mg>=0?'var(--up)':'var(--down)')}${kp(hi,'Mais pontos')}${kp(lo,'Menos pontos')}</div></div></div>
+    <div class="sec"><div class="card pad"><div class="sec-t" style="flex-direction:column;align-items:flex-start;gap:2px"><h2>Pontos por jogo</h2><span class="muted" style="font-size:12px">Barra = pontos feitos (verde vitória, vermelho derrota) · traço branco = pontos sofridos · linha amarela = média</span></div>${svg}</div></div>
+    <div class="sec"><div class="card pad ia"><div style="display:flex;align-items:center;gap:8px"><span class="iatag">IA</span><b style="font-size:15px">Resumo do time</b></div><div class="bul">${bul.map(b=>'<span>• '+b+'</span>').join('')}</div></div></div>
+    <div class="sec"><div class="sec-t"><h2>${tmWin?'Últimos '+L.length+' jogos':'Todos os jogos da temporada'}</h2></div><div class="card">${rows}</div></div>`;
+  }
+  drawTm();
+  // destaques do elenco
+  let ath;try{ath=await rosterOf(T.id);}catch(e){const r=document.getElementById('tmros');if(r)r.innerHTML='<div class="empty">Não consegui carregar o elenco.</div>';return;}
+  const drawR=()=>{const r=document.getElementById('tmros');if(!r||location.hash!==tok)return;const list=[...ath].sort((x,y)=>((rosterAvgs[y.id]||{}).pts||-1)-((rosterAvgs[x.id]||{}).pts||-1)).slice(0,8);
+    r.innerHTML=`<div style="display:flex;justify-content:space-between;padding:10px 14px 4px" class="muted"><span style="font-size:11px;font-weight:600">DESTAQUES DO ELENCO</span><span style="font-size:11px;font-weight:600">MÉDIAS NA TEMPORADA</span></div>`+list.map(a=>`<a class="prow" href="#/jogador/${a.id}">${img(headUrl(a.displayName,a.id),'head sm',a.displayName)}<span style="flex:1;min-width:0"><b style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.displayName)}</b><span class="muted" style="font-size:12px">#${esc(a.jersey||'–')} · ${esc(a.position&&a.position.abbreviation||'')}${a.injuries&&a.injuries.length?' · <span style="color:var(--down)">lesionado</span>':''}</span></span>${miniStats(rosterAvgs[a.id])}</a>`).join('');};
+  drawR();let pend=0;await pool(ath,5,async a=>{await playerAvgs(a.id).catch(()=>{rosterAvgs[a.id]={n:0};});if(++pend%4===0)drawR();});drawR();
+}
+/* tocar em qualquer escudo abre a tela do time */
+document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('img.logo[data-ab]');if(!im||im.closest('.teams-grid'))return;const ab=im.dataset.ab;if(!ab||!teamByAb(ab))return;e.preventDefault();e.stopPropagation();const h='#/time/'+tri(ab);if(location.hash!==h)location.hash=h;},true);
+
 /* ---------- Tela: Favoritos ---------- */
 function viewFavoritos(){
   setNav('favoritos');const fv=store.get('favs',[]);
@@ -1139,12 +1231,13 @@ function viewFavoritos(){
 function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.replace(/^#\/?/,'');const[p,id]=h.split('/');app.dataset.v=p||'hoje';
   if(p==='jogo'&&id){loading();gameTab=gameTab||'resumo';viewJogo(id);}
   else if(p==='jogador'&&id){loading();viewJogador(id);}
+  else if(p==='time'&&id){loading();viewTime(id);}
   else if(p==='jogadores'){loading();viewJogadores();}
   else if(p==='rankings')viewRk();
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261201005649';
+const BUILD='r20261201011047';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
