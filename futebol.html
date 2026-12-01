@@ -343,7 +343,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201132426';
+const BUILD='r20261201135815';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -762,7 +762,7 @@ function gameRow(v){const l=lgOf(v.lg);return `<a class="gr" href="#/jogo/${v.lg
 
 /* ---- onde assistir + info do jogo ---- */
 const TVBR={
- 'eng.1':[['Disney+','streaming',1],['ESPN','TV fechada',0],['ESPN (YouTube)','YouTube grátis',0],['CazéTV','YouTube grátis',0]],
+ 'eng.1':[['ESPN / Disney+','TV fechada + streaming',1],['CazéTV','YouTube grátis',0]],
  'esp.1':[['CazéTV','YouTube grátis',1]],
  'ita.1':[['SportyNet','YouTube grátis',0]],
  'ger.1':[['SportyNet','YouTube / canal pago',0],['Jovem Pan','TV aberta',0],['Xsports','TV aberta',0]],
