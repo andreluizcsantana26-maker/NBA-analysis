@@ -343,7 +343,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201135815';
+const BUILD='r20261201140510';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -353,8 +353,12 @@ const LG=[
  {k:'esp.1',n:'La Liga',c:'#FF6A3D',logo:15},
  {k:'ita.1',n:'Serie A',c:'#2F80ED',logo:12},
  {k:'ger.1',n:'Bundesliga',c:'#E53935',logo:10},
- {k:'uefa.champions',n:'Champions League',c:'#22C3E6',logo:2}];
-const OTHER={'eng.fa':'FA Cup','eng.league_cup':'Carabao Cup','esp.copa_del_rey':'Copa del Rey','ita.coppa_italia':'Coppa Italia','ger.dfb_pokal':'DFB-Pokal','uefa.europa':'Europa League','uefa.europa.conf':'Conference League','uefa.super_cup':'Supercopa UEFA','esp.super_cup':'Supercopa','ita.super_cup':'Supercoppa','ger.super_cup':'Supercup','eng.charity':'Community Shield','fifa.cwc':'Mundial de Clubes'};
+ {k:'fra.1',n:'Ligue 1',c:'#3DDC97',logo:9},
+ {k:'uefa.champions',n:'Champions League',c:'#22C3E6',logo:2},
+ {k:'uefa.europa',n:'Europa League',c:'#FF8A00',logo:2310},
+ {k:'fifa.intercontinental_cup',n:'Intercontinental',c:'#E6B422',logo:0,ko:1},
+ {k:'fifa.cwc',n:'Mundial de Clubes',c:'#D4AF37',logo:1932,ko:1}];
+const OTHER={'eng.fa':'FA Cup','eng.league_cup':'Carabao Cup','esp.copa_del_rey':'Copa del Rey','ita.coppa_italia':'Coppa Italia','ger.dfb_pokal':'DFB-Pokal','bra.1':'Brasileirão','bra.copa_do_brazil':'Copa do Brasil','conmebol.libertadores':'Libertadores','conmebol.sudamericana':'Sul-Americana','mex.1':'Liga MX','concacaf.champions':'Concacaf Champions','fra.coupe_de_france':'Coupe de France','fra.super_cup':'Supercopa da França','uefa.europa.conf':'Conference League','uefa.super_cup':'Supercopa UEFA','esp.super_cup':'Supercopa','ita.super_cup':'Supercoppa','ger.super_cup':'Supercup','eng.charity':'Community Shield','fifa.cwc':'Mundial de Clubes'};
 const lgOf=k=>LG.find(l=>l.k===k)||{k,n:OTHER[k]||k||'',c:'#7C9384',logo:0};
 const lgLogo=l=>l.logo?`https://a.espncdn.com/i/leaguelogos/soccer/500/${l.logo}.png`:'';
 const crest=id=>`https://a.espncdn.com/i/teamlogos/soccer/500/${id}.png`;
@@ -575,7 +579,7 @@ async function viewJogo(lg,id){const tok=++NAV;app.innerHTML=spin(tx('montando o
  const [hh,ah]=await Promise.all([hist(H.team.id,before),hist(A.team.id,before)]);
  if(tok!==NAV)return;
  G.hh=hh;G.ah=ah;G.R=buildModel(hh,ah,G.mkt);
- if(LG.some(l=>l.k===lg)){try{const sc=await J(B+lg+'/teams/'+H.team.id+'/schedule');const ev=(sc.events||[]).filter(e=>new Date(e.date)<before);G.round=ev.length+1;}catch(e){}}
+ if(LG.some(l=>l.k===lg&&!l.ko)){try{const sc=await J(B+lg+'/teams/'+H.team.id+'/schedule');const ev=(sc.events||[]).filter(e=>new Date(e.date)<before);G.round=ev.length+1;}catch(e){}}
  const hp=app.querySelector('#hprob');if(hp)hp.outerHTML=probBar();
  renderTab();
  const st=comp.status&&comp.status.type;clearTimeout(timer);
@@ -766,11 +770,19 @@ const TVBR={
  'esp.1':[['CazéTV','YouTube grátis',1]],
  'ita.1':[['SportyNet','YouTube grátis',0]],
  'ger.1':[['SportyNet','YouTube / canal pago',0],['Jovem Pan','TV aberta',0],['Xsports','TV aberta',0]],
- 'uefa.champions':[['HBO Max','streaming',1],['TNT Sports','TV fechada',0],['SBT','TV aberta',0],['TNT Sports (YouTube)','YouTube grátis',0]]};
+ 'uefa.champions':[['HBO Max','streaming',1],['TNT Sports','TV fechada',0],['SBT','TV aberta',0],['TNT Sports (YouTube)','YouTube grátis',0]],
+ 'fra.1':[['CazéTV','YouTube grátis',0],['Xsports','TV aberta · 3 jogos por rodada',0],['CNN Brasil / Itatiaia','YouTube · 1 jogo por rodada',0]],
+ 'uefa.europa':[['CazéTV','YouTube grátis',0],['CNN Brasil / Itatiaia','YouTube · 1 jogo por rodada',0]],
+ 'fifa.intercontinental_cup':[['Globo / Sportv','TV aberta / fechada',0],['CazéTV','YouTube grátis',0],['FIFA+','streaming',0]],
+ 'fifa.cwc':[]};
+const TVNOTE={
+ 'fra.1':['A CazéTV tem os direitos da Ligue 1 no Brasil e repassa alguns jogos para a Xsports e a CNN/Itatiaia.','CazéTV holds Ligue 1 rights in Brazil and sublicenses some games to Xsports and CNN/Itatiaia.'],
+ 'uefa.europa':['A CazéTV tem os direitos da Europa League nesta temporada e repassa um jogo por rodada para a CNN/Itatiaia. Da próxima temporada em diante, passa para ESPN/Disney+.','CazéTV holds Europa League rights this season and sublicenses one game per round to CNN/Itatiaia. From next season it moves to ESPN/Disney+.'],
+ 'fifa.intercontinental_cup':['As emissoras de 2026 ainda não foram confirmadas. Em 2025 a final passou na Globo, Sportv, CazéTV e FIFA+.','2026 broadcasters are not confirmed yet. In 2025 the final was on Globo, Sportv, CazéTV and FIFA+.']};
 const tvIco=t=>/youtube/i.test(t)?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>':/streaming/i.test(t)?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg>';
-function whereWatch(){const L=TVBR[G.lg];if(!L)return '';const sure=L.filter(x=>x[2]),maybe=L.filter(x=>!x[2]);
+function whereWatch(){const L=TVBR[G.lg];if(!L||!L.length)return '';const tn=TVNOTE[G.lg];const sure=L.filter(x=>x[2]),maybe=L.filter(x=>!x[2]);
  const item=([n,t],ok)=>`<div class="tv"><span class="ic">${tvIco(t)}</span><span><b>${esc(n)}</b><small>${esc(t)}</small></span><span class="tg2 ${ok?'ok':''}">${ok?tx('✓ passa este jogo','✓ shows this game'):tx('só alguns jogos','some games only')}</span></div>`;
- return `<div class="sec"><div class="st">${tx('Onde assistir','Where to watch')}<small>🇧🇷 ${tx('Brasil','Brazil')}</small></div><div class="card pad">${sure.length?`<div class="tvl">${sure.map(x=>item(x,1)).join('')}</div>`:`<div class="muted" style="font-size:12.5px;padding:2px 0 6px">${tx('Nenhuma emissora passa todos os jogos desta liga no Brasil.','No broadcaster shows every game of this league in Brazil.')}</div>`}
+ return `<div class="sec"><div class="st">${tx('Onde assistir','Where to watch')}<small>🇧🇷 ${tx('Brasil','Brazil')}</small></div><div class="card pad">${sure.length?`<div class="tvl">${sure.map(x=>item(x,1)).join('')}</div>`:`<div class="muted" style="font-size:12.5px;padding:2px 0 6px">${tn?tx(tn[0],tn[1]):tx('Nenhuma emissora passa todos os jogos desta liga no Brasil.','No broadcaster shows every game of this league in Brazil.')}</div>`}
  ${maybe.length?`<div class="grp" style="margin-top:12px">${tx('Pode passar (escolhem jogos por rodada)','May show it (they pick games each round)')}</div><div class="tvl">${maybe.map(x=>item(x,0)).join('')}</div>`:''}
  <div class="note">${sure.length?tx('“Passa este jogo” vale para quem tem todos os jogos da competição.','“Shows this game” applies to broadcasters with every game of the competition.')+' ':''}${tx('As outras emissoras escolhem só alguns jogos por rodada, então confirme na grade delas no dia. A ESPN não informa a transmissão de cada jogo no Brasil.','The others pick only some games per round, so check their schedule on the day. ESPN does not list per-game TV for Brazil.')}</div></div></div>`;}
 function icsHref(){const c=G.comp;const d=new Date(c.date);const e=new Date(d.getTime()+115*60000);const f=x=>x.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
@@ -786,7 +798,7 @@ function matchInfo(){const c=G.comp;const l=lgOf(G.lg);const v=G.s.gameInfo&&G.s
  const d=new Date(c.date);
  return `<div class="sec"><div class="st">${tx('Informações do jogo','Match info')}</div><div class="card pad infl">
  ${row(cal,tx('Data e hora','Date & time'),`${esc(d.toLocaleDateString(LOC,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}))} · ${hm(c.date)}`,pre?`<a class="add" href="${icsHref()}" download="jogo-${G.id}.ics">${tx('Adicionar ao calendário','Add to calendar')} ›</a>`:'')}
- ${row(trophy,tx('Campeonato','Competition'),`${esc(l.n)}${G.round?` · ${G.lg==='uefa.champions'?tx('Fase de liga, ','League phase, '):''}${tx('Rodada','Matchday')} ${G.round}`:''}`)}
+ ${row(trophy,tx('Campeonato','Competition'),`${esc(l.n)}${G.round?` · ${/^uefa\./.test(G.lg)&&G.round<=8?tx('Fase de liga, ','League phase, '):''}${tx('Rodada','Matchday')} ${G.round}`:''}`)}
  ${v?row(pin,tx('Estádio','Stadium'),`${esc(v.fullName||v.shortName||'')}${v.address&&v.address.city?`<small style="display:inline;margin-left:6px">${esc(v.address.city)}${v.address.country?', '+esc(v.address.country):''}</small>`:''}`):''}
  ${att?row(ppl,tx('Público','Attendance'),Number(att).toLocaleString(LOC)):''}
  </div></div>`;}
@@ -798,7 +810,7 @@ async function homeAway(lg,entries){if(HA[lg])return HA[lg];
   for(const ev of sc.events||[]){const c=ev.competitions&&ev.competitions[0];if(!c||!c.status||!c.status.type||!c.status.type.completed)continue;const me=c.competitors.find(x=>String(x.team.id)===tid),op=c.competitors.find(x=>String(x.team.id)!==tid);if(!me||!op)continue;
    const gf=+((me.score&&me.score.value)!=null?me.score.value:me.score),ga=+((op.score&&op.score.value)!=null?op.score.value:op.score);if(isNaN(gf)||isNaN(ga))continue;const k=me.homeAway==='home'?'h':'a';const x=o[k];x.j++;x.gf+=gf;x.ga+=ga;if(gf>ga)x.w++;else if(gf===ga)x.d++;else x.l++;}
   out[tid]=o;},6);HA[lg]=out;return out;}
-function tabClass(){if(!LG.some(l=>l.k===G.lg))return `<div class="card empty" style="margin:16px"><b>${tx('Sem tabela','No table')}</b>${tx('Esta competição é mata-mata.','This competition is a knockout.')}</div>`;
+function tabClass(){if(!LG.some(l=>l.k===G.lg&&!l.ko))return `<div class="card empty" style="margin:16px"><b>${tx('Sem tabela','No table')}</b>${tx('Esta competição é mata-mata.','This competition is a knockout.')}</div>`;
  setTimeout(fillClass,0);
  return `<div class="sec"><div class="seg" id="clm">${[['all',tx('Todos','All')],['h',tx('Casa','Home')],['a',tx('Fora','Away')]].map(([k,t])=>`<button class="${clMode===k?'on':''}" data-m="${k}">${t}</button>`).join('')}</div><div id="clb">${spin()}</div></div>`;}
 async function fillClass(){const box=app.querySelector('#clb');if(!box)return;const m=app.querySelector('#clm');if(m)m.onclick=e=>{const b=e.target.closest('button');if(!b)return;clMode=b.dataset.m;renderTab();};
@@ -908,7 +920,7 @@ async function viewTabela(lg){lg=lg||'eng.1';const tok=++NAV;const l=lgOf(lg);
 const stv=(e,n)=>{const s=(e.stats||[]).find(x=>x.name===n);return s?(s.value!=null?s.value:+s.displayValue||0):0;};
 function notesLegend(en){const m=new Map();en.forEach(e=>{if(e.note&&e.note.color&&e.note.description)m.set(e.note.color,e.note.description);});if(!m.size)return '';return `<div class="leg">${[...m].map(([c,d])=>`<span><i style="background:${esc(c)};border-radius:2px"></i>${esc(d)}</span>`).join('')}</div>`;}
 function lgChips(view,cur){setTimeout(()=>{const c=app.querySelector('#lgs');if(c)c.onclick=e=>{const b=e.target.closest('.chip');if(b)location.hash=`#/${view}/${b.dataset.l}`;};},0);
- return `<div class="chips" id="lgs" style="padding-top:8px">${LG.map(l=>`<button class="chip ${l.k===cur?'on':''}" data-l="${l.k}"><img src="${lgLogo(l)}" alt="" ${imgErr}>${esc(l.n)}</button>`).join('')}</div>`;}
+ return `<div class="chips" id="lgs" style="padding-top:8px">${LG.filter(l=>view==='tabela'?!l.ko:l.k!=='fifa.cwc').map(l=>`<button class="chip ${l.k===cur?'on':''}" data-l="${l.k}"><img src="${lgLogo(l)}" alt="" ${imgErr}>${esc(l.n)}</button>`).join('')}</div>`;}
 
 /* ================= RANKINGS ================= */
 let rkTab='j';
