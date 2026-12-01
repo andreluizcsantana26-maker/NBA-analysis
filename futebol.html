@@ -446,7 +446,7 @@ body{font-family:var(--f-b);font-size-adjust:.52;font-feature-settings:'tnum' 1,
 html[data-theme=light] .tk .tr{background:color-mix(in srgb,var(--tm,transparent) 13%,transparent)}
 .tk .tr.lose{background:color-mix(in srgb,var(--tm,transparent) 10%,transparent)}
 .day,.nav a,.nav a span,.dh,.lgh b{letter-spacing:0}
-.day span{text-transform:none;font-size:11px}
+.day span{text-transform:none;font-size:11px;display:block}.day span::first-letter{text-transform:uppercase}
 .nav a{text-transform:none!important;font-family:var(--f-b)!important;font-weight:600}
 </style>
 </head>
@@ -659,7 +659,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261201215642';
+const BUILD='r20261201215750';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -915,7 +915,7 @@ function evCard(e,lg){const c=e.competitions[0];const cs=c.competitors||[];const
  const st=e.status&&e.status.type||{};const pre=st.state==='pre',live=st.state==='in';
  const tm=pre?`<div class="tm"><b>${hm(e.date)}</b><small>${esc(dshort(e.date))}</small></div>`:live?`<div class="tm live"><b>${esc(e.status.displayClock||'')}</b><small>${tx('ao vivo','live')}</small></div>`:`<div class="tm"><b>${/postp|cancel/i.test(st.name||'')?'–':tx('FIM','FT')}</b><small>${esc(/postp/i.test(st.name||'')?tx('adiado','postponed'):dshort(e.date))}</small></div>`;
  const fm=f=>formHTML(String(f||'').slice(-5).split('').filter(Boolean));
- const row=(t,o)=>{const lose=!pre&&st.state==='post'&&(+t.score<+o.score);const tcl=String(t.team.color||'').replace('#','');const tcv=/^[0-9a-f]{6}$/i.test(tcl)&&!/^(000000|ffffff)$/i.test(tcl)?'#'+tcl:'transparent';return `<div class="tr ${lose?'lose':''}" style="--tm:${tcv}"><img src="${t.team.logo||crest(t.team.id)}" alt="" loading="lazy" ${imgErr}><span class="nm">${esc(t.team.shortDisplayName||t.team.displayName)}</span>${pre?fm(t.form):`<span class="sc">${esc(t.score)}</span>`}</div>`;};
+ const row=(t,o)=>{const lose=!pre&&st.state==='post'&&(+t.score<+o.score);const okc=x=>{x=String(x||'').replace('#','');return /^[0-9a-f]{6}$/i.test(x)&&!/^(000000|ffffff)$/i.test(x)?'#'+x:'';};const tcv=okc(t.team.color)||okc(t.team.alternateColor)||'#7C9384';return `<div class="tr ${lose?'lose':''}" style="--tm:${tcv}"><img src="${t.team.logo||crest(t.team.id)}" alt="" loading="lazy" ${imgErr}><span class="nm">${esc(t.team.shortDisplayName||t.team.displayName)}</span>${pre?fm(t.form):`<span class="sc">${esc(t.score)}</span>`}</div>`;};
  const mk=marketOf(c.odds&&c.odds[0]);
  const pr=mk?`<div class="pr"><div class="tri"><i class="h1" style="width:${mk.h*100}%"></i><i class="x" style="width:${mk.d*100}%"></i><i class="a1" style="width:${mk.a*100}%"></i></div><div class="pp"><span>${Math.round(mk.h*100)}</span><span>${Math.round(mk.d*100)}</span><span>${Math.round(mk.a*100)}</span></div></div>`:'<div></div>';
  return `<a class="tk rv" style="--lc:${lgOf(lg).c}" href="#/jogo/${lg}/${e.id}">${tm}<div class="rows">${row(H,A)}${row(A,H)}</div>${pr}</a>`;}

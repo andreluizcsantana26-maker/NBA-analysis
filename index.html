@@ -452,6 +452,7 @@ body{font-family:var(--f-b);font-size-adjust:.52;font-feature-settings:'tnum' 1,
 @media(max-width:400px){.nav a{font-size:10.5px;letter-spacing:0}}
 .day{font-size:11px;font-weight:600;border-radius:12px}
 .day b{font-family:var(--f-h);font-size:24px;font-weight:800;line-height:1}
+.day span{display:block}.day span::first-letter{text-transform:uppercase}
 .disp{font-family:var(--f-h);font-weight:800;letter-spacing:0}
 .iatag{font-family:var(--f-b);font-weight:700}
 /* menos moldura: blocos de informacao sem borda; so o que e tocavel tem contorno */
@@ -1804,7 +1805,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261201215642';
+const BUILD='r20261201215750';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
