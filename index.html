@@ -90,7 +90,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .prail{display:flex;align-items:center;gap:12px;padding:12px 16px 2px}.prail[hidden]{display:none}
 .trk{position:relative;flex:1;height:24px;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}.trk:active{cursor:grabbing}
 .trk:before{content:'';position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--s3)}
-.trk .fill{position:absolute;left:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,210,63,0),var(--acc));width:0}
+.trk .fill{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,210,63,0),var(--acc));transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.trk .ball{backface-visibility:hidden}
+.pwrap{position:relative}.pwrap::before,.pwrap::after{content:'';position:absolute;top:0;bottom:4px;width:44px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:1}
+.pwrap::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}.pwrap::after{right:0;background:linear-gradient(270deg,var(--bg),transparent)}
+.pwrap.more-l::before,.pwrap.more-r::after{opacity:1}
+.picks{overscroll-behavior-x:contain}.picks.dragging{scroll-snap-type:none!important;scroll-behavior:auto!important}
 .trk .tk{position:absolute;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--t3);opacity:.6}
 .trk .ball{position:absolute;top:0;left:0;width:24px;height:24px;will-change:transform}
 .trk .ball svg{width:24px;height:24px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
@@ -100,9 +105,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .phint b{font-family:var(--f-n,inherit);color:var(--acc-t);font-weight:700}
 .phint i{font-style:normal;display:inline-block;animation:nudge 1.2s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateX(0);opacity:.5}50%{transform:translateX(4px);opacity:1}}
-.picks.more-r{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
-.picks.more-r.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 82%,transparent)}
-.picks.more-l:not(.more-r){-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%);mask-image:linear-gradient(90deg,transparent,#000 8%)}
 @media(min-width:700px){.prail{padding:12px 24px 2px}}
 .spark{display:flex;align-items:flex-end;gap:2px;height:30px}
 .spark i{display:block;width:5px;border-radius:1px}
@@ -894,35 +896,33 @@ async function viewHoje(){
 /* barra de rolagem com bola de basquete nos destaques */
 const BALL_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#E8742A" stroke="#7A3510" stroke-width="1"/><g fill="none" stroke="#2A1408" stroke-width="1.2"><path d="M12 1v22M1 12h22"/><path d="M4.2 4.2c3.2 3.6 3.2 12 0 15.6M19.8 4.2c-3.2 3.6-3.2 12 0 15.6"/></g><circle cx="8" cy="7" r="2.2" fill="#fff" opacity=".22"/></svg>';
 function pickRail(box){
+  /* tudo em transform + requestAnimationFrame; medidas só quando o tamanho muda (sem reflow a cada quadro) */
   const rail=document.getElementById('prail');if(!rail)return;
-  const cards=box.querySelectorAll('.pick');
-  rail.innerHTML=`<div class="trk" role="scrollbar" aria-controls="picks" aria-orientation="horizontal" aria-label="Rolar destaques"><div class="fill"></div>${[...cards].map((c,n)=>`<span class="tk" style="left:${cards.length>1?n/(cards.length-1)*100:0}%"></span>`).join('')}<div class="ball"><span>${BALL_SVG}</span></div></div><button class="phint" type="button"></button>`;
+  const cards=box.querySelectorAll('.pick');const B=24;
+  let wrap=box.parentNode;if(!wrap.classList.contains('pwrap')){wrap=document.createElement('div');wrap.className='pwrap';box.parentNode.insertBefore(wrap,box);wrap.appendChild(box);}
+  rail.innerHTML=`<div class="trk" role="scrollbar" aria-controls="picks" aria-orientation="horizontal" aria-label="Rolar destaques"><div class="fill"></div>${[...cards].map((c,n)=>`<span class="tk" style="left:calc(12px + (100% - 24px) * ${cards.length>1?n/(cards.length-1):0})"></span>`).join('')}<div class="ball"><span>${BALL_SVG}</span></div></div><button class="phint" type="button"></button>`;
   const trk=rail.querySelector('.trk'),ball=rail.querySelector('.ball'),fill=rail.querySelector('.fill'),hint=rail.querySelector('.phint');
-  const B=24;let raf=0;
-  const max=()=>Math.max(0,box.scrollWidth-box.clientWidth);
-  const cardW=()=>cards[0]?cards[0].getBoundingClientRect().width+10:260;
-  const draw=()=>{raf=0;const m=max();
-    if(m<4){rail.hidden=true;box.classList.remove('more-r','more-l');return;}
-    rail.hidden=false;
-    const p=Math.min(1,Math.max(0,box.scrollLeft/m));const w=trk.clientWidth-B;const x=p*w;
-    ball.style.transform=`translateX(${x}px) rotate(${(x/(B/2))*57.3}deg)`;
-    fill.style.width=(x+B/2)+'px';
-    box.classList.toggle('more-r',p<.99);box.classList.toggle('more-l',p>.01);
-    const vis=Math.max(1,Math.round(box.clientWidth/cardW()));
-    const seen=Math.min(cards.length,Math.round(box.scrollLeft/cardW())+vis);
-    hint.innerHTML=p>=.99?`<i style="animation-direction:reverse">‹</i> Voltar ao início`:`<b>${seen}/${cards.length}</b> Deslize <i>›</i>`;
-  };
-  const tick=()=>{if(!raf)raf=requestAnimationFrame(draw);};
+  let W=0,M=0,CW=260,cur=0,raf=0,last=0,sT=null,drag=false,pos=box.scrollLeft,hintS='',eL=null,eR=null;
+  const measure=()=>{M=Math.max(0,box.scrollWidth-box.clientWidth);rail.hidden=M<4;W=Math.max(0,trk.clientWidth-B);CW=cards[0]?cards[0].getBoundingClientRect().width+10:260;};
+  const paint=x=>{ball.style.transform=`translate3d(${x.toFixed(2)}px,0,0) rotate(${(x/(B/2)).toFixed(4)}rad)`;fill.style.transform=`scaleX(${W?((x+B/2)/(W+B)).toFixed(4):0})`;};
+  const side=()=>{const sl=box.scrollLeft,p=M?sl/M:0;const r=M>=4&&p<.99,l=M>=4&&p>.01;if(r!==eR){eR=r;wrap.classList.toggle('more-r',r);}if(l!==eL){eL=l;wrap.classList.toggle('more-l',l);}
+    const vis=Math.max(1,Math.round(box.clientWidth/CW));const seen=Math.min(cards.length,Math.round(sl/CW)+vis);
+    const hs=p>=.99?'end':seen+'';if(hs!==hintS){hintS=hs;hint.innerHTML=p>=.99?`<i style="animation-direction:reverse">‹</i> Voltar ao início`:`<b>${seen}/${cards.length}</b> Deslize <i>›</i>`;}};
+  const frame=t=>{raf=0;const dt=Math.min(64,t-(last||t));last=t;
+    if(sT!=null){const d=sT-pos;if(Math.abs(d)<.5){pos=sT;sT=null;}else pos+=d*(1-Math.exp(-dt/(drag?45:110)));box.scrollLeft=pos;}else pos=box.scrollLeft;
+    const tgt=M?box.scrollLeft/M*W:0;cur+=(tgt-cur)*(1-Math.exp(-dt/55));if(Math.abs(tgt-cur)<.15)cur=tgt;paint(cur);side();
+    if(sT!=null||cur!==tgt)raf=requestAnimationFrame(frame);else last=0;};
+  const tick=()=>{if(!raf)raf=requestAnimationFrame(frame);};
   box.addEventListener('scroll',tick,{passive:true});
-  const onR=()=>{if(!document.body.contains(box)){removeEventListener('resize',onR);return;}tick();};
-  addEventListener('resize',onR);
-  const toP=e=>{const r=trk.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left-B/2)/(r.width-B)));};
-  let drag=false;
-  trk.addEventListener('pointerdown',e=>{drag=true;try{trk.setPointerCapture(e.pointerId)}catch(_){}box.scrollTo({left:toP(e)*max(),behavior:'smooth'});});
-  trk.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();box.scrollLeft=toP(e)*max();});
-  const up=()=>{drag=false;};trk.addEventListener('pointerup',up);trk.addEventListener('pointercancel',up);
-  hint.onclick=()=>{const m=max();box.scrollTo({left:box.scrollLeft>=m-4?0:Math.min(m,box.scrollLeft+cardW()),behavior:'smooth'});};
-  draw();setTimeout(tick,450);
+  if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(!document.body.contains(box)){ro.disconnect();return;}measure();tick();});ro.observe(box);ro.observe(trk);}
+  else{const onR=()=>{if(!document.body.contains(box)){removeEventListener('resize',onR);return;}measure();tick();};addEventListener('resize',onR);}
+  const toS=e=>{const r=trk.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left-B/2)/(r.width-B)))*M;};
+  trk.addEventListener('pointerdown',e=>{drag=true;box.classList.add('dragging');try{trk.setPointerCapture(e.pointerId)}catch(_){}if(sT==null)pos=box.scrollLeft;sT=toS(e);tick();});
+  trk.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();sT=toS(e);tick();});
+  const up=()=>{drag=false;box.classList.remove('dragging');};trk.addEventListener('pointerup',up);trk.addEventListener('pointercancel',up);
+  box.addEventListener('wheel',e=>{if(M<4||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const base=sT!=null?sT:(pos=box.scrollLeft);const nx=Math.min(M,Math.max(0,base+e.deltaY*(e.deltaMode===1?32:1)));if(nx===base)return;e.preventDefault();sT=nx;tick();},{passive:false});
+  hint.onclick=()=>{if(sT==null)pos=box.scrollLeft;sT=box.scrollLeft>=M-4?0:Math.min(M,box.scrollLeft+CW);tick();};
+  measure();cur=M?box.scrollLeft/M*W:0;paint(cur);side();setTimeout(()=>{measure();tick();},450);
 }
 /* ---------- Confronto: defesa por posição, ritmo e duelo direto ----------
    A ESPN não publica "defesa por posição". O app monta isso sozinho: lê o box score dos últimos 8 jogos
@@ -1803,7 +1803,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261202193834';
+const BUILD='r20261202195510';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
