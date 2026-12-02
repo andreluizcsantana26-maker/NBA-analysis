@@ -42,7 +42,7 @@ html[data-theme=light] .szf .z{color:var(--acc-t)}
 .top h1{margin:0;font:700 30px/1.1 var(--f-b);letter-spacing:-.015em}
 .top .sub{margin:2px 0 0;font-size:14px;color:var(--t3)}
 .bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 4px;min-height:52px}
-.back{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;color:var(--t1);background:var(--s2);border:1px solid var(--line)}
+.back{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;color:var(--t1);background:var(--s2);border:1px solid var(--line)}
 .back svg{width:20px;height:20px}
 .sec{padding:22px 16px 0}
 .st{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 8px;font:600 17px/1.25 var(--f-b);letter-spacing:-.005em}
@@ -52,7 +52,7 @@ html[data-theme=light] .szf .z{color:var(--acc-t)}
 .note{font-size:13px;line-height:1.45;color:var(--t3);margin:10px 0 0}
 .empty b{display:block;font:600 17px var(--f-b);margin-bottom:4px}.empty p{margin:4px 0;color:var(--t2);font-size:14px}
 .btn{margin-top:10px;height:42px;padding:0 16px;border-radius:6px;background:var(--acc);color:var(--on-acc);font-weight:600}
-.lnk{margin-top:6px;font-weight:600;font-size:14px;color:var(--acc-t);min-height:40px}
+.lnk{margin-top:6px;font-weight:600;font-size:14px;color:var(--acc-t);min-height:44px}
 .spin{display:flex;align-items:center;gap:10px;padding:28px 16px;color:var(--t3);font-size:14px}
 .spin i{width:16px;height:16px;border-radius:50%;border:2px solid var(--s3);border-top-color:var(--acc-t);animation:rot .8s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
@@ -65,7 +65,7 @@ html[data-theme=light] .szf .z{color:var(--acc-t)}
 .day span{font-size:12px;line-height:1.1}.day span::first-letter{text-transform:uppercase}
 .day b{font:600 19px/1.1 var(--f-c)}
 .day.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
-.chip{flex:0 0 auto;height:40px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--s1);display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:var(--t2);white-space:nowrap}
+.chip{flex:0 0 auto;height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--s1);display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:var(--t2);white-space:nowrap}
 .chip img{width:18px;height:18px;object-fit:contain}
 html[data-theme=dark] :is(.chip,.lgh,.lgn) img[src*="leaguelogos/soccer/500/23."]{filter:invert(1) hue-rotate(180deg)}
 .chip.on{border-color:var(--acc);color:var(--acc-t);box-shadow:inset 0 0 0 1px var(--acc)}
@@ -163,7 +163,7 @@ html[data-theme=dark] .form i.W{color:#06201A}html[data-theme=dark] .form i.L{co
 .stick .note{margin-top:6px}
 /* taxa de acerto */
 .hit{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;align-items:center;gap:8px;min-height:48px;padding:6px 0}
-.hit+.hit,.cmph+.hit{border-top:1px solid var(--line)}
+.hit+.hit{border-top:1px solid var(--line)}
 .hit .hl{font-size:14px;color:var(--t2);line-height:1.25;order:-1}
 .hv{display:flex;flex-direction:column;gap:4px;min-width:0}
 .hv b{font:600 17px/1 var(--f-c)}
@@ -182,7 +182,7 @@ html[data-theme=dark] .form i.W{color:#06201A}html[data-theme=dark] .form i.L{co
 .heat td{height:34px;text-align:center;font:600 15px/1 var(--f-c);border:2px solid var(--s1);border-radius:4px;color:var(--t1)}
 .heat td.p{background:color-mix(in srgb,var(--pos) var(--a),var(--s2))}
 .heat td.n{background:color-mix(in srgb,var(--neg) var(--a),var(--s2))}
-.heat td.hi{color:#fff}html[data-theme=dark] .heat td.p.hi{color:#06201A}html[data-theme=dark] .heat td.n.hi{color:#2A0507}
+.heat td.p.hi{box-shadow:inset 0 0 0 2px var(--pos)}.heat td.n.hi{box-shadow:inset 0 0 0 2px var(--neg)}
 .heat .h2{border-left:2px dashed var(--line)}
 .heat td.tt{color:var(--t2);font-weight:500}
 .cks{margin:8px 0 0;font-size:13.5px;color:var(--t2)}.cks b{color:var(--t1);font-weight:600}
@@ -620,7 +620,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261202020729';
+const BUILD='r20261202020957';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -883,9 +883,9 @@ let curDate=null,lgF='all';
 function dayStrip(){const t0=new Date();t0.setHours(12,0,0,0);let h='';
  for(let i=-3;i<=7;i++){const d=new Date(t0);d.setDate(d.getDate()+i);const k=ymd(d);
   const wd=i===0?tx('Hoje','Today'):i===1?tx('Amanhã','Tmrw'):i===-1?tx('Ontem','Yday'):d.toLocaleDateString(LOC,{weekday:'short'}).replace('.','');
-  h+=`<button class="day ${k===curDate?'on':''}" data-d="${k}"><span>${esc(wd)}</span><b>${d.getDate()}</b></button>`;}
+  h+=`<button class="day ${k===curDate?'on':''}" aria-pressed="${k===curDate}" data-d="${k}"><span>${esc(wd)}</span><b>${d.getDate()}</b></button>`;}
  return `<div class="days" id="days">${h}</div>`;}
-function lgChips(cur,all,fn){return `<div class="chips">${all?`<button class="chip ${cur==='all'?'on':''}" data-l="all">${tx('Todos','All')}</button>`:''}${LG.map(l=>`<button class="chip ${cur===l.k?'on':''}" data-l="${l.k}"><img src="${lgLogo(l)}" alt="" ${imgErr}>${esc(l.s)}</button>`).join('')}</div>`;}
+function lgChips(cur,all,fn){return `<div class="chips">${all?`<button class="chip ${cur==='all'?'on':''}" aria-pressed="${cur==='all'}" data-l="all">${tx('Todos','All')}</button>`:''}${LG.map(l=>`<button class="chip ${cur===l.k?'on':''}" aria-pressed="${cur===l.k}" data-l="${l.k}"><img src="${lgLogo(l)}" alt="" ${imgErr}>${esc(l.s)}</button>`).join('')}</div>`;}
 function bugStatus(c){const st=c.status&&c.status.type||{};
  if(st.state==='in')return `<span class="ft lv">${esc(c.status.displayClock&&c.status.displayClock!=="0'"?c.status.displayClock:(st.shortDetail||tx('Ao vivo','Live')))}</span>`;
  if(st.completed)return `<span class="ft">${tx('Fim','FT')}</span>`;
@@ -934,8 +934,8 @@ function render(){const g=G,c=g.comp,st=c.status&&c.status.type||{};const pre=st
  const L=lgOf(g.lg);
  const tabs=[['resumo',tx('Resumo','Overview')],['escalacao',tx('Escalação','Line-ups')],['numeros',tx('Números','Numbers')],['jogadores',tx('Jogadores','Players')],['h2h',tx('Confronto','Head-to-head')]];
  app.innerHTML=`<div class="mh" style="--th:${tc(g.h.id)};--ta:${tc(g.a.id)}"><div class="bar">${backBtn}<span class="lgn"><img src="${lgLogo(L)}" alt="" ${imgErr}>${esc(L.n)}</span></div><div class="mhg">${team(g.h,'h')}${mid}${team(g.a,'a')}</div><p class="mhm">${pre?esc(dlong(c.date)):esc(dlong(c.date))+' · '+hm(c.date)}${g.s.gameInfo&&g.s.gameInfo.venue?' · '+esc(g.s.gameInfo.venue.fullName||''):''}</p></div>
- <nav class="tabs" id="tabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${g.tab===k?'on':''}">${n}</button>`).join('')}</nav><div id="tab" style="--th:${tc(g.h.id)};--ta:${tc(g.a.id)}"></div>`;
- app.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{g.tab=b.dataset.t;app.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderTab();});
+ <nav class="tabs" id="tabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" aria-selected="${g.tab===k}" data-t="${k}" class="${g.tab===k?'on':''}">${n}</button>`).join('')}</nav><div id="tab" style="--th:${tc(g.h.id)};--ta:${tc(g.a.id)}"></div>`;
+ app.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{g.tab=b.dataset.t;app.querySelectorAll('#tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b);});renderTab();});
  heroFill();renderTab();}
 function heroFill(){const g=G;if(!g.tbl||!g.tbl.length)return;[['h',g.h.id],['a',g.a.id]].forEach(([k,id])=>{const r=g.tbl.find(x=>x.id===id);const el=document.getElementById('pos'+k);if(r&&el)el.textContent=`${r.rk}º · ${r.p} pts`;});}
 function renderTab(){const el=document.getElementById('tab');if(!el||!G)return;const g=G;let h='';
@@ -948,7 +948,7 @@ function bindTab(el){el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{F
  el.querySelectorAll('[data-hf]').forEach(b=>b.onclick=()=>{G.hf=b.dataset.hf;renderTab();});}
 /* recorte dos últimos jogos conforme o filtro: todos (10), casa (10 em casa), fora (10 fora) */
 function cut(views,v){v=v||FILT.v;if(v==='home')return views.filter(x=>x.home).slice(0,10);if(v==='away')return views.filter(x=>!x.home).slice(0,10);return views.slice(0,10);}
-function segF(){const o=[['all',tx('Últimos 10','Last 10')],['home',tx('Em casa','At home')],['away',tx('Fora','Away')]];return `<div class="seg">${o.map(([k,n])=>`<button data-f="${k}" class="${FILT.v===k?'on':''}">${n}</button>`).join('')}</div>`;}
+function segF(){const o=[['all',tx('Últimos 10','Last 10')],['home',tx('Em casa','At home')],['away',tx('Fora','Away')]];return `<div class="seg">${o.map(([k,n])=>`<button data-f="${k}" aria-pressed="${FILT.v===k}" class="${FILT.v===k?'on':''}">${n}</button>`).join('')}</div>`;}
 
 /* ---- Resumo ---- */
 function resumoTop(){const g=G,c=g.comp;const v=g.s.gameInfo&&g.s.gameInfo.venue;const att=g.s.gameInfo&&g.s.gameInfo.attendance;
@@ -1024,10 +1024,10 @@ function hitRow(lb,H,A,f){const a=H.map(f),b=A.map(f);const r=x=>{const v=x.filt
 function clock(T,vs){const gf=[0,0,0,0,0,0],ga=[0,0,0,0,0,0];vs.forEach(v=>{v.gb.forEach((n,i)=>gf[i]+=n);v.gbA.forEach((n,i)=>ga[i]+=n);});
  const mx=Math.max(1,...gf,...ga);const L=['0–15','15–30','30–45','45–60','60–75','75–90'];
  const bi=a=>{const m=Math.max(...a);return m?a.indexOf(m):-1;};const bf=bi(gf),ba=bi(ga);
- const td=(n,k)=>{const a=n/mx;return `<td class="${k} ${a>.55?'hi':''}" style="--a:${Math.round(a*100)}%">${n}</td>`;};
+ const td=(n,k,top)=>{const a=n/mx;return `<td class="${k} ${top&&n?'hi':''}" style="--a:${Math.round(a*45)}%">${n}</td>`;};
  return `<div class="clk card"><div class="ckh"><img src="${crest(T.id)}" alt="" ${imgErr}><b>${esc(T.s)}</b><small>${vs.length} ${tx('jogos','games')}</small></div>
  <table class="heat"><thead><tr><th></th>${L.map((l,i)=>`<th class="${i===3?'h2':''}">${l}</th>`).join('')}<th>${tx('Total','Total')}</th></tr></thead>
- <tbody><tr><th>${tx('Marcados','Scored')}</th>${gf.map((n,i)=>td(n,'p'+(i===3?' h2':''))).join('')}<td class="tt">${sum(gf,x=>x)}</td></tr><tr><th>${tx('Sofridos','Conceded')}</th>${ga.map((n,i)=>td(n,'n'+(i===3?' h2':''))).join('')}<td class="tt">${sum(ga,x=>x)}</td></tr></tbody></table>
+ <tbody><tr><th>${tx('Marcados','Scored')}</th>${gf.map((n,i)=>td(n,'p'+(i===3?' h2':''),i===bf)).join('')}<td class="tt">${sum(gf,x=>x)}</td></tr><tr><th>${tx('Sofridos','Conceded')}</th>${ga.map((n,i)=>td(n,'n'+(i===3?' h2':''),i===ba)).join('')}<td class="tt">${sum(ga,x=>x)}</td></tr></tbody></table>
  <p class="cks">${bf>=0?`${tx('Marca mais entre','Scores most between')} <b>${L[bf]}</b>`:tx('Sem gols marcados','No goals scored')}${ba>=0?` · ${tx('sofre mais entre','concedes most between')} <b>${L[ba]}</b>`:''}</p></div>`;}
 function tabNumeros(){const g=G;const H=cut(g.hh),A=cut(g.ah);const n1=v=>v.sh1!=null;
  if(!H.length&&!A.length)return `<div class="sec">${segF()}<div class="card pad empty"><b>${tx('Sem jogos nesse recorte','No games for this filter')}</b></div></div>`;
@@ -1057,7 +1057,7 @@ function tabNumeros(){const g=G;const H=cut(g.hh),A=cut(g.ah);const n1=v=>v.sh1!
   ${hitRow(tx('Marcou no 1º tempo','Scored in 1st half'),H,A,v=>v.hf==null?null:v.hf>=1)}
   ${hitRow(tx('Sofreu gol no 1º tempo','Conceded in 1st half'),H,A,v=>v.ha==null?null:v.ha>=1)}
   <p class="note">${tx('Cada quadrado é um jogo, do mais recente (esquerda) ao mais antigo. Verde: a linha bateu.','Each square is a game, newest on the left. Green: the line hit.')}</p></div></div>`;
- h+=`<div class="sec">${secT(tx('Quando saem os gols','When goals happen'),tx('por faixa de minutos','by minute band'))}<div class="clks">${clock(g.h,H)}${clock(g.a,A)}</div><p class="note">${tx('Quanto mais escura a célula, mais gols naquela faixa. Acréscimos do 1º tempo contam em 30–45 e os do 2º em 75–90.','Darker cells mean more goals in that band. 1st-half stoppage time counts in 30–45, 2nd-half in 75–90.')}</p></div>`;
+ h+=`<div class="sec">${secT(tx('Quando saem os gols','When goals happen'),tx('por faixa de minutos','by minute band'))}<div class="clks">${clock(g.h,H)}${clock(g.a,A)}</div><p class="note">${tx('Quanto mais forte a cor, mais gols naquela faixa; o contorno marca a faixa com mais gols. Acréscimos do 1º tempo contam em 30–45 e os do 2º em 75–90.','Stronger colour means more goals in that band; the outline marks the busiest band. 1st-half stoppage time counts in 30–45, 2nd-half in 75–90.')}</p></div>`;
  return h;}
 
 /* ---- Jogadores ---- */
@@ -1068,7 +1068,7 @@ function playerTable(rows,lg,tid){if(!rows.length)return `<p class="muted">${tx(
  return `<div class="ptb"><div class="pth"><span>${tx('Jogador','Player')}</span><span title="${tx('Finalizações por jogo','Shots per game')}">${tx('Fin/j','Sh/g')}</span><span title="${tx('No alvo por jogo','On target per game')}">${tx('Alvo/j','SoT/g')}</span><span>${tx('Últimos 5','Last 5')}</span></div>
  ${rows.slice(0,14).map(p=>`<a class="ptr" href="#/jogador/${lg}/${tid}/${p.id}"><span class="pn"><img src="${headshot(p.id)}" alt="" loading="lazy" data-n="${esc(p.n)}" ${phErr}><span><b>${esc(p.sn||p.n)}</b><small>${esc(posN(p.ps))} · ${p.gp} ${tx('j','g')}${p.g?` · ${p.g} ${tx('gol','gls')}${p.g>1&&LANG!=='en'?'s':''}`:''}</small></span></span><b class="v">${f1(p.shA)}</b><b class="v">${f1(p.sotA)}</b>${spark(p.last)}</a>`).join('')}</div>`;}
 function tabJogadores(){const g=G;const side=g.ps||'h';const T=side==='h'?g.h:g.a;const vs=cut(side==='h'?g.hh:g.ah);
- const sw=`<div class="seg tm2">${[['h',g.h],['a',g.a]].map(([k,X])=>`<button data-ps="${k}" class="${side===k?'on':''}" style="--tm:${tc(X.id)}"><img src="${crest(X.id)}" alt="">${esc(X.s)}</button>`).join('')}</div>`;
+ const sw=`<div class="seg tm2">${[['h',g.h],['a',g.a]].map(([k,X])=>`<button data-ps="${k}" aria-pressed="${side===k}" class="${side===k?'on':''}" style="--tm:${tc(X.id)}"><img src="${crest(X.id)}" alt="">${esc(X.s)}</button>`).join('')}</div>`;
  return `<div class="sec stick">${sw}${segF()}</div><div class="sec">${secT(tx('Finalizações por jogador','Shots by player'),`${vs.length} ${tx('jogos','games')}`)}<div class="card pad">${playerTable(pRows(vs,T.id),g.lg,T.id)}<p class="note">${tx('Barras: últimos 5 jogos em que atuou, o mais recente à esquerda. Claro = finalizações, cheio = no alvo. Toque no jogador para ver jogo a jogo.','Bars: last 5 games played, newest on the left. Light = shots, solid = on target. Tap a player for game-by-game.')}</p></div></div>`;}
 
 /* ---- Confronto direto ---- */
