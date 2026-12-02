@@ -108,10 +108,10 @@ html[data-theme=dark] :is(.chip,.lgh,.lgn) img[src*="leaguelogos/soccer/500/23."
 .mhm{margin:12px 16px 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--t3);text-align:center}
 .tabs{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;overflow-x:auto;scrollbar-width:none;background:var(--bg);padding:0 8px;border-bottom:1px solid var(--line)}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:0 0 auto;height:46px;padding:0 6px;font:500 15px var(--f-b);color:var(--t3);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button{flex:0 0 auto;height:46px;padding:0 3px;font:500 14.5px var(--f-b);color:var(--t3);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button.on{color:var(--t1);font-weight:600;border-bottom-color:var(--acc)}
 /* técnicos e infos */
-.coaches{display:grid;grid-template-columns:1fr 1fr;gap:8px}.coaches.one{grid-template-columns:1fr}
+.coaches{display:grid;grid-template-columns:1fr;gap:8px}.coaches.one{grid-template-columns:1fr}
 .coach{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--line);border-radius:6px;padding:10px;min-width:0;min-height:64px}
 .coach.sk{background:var(--s2)}
 .coach .ph{width:42px;height:42px;border-radius:50%;overflow:hidden;background:var(--phbg);flex-shrink:0}
@@ -620,7 +620,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261202020609';
+const BUILD='r20261202020729';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -838,7 +838,7 @@ const rec=views=>{const w=views.filter(v=>v.res==='W').length,d=views.filter(v=>
 /* linha de comparação: casa à esquerda, visitante à direita */
 function cmp(lb,hv,av,o){o=o||{};const fmt=o.fmt||f1;const hn=hv==null||isNaN(hv)?null:+hv,an=av==null||isNaN(av)?null:+av;
  const hb=!o.neutral&&hn!=null&&an!=null&&(o.lower?hn<an:hn>an),ab=!o.neutral&&hn!=null&&an!=null&&(o.lower?an<hn:an>hn);
- const sc=(o.max||Math.max(hn||0,an||0)*1.12)||1;const px=v=>Math.max(3,Math.min(97,v/sc*100));
+ const hi=Math.max(hn||0,an||0)*1.08||1,lo=o.zero?0:Math.min(hn||0,an||0)*.55;const px=v=>Math.max(4,Math.min(96,(v-lo)/((hi-lo)||1)*100));
  let tr='<span class="trk nb"></span>';
  if(!o.nobar&&hn!=null&&an!=null){const a=px(hn),b=px(an);tr=`<span class="trk"><u style="left:${Math.min(a,b)}%;width:${Math.abs(a-b)}%"></u><i class="dh" style="left:${a}%"></i><i class="da" style="left:${b}%"></i></span>`;}
  return `<div class="cmp ${o.neutral?'nt':''}"><span class="cl">${lb}</span><b class="${hb?'up':''}">${hn==null?'–':fmt(hn)}</b>${tr}<b class="${ab?'up':''}">${an==null?'–':fmt(an)}</b></div>`;}
@@ -930,10 +930,10 @@ async function viewJogo(lg,id){const my=++NAV;app.innerHTML=`<div class="bar">${
  const st=comp.status&&comp.status.type||{};if(st.state==='in'){clearTimeout(timer);timer=setTimeout(()=>{if(my===NAV){MEMO.clear();viewJogo(lg,id);}},40000);}}
 function render(){const g=G,c=g.comp,st=c.status&&c.status.type||{};const pre=st.state==='pre';
  const team=(T,X)=>`<a class="ht" href="#/time/${g.lg}/${T.id}" style="--tm:${tc(T.id)}"><img src="${crest(T.id)}" alt=""><b>${esc(T.s)}</b><small id="pos${X}"></small></a>`;
- const mid=pre?`<span class="hs pre"><b>${hm(c.date)}</b><small>${esc(dshort(c.date))}</small></span>`:`<span class="hs"><b>${esc(g.H.score)}<i>–</i>${esc(g.A.score)}</b><small class="${st.state==='in'?'lv':''}">${esc(st.state==='in'?(st.shortDetail||tx('Ao vivo','Live')):st.completed?tx('Encerrado','Full time'):st.shortDetail||'')}</small></span>`;
+ const mid=pre?`<span class="hs pre"><b>${hm(c.date)}</b><small>${tx('Início','Kick-off')}</small></span>`:`<span class="hs"><b>${esc(g.H.score)}<i>–</i>${esc(g.A.score)}</b><small class="${st.state==='in'?'lv':''}">${esc(st.state==='in'?(st.shortDetail||tx('Ao vivo','Live')):st.completed?tx('Encerrado','Full time'):st.shortDetail||'')}</small></span>`;
  const L=lgOf(g.lg);
  const tabs=[['resumo',tx('Resumo','Overview')],['escalacao',tx('Escalação','Line-ups')],['numeros',tx('Números','Numbers')],['jogadores',tx('Jogadores','Players')],['h2h',tx('Confronto','Head-to-head')]];
- app.innerHTML=`<div class="mh" style="--th:${tc(g.h.id)};--ta:${tc(g.a.id)}"><div class="bar">${backBtn}<span class="lgn"><img src="${lgLogo(L)}" alt="" ${imgErr}>${esc(L.n)}</span></div><div class="mhg">${team(g.h,'h')}${mid}${team(g.a,'a')}</div><p class="mhm">${esc(dlong(c.date))} · ${hm(c.date)}${g.s.gameInfo&&g.s.gameInfo.venue?' · '+esc(g.s.gameInfo.venue.fullName||''):''}</p></div>
+ app.innerHTML=`<div class="mh" style="--th:${tc(g.h.id)};--ta:${tc(g.a.id)}"><div class="bar">${backBtn}<span class="lgn"><img src="${lgLogo(L)}" alt="" ${imgErr}>${esc(L.n)}</span></div><div class="mhg">${team(g.h,'h')}${mid}${team(g.a,'a')}</div><p class="mhm">${pre?esc(dlong(c.date)):esc(dlong(c.date))+' · '+hm(c.date)}${g.s.gameInfo&&g.s.gameInfo.venue?' · '+esc(g.s.gameInfo.venue.fullName||''):''}</p></div>
  <nav class="tabs" id="tabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${g.tab===k?'on':''}">${n}</button>`).join('')}</nav><div id="tab" style="--th:${tc(g.h.id)};--ta:${tc(g.a.id)}"></div>`;
  app.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{g.tab=b.dataset.t;app.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderTab();});
  heroFill();renderTab();}
