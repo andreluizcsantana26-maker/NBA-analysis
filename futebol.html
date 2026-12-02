@@ -76,21 +76,21 @@ html[data-theme=dark] :is(.chip,.lgh,.lgn) img[src*="leaguelogos/soccer/500/23."
 .lgh small{margin-left:auto;font:400 13px var(--f-b);color:var(--t3)}
 .pad0{padding:0;margin:0}
 .bugs{display:grid}
-.fx{display:grid;grid-template-columns:44px minmax(0,1fr) 54px minmax(0,1fr);align-items:center;gap:8px;min-height:54px;padding:6px 12px 6px 10px}
+.fx{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:10px;min-height:64px;padding:10px 14px 10px 12px}.fx .ft{border-right:1px solid var(--line);align-self:stretch;display:flex;flex-direction:column;justify-content:center}
 .fx+.fx{border-top:1px solid var(--line)}
 .fx .ft{font:500 13px/1 var(--f-c);color:var(--t3)}
 .fx .ft.tm{color:var(--t1);font-weight:600;font-size:14px}
 .fx .ft.lv{color:var(--neg);font-weight:600}
 .fx .ft.lv::before{content:"";display:block;width:6px;height:6px;border-radius:50%;background:var(--neg);margin-bottom:4px;animation:blink 1.4s infinite}
 @keyframes blink{50%{opacity:.2}}
-.fh,.fa{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px}
-.fh{justify-content:flex-end;text-align:right}
-.fh .nm,.fa .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fx img{width:22px;height:22px;object-fit:contain;flex-shrink:0}
-.fh.w,.fa.w{font-weight:600}
-.fs{font:600 19px/1 var(--f-c);text-align:center;white-space:nowrap}
-.fs i{font-style:normal;color:var(--t3);margin:0 3px}
-.fs.lv{color:var(--neg)}
+.fxt{display:grid;gap:6px;min-width:0}
+.fr{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;font-size:15px;color:var(--t2)}
+.fr .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr b{font:600 17px/1 var(--f-c);min-width:18px;text-align:right;color:var(--t2)}
+.fr b.lv{color:var(--neg)}
+.fx img{width:22px;height:22px;object-fit:contain}
+.fr.w,.fr.w b{color:var(--t1);font-weight:600}
+.fx:has(.ft.tm) .fr,.fx:has(.ft.tm) .fr b,.fx:has(.ft.lv) .fr{color:var(--t1)}
 /* cabeçalho do confronto */
 .mh{background:var(--s1);border-bottom:1px solid var(--line);position:relative;padding-bottom:14px}
 .mh::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--th) 50%,var(--ta) 50%)}
@@ -620,7 +620,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261202020454';
+const BUILD='r20261202020609';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -894,7 +894,8 @@ function bugStatus(c){const st=c.status&&c.status.type||{};
 function bug(e,lg){const c=e.competitions[0];const cs=c.competitors||[];const H=cs.find(x=>x.homeAway==='home'),A=cs.find(x=>x.homeAway==='away');if(!H||!A)return '';learnTeam(H.team);learnTeam(A.team);
  const st=c.status&&c.status.type||{};const pre=st.state==='pre';const hs=+H.score,as=+A.score;
  const w=(s,o)=>!pre&&st.completed&&s>o?'w':'';
- return `<a class="fx" href="#/jogo/${lg}/${e.id}">${bugStatus(c)}<span class="fh ${w(hs,as)}"><span class="nm" data-tm="${H.team.id}" data-lg="${lg}">${esc(nameS(H.team))}</span><img src="${crest(H.team.id)}" alt="" loading="lazy" ${imgErr}></span><span class="fs ${st.state==='in'?'lv':''}">${pre?'<i>–</i>':`${esc(H.score)}<i>–</i>${esc(A.score)}`}</span><span class="fa ${w(as,hs)}"><img src="${crest(A.team.id)}" alt="" loading="lazy" ${imgErr}><span class="nm" data-tm="${A.team.id}" data-lg="${lg}">${esc(nameS(A.team))}</span></span></a>`;}
+ const row=(T,s,o)=>`<span class="fr ${w(s,o)}"><img src="${crest(T.team.id)}" alt="" loading="lazy" ${imgErr}><span class="nm" data-tm="${T.team.id}" data-lg="${lg}">${esc(nameS(T.team))}</span><b class="${st.state==='in'?'lv':''}">${pre?'':esc(T.score)}</b></span>`;
+ return `<a class="fx" href="#/jogo/${lg}/${e.id}">${bugStatus(c)}<span class="fxt">${row(H,hs,as)}${row(A,as,hs)}</span></a>`;}
 async function viewJogos(){const my=++NAV;
  if(!curDate)curDate=ymd(new Date());
  app.innerHTML=`<header class="top"><a class="szhome" href="./?lobby"><span class="szw szf"><span>Stats</span><span class="z">Z<i></i>ne</span></span></a><h1>${tx('Jogos','Games')}</h1><p class="sub">${esc(dlong(new Date(+curDate.slice(0,4),+curDate.slice(4,6)-1,+curDate.slice(6))))}</p></header>${dayStrip()}${lgChips(lgF,true)}<div id="games">${spin()}</div>`;
