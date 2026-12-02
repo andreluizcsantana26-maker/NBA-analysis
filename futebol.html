@@ -177,16 +177,16 @@ html[data-theme=dark] .form i.W{color:#06201A}html[data-theme=dark] .form i.L{co
 .ckh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .ckh img{width:20px;height:20px;object-fit:contain}.ckh b{font:600 15px var(--f-b)}.ckh small{margin-left:auto;font-size:13px;color:var(--t3)}
 .heat{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
-.heat th{font:500 11.5px/1.2 var(--f-c);color:var(--t3);padding:0 0 5px;text-align:center}
-.heat tbody th{text-align:left;font:500 13px var(--f-b);color:var(--t2);padding:0 4px 0 0;width:74px}
-.heat thead th:first-child{width:74px}.heat thead th:last-child,.heat td.tt{width:40px}
+.heat th{white-space:nowrap;letter-spacing:-.03em;font:500 10.5px/1.2 var(--f-c);color:var(--t3);padding:0 0 5px;text-align:center}
+.heat tbody th{text-align:left;font:500 13px var(--f-b);color:var(--t2);padding:0 4px 0 0;width:70px}
+.heat thead th:first-child{width:70px}.heat thead th:last-child,.heat td.tt{width:34px}
 .heat td{height:34px;text-align:center;font:600 15px/1 var(--f-c);border:2px solid var(--s1);border-radius:4px;color:var(--t1)}
 .heat td{background:hsl(var(--h) var(--heatS) var(--heatL))}.heat td.z{background:var(--s2);color:var(--t3)}
 .heat td.hi{box-shadow:inset 0 0 0 2px var(--hl)}
 .hleg{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:var(--t3)}.hleg i{flex:0 0 96px;height:8px;border-radius:2px;background:linear-gradient(90deg,hsl(217 var(--heatS) var(--heatL)),hsl(110 var(--heatS) var(--heatL)),hsl(45 var(--heatS) var(--heatL)),hsl(0 var(--heatS) var(--heatL)))}.hleg b{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:500}.hleg b::before{content:"";width:12px;height:12px;border-radius:2px;box-shadow:inset 0 0 0 2px var(--hl)}
 .heat .h2{border-left:2px dashed var(--line)}
 .heat td.tt{color:var(--t2);font-weight:500}
-.cks{margin:8px 0 0;font-size:13.5px;color:var(--t2)}.cks b{color:var(--t1);font-weight:600}
+.cks{margin:8px 0 0;font-size:13.5px;color:var(--t2)}.cks b{color:var(--t1);font-weight:600;white-space:nowrap}
 /* escalação */
 .fmt{display:flex;align-items:center;gap:8px;padding:8px 2px;min-width:0}
 .fmt img{width:22px;height:22px;object-fit:contain}.fmt b{font:600 15px/1.2 var(--f-b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -621,7 +621,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261202021401';
+const BUILD='r20261202021500';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -656,7 +656,7 @@ function pickCol(c,a){const ok=x=>{const l=lum(x);return l!=null&&l>.025&&l<.8;}
 function learnTeam(t){if(!t||!t.id)return;const id=String(t.id);if(t.color||t.alternateColor){const c=pickCol(t.color,t.alternateColor);if(TC[id]!==c){TC[id]=c;clearTimeout(learnTeam.t);learnTeam.t=setTimeout(()=>{try{localStorage.setItem(TCK,JSON.stringify(TC));}catch(e){}},400);}}}
 const tc=id=>TC[String(id)]||'#5C6B64';
 /* tom do texto em cima da cor do time */
-const near=(a,b)=>{const p=h=>[1,3,5].map(i=>parseInt(String(h).slice(i,i+2),16));const x=p(a),y=p(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])<90;};
+const near=(a,b)=>{const p=h=>[1,3,5].map(i=>parseInt(String(h).slice(i,i+2),16));const x=p(a),y=p(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])<140;};
 const taOf=(h,a)=>near(tc(h),tc(a))?'#8A94A6':tc(a);
 const onCol=h=>{const l=lum(h);return l!=null&&l>.42?'#0E1512':'#FFFFFF';};
 
