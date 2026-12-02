@@ -87,7 +87,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .why li{position:relative;padding-left:14px;font-size:12px;line-height:1.35;color:var(--t2)}
 .why li:before{content:'';position:absolute;left:2px;top:5px;width:6px;height:6px;border-radius:2px;background:var(--t3)}
 .why li.pos:before{background:var(--up)}.why li.neg:before{background:var(--down)}
-.prail{display:flex;align-items:center;gap:12px;padding:12px 16px 2px}.prail[hidden]{display:none}
+.prail{display:flex;align-items:center;gap:8px;padding:12px 16px 2px}.prail[hidden]{display:none}
 .trk{position:relative;flex:1;height:24px;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}.trk:active{cursor:grabbing}
 .trk:before{content:'';position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--s3)}
 .trk .fill{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,210,63,0),var(--acc));transform-origin:0 50%;transform:scaleX(0);will-change:transform}
@@ -95,7 +95,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pwrap{position:relative}.pwrap::before,.pwrap::after{content:'';position:absolute;top:0;bottom:4px;width:44px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:1}
 .pwrap::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}.pwrap::after{right:0;background:linear-gradient(270deg,var(--bg),transparent)}
 .pwrap.more-l::before,.pwrap.more-r::after{opacity:1}
-.picks{overscroll-behavior-x:contain}.picks.dragging{scroll-snap-type:none!important;scroll-behavior:auto!important}
+.picks{overscroll-behavior-x:contain}.picks.grab{cursor:grabbing;user-select:none}.picks.grab *{pointer-events:none}
+.par{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 19px/1 inherit;color:var(--t2);background:var(--s1);border:1px solid var(--line);cursor:pointer;font-family:inherit;padding:0;transition:opacity .2s}.par:disabled{opacity:.3;cursor:default}.par:hover:not(:disabled){color:var(--t1);background:var(--s2)}
+.prail .phint{cursor:default;padding:0}.picks.dragging{scroll-snap-type:none!important;scroll-behavior:auto!important}
 .trk .tk{position:absolute;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--t3);opacity:.6}
 .trk .ball{position:absolute;top:0;left:0;width:24px;height:24px;will-change:transform}
 .trk .ball svg{width:24px;height:24px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
@@ -903,14 +905,14 @@ function pickRail(box){
   const rail=document.getElementById('prail');if(!rail)return;
   const cards=box.querySelectorAll('.pick');const B=24;
   let wrap=box.parentNode;if(!wrap.classList.contains('pwrap')){wrap=document.createElement('div');wrap.className='pwrap';box.parentNode.insertBefore(wrap,box);wrap.appendChild(box);}
-  rail.innerHTML=`<div class="trk" role="scrollbar" aria-controls="picks" aria-orientation="horizontal" aria-label="Rolar destaques"><div class="fill"></div>${[...cards].map((c,n)=>`<span class="tk" style="left:calc(12px + (100% - 24px) * ${cards.length>1?n/(cards.length-1):0})"></span>`).join('')}<div class="ball"><span>${BALL_SVG}</span></div></div><button class="phint" type="button"></button>`;
-  const trk=rail.querySelector('.trk'),ball=rail.querySelector('.ball'),fill=rail.querySelector('.fill'),hint=rail.querySelector('.phint');
+  rail.innerHTML=`<div class="trk" role="scrollbar" aria-controls="picks" aria-orientation="horizontal" aria-label="Rolar destaques"><div class="fill"></div>${[...cards].map((c,n)=>`<span class="tk" style="left:calc(12px + (100% - 24px) * ${cards.length>1?n/(cards.length-1):0})"></span>`).join('')}<div class="ball"><span>${BALL_SVG}</span></div></div><span class="phint"></span><button type="button" class="par" data-d="-1" aria-label="Anterior">‹</button><button type="button" class="par" data-d="1" aria-label="Próximo">›</button>`;
+  const trk=rail.querySelector('.trk'),ball=rail.querySelector('.ball'),fill=rail.querySelector('.fill'),hint=rail.querySelector('.phint'),ars=rail.querySelectorAll('.par');
   let W=0,M=0,CW=260,cur=0,raf=0,last=0,sT=null,drag=false,pos=box.scrollLeft,hintS='',eL=null,eR=null;
   const measure=()=>{M=Math.max(0,box.scrollWidth-box.clientWidth);rail.hidden=M<4;W=Math.max(0,trk.clientWidth-B);CW=cards[0]?cards[0].getBoundingClientRect().width+10:260;};
   const paint=x=>{ball.style.transform=`translate3d(${x.toFixed(2)}px,0,0) rotate(${(x/(B/2)).toFixed(4)}rad)`;fill.style.transform=`scaleX(${W?((x+B/2)/(W+B)).toFixed(4):0})`;};
   const side=()=>{const sl=box.scrollLeft,p=M?sl/M:0;const r=M>=4&&p<.99,l=M>=4&&p>.01;if(r!==eR){eR=r;wrap.classList.toggle('more-r',r);}if(l!==eL){eL=l;wrap.classList.toggle('more-l',l);}
     const vis=Math.max(1,Math.round(box.clientWidth/CW));const seen=Math.min(cards.length,Math.round(sl/CW)+vis);
-    const hs=p>=.99?'end':seen+'';if(hs!==hintS){hintS=hs;hint.innerHTML=p>=.99?`<i style="animation-direction:reverse">‹</i> Voltar ao início`:`<b>${seen}/${cards.length}</b> Deslize <i>›</i>`;}};
+    const hs=seen+'';if(hs!==hintS){hintS=hs;hint.innerHTML=`<b>${seen}/${cards.length}</b>`;}const a0=sl<=2,a1=sl>=M-2;if(ars[0].disabled!==a0)ars[0].disabled=a0;if(ars[1].disabled!==a1)ars[1].disabled=a1;};
   const frame=t=>{raf=0;const dt=Math.min(64,t-(last||t));last=t;
     if(sT!=null){const d=sT-pos;if(Math.abs(d)<.5){pos=sT;sT=null;}else pos+=d*(1-Math.exp(-dt/(drag?45:110)));box.scrollLeft=pos;}else pos=box.scrollLeft;
     const tgt=M?box.scrollLeft/M*W:0;cur+=(tgt-cur)*(1-Math.exp(-dt/55));if(Math.abs(tgt-cur)<.15)cur=tgt;paint(cur);side();
@@ -919,12 +921,16 @@ function pickRail(box){
   box.addEventListener('scroll',tick,{passive:true});
   if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(!document.body.contains(box)){ro.disconnect();return;}measure();tick();});ro.observe(box);ro.observe(trk);}
   else{const onR=()=>{if(!document.body.contains(box)){removeEventListener('resize',onR);return;}measure();tick();};addEventListener('resize',onR);}
-  const toS=e=>{const r=trk.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left-B/2)/(r.width-B)))*M;};
-  trk.addEventListener('pointerdown',e=>{drag=true;box.classList.add('dragging');try{trk.setPointerCapture(e.pointerId)}catch(_){}if(sT==null)pos=box.scrollLeft;sT=toS(e);tick();});
+  let gOff=0;const toS=e=>{const r=trk.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left-B/2-gOff)/(r.width-B)))*M;};
+  trk.addEventListener('pointerdown',e=>{if(e.button)return;drag=true;box.classList.add('dragging');try{trk.setPointerCapture(e.pointerId)}catch(_){}if(sT==null)pos=box.scrollLeft;const br=ball.getBoundingClientRect();gOff=(e.clientX>=br.left-4&&e.clientX<=br.right+4)?e.clientX-(br.left+br.width/2):0;sT=toS(e);tick();});
+  let md=null,moved=false;box.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;md={x:e.clientX,s:box.scrollLeft};moved=false;});
+  const mv=e=>{if(!box.isConnected){removeEventListener('pointermove',mv);removeEventListener('pointerup',pu);return;}if(!md)return;const dx=e.clientX-md.x;if(!moved&&Math.abs(dx)>5){moved=true;box.classList.add('grab');}if(moved){sT=null;pos=Math.min(M,Math.max(0,md.s-dx));box.scrollLeft=pos;tick();}};
+  const pu=()=>{if(!md)return;md=null;setTimeout(()=>box.classList.remove('grab'),0);};addEventListener('pointermove',mv);addEventListener('pointerup',pu);
+  box.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);box.addEventListener('dragstart',e=>e.preventDefault());
   trk.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();sT=toS(e);tick();});
   const up=()=>{drag=false;box.classList.remove('dragging');};trk.addEventListener('pointerup',up);trk.addEventListener('pointercancel',up);
   box.addEventListener('wheel',e=>{if(M<4||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const base=sT!=null?sT:(pos=box.scrollLeft);const nx=Math.min(M,Math.max(0,base+e.deltaY*(e.deltaMode===1?32:1)));if(nx===base)return;e.preventDefault();sT=nx;tick();},{passive:false});
-  hint.onclick=()=>{if(sT==null)pos=box.scrollLeft;sT=box.scrollLeft>=M-4?0:Math.min(M,box.scrollLeft+CW);tick();};
+  ars.forEach(b=>b.onclick=()=>{if(sT==null)pos=box.scrollLeft;sT=Math.min(M,Math.max(0,(sT!=null?sT:box.scrollLeft)+CW*+b.dataset.d));tick();});
   measure();cur=M?box.scrollLeft/M*W:0;paint(cur);side();setTimeout(()=>{measure();tick();},450);
 }
 /* ---------- Confronto: defesa por posição, ritmo e duelo direto ----------
@@ -1824,7 +1830,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261202200001';
+const BUILD='r20261202200258';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
