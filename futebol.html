@@ -714,7 +714,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261202170339';
+const BUILD='r20261202193834';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -723,10 +723,25 @@ const LG=[
  {k:'esp.1',n:'La Liga',s:'La Liga',logo:15},
  {k:'ita.1',n:'Serie A',s:'Serie A',logo:12},
  {k:'ger.1',n:'Bundesliga',s:'Bundesliga',logo:10},
- {k:'uefa.champions',n:'Champions League',s:'Champions',logo:2}];
+ {k:'fra.1',n:'Ligue 1',s:'Ligue 1',logo:9},
+ {k:'bra.1',n:'Brasileirão Série A',s:'Brasileirão',logo:85},
+ {k:'uefa.champions',n:'Champions League',s:'Champions',logo:2},
+ {k:'uefa.europa',n:'Europa League',s:'Europa League',logo:2310,eu:1},
+ {k:'uefa.europa.conf',n:'Conference League',s:'Conference',logo:20296,eu:1},
+ {k:'eng.fa',n:'FA Cup',s:'FA Cup',logo:40,cup:1},
+ {k:'eng.league_cup',n:'Carabao Cup',s:'Carabao Cup',logo:41,cup:1},
+ {k:'esp.copa_del_rey',n:'Copa del Rey',s:'Copa del Rey',logo:80,cup:1},
+ {k:'ita.coppa_italia',n:'Coppa Italia',s:'Coppa Italia',logo:2192,cup:1},
+ {k:'ger.dfb_pokal',n:'Copa da Alemanha (DFB-Pokal)',s:'DFB-Pokal',logo:2061,cup:1},
+ {k:'fra.coupe_de_france',n:'Copa da França',s:'Coupe de France',logo:182,cup:1},
+ {k:'bra.copa_do_brazil',n:'Copa do Brasil',s:'Copa do Brasil',logo:0,cup:1}];
+const LGL=LG.filter(l=>!l.cup&&!l.eu);
+/* logo real da competição vem do placar da ESPN quando disponível */
+const LGI=(()=>{try{return JSON.parse(localStorage.getItem('flg1')||'{}')||{};}catch(e){return {};}})();
+function learnLg(k,j){const u=j&&j.leagues&&j.leagues[0]&&j.leagues[0].logos&&j.leagues[0].logos[0]&&j.leagues[0].logos[0].href;if(u&&LGI[k]!==u){LGI[k]=u;try{localStorage.setItem('flg1',JSON.stringify(LGI));}catch(e){}}}
 const OTHER={'eng.2':'Championship','eng.3':'League One','esp.2':'LaLiga 2','ita.2':'Serie B','ger.2':'2. Bundesliga','eng.fa':'FA Cup','eng.league_cup':'Copa da Liga','esp.copa_del_rey':'Copa del Rey','ita.coppa_italia':'Coppa Italia','ger.dfb_pokal':'DFB-Pokal','uefa.europa':'Europa League','uefa.europa.conf':'Conference League','fra.1':'Ligue 1','esp.super_cup':'Supercopa','ita.super_cup':'Supercoppa','ger.super_cup':'Supercup','eng.charity':'Community Shield','uefa.super_cup':'Supercopa UEFA','fifa.cwc':'Mundial de Clubes','fifa.intercontinental_cup':'Intercontinental'};
 const lgOf=k=>LG.find(l=>l.k===k)||{k,n:OTHER[k]||k||'',s:OTHER[k]||k||'',logo:0};
-const lgLogo=l=>l.logo?`https://a.espncdn.com/i/leaguelogos/soccer/500/${l.logo}.png`:'';
+const lgLogo=l=>LGI[l.k]||(l.logo?`https://a.espncdn.com/i/leaguelogos/soccer/500/${l.logo}.png`:'');
 const crest=id=>`https://a.espncdn.com/i/teamlogos/soccer/500/${id}.png`;
 const headshot=id=>`https://a.espncdn.com/i/headshots/soccer/players/full/${id}.png`;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -746,11 +761,14 @@ let NAV=0,timer=null;
 const TCK='ftc2';let TC={};try{TC=JSON.parse(localStorage.getItem(TCK)||'{}')||{};}catch(e){TC={};}
 function lum(h){h=String(h||'').replace('#','');if(h.length!==6)return null;const c=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2];}
 function pickCol(c,a){const ok=x=>{const l=lum(x);return l!=null&&l>.025&&l<.8;};if(ok(c))return '#'+c;if(ok(a))return '#'+a;const l=lum(c);if(l!=null&&l>=.8)return '#8A9690';return '#5C6B64';}
-function learnTeam(t){if(!t||!t.id)return;const id=String(t.id);if(t.color||t.alternateColor){const c=pickCol(t.color,t.alternateColor);if(TC[id]!==c){TC[id]=c;clearTimeout(learnTeam.t);learnTeam.t=setTimeout(()=>{try{localStorage.setItem(TCK,JSON.stringify(TC));}catch(e){}},400);}}}
+const TAK='fta1';let TA={};try{TA=JSON.parse(localStorage.getItem(TAK)||'{}')||{};}catch(e){TA={};}
+function learnTeam(t){if(!t||!t.id)return;const id=String(t.id);if(t.color||t.alternateColor){const c=pickCol(t.color,t.alternateColor);const c2=/^[0-9a-f]{6}$/i.test(t.alternateColor||'')?'#'+t.alternateColor:null;if(c2&&TA[id]!==c2){TA[id]=c2;clearTimeout(learnTeam.u);learnTeam.u=setTimeout(()=>{try{localStorage.setItem(TAK,JSON.stringify(TA));}catch(e){}},400);}if(TC[id]!==c){TC[id]=c;clearTimeout(learnTeam.t);learnTeam.t=setTimeout(()=>{try{localStorage.setItem(TCK,JSON.stringify(TC));}catch(e){}},400);}}}
 const tc=id=>TC[String(id)]||'#5C6B64';
 /* tom do texto em cima da cor do time */
 const near=(a,b)=>{const p=h=>[1,3,5].map(i=>parseInt(String(h).slice(i,i+2),16));const x=p(a),y=p(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])<140;};
-const taOf=(h,a)=>near(tc(h),tc(a))?'#8A94A6':tc(a);
+/* cor do visitante: se parecida com a do mandante, usa a cor alternativa dele; senão um tom neutro que contraste */
+const taOf=(h,a)=>{const H=tc(h),A=tc(a);if(!near(H,A))return A;const alt=TA[String(a)];if(alt&&!near(H,alt))return alt;
+ const l=lum(H);return l!=null&&l>.5?'#1F2937':'#F3F4F6';};
 const onCol=h=>{const l=lum(h);return l!=null&&l>.42?'#0E1512':'#FFFFFF';};
 
 /* ---------- topo / controles ---------- */
@@ -1002,7 +1020,7 @@ function dayStrip(){const t0=new Date();t0.setHours(12,0,0,0);let h='';
   const wd=i===0?tx('Hoje','Today'):i===1?tx('Amanhã','Tmrw'):i===-1?tx('Ontem','Yday'):d.toLocaleDateString(LOC,{weekday:'short'}).replace('.','');
   h+=`<button class="day ${k===curDate?'on':''}" aria-pressed="${k===curDate}" data-d="${k}"><span>${esc(wd)}</span><b>${d.getDate()}</b></button>`;}
  return `<div class="days" id="days">${h}</div>`;}
-function lgChips(cur,all,fn){return `<div class="chips">${all?`<button class="chip ${cur==='all'?'on':''}" aria-pressed="${cur==='all'}" data-l="all">${tx('Todos','All')}</button>`:''}${LG.map(l=>`<button class="chip ${cur===l.k?'on':''}" aria-pressed="${cur===l.k}" data-l="${l.k}"><img src="${lgLogo(l)}" alt="" ${imgErr}>${esc(l.s)}</button>`).join('')}</div>`;}
+function lgChips(cur,all,fn){return `<div class="chips">${all?`<button class="chip ${cur==='all'?'on':''}" aria-pressed="${cur==='all'}" data-l="all">${tx('Todos','All')}</button>`:''}${(all?LG:LGL).map(l=>`<button class="chip ${cur===l.k?'on':''}" aria-pressed="${cur===l.k}" data-l="${l.k}"><img src="${lgLogo(l)}" alt="" ${imgErr}>${esc(l.s)}</button>`).join('')}</div>`;}
 function bugStatus(c){const st=c.status&&c.status.type||{};
  if(st.state==='in')return `<span class="ft lv">${esc(c.status.displayClock&&c.status.displayClock!=="0'"?c.status.displayClock:(st.shortDetail||tx('Ao vivo','Live')))}</span>`;
  if(st.completed)return `<span class="ft">${tx('Fim','FT')}</span>`;
@@ -1020,28 +1038,28 @@ async function viewJogos(){const my=++NAV;
  app.querySelectorAll('.day').forEach(b=>b.onclick=()=>{curDate=b.dataset.d;viewJogos();});
  app.querySelectorAll('.chips .chip').forEach(b=>b.onclick=()=>{lgF=b.dataset.l;viewJogos();});
  const lgs=lgF==='all'?LG:LG.filter(l=>l.k===lgF);
- const res=await Promise.all(lgs.map(l=>J(B+l.k+'/scoreboard?dates='+curDate).then(j=>({l,ev:j.events||[]})).catch(()=>({l,ev:null}))));
+ const res=await Promise.all(lgs.map(l=>J(B+l.k+'/scoreboard?dates='+curDate).then(j=>{learnLg(l.k,j);return {l,ev:j.events||[]};}).catch(()=>({l,ev:null}))));
  if(my!==NAV)return;
  const box=app.querySelector('#games');let h='';let live=false;
- for(const {l,ev} of res){if(ev==null){h+=`<section class="lgb"><div class="lgh"><img src="${lgLogo(l)}" alt="">${esc(l.n)}</div><p class="muted pad0">${tx('Não carregou agora.','Did not load.')}</p></section>`;continue;}
+ for(const {l,ev} of res){if(ev==null&&(l.cup||l.eu))continue;if(ev==null){h+=`<section class="lgb"><div class="lgh"><img src="${lgLogo(l)}" alt="">${esc(l.n)}</div><p class="muted pad0">${tx('Não carregou agora.','Did not load.')}</p></section>`;continue;}
   if(!ev.length)continue;ev.sort((a,b)=>new Date(a.date)-new Date(b.date));
   if(ev.some(e=>e.status&&e.status.type&&e.status.type.state==='in'))live=true;
   h+=`<section class="lgb"><a class="lgh" href="#/rankings/${l.k}"><img src="${lgLogo(l)}" alt="">${esc(l.n)}<small>${ev.length} ${ev.length>1?tx('jogos','games'):tx('jogo','game')}</small></a><div class="bugs card">${ev.map(e=>bug(e,l.k)).join('')}</div></section>`;}
- if(!h)h=`<div class="sec"><div class="card pad empty"><b>${tx('Sem jogos neste dia','No games on this day')}</b><p>${tx('Nenhum dos cinco campeonatos joga nesta data. Escolha outro dia acima.','None of the five competitions play on this date. Pick another day above.')}</p></div></div>`;
+ if(!h)h=`<div class="sec"><div class="card pad empty"><b>${tx('Sem jogos neste dia','No games on this day')}</b><p>${tx('Nenhuma das competições joga nesta data. Veja os próximos jogos abaixo ou escolha outro dia.','No competition plays on this date. See the upcoming games below or pick another day.')}</p></div></div>`;
  box.innerHTML=h;
  nextGames(lgs,my);
  if(live){clearTimeout(timer);timer=setTimeout(()=>{if(my===NAV&&app.dataset.v==='jogos'){MEMO.clear();viewJogos();}},45000);}}
 
 /* próximos jogos: primeiro dia com jogos depois da data escolhida, por campeonato */
 async function nextGames(lgs,my){const d0=new Date(+curDate.slice(0,4),+curDate.slice(4,6)-1,+curDate.slice(6),12);
- const found=await Promise.all(lgs.map(async l=>{const out=[];for(let i=1;i<=10&&out.length<4;i++){const d=new Date(d0);d.setDate(d.getDate()+i);
+ const found=await Promise.all(lgs.map(async l=>{const out=[];for(let i=1;i<=(l.cup||l.eu?7:10)&&out.length<4;i++){const d=new Date(d0);d.setDate(d.getDate()+i);
    const j=await J(B+l.k+'/scoreboard?dates='+ymd(d)).catch(()=>null);if(my!==NAV)return null;
    const ev=((j&&j.events)||[]).filter(e=>{const s=e.competitions&&e.competitions[0]&&e.competitions[0].status&&e.competitions[0].status.type;return !s||s.state==='pre';}).sort((a,b)=>new Date(a.date)-new Date(b.date));
    out.push(...ev.slice(0,4-out.length));}return {l,ev:out};}));
  if(my!==NAV)return;const box=app.querySelector('#games');if(!box)return;
  const L=found.filter(x=>x&&x.ev.length);if(!L.length)return;
  const sec=document.createElement('div');sec.className='nxt';
- sec.innerHTML=`<h2 class="st nxh">${tx('Próximos jogos','Coming up')}<small>${tx('dos cinco campeonatos','across the five competitions')}</small></h2>`+L.map(({l,ev})=>`<section class="lgb"><a class="lgh" href="#/rankings/${l.k}"><img src="${lgLogo(l)}" alt="">${esc(l.n)}</a><div class="bugs card">${ev.map(e=>bugN(e,l.k)).join('')}</div></section>`).join('');
+ sec.innerHTML=`<h2 class="st nxh">${tx('Próximos jogos','Coming up')}<small>${tx('ligas e copas','leagues and cups')}</small></h2>`+L.map(({l,ev})=>`<section class="lgb"><a class="lgh" href="#/rankings/${l.k}"><img src="${lgLogo(l)}" alt="">${esc(l.n)}</a><div class="bugs card">${ev.map(e=>bugN(e,l.k)).join('')}</div></section>`).join('');
  box.querySelectorAll('.empty').forEach(x=>{const s=x.closest('.sec');if(s)s.classList.add('slim');});
  box.appendChild(sec);}
 function bugN(e,lg){const h=bug(e,lg);const d=new Date(e.date);
@@ -1072,7 +1090,7 @@ function render(){const g=G,c=g.comp,st=c.status&&c.status.type||{};const pre=st
  const L=lgOf(g.lg);
  const tabs=[['geral',tx('Visão geral','Overview')],['stats',tx('Estatísticas','Stats')],['jogadores',tx('Jogadores','Players')],['h2h',tx('Confronto','Head-to-head')]];
  app.innerHTML=`<div class="mh" style="--th:${tc(g.h.id)};--ta:${taOf(g.h.id,g.a.id)}"><div class="bar">${backBtn}<span class="lgn"><img src="${lgLogo(L)}" alt="" ${imgErr}>${esc(L.n)}</span></div><div class="mhg">${team(g.h,'h')}${mid}${team(g.a,'a')}</div><p class="mhm">${pre?esc(dlong(c.date)):esc(dlong(c.date))+' · '+hm(c.date)}${g.s.gameInfo&&g.s.gameInfo.venue?' · '+esc(g.s.gameInfo.venue.fullName||''):''}</p></div>
- <nav class="tabs" id="tabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" aria-selected="${g.tab===k}" data-t="${k}" class="${g.tab===k?'on':''}">${n}</button>`).join('')}</nav><div id="tab" style="--th:${tc(g.h.id)};--ta:${tc(g.a.id)}"></div>`;
+ <nav class="tabs" id="tabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" aria-selected="${g.tab===k}" data-t="${k}" class="${g.tab===k?'on':''}">${n}</button>`).join('')}</nav><div id="tab" style="--th:${tc(g.h.id)};--ta:${taOf(g.h.id,g.a.id)}"></div>`;
  app.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{g.tab=b.dataset.t;app.querySelectorAll('#tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b);});renderTab();});
  heroFill();renderTab();}
 function heroFill(){const g=G;if(!g.tbl||!g.tbl.length)return;[['h',g.h.id],['a',g.a.id]].forEach(([k,id])=>{const r=g.tbl.find(x=>x.id===id);const el=document.getElementById('pos'+k);if(r&&el)el.textContent=`${r.rk}º · ${r.p} pts`;});}
@@ -1204,7 +1222,7 @@ function liveBox(){const g=G;const st=g.comp.status&&g.comp.status.type||{};if(s
 function lineupSec(){const g=G;const XH=teamXI('h'),XA=teamXI('a');let h='';
  const tg=X=>X?(X.off?`<em class="ok">${tx('Confirmada','Confirmed')}</em>`:`<em>${tx('Provável','Probable')}</em>`):'';
  const fl=(T,X)=>`<div class="fmt" style="--tm:${tc(T.id)}"><img src="${crest(T.id)}" alt="" ${imgErr}><b>${esc(T.s)}</b><span>${esc(X&&X.fm||'')}</span>${tg(X)}</div>`;
- if(XH||XA){const sd=[];if(XH)sd.push({side:'h',col:tc(g.h.id),crest:crest(g.h.id),pl:XH.pl,fm:XH.fm,href:id=>`#/jogador/${g.lg}/${g.h.id}/${id}`});if(XA)sd.push({side:'a',col:tc(g.a.id),crest:crest(g.a.id),pl:XA.pl,fm:XA.fm,href:id=>`#/jogador/${g.lg}/${g.a.id}/${id}`});
+ if(XH||XA){const sd=[];if(XH)sd.push({side:'h',col:tc(g.h.id),crest:crest(g.h.id),pl:XH.pl,fm:XH.fm,href:id=>`#/jogador/${g.lg}/${g.h.id}/${id}`});if(XA)sd.push({side:'a',col:taOf(g.h.id,g.a.id),crest:crest(g.a.id),pl:XA.pl,fm:XA.fm,href:id=>`#/jogador/${g.lg}/${g.a.id}/${id}`});
   h+=`<div class="sec">${secT(tx('Escalações','Line-ups'))}${fl(g.a,XA)}${pitchXI(sd)}${fl(g.h,XH)}`;
   if(!(XH&&XH.off)||!(XA&&XA.off)){const ko=new Date(g.comp.date)-Date.now();h+=`<p class="note">${tx('Provável: titulares do último jogo oficial (pulando rodízio de copa), com suspensos trocados. A oficial entra aqui sozinha assim que os clubes divulgam, cerca de uma hora antes do jogo','Probable: the XI from the last official game (skipping cup rotation), with suspended players swapped. The official one replaces it as soon as the clubs announce it, about an hour before kick-off')}${ko>0&&ko<3*36e5?tx('; esta página confere de novo a cada minuto.','; this page checks again every minute.'):'.'}</p>`;}
   h+=`</div>`;
@@ -1391,7 +1409,7 @@ async function viewTime(lg,tid){const my=++NAV;app.innerHTML=`<div class="bar">$
  const sc=await allSched(tid);if(my!==NAV)return;
  const team=(sc&&sc.team)||{};learnTeam(team);
  const evs=(sc.events||[]);
- let L=lg;if(!LG.some(l=>l.k===L)){const dom=evs.map(e=>e.league&&e.league.slug).find(s=>LG.some(l=>l.k===s&&l.k!=='uefa.champions'));L=dom||'eng.1';}
+ let L=lg;if(!LG.some(l=>l.k===L)){const dom=evs.map(e=>e.league&&e.league.slug).find(s=>LGL.some(l=>l.k===s&&l.k!=='uefa.champions'));L=dom||'eng.1';}
  const [views,tbl]=await Promise.all([hist(tid,new Date(),20),standings(L).catch(()=>[])]);if(my!==NAV)return;
  const T={id:String(tid),n:team.displayName||'',s:team.shortDisplayName||team.displayName||''};const col=tc(tid);
  const row=tbl.find(x=>x.id===String(tid));
@@ -1449,7 +1467,7 @@ async function viewJogador(lg,tid,pid){const my=++NAV;app.innerHTML=`<div class=
 
 /* =============== RANKINGS =============== */
 let rkLg='eng.1';
-async function viewRank(lg){const my=++NAV;if(lg&&LG.some(l=>l.k===lg))rkLg=lg;lg=rkLg;
+async function viewRank(lg){const my=++NAV;if(lg&&LGL.some(l=>l.k===lg))rkLg=lg;lg=rkLg;
  app.innerHTML=`<header class="top"><h1>Rankings</h1><p class="sub">${tx('Atualizados a cada rodada, por campeonato','Updated every round, per competition')}</p></header>${lgChips(lg,false)}<div id="rk">${spin()}</div>`;
  app.querySelectorAll('.chips .chip').forEach(b=>b.onclick=()=>{location.hash='#/rankings/'+b.dataset.l;});
  const on=app.querySelector('.chips .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
