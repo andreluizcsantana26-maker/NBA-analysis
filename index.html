@@ -852,6 +852,9 @@ const STATS={pts:['Pontos',g=>g.pts],reb:['Rebotes',g=>g.reb],ast:['Assistência
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const lineFor=v=>{let l=Math.round(v*2)/2;if(l%1===0)l-=0.5;return Math.max(0.5,l);};
 function hitRate(arr,line){if(!arr.length)return null;const n=arr.filter(v=>v>line).length;return{p:Math.round(n/arr.length*100),n,t:arr.length};}
+/* linha provável: maior valor que ele passou em 8+ dos últimos 10 jogos e em 70%+ da temporada */
+function safeLine(vals){const l10=vals.slice(-10);if(l10.length<5)return null;const hit=(a,t)=>a.filter(v=>v>=t).length/a.length;
+  for(let t=Math.floor(Math.max(...l10));t>=1;t--)if(hit(l10,t)>=.8&&hit(vals,t)>=.7)return t-.5;return null;}
 const hcol=p=>p==null?'var(--t3)':p>=70?'var(--up)':p>=50?'var(--mid)':'var(--down)';
 
 /* ---------- Tela: Hoje ---------- */
@@ -884,7 +887,7 @@ async function viewHoje(){
       <div class="wp"><i style="flex:${sh};background:${col(h)}"></i><i style="flex:${100-sh};background:${col(a)}"></i></div>
       <div class="wl"><span>${tri(h.team.abbreviation)} ${esc(tl(h))} · ${Math.round(ph*100)}% de vitórias</span><span>${Math.round(pa*100)}% · ${esc(tl(a))} ${tri(a.team.abbreviation)}</span></div></a>`;};
   let html='';
-  if(pre.length||live.length)html+=`<div class="sec"><div class="sec-t"><h2>Destaques da análise</h2><span class="muted" style="font-size:11px">linha = média da temporada</span></div></div><div class="picks" id="picks"><div class="muted" style="font-size:13px;padding:8px 0">Analisando jogadores…</div></div><div class="prail" id="prail" hidden></div><p class="foot" id="pickft" hidden style="text-align:left;padding:6px 16px 0">${tx("Confronto: o que cada posição fez contra o adversário nos últimos 8 jogos (por minuto), comparado com a média da liga. Duelo = titular provável da mesma posição.","Matchup: what each position did against the opponent in its last 8 games (per minute), vs the league average. Duel = probable starter at the same position.")}</p>`;
+  if(pre.length||live.length)html+=`<div class="sec"><div class="sec-t"><h2>Destaques da análise</h2><div class="seg" id="pmode" hidden><button type="button" data-pm="prov">${tx('Prováveis','Likely')}</button><button type="button" data-pm="dif">${tx('Difíceis','Tough')}</button></div></div></div><div class="picks" id="picks"><div class="muted" style="font-size:13px;padding:8px 0">Analisando jogadores…</div></div><div class="prail" id="prail" hidden></div><p class="foot" id="pickft" hidden style="text-align:left;padding:6px 16px 0">${tx("Confronto: o que cada posição fez contra o adversário nos últimos 8 jogos (por minuto), comparado com a média da liga. Duelo = titular provável da mesma posição.","Matchup: what each position did against the opponent in its last 8 games (per minute), vs the league average. Duel = probable starter at the same position.")}</p>`;
   if(live.length)html+=`<div class="sec"><div class="sec-t"><h2>Ao vivo</h2></div><div class="boards">${live.map(row).join('')}</div></div>`;
   if(pre.length)html+=`<div class="sec"><div class="sec-t"><h2>${dayOffset===0?'Mais tarde':'Jogos'}</h2></div><div class="boards">${pre.map(row).join('')}</div></div>`;
   if(post.length)html+=`<div class="sec"><div class="sec-t"><h2>Encerrados</h2></div><div class="boards">${post.map(row).join('')}</div></div>`;
@@ -1039,27 +1042,45 @@ async function buildPicks(evs){
   if(!res.length){box.innerHTML='<div class="muted" style="font-size:13px;padding:8px 0">Sem destaques para esta data.</div>';return;}
   res.sort((a,b)=>Math.abs(b.fp-50)-Math.abs(a.fp-50));
   const top=res.slice(0,14);
+  /* prováveis: linha que ele passou em 8+ dos últimos 10 (e 70%+ da temporada) */
+  const minL={pts:7.5,reb:2.5,ast:1.5};
+  for(const r of res){const sl=safeLine(r.vals);if(sl==null||sl<(minL[r.key]||1.5))continue;const h=a=>a.length?a.filter(v=>v>sl).length/a.length*100:null;
+    r.sl=sl;r.pq0=h(r.l10)*0.5+h(r.vals)*0.3+(h(r.side)??h(r.vals))*0.2;}
+  const provC=res.filter(r=>r.sl!=null).sort((a,b)=>b.pq0-a.pq0).slice(0,12);
+  const muSet=[...new Set([...top,...provC])];
   box.innerHTML=`<div class="muted" style="font-size:13px;padding:8px 0">${tx('Analisando adversários (defesa por posição, ritmo, duelos)…','Analyzing opponents (defense by position, pace, matchups)…')}</div>`;
   /* escalações prováveis/confirmadas dos jogos envolvidos */
   const LU={};
-  await pool([...new Set(top.map(c=>c.gid))],3,async gid=>{const s=await get(`${ESPN}/summary?event=${gid}`,300000);const comp=s.header.competitions[0];const st=comp.status.type.state;
+  await pool([...new Set(muSet.map(c=>c.gid))],3,async gid=>{const s=await get(`${ESPN}/summary?event=${gid}`,300000);const comp=s.header.competitions[0];const st=comp.status.type.state;
     await Promise.all(comp.competitors.map(async T=>{LU[T.team.id]=await teamLineup(T,s,st);}));});
-  const opps=[...new Set(top.map(c=>String(c.oppId)))];
+  const opps=[...new Set(muSet.map(c=>String(c.oppId)))];
   await Promise.race([pool(opps,2,teamProfile),new Promise(r=>setTimeout(r,20000))]);
-  await Promise.all(top.map(async c=>{try{const meL=LU[c.teamId],opL=LU[c.oppId];const pos=(meL&&meL.posMap&&meL.posMap[c.id])||c.pos;
+  await Promise.all(muSet.map(async c=>{try{const meL=LU[c.teamId],opL=LU[c.oppId];const pos=(meL&&meL.posMap&&meL.posMap[c.id])||c.pos;
     const mu=await Promise.race([matchupInfo({pid:c.id,grp:GRP(pos),key:c.key,oppId:c.oppId,oppAb:c.opp,gl:c.gl,line:c.line,meL,opL}),new Promise(r=>setTimeout(()=>r(null),8000))]);
     if(mu){c.mu=mu;c.p=c.fp*0.6+mu.mp*0.4;}}catch(e){}}));
   if(!document.body.contains(box))return;
   top.sort((a,b)=>Math.abs(b.p-50)-Math.abs(a.p-50));
-  box.innerHTML=top.slice(0,8).map(p=>{const max=Math.max(...p.l10,p.line);const bars=p.l10.map(v=>`<i style="height:${Math.max(2,Math.round(v/max*30))}px;background:${v>p.line?'var(--up)':'var(--down)'}"></i>`).join('');
-    const pp=Math.round(p.p);const mu=p.mu;
+  for(const c of provC){const t=c.mu&&c.mu.tag[0];c.pq=Math.min(99,c.pq0+(t==='m-up'?3:t==='m-dn'?-10:0));}
+  provC.sort((a,b)=>b.pq-a.pq);
+  const provL=(()=>{const ok=provC.filter(c=>!(c.mu&&c.mu.tag[0]==='m-dn'));return (ok.length>=3?ok:provC).slice(0,8);})();
+  const card=(p0,prov)=>{const p=prov?{...p0,line:p0.sl}:p0;const max=Math.max(...p.l10,p.line);const bars=p.l10.map(v=>`<i style="height:${Math.max(2,Math.round(v/max*30))}px;background:${v>p.line?'var(--up)':'var(--down)'}"></i>`).join('');
+    const pp=Math.round(prov?p.pq:p.p);const mu=p.mu;
     const why=mu?mu.R.filter(r=>r.k!=='h2h'||mu.R.length<3).slice(0,2):[];
     return `<a class="card pick" href="#/jogador/${p.id}"><div style="display:flex;gap:10px;align-items:center">${img(headUrl(p.name,p.id),'head md',p.name)}<div style="min-width:0;flex:1"><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div><div class="muted" style="font-size:12px">${esc(tri(p.team))} ${p.home?'vs':'@'} ${esc(tri(p.opp))}${mu?' · '+esc(GRPN(mu.grp)):''}</div></div>${mu?muTag(mu.tag):''}</div>
-    <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="t2" style="font-size:12px">${STATS[p.key][0]}</div><div class="disp" style="font-size:22px;color:${hcol(pp)}">${pp>=50?'▲':'▼'} ${f1(p.line)}</div></div><div class="spark">${bars}</div></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="t2" style="font-size:12px">${STATS[p.key][0]}</div><div class="disp" style="font-size:22px;color:${hcol(pp)}">${prov||pp>=50?'▲':'▼'} ${f1(p.line)}</div></div><div class="spark">${bars}</div></div>
     ${mu?`<div class="mbox">${duelHtml(mu,p.key)}${why.length?`<ul class="why">${why.map(r=>`<li class="${r.w>0?'pos':'neg'}">${esc(r.t)}</li>`).join('')}</ul>`:`<div class="muted" style="font-size:11px">${tx('Adversário dentro da média da liga para essa posição.','Opponent is league-average against this position.')}</div>`}</div>`:''}
-    ${hitRow(p,pp>=50)}</a>`;}).join('');
-  const ft=document.getElementById('pickft');if(ft)ft.hidden=!top.some(p=>p.mu);
-  pickRail(box);
+    ${hitRow(p,prov||pp>=50)}</a>`;};
+  const mnote={prov:tx('Prováveis: linhas que ele passou em 8 ou mais dos últimos 10 jogos.','Likely: lines he cleared in 8+ of his last 10 games.'),dif:tx('Difíceis: linha = média da temporada, mais arriscado.','Tough: line = season average, riskier.')};
+  let mode=store.get('pmode','prov');if(!provL.length)mode='dif';
+  const seg=document.getElementById('pmode');
+  const show=m=>{mode=m;store.set('pmode',m);const L=m==='prov'?provL:top.slice(0,8);
+    let b=document.getElementById('picks');if(b!==box||b.dataset.r){const nb=b.cloneNode(false);b.replaceWith(nb);b=nb;}b.dataset.r=1;
+    b.innerHTML=L.length?L.map(p=>card(p,m==='prov')).join(''):`<div class="muted" style="font-size:13px;padding:8px 0">${tx('Nenhuma linha provável para esta data.','No likely lines for this date.')}</div>`;
+    if(seg){seg.hidden=false;seg.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x.dataset.pm===m);x.setAttribute('aria-pressed',x.dataset.pm===m);});}
+    const ft=document.getElementById('pickft');if(ft){ft.hidden=false;ft.textContent=mnote[m]+(L.some(p=>p.mu)?' '+tx("Confronto: o que cada posição fez contra o adversário nos últimos 8 jogos (por minuto), comparado com a média da liga. Duelo = titular provável da mesma posição.","Matchup: what each position did against the opponent in its last 8 games (per minute), vs the league average. Duel = probable starter at the same position."):'');}
+    pickRail(b);};
+  if(seg)seg.querySelectorAll('button').forEach(x=>x.onclick=()=>{if(x.dataset.pm!==mode)show(x.dataset.pm);});
+  show(mode);
 }
 
 /* ---------- Tela: Jogo ---------- */
@@ -1269,7 +1290,7 @@ async function h2hFill(el,H,A,ss,cur0){
 }
 
 /* ---------- Tela: Jogador ---------- */
-let pStat='pts',pRange=10,pFilter='todos';const pLines={};
+let pStat='pts',pRange=10,pFilter='todos',pMode=store.get('plmode','prov');const pLines={};
 async function viewJogador(id){
   setNav('jogadores');const tok=location.hash;
   let a,gl;try{[a,gl]=await Promise.all([get(`${ESPNW}/athletes/${id}`,3600000),gamelog(id).catch(()=>[])]);}catch(e){return fail(e);}
@@ -1286,7 +1307,7 @@ async function renderJogador(id,a,gl){
   const sAvg=k=>avg(played.map(g=>g[k]));
   const season=[[f1(sAvg('pts')),'PTS'],[f1(sAvg('reb')),'REB'],[f1(sAvg('ast')),'AST'],[f1(sAvg('tm')),'3PM'],[played.length&&played[0].pf!=null?f1(sAvg('pf')):'–','FALTAS'],[f1(sAvg('min')),'MIN']];
   const f=STATS[pStat][1];const all=played.map(f);
-  if(pLines[id+pStat]==null)pLines[id+pStat]=lineFor(avg(all)||0);
+  if(pLines[id+pStat]==null)pLines[id+pStat]=(pMode==='prov'&&safeLine(all))||lineFor(avg(all)||0);
   const line=pLines[id+pStat];
   let pool=played.filter(g=>pFilter==='todos'||(pFilter==='casa'?g.home:!g.home));const list=pRange?pool.slice(-pRange):pool;const vals=list.map(f);
   const max=Math.max(...vals,line,1)*1.15;const HH=150;
@@ -1315,7 +1336,7 @@ async function renderJogador(id,a,gl){
   <div class="sec" id="xray"><div class="xray"><div class="card"><div class="sec-t"><h2>Raio-X do jogador</h2><span class="muted" style="font-size:11px">vs líder da liga</span></div><div id="radar"><div class="spin" style="margin:30px auto"></div></div></div><div class="card"><div class="sec-t"><h2>Chance de passar</h2><span class="muted" style="font-size:11px">${esc(STATS[pStat][0].toLowerCase())}</span></div>${gaugeSvg(conf,line)}</div></div></div>
   ${nextEv?'<div class="sec" id="smu"><div id="smub"></div></div>':''}
   <div class="tabs">${Object.entries(STATS).map(([k,v])=>`<button class="chip ${pStat===k?'on':''}" data-st="${k}">${v[0]}</button>`).join('')}</div>
-  <div class="sec" id="sgraf"><div class="card pad"><div style="display:flex;align-items:center;justify-content:space-between"><div><div class="muted" style="font-size:11px;font-weight:600">LINHA · ${esc(STATS[pStat][0].toUpperCase())}</div><div class="disp" style="font-size:26px">${f1(line)}</div></div><div class="stepper" style="display:flex;gap:6px"><button id="lm" aria-label="Diminuir linha">−</button><button id="lp" aria-label="Aumentar linha">+</button></div><div style="text-align:right"><div class="muted" style="font-size:11px;font-weight:600">MÉDIA</div><div class="disp" style="font-size:26px;color:${avgSel>line?'var(--up)':'var(--down)'}">${f1(avgSel)}</div></div></div>
+  <div class="sec" id="sgraf"><div class="card pad"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="muted" style="font-size:11px;min-width:0">${pMode==='prov'?tx('Passou em 8+ dos últimos 10','Cleared in 8+ of last 10'):tx('Média da temporada','Season average')}</span>${seg([['prov',tx('Provável','Likely')],['dif',tx('Difícil','Tough')]],pMode,'lmode')}</div><div style="display:flex;align-items:center;justify-content:space-between"><div><div class="muted" style="font-size:11px;font-weight:600">LINHA · ${esc(STATS[pStat][0].toUpperCase())}</div><div class="disp" style="font-size:26px">${f1(line)}</div></div><div class="stepper" style="display:flex;gap:6px"><button id="lm" aria-label="Diminuir linha">−</button><button id="lp" aria-label="Aumentar linha">+</button></div><div style="text-align:right"><div class="muted" style="font-size:11px;font-weight:600">MÉDIA</div><div class="disp" style="font-size:26px;color:${avgSel>line?'var(--up)':'var(--down)'}">${f1(avgSel)}</div></div></div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0;gap:8px;flex-wrap:wrap">${seg([[5,'L5'],[10,'L10'],[20,'L20'],[0,'Todos']],pRange,'rg')}${seg([['todos','Todos'],['casa','Casa'],['fora','Fora']],pFilter,'ft')}</div>
   ${list.length?lineChart(list,f,line):'<div class="empty">Sem jogos com esse filtro.</div>'}</div></div>
   <div class="sec" id="shits"><div class="hits">${H.map(([l,r])=>`<div class="card hit"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600" class="muted"><span>${esc(l)}</span><span>${r?r.n+'/'+r.t:''}</span></div><div class="disp" style="font-size:20px;color:${hcol(r&&r.p)}">${r?r.p+'%':'–'}</div><div style="height:4px;background:var(--s2);border-radius:2px"><div style="height:4px;border-radius:2px;width:${r?r.p:0}%;background:${hcol(r&&r.p)}"></div></div></div>`).join('')}</div></div>
@@ -1328,7 +1349,7 @@ async function renderJogador(id,a,gl){
   <div class="sec" id="sia"><div class="card pad ia"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:8px"><span class="iatag">IA</span><b style="font-size:15px">Análise</b></div>${conf!=null?`<span style="font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--s2);color:${hcol(conf)}">Confiança ${conf}%</span>`:''}</div><div class="bul">${bul.map(b=>'<span>• '+b+'</span>').join('')||'<span>Poucos jogos para analisar.</span>'}</div></div></div>
   <p class="foot">Linha inicial = média da temporada. Ajuste com − e + para testar outros valores.</p>`;
   app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{pStat=b.dataset.st;viewJogador(id);});
-  app.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{pRange=+b.dataset.rg;viewJogador(id);});
+  app.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{pRange=+b.dataset.rg;viewJogador(id);});document.querySelectorAll('[data-lmode]').forEach(b=>b.onclick=()=>{if(b.dataset.lmode===pMode)return;pMode=b.dataset.lmode;store.set('plmode',pMode);for(const k in pLines)delete pLines[k];viewJogador(id);});
   app.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{pFilter=b.dataset.ft;viewJogador(id);});
   document.getElementById('lm').onclick=()=>{pLines[id+pStat]=Math.max(0.5,line-1);viewJogador(id);};
   document.getElementById('lp').onclick=()=>{pLines[id+pStat]=line+1;viewJogador(id);};
@@ -1803,7 +1824,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261202195510';
+const BUILD='r20261202200001';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
