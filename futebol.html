@@ -317,7 +317,7 @@ html[data-theme=dark] .rkl li:first-child strong{color:color-mix(in srgb,var(--t
  .mh{margin:0 -28px;border-radius:0 0 20px 20px;padding:0 24px 18px}
  .th{margin:0 -28px;border-radius:0 0 20px 20px;padding:0 24px 20px}
  .tabs{margin:0 -28px;padding:0 28px}
- .forms,.clks,.benches,.venues{grid-template-columns:1fr 1fr}
+ .venues{grid-template-columns:1fr 1fr}
  #tab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}
  #tab>.sec.stick,#tab>.spin{grid-column:1/-1}
  #tab>.sec:has(.lp){grid-row:span 3}
@@ -599,7 +599,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261202014756';
+const BUILD='r20261202014937';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
