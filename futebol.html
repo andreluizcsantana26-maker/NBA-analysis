@@ -358,6 +358,20 @@ html[data-theme=light] .l5 i:not(.z){color:#fff}html[data-theme=light] .l5 i[sty
 .str>b{font:500 15px/1 var(--f-c);text-align:right;color:var(--t2)}.str>b.on{color:var(--t1);font-weight:700}
 @media(max-width:360px){.mth,.mtr{grid-template-columns:minmax(0,1fr) 36px 36px 80px}.sth,.str{grid-template-columns:minmax(0,1fr) repeat(4,44px)}.gtr{grid-template-columns:minmax(0,1fr) 34px 30px 30px 34px}}
 @media(min-width:700px){.gtbs{grid-template-columns:1fr 1fr}}
+/* próximos jogos */
+.nxt{margin-top:26px;border-top:1px solid var(--line)}
+.nxh{padding:20px 16px 0;margin:0}
+.fx .ft.nx{font-size:14px}.fx .ft.nx small{display:block;font:500 11.5px/1.2 var(--f-b);color:var(--t3);margin-bottom:3px;white-space:nowrap}.fx .ft.nx small::first-letter{text-transform:uppercase}
+.fr .cr{display:grid;place-items:center;width:34px;height:34px;margin:-6px;border-radius:6px}
+/* transições */
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes tin{from{opacity:0}to{opacity:1}}
+#app.vt>*{animation:vin .32s cubic-bezier(.2,.7,.2,1) both}
+#app.vt>*:nth-child(2){animation-delay:.03s}#app.vt>*:nth-child(3){animation-delay:.06s}
+#tab>*,#games>*,#rk>*{animation:tin .25s ease-out both}
+.fx,.tabs button,.chip,.day,.seg button{transition:background-color .18s,color .18s,border-color .18s,transform .12s}
+.fx:active{background:var(--s2)}
+@media (prefers-reduced-motion:reduce){#app.vt>*,#tab>*,#games>*,#rk>*{animation:none}}
 /* navegação */
 .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;height:calc(64px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bar);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));z-index:20}
 .nav .brand{display:none}
@@ -671,7 +685,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261202164544';
+const BUILD='r20261202165708';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -957,7 +971,7 @@ function bugStatus(c){const st=c.status&&c.status.type||{};
 function bug(e,lg){const c=e.competitions[0];const cs=c.competitors||[];const H=cs.find(x=>x.homeAway==='home'),A=cs.find(x=>x.homeAway==='away');if(!H||!A)return '';learnTeam(H.team);learnTeam(A.team);
  const st=c.status&&c.status.type||{};const pre=st.state==='pre';const hs=+H.score,as=+A.score;
  const w=(s,o)=>!pre&&st.completed&&s>o?'w':'';
- const row=(T,s,o)=>`<span class="fr ${w(s,o)}"><img src="${crest(T.team.id)}" alt="" loading="lazy" ${imgErr}><span class="nm" data-tm="${T.team.id}" data-lg="${lg}">${esc(nameS(T.team))}</span><b class="${st.state==='in'?'lv':''}">${pre?'':esc(T.score)}</b></span>`;
+ const row=(T,s,o)=>`<span class="fr ${w(s,o)}"><span class="cr" data-tm="${T.team.id}" data-lg="${lg}" role="link" aria-label="${esc(tx('Abrir','Open'))} ${esc(nameS(T.team))}"><img src="${crest(T.team.id)}" alt="" loading="lazy" ${imgErr}></span><span class="nm">${esc(nameS(T.team))}</span><b class="${st.state==='in'?'lv':''}">${pre?'':esc(T.score)}</b></span>`;
  return `<a class="fx" href="#/jogo/${lg}/${e.id}">${bugStatus(c)}<span class="fxt">${row(H,hs,as)}${row(A,as,hs)}</span></a>`;}
 async function viewJogos(){const my=++NAV;
  if(!curDate)curDate=ymd(new Date());
@@ -975,7 +989,23 @@ async function viewJogos(){const my=++NAV;
   h+=`<section class="lgb"><a class="lgh" href="#/rankings/${l.k}"><img src="${lgLogo(l)}" alt="">${esc(l.n)}<small>${ev.length} ${ev.length>1?tx('jogos','games'):tx('jogo','game')}</small></a><div class="bugs card">${ev.map(e=>bug(e,l.k)).join('')}</div></section>`;}
  if(!h)h=`<div class="sec"><div class="card pad empty"><b>${tx('Sem jogos neste dia','No games on this day')}</b><p>${tx('Nenhum dos cinco campeonatos joga nesta data. Escolha outro dia acima.','None of the five competitions play on this date. Pick another day above.')}</p></div></div>`;
  box.innerHTML=h;
+ nextGames(lgs,my);
  if(live){clearTimeout(timer);timer=setTimeout(()=>{if(my===NAV&&app.dataset.v==='jogos'){MEMO.clear();viewJogos();}},45000);}}
+
+/* próximos jogos: primeiro dia com jogos depois da data escolhida, por campeonato */
+async function nextGames(lgs,my){const d0=new Date(+curDate.slice(0,4),+curDate.slice(4,6)-1,+curDate.slice(6),12);
+ const found=await Promise.all(lgs.map(async l=>{const out=[];for(let i=1;i<=10&&out.length<4;i++){const d=new Date(d0);d.setDate(d.getDate()+i);
+   const j=await J(B+l.k+'/scoreboard?dates='+ymd(d)).catch(()=>null);if(my!==NAV)return null;
+   const ev=((j&&j.events)||[]).filter(e=>{const s=e.competitions&&e.competitions[0]&&e.competitions[0].status&&e.competitions[0].status.type;return !s||s.state==='pre';}).sort((a,b)=>new Date(a.date)-new Date(b.date));
+   out.push(...ev.slice(0,4-out.length));}return {l,ev:out};}));
+ if(my!==NAV)return;const box=app.querySelector('#games');if(!box)return;
+ const L=found.filter(x=>x&&x.ev.length);if(!L.length)return;
+ const sec=document.createElement('div');sec.className='nxt';
+ sec.innerHTML=`<h2 class="st nxh">${tx('Próximos jogos','Coming up')}<small>${tx('dos cinco campeonatos','across the five competitions')}</small></h2>`+L.map(({l,ev})=>`<section class="lgb"><a class="lgh" href="#/rankings/${l.k}"><img src="${lgLogo(l)}" alt="">${esc(l.n)}</a><div class="bugs card">${ev.map(e=>bugN(e,l.k)).join('')}</div></section>`).join('');
+ box.querySelectorAll('.empty').forEach(x=>{const s=x.closest('.sec');if(s)s.classList.add('slim');});
+ box.appendChild(sec);}
+function bugN(e,lg){const h=bug(e,lg);const d=new Date(e.date);
+ return h.replace(/<span class="ft tm">[^<]*<\/span>/,`<span class="ft tm nx"><small>${esc(d.toLocaleDateString(LOC,{weekday:'short'}).replace('.',''))} ${d.getDate()}/${d.getMonth()+1}</small>${hm(e.date)}</span>`);}
 
 /* =============== LOBBY DO CONFRONTO =============== */
 let G=null;
@@ -1358,7 +1388,7 @@ async function viewRank(lg){const my=++NAV;if(lg&&LG.some(l=>l.k===lg))rkLg=lg;l
  const el=app.querySelector('#rk');el.innerHTML=h;}
 
 /* =============== ROTAS =============== */
-function route(){clearTimeout(timer);const hs=location.hash.replace(/^#\/?/,'');const p=hs.split('/');const v=p[0]||'jogos';app.dataset.v=v;setNav(v==='rankings'?'rankings':'jogos');window.scrollTo(0,0);
+function route(){clearTimeout(timer);app.classList.remove('vt');void app.offsetWidth;app.classList.add('vt');const hs=location.hash.replace(/^#\/?/,'');const p=hs.split('/');const v=p[0]||'jogos';app.dataset.v=v;setNav(v==='rankings'?'rankings':'jogos');window.scrollTo(0,0);
  const run=f=>Promise.resolve().then(f).catch(e=>{console.error(e);app.innerHTML=`<div class="bar">${backBtn}</div>`+errBox(e);});
  if(v==='jogo'&&p[2])run(()=>viewJogo(p[1],p[2]));
  else if(v==='time'&&p[2])run(()=>viewTime(p[1],p[2]));
