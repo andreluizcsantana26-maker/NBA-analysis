@@ -25,7 +25,7 @@ html[data-theme=light]{--bg:#F8FAFC;--s1:#FFFFFF;--s2:#F1F5F9;--s3:#E2E8F0;--lin
  --phbg:radial-gradient(110% 90% at 50% 15%,#E2E8F0 0%,#CBD5E1 70%,#B8C3D2 100%)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--t1);font:400 15px/1.5 var(--f-b);-webkit-font-smoothing:antialiased;font-feature-settings:'tnum' 1;-webkit-text-size-adjust:100%}
-body{min-height:100vh;overflow-x:hidden}
+body{min-height:100vh;overflow-x:hidden;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
 img{max-width:100%}
@@ -107,9 +107,11 @@ html[data-theme=dark] :is(.chip,.lgh,.lgn) img[src*="leaguelogos/soccer/500/23."
 .hs.pre b{font-size:34px}
 .hs small{font-size:13px;color:var(--t3);white-space:nowrap}.hs small.lv{color:var(--neg);font-weight:600}
 .mhm{margin:12px 16px 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--t1) 14%,transparent);font-size:13px;color:var(--t3);text-align:center}
-.tabs{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;overflow-x:auto;scrollbar-width:none;background:var(--bg);padding:0 8px;border-bottom:1px solid var(--line)}
+.tabs{position:-webkit-sticky;position:sticky;top:0;z-index:15;display:flex;justify-content:flex-start;gap:26px;overflow-x:auto;scrollbar-width:none;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:env(safe-area-inset-top) 16px 0;border-bottom:1px solid var(--line);scroll-behavior:smooth;-webkit-transform:translateZ(0)}
+.tabs .ind{position:absolute;left:0;bottom:0;height:2px;width:1px;background:var(--acc-t);border-radius:2px;transform-origin:0 0;transition:transform .32s cubic-bezier(.3,.7,.2,1);pointer-events:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:0 0 auto;height:46px;padding:0 3px;font:500 14.5px var(--f-b);color:var(--t3);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button{flex:0 0 auto;height:48px;padding:0 2px;font:500 15px var(--f-b);color:var(--t3);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s}
+.tabs.hasind button.on{border-bottom-color:transparent}
 .tabs button.on{color:var(--t1);font-weight:600;border-bottom-color:var(--acc-t)}
 /* técnicos e infos */
 .coaches{display:grid;grid-template-columns:1fr;gap:8px}.coaches.one{grid-template-columns:1fr}
@@ -369,13 +371,14 @@ html[data-theme=light] .l5 i:not(.z){color:#fff}html[data-theme=light] .l5 i[sty
 .fr .cr{display:grid;place-items:center;width:34px;height:34px;margin:-6px;border-radius:6px}
 /* transições */
 @keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes tin{from{opacity:0}to{opacity:1}}
-#app.vt>*{animation:vin .32s cubic-bezier(.2,.7,.2,1) both}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#app.vt>*{animation:vin .32s cubic-bezier(.2,.7,.2,1) backwards}
+#app.vt>.tabs{animation:none}
 #app.vt>*:nth-child(2){animation-delay:.03s}#app.vt>*:nth-child(3){animation-delay:.06s}
-#tab>*,#games>*,#rk>*{animation:tin .25s ease-out both}
+#tab>*,#games>*,#rk>*,#et>*{animation:tin .28s cubic-bezier(.2,.7,.2,1) backwards}
 .fx,.tabs button,.chip,.day,.seg button{transition:background-color .18s,color .18s,border-color .18s,transform .12s}
 .fx:active{background:var(--s2)}
-@media (prefers-reduced-motion:reduce){#app.vt>*,#tab>*,#games>*,#rk>*{animation:none}}
+@media (prefers-reduced-motion:reduce){#app.vt>*,#tab>*,#games>*,#rk>*,#et>*{animation:none}.tabs .ind{transition:none}}
 /* campo só com nomes */
 .lq .pq{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;min-width:44px;min-height:44px;justify-content:center;animation:pkIn .4s cubic-bezier(.2,.9,.3,1) both;--c:var(--ch);--o:var(--oh)}
 .lq .pq.a{--c:var(--ca);--o:var(--oa)}
@@ -504,7 +507,7 @@ html[data-theme=dark] .lgs img[src*="leaguelogos/soccer/500/23."],html[data-them
  .days,.chips{padding-left:0;padding-right:0}
  .lgb,.sec,.rkc{padding-left:0;padding-right:0}
  .mh,.th{margin:0 -28px;padding-left:16px;padding-right:16px}
- .tabs{margin:0 -28px;padding:0 28px;justify-content:flex-start;gap:20px}
+ .tabs{margin:0 -28px;padding:0 28px;justify-content:flex-start;gap:30px}
  .venues{grid-template-columns:1fr 1fr}
  #tab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}
  #tab>.sec.stick,#tab>.spin{grid-column:1/-1}
@@ -787,7 +790,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261203115932';
+const BUILD='r20261203120724';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1213,8 +1216,18 @@ function render(){const g=G,c=g.comp,st=c.status&&c.status.type||{};const pre=st
  const tabs=[['geral',tx('Visão geral','Overview')],['stats',tx('Estatísticas','Stats')],['medias',tx('Médias','Averages')],['escal',tx('Escalações','Line-ups')],['jogadores',tx('Stats dos jogadores','Player stats')],['h2h',tx('Confrontos','Head-to-head')]];
  app.innerHTML=`<div class="mh" style="--th:${tc(g.h.id)};--ta:${taOf(g.h.id,g.a.id)}"><div class="bar">${backBtn}<span class="lgn"><img src="${lgLogo(L)}" alt="" ${imgErr}>${esc(L.n)}</span></div><div class="mhg">${team(g.h,'h')}${mid}${team(g.a,'a')}</div><p class="mhm">${pre?esc(dlong(c.date)):esc(dlong(c.date))+' · '+hm(c.date)}${g.s.gameInfo&&g.s.gameInfo.venue?' · '+esc(g.s.gameInfo.venue.fullName||''):''}</p></div>
  <nav class="tabs" id="tabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" aria-selected="${g.tab===k}" data-t="${k}" class="${g.tab===k?'on':''}">${n}</button>`).join('')}</nav><div id="tab" style="--th:${tc(g.h.id)};--ta:${taOf(g.h.id,g.a.id)}"></div>`;
- app.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{g.tab=b.dataset.t;app.querySelectorAll('#tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b);});renderTab();});
+ tabsUI(document.getElementById('tabs'),k=>{g.tab=k;renderTab();});
  heroFill();renderTab();}
+/* barra de abas: indicador deslizante, aba ativa centralizada e volta ao topo do conteúdo ao trocar */
+function tabsUI(nav,pick){if(!nav)return;const ind=document.createElement('i');ind.className='ind';nav.appendChild(ind);nav.classList.add('hasind');
+ const place=(b,anim)=>{if(!b)return;if(!anim)ind.style.transition='none';ind.style.transform=`translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth})`;if(!anim){void ind.offsetWidth;ind.style.transition='';}};
+ const center=(b,sm)=>{const l=Math.max(0,b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2);if(sm)nav.scrollTo({left:l,behavior:'smooth'});else nav.scrollLeft=l;};
+ const bs=[...nav.querySelectorAll('button')];const on=nav.querySelector('button.on')||bs[0];
+ requestAnimationFrame(()=>{place(on,false);if(on)center(on,false);});
+ if(window.ResizeObserver){new ResizeObserver(()=>place(nav.querySelector('button.on'),false)).observe(nav);}
+ bs.forEach(b=>b.onclick=()=>{if(b.classList.contains('on'))return;bs.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b);});place(b,true);center(b,true);
+  const prev=nav.previousElementSibling;const top=prev?prev.offsetTop+prev.offsetHeight:0;const was=window.scrollY>top;
+  pick(b.dataset.t||b.dataset.et);if(was)window.scrollTo(0,top);});}
 function heroFill(){const g=G;if(!g.tbl||!g.tbl.length)return;[['h',g.h.id],['a',g.a.id]].forEach(([k,id])=>{const r=g.tbl.find(x=>x.id===id);const el=document.getElementById('pos'+k);if(r&&el)el.textContent=`${r.rk}º · ${r.p} pts`;});}
 function renderTab(){const el=document.getElementById('tab');if(!el||!G)return;const g=G;let h='';
  if(!['geral','stats','medias','escal','jogadores','h2h'].includes(g.tab))g.tab={resumo:'geral',escalacao:'escal',numeros:'medias'}[g.tab]||'geral';
