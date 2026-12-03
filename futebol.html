@@ -871,7 +871,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261203230803';
+const BUILD='r20261203233725';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1075,7 +1075,7 @@ function lineupPitch(sides){ // sides:[{side:'h'|'a',pl:[{id,ps,fp,n,j}],fm,href
  const cv=sides.map(S=>S.col?`--c${S.side}:${S.col};`:'').join('');
  return `<div class="lp" style="${cv}"><svg viewBox="0 -8.5 68 122" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="-8.5" width="68" height="122" fill="#196238"/>${pitchLines(true)}${wm}</svg>${t}</div>`;}
 /* foto: ESPN primeiro; se não houver, foto livre da Wikipédia (Wikimedia Commons) */
-const WPK='wph3';let WP={};try{WP=JSON.parse(localStorage.getItem(WPK)||'{}')||{};}catch(e){WP={};}
+const WPK='wph4';let WP={};try{WP=JSON.parse(localStorage.getItem(WPK)||'{}')||{};}catch(e){WP={};}
 const nrm=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const WPQ=new Map();
 /* foto pela Wikipedia quando a ESPN não tem. Para não pegar um homônimo (ex.: Pedro do Flamengo x Pedro ex-Barcelona),
@@ -1089,15 +1089,25 @@ function athInfo(pid){if(!pid)return Promise.resolve(null);if(AIQ.has(pid))retur
 function wikiPhoto(n,pid){if(!n)return Promise.resolve('');const key=n+'|'+(pid||'');if(key in WP)return Promise.resolve(WP[key]);if(WPQ.has(key))return WPQ.get(key);
  const WS='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=6&prop=pageimages|description&piprop=thumbnail&pithumbsize=160&gsrsearch=';
  const pr=(async()=>{const inf=await athInfo(pid);const yrs=(inf&&inf.yrs)||[];const dem=inf&&DEMO[inf.cz];
-  const toks=nrm(n).split(/[\s-]+/).filter(t=>t.length>2);const last=toks[toks.length-1]||nrm(n);
-  const tt=p=>nrm(p.title).replace(/\s*\(.*\)$/,'');
-  const pick=ps=>{let best=null,bs=-1;for(const p of ps){if(!p.thumbnail||!/football|soccer/i.test(p.description||''))continue;
-    const t=tt(p);if(!(toks.length?toks.every(x=>t.includes(x)):t.includes(last))&&!(toks.length===1&&t.includes(last)))continue;
-    const txt=(p.title+' '+(p.description||'')).toLowerCase();const ys=(txt.match(/\b(19[5-9]\d|20[0-2]\d)\b/g)||[]).map(Number);
-    if(yrs.length&&ys.length&&!ys.some(y=>yrs.includes(y)))continue;
-    const nat=(p.description||'').toLowerCase();
-    let sc=(yrs.length&&ys.some(y=>yrs.includes(y))?2:0)+(dem&&nat.includes(dem)?1:0);
-    if(dem&&/^[a-z ]+(footballer|soccer)/.test(nat)&&!nat.includes(dem)&&sc<2)continue;
+  const wd=x=>nrm(x).replace(/\s*\(.*\)$/,'').split(/[\s.'-]+/).filter(t=>t.length>1);
+  const toks=wd(n),ftoks=wd((inf&&inf.full)||'');
+  const has=(tw,need)=>need.length&&need.every(x=>tw.includes(x));
+  const pick=ps=>{let best=null,bs=-1;for(const p of ps){if(!p.thumbnail)continue;const d=(p.description||'').toLowerCase();
+    /* so jogador de futebol (nada de reporter, futebol americano etc.) */
+    if(!/\bfootballer\b|\bsoccer (player|goalkeeper|defender|midfielder|forward|striker)\b|association football/.test(d))continue;
+    if(/american football|australian rules|gaelic|rugby|futsal|beach soccer|reporter|journalist|presenter|broadcaster|sportscaster|commentator|pundit|referee|women|female/.test(d))continue;
+    /* nome: palavras inteiras, nao pedacos (Dell != Wendell / Jenny Dell) */
+    const tw=wd(p.title),exact=tw.join(' ')===toks.join(' ');
+    const nameOk=toks.length===1?(exact||has(tw,ftoks)&&ftoks.length>1):(has(tw,toks)||has(tw,ftoks)&&ftoks.length>1);
+    if(!nameOk)continue;
+    const ys=((p.title+' '+d).match(/\b(19[5-9]\d|20[0-2]\d)\b/g)||[]).map(Number);
+    const yOk=yrs.length&&ys.some(y=>yrs.includes(y));
+    if(yrs.length&&ys.length&&!yOk)continue;
+    const nOk=dem&&d.includes(dem);
+    if(dem&&!nOk&&!yOk&&/^[a-z -]+(footballer|soccer)/.test(d))continue;
+    /* precisa de pelo menos uma confirmacao (ano de nascimento ou nacionalidade), a nao ser nome completo sem nenhum dado */
+    if(!yOk&&!nOk&&(yrs.length||dem||toks.length<2))continue;
+    const sc=(yOk?2:0)+(nOk?1:0)+(exact?1:0);
     if(sc>bs){bs=sc;best=p;}}return best;};
   const q=async x=>{const r=await J(WS+encodeURIComponent(x)).catch(()=>null);return Object.values((r&&r.query&&r.query.pages)||{}).sort((a,b)=>a.index-b.index);};
   let hit=pick(await q(n+' footballer'+(inf&&inf.team?' '+inf.team:'')));
