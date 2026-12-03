@@ -171,6 +171,7 @@ html[data-theme=dark] .form i.W{color:#06201A}html[data-theme=dark] .form i.L{co
 .bktr{position:absolute;left:12.5%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;color:#F2B33D}.bktr svg{width:46px;height:46px}.bktr img{width:26px;height:26px;object-fit:contain}
 .bkl{margin:2px 0 6px;text-align:center;font:600 11.5px var(--f-b);letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
 .bkw .bkl:first-child{margin-top:0}.bkw .bkl:last-child{margin:6px 0 0}
+.bklv{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:13px;color:var(--t2)}.bklv i{width:8px;height:8px;border-radius:50%;background:var(--neg);animation:bkp 1.6s ease-in-out infinite}@keyframes bkp{50%{opacity:.3}}
 .bkch{margin:0 0 8px;font-size:14px;color:var(--t2)}.bkch b{color:var(--t1)}
 /* momento do jogo */
 .momc>svg{display:block;width:100%;height:156px}
@@ -862,7 +863,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261203222935';
+const BUILD='r20261203223621';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1731,10 +1732,15 @@ async function viewLiga(lg,tab){const my=++NAV;const L=lgOf(lg);const S=LT[lg]||
  app.innerHTML=`<div class="lh"><div class="bar">${backBtn}</div><div class="lhg"><img src="${lgLogo(L)}" alt="" ${imgErr}><div><h1>${esc(L.n)}</h1><p>${esc(LGC[lg]||OTHER[lg]&&''||'')}</p></div></div></div>${etNav(tabs,tab)}<div id="et">${spin()}</div>`;
  const show=async k=>{S.cur=k;etSet('liga/'+lg+'/'+k);const el=document.getElementById('et');if(!el)return;el.innerHTML=spin();
   try{const h=await ({tabela:ligaTabela,chave:ligaChave,jogos:ligaJogos,rank:ligaRank,jog:ligaJog})[k](lg,S);
-   if(my!==NAV||S.cur!==k)return;el.innerHTML=h;ligaBind(el,lg,S,k);}catch(e){console.error(e);if(my===NAV&&S.cur===k)el.innerHTML=errBox(e);}};
+   if(my!==NAV||S.cur!==k)return;el.innerHTML=h;ligaBind(el,lg,S,k);chaveTick(lg,S,my,k);}catch(e){console.error(e);if(my===NAV&&S.cur===k)el.innerHTML=errBox(e);}};
  S.show=show;etBind(show);show(tab);}
+/* chaveamento ao vivo: recarrega sozinho a cada 45 s com jogo em andamento (2 min se um jogo começa em breve) */
+function chaveTick(lg,S,my,k){clearTimeout(timer);if(k!=='chave'||!(S.live||S.soon))return;
+ timer=setTimeout(async()=>{if(my!==NAV||S.cur!=='chave')return;const el=document.getElementById('et');if(!el)return;
+  S.fresh=1;try{const h=await ligaChave(lg,S);if(my!==NAV||S.cur!=='chave')return;el.innerHTML=h;ligaBind(el,lg,S,'chave');}catch(e){console.error(e);}finally{S.fresh=0;}
+  chaveTick(lg,S,my,'chave');},S.live?45000:120000);}
 function ligaBind(el,lg,S,k){
- const re=async()=>{const y=window.scrollY;const h=await ({chave:ligaChave,jogos:ligaJogos,jog:ligaJog})[k](lg,S);el.innerHTML=h;ligaBind(el,lg,S,k);window.scrollTo(0,y);};
+ const re=async()=>{const y=window.scrollY;const h=await ({chave:ligaChave,jogos:ligaJogos,jog:ligaJog})[k](lg,S);el.innerHTML=h;ligaBind(el,lg,S,k);window.scrollTo(0,y);if(k==='chave')chaveTick(lg,S,NAV,k);};
  el.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{S.rd=+b.dataset.rd;re();});
  el.querySelectorAll('[data-yr]').forEach(b=>b.onclick=()=>{S.yr=+b.dataset.yr;S.rd=null;re();});
  const rc=el.querySelector('.rdc .on');if(rc){const pp=rc.parentNode;pp.scrollLeft=Math.max(0,rc.offsetLeft-pp.clientWidth/2+rc.offsetWidth/2);}
@@ -1788,12 +1794,12 @@ function phName(slug,short){const m=String(slug||'').match(/^(\w+)-round$/);cons
 const seasonLb=(y,split)=>split?`${y}/${String(y+1).slice(2)}`:String(y);
 /* todos os jogos de uma temporada de copa: a ESPN aceita o ano inteiro (dates=AAAA), não aceita intervalo */
 async function cupSeason(lg,S,yr){S.cs=S.cs||{};
- const j=await J(B+lg+'/scoreboard');learnLg(lg,j);const l0=(j.leagues&&j.leagues[0])||{};const s=l0.season||{};
+ const fr=!!S.fresh;const j=await J(B+lg+'/scoreboard',fr);learnLg(lg,j);const l0=(j.leagues&&j.leagues[0])||{};const s=l0.season||{};
  const Y=+s.year||new Date().getFullYear();const sy=s.startDate?new Date(s.startDate).getUTCFullYear():Y,ey=s.endDate?new Date(s.endDate).getUTCFullYear():Y;
- const y=yr||Y;if(S.cs[y])return S.cs[y];
+ const y=yr||Y;if(S.cs[y]&&!fr)return S.cs[y];
  const order=[];(l0.calendar||[]).forEach(c=>c&&c.entries&&c.entries.forEach(x=>{const k=phSlug(x.label);if(k&&!order.includes(k))order.push(k);}));
  const yrs=[];for(let k=sy-Y;k<=Math.max(sy-Y,ey-Y);k++)yrs.push(y+k);
- const got=await Promise.all(yrs.map(x=>J(B+lg+'/scoreboard?limit=1000&dates='+x).catch(()=>null)));
+ const got=await Promise.all(yrs.map(x=>J(B+lg+'/scoreboard?limit=1000&dates='+x,fr).catch(()=>null)));
  let evs=y===Y?(j.events||[]).slice():[];got.forEach(r=>{if(r&&r.events)evs=evs.concat(r.events);});
  const seen=new Set();evs=evs.filter(e=>e&&e.competitions&&e.competitions[0]&&!(e.season&&e.season.year&&+e.season.year!==y)&&!seen.has(e.id)&&seen.add(e.id)).sort((a,b)=>new Date(a.date)-new Date(b.date));
  return S.cs[y]={evs,Y,y,split:ey>sy,order};}
@@ -1854,6 +1860,8 @@ function bkConn(ch,pa,up){const y0=up?22:0,y1=up?0:22;return `<svg class="bkc" v
 async function ligaChave(lg,S){let C=await cupSeason(lg,S,S.yr);let ties=tiesOf(C.evs);let R=koRounds(C,ties);
  const has=(T,RR)=>RR.some(k=>T[k]&&T[k].length);
  if(S.yr==null&&!has(ties,R)){const P=await cupSeason(lg,S,C.Y-1).catch(()=>null);if(P){const t2=tiesOf(P.evs);const R2=koRounds(P,t2);if(has(t2,R2)){S.yr=C.Y-1;C=P;ties=t2;R=R2;}}}
+ const now=Date.now();S.live=C.evs.some(e=>{const st=e.competitions[0].status&&e.competitions[0].status.type||{};return st.state==='in';});
+ S.soon=!S.live&&C.evs.some(e=>{const st=e.competitions[0].status&&e.competitions[0].status.type||{};const t=+new Date(e.date);return st.state==='pre'&&t-now<2*36e5&&t-now>-36e5;});
  const yrs=yrChips(C,S);
  if(!has(ties,R))return `<div class="sec">${yrs}<div class="card pad empty"><b>${tx('O mata-mata ainda não começou','Knockout stage has not started')}</b><p>${tx('O chaveamento aparece quando os confrontos forem definidos. Veja os jogos já disputados na aba Jogos.','The bracket shows once the ties are set. See the games played so far in the Games tab.')}</p></div></div>`;
  const sl=bracketSlots(R,ties);const X4=[12.5,37.5,62.5,87.5],X2=[25,75],X1=[50];
@@ -1865,7 +1873,8 @@ async function ligaChave(lg,S){let C=await cupSeason(lg,S,S.yr);let ties=tiesOf(
   +lab('final')+fin
   +bkConn([50],[50],1)+row(sl[2].slice(1,2),X1)+bkConn(X2,X1,1)+row(sl[1].slice(2,4),X2)+bkConn(X4,X2,1)+row(sl[0].slice(4,8),X4)+lab(R[0]);
  const champTxt=champ?`<p class="bkch">${tx('Campeão','Champion')}: <b>${esc(nameS(F.tm[champ]||{}))}</b></p>`:'';
- return `<div class="sec">${yrs}${champTxt}<div class="bkw">${html}</div><p class="note">${tx('De cima e de baixo para o meio: ','From top and bottom to the middle: ')}${[R[0],'quarterfinals','semifinals','final'].map(k=>esc(phName(k))).join(' → ')}. ${tx('Em confrontos de ida e volta, o placar soma os dois jogos; entre parênteses, os pênaltis. Toque num confronto para abrir o jogo.','In two-legged ties the score is the aggregate; penalties in brackets. Tap a tie to open the game.')}</p></div>`;}
+ const liveTxt=S.live?`<p class="bklv"><i></i>${tx('Jogo ao vivo · o chaveamento se atualiza sozinho','Live game · bracket updates by itself')}</p>`:'';
+ return `<div class="sec">${yrs}${liveTxt}${champTxt}<div class="bkw">${html}</div><p class="note">${tx('De cima e de baixo para o meio: ','From top and bottom to the middle: ')}${[R[0],'quarterfinals','semifinals','final'].map(k=>esc(phName(k))).join(' → ')}. ${tx('Em confrontos de ida e volta, o placar soma os dois jogos; entre parênteses, os pênaltis. Toque num confronto para abrir o jogo.','In two-legged ties the score is the aggregate; penalties in brackets. Tap a tie to open the game.')}</p></div>`;}
 async function ligaRank(lg,S){S.tb=S.tb||await standings(lg).catch(()=>[]);const tb=S.tb;
  if(!tb.length)return `<div class="sec"><div class="card pad">${NA()}</div></div>`;
  const tm=(arr,f,fmt,per)=>`<ol class="rkl">${arr.slice(0,20).map((r,i)=>`<li class="${i>=5?'more':''}"><a href="#/time/${lg}/${r.id}" style="--tm:${tc(r.id)}"><em>${i+1}</em><img class="cr" src="${crest(r.id)}" alt="" ${imgErr}><span><b>${esc(r.s)}</b><small>${r.j} ${tx('jogos','games')}${per===false?'':` · ${ppg(f(r),r.j)} ${tx('por jogo','per game')}`}</small></span><strong>${fmt?fmt(f(r)):f(r)}</strong></a></li>`).join('')}</ol>`;
