@@ -289,6 +289,7 @@ html[data-theme=dark] .form i.W{color:#06201A}html[data-theme=dark] .form i.L{co
 .g3 .tn{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:normal;overflow-wrap:normal;hyphens:auto}.g3 .tn:first-child{text-align:right}.g3 .tn.me{font-weight:600}
 .g3 .gs{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}.g3 .gs small{font:400 10.5px var(--f-b);color:var(--t3)}
 .tjc{margin-bottom:6px}
+.g3 .gs.nx{font-size:15px;color:var(--t1)}.g3 .gs.lv{color:var(--neg)}
 .glist small.gs{font:400 12px var(--f-b);color:var(--t3)}
 /* time e jogador */
 .th{background:color-mix(in srgb,var(--tm) 20%,var(--s1));border-bottom:1px solid var(--line);position:relative;padding-bottom:16px}
@@ -870,7 +871,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261203230437';
+const BUILD='r20261203230803';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1933,10 +1934,10 @@ async function viewTime(lg,tid,tab){const my=++NAV;if(!TT[tab])tab='geral';
  const sc=await allSched(tid);if(my!==NAV)return;
  const team=(sc&&sc.team)||{};learnTeam(team);const evs=(sc.events||[]);
  const L=await homeLg(tid,lg);if(my!==NAV)return;
- const [views,tbl,info]=await Promise.all([hist(tid,new Date(),20),standings(L).catch(()=>[]),J(B+L+'/teams/'+tid).catch(()=>null)]);if(my!==NAV)return;
+ const [views,tbl,info,fx]=await Promise.all([hist(tid,new Date(),20),standings(L).catch(()=>[]),J(B+L+'/teams/'+tid).catch(()=>null),J(B+'all/teams/'+tid+'/schedule?fixture=true').catch(()=>null)]);if(my!==NAV)return;
  const T={id:String(tid),n:team.displayName||'',s:team.shortDisplayName||team.displayName||''};const col=tc(tid);
  const row=tbl.find(x=>x.id===String(tid));
- const next=evs.filter(e=>{const c=e.competitions&&e.competitions[0];return c&&c.status&&c.status.type&&c.status.type.state!=='post'&&!c.status.type.completed&&new Date(e.date)>Date.now()-3*36e5;}).sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(0,10);
+ const seenN=new Set();const next=evs.concat((fx&&fx.events)||[]).filter(e=>{const c=e.competitions&&e.competitions[0];return c&&c.status&&c.status.type&&c.status.type.state!=='post'&&!c.status.type.completed&&new Date(e.date)>Date.now()-3*36e5&&!isFriendly(e)&&!seenN.has(e.id)&&seenN.add(e.id);}).sort((a,b)=>new Date(a.date)-new Date(b.date));
  const D={tid:String(tid),L,T,views,tbl,row,next,team:Object.assign({},team,(info&&info.team)||{}),my,col};
  const v5=views.slice(0,5);
  const tabs=[['geral',tx('Visão geral','Overview')],['jogos',tx('Jogos','Games')],['tabela',tx('Classificação','Table')],['elenco',tx('Elenco','Squad')],['stats',tx('Estatísticas','Stats')]];
@@ -1984,7 +1985,7 @@ function clubInfo(name,tid){const key=String(tid||name);if(!name)return Promise.
   const isFb=id=>{const c=E(id);return (c.P31||[]).map(wdId).includes('Q476028')||(c.P641||[]).map(wdId).includes('Q2736');};
   const q=qs.find(isFb)||qs.find(id=>E(id).P286);if(!q)return null;const cl=E(q);
   /* técnico atual pela caixa de informações da Wikipedia (a Wikidata às vezes fica sem o técnico novo) */
-  let ib={};try{const w=await J('https://en.wikipedia.org/w/api.php?action=parse&format=json&origin=*&prop=wikitext&section=0&redirects=1&page='+encodeURIComponent(ttl[q]));ib=ibox((w.parse&&w.parse.wikitext&&w.parse.wikitext['*'])||'');}catch(e){}
+  let ib={},ibFail=false;try{const w=await J('https://en.wikipedia.org/w/api.php?action=parse&format=json&origin=*&prop=wikitext&section=0&redirects=1&page='+encodeURIComponent(ttl[q]));ib=ibox((w.parse&&w.parse.wikitext&&w.parse.wikitext['*'])||'');}catch(e){ibFail=true;}
   const co=wdCur(cl.P286),ve=wdCur(cl.P115);const ids=[co&&co.id,ve&&ve.id].filter(Boolean);
   const e2=ids.length?await J(WDE+ids.join('|')+'&props=labels|claims&languages=pt|en'):{entities:{}};const ent=id=>id&&e2.entities&&e2.entities[id];
   const lab=x=>x&&x.labels?((x.labels.pt||x.labels.en||{}).value||''):'';
@@ -1992,8 +1993,8 @@ function clubInfo(name,tid){const key=String(tid||name);if(!name)return Promise.
   let venue=null;const vEnt=ent(ve&&ve.id);if(vEnt){const cp=wdCur(vEnt.claims&&vEnt.claims.P1083);const amt=cp&&cp.c.mainsnak.datavalue.value&&cp.c.mainsnak.datavalue.value.amount;venue={n:lab(vEnt),cap:amt?Math.round(+amt):null};}
   if(ib.manager&&!(coach&&nrm(coach.n)===nrm(ib.manager)))coach={n:ib.manager,since:'',img:''};
   if(ib.capacity){if(!venue)venue={n:ib.ground||'',cap:null};if(!venue.cap)venue.cap=ib.capacity;}
-  return {coach,venue};
- })().then(v=>{CI[key]={t:Date.now(),v};try{localStorage.setItem(CIK,JSON.stringify(CI));}catch(e){}return v;}).catch(()=>null);
+  return {coach,venue,nc:ibFail&&!coach};
+ })().then(v=>{if(v&&v.nc){CIQ.delete(key);return v;}CI[key]={t:Date.now(),v};try{localStorage.setItem(CIK,JSON.stringify(CI));}catch(e){}return v;}).catch(()=>null);
  CIQ.set(key,p);return p;}
 
 /* ---------- jogos do time em várias temporadas (só o calendário, sem abrir cada jogo) ---------- */
@@ -2020,6 +2021,11 @@ function gameRow(e,tid){const c=e.competitions[0];const cs=c.competitors||[];con
  const ph=phaseOf(e);const tm=x=>`<span class="tn${x===me?' me':''}">${esc(nameS(x.team))}</span>`;
  const lg=(e.league&&e.league.slug)||'all';
  return `<a class="gr" href="#/jogo/${lg}/${e.id}"><span class="gd">${dd}<small>${esc(compName(e))}${ph?` · ${esc(ph)}`:''}</small></span><span class="gm">${tm(H)}<img src="${crest(H.team.id)}" alt="" loading="lazy" ${imgErr}><i>x</i><img src="${crest(A.team.id)}" alt="" loading="lazy" ${imgErr}>${tm(A)}</span><b class="gs ${res}">${esc(sv(H))}–${esc(sv(A))}${pm!=null&&po!=null?`<small>${pn(H)}–${pn(A)} ${tx('pên.','pens')}</small>`:''}</b></a>`;}
+function nextRow(e,tid){const c=e.competitions[0];const cs=c.competitors||[];const H=cs.find(x=>x.homeAway==='home')||cs[0],A=cs.find(x=>x!==H);if(!H||!A)return '';
+ const d=new Date(e.date);const dd=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;const wd=d.toLocaleDateString(LOC,{weekday:'short'}).replace('.','');
+ const live=c.status&&c.status.type&&c.status.type.state==='in';const ph=phaseOf(e);const me=String(H.team.id)===String(tid)?H:A;
+ const tm=x=>`<span class="tn${x===me?' me':''}">${esc(nameS(x.team))}</span>`;const tbd=c.status&&c.status.type&&/tbd/i.test(c.status.type.name||'')||e.timeValid===false;
+ return `<a class="gr" href="#/jogo/${(e.league&&e.league.slug)||'all'}/${e.id}"><span class="gd">${dd}<small>${esc(compName(e))}${ph?` · ${esc(ph)}`:''}</small></span><span class="gm">${tm(H)}<img src="${crest(H.team.id)}" alt="" loading="lazy" ${imgErr}><i>x</i><img src="${crest(A.team.id)}" alt="" loading="lazy" ${imgErr}>${tm(A)}</span><b class="gs nx${live?' lv':''}">${live?esc(c.status.displayClock||tx('Ao vivo','Live')):tbd?tx('A def.','TBD'):hm(e.date)}<small>${esc(wd)}</small></b></a>`;}
 const TJ={c:''};
 async function prevGames(D){const {tid,my}=D;const el=document.getElementById('tprev');if(!el)return;
  let T;try{T=await teamYears(tid,4);}catch(e){T=null;}if(D.my!==NAV||D.cur!=='jogos')return;const box=document.getElementById('tprev');if(!box)return;
@@ -2060,7 +2066,7 @@ function timeGeral(D){const {T,L,views,row,team,tid}=D;const v10=views.slice(0,1
  h+=`<div class="sec">${secT(tx('Desfalques','Absentees'))}<div class="card pad">${ab.length?absList(ab,L):`<p class="muted" style="margin:0">${tx('Nenhum desfalque identificado.','No absentees spotted.')}</p>`}<p class="note">${tx('Deduzidos dos últimos jogos (a ESPN não publica lesionados).','Inferred from recent games (ESPN publishes no injuries).')}</p></div></div>`;
  return h;}
 function timeJogos(D){const {views,next,tid}=D;
- const nx=next.length?`<div class="bugs card">${next.map(e=>bugN(e,(e.league&&e.league.slug)||'all')).join('')}</div>`:`<div class="card pad">${tx('<p class="muted na">Nenhum jogo marcado no calendário da ESPN.</p>','<p class="muted na">No games scheduled on ESPN’s calendar.</p>')}</div>`;
+ const nx=next.length?`<div class="card glist g3">${next.map(e=>nextRow(e,tid)).join('')}</div>`:`<div class="card pad">${tx('<p class="muted na">Nenhum jogo marcado no calendário da ESPN.</p>','<p class="muted na">No games scheduled on ESPN’s calendar.</p>')}</div>`;
  return `<div class="sec">${secT(tx('Próximos jogos','Next games'),next.length?`${next.length}`:'')}${nx}</div><div class="sec">${secT(tx('Jogos anteriores','Previous games'),`<span id="tprevn"></span>`)}<div id="tprev">${spin(tx('Lendo 3 anos de jogos…','Reading 3 years of games…'))}</div></div>`;}
 function timeTabela(D){return `<div class="sec">${secT(tx('Classificação','Table'),esc(lgOf(D.L).n))}${stdTable(D.tbl,D.L,D.tid)}</div>`;}
 function timeElenco(D){return `<div class="sec" id="squad">${secT(tx('Elenco','Squad'))}${spin()}</div>`;}
