@@ -870,7 +870,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261203225501';
+const BUILD='r20261203230437';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1164,7 +1164,7 @@ const COK='fco1';let CO={};try{CO=JSON.parse(localStorage.getItem(COK)||'{}')||{
 const COQ=new Map();
 function coachOf(name){return clubInfo(name).then(c=>(c&&c.coach)||null).catch(()=>null);}
 function coachCell(c,T){if(!c)return `<div class="coach"><span class="ph">${SILimg()}</span><span><b>${tx('Sem registro','Not found')}</b><small>${esc(T)}</small></span></div>`;
- const since=c.since?`${tx('desde','since')} ${new Date(c.since).toLocaleDateString(LOC,{month:'short',year:'numeric'}).replace('.','')}`:'';
+ const sd=/^\d{4}-\d{2}-\d{2}/.test(c.since||'')&&!/-00/.test(c.since)?new Date(c.since):null;const since=sd&&!isNaN(sd)?`${tx('desde','since')} ${sd.toLocaleDateString(LOC,{month:'short',year:'numeric'}).replace('.','')}`:/^\d{4}/.test(c.since||'')?`${tx('desde','since')} ${c.since.slice(0,4)}`:'';
  return `<div class="coach"><span class="ph">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy" onerror="this.src='${SIL}'">`:SILimg()}</span><span><b>${esc(c.n)}</b><small>${esc(T)}${since?' · '+since:''}</small></span></div>`;}
 const SILimg=()=>`<img src="${SIL}" alt="">`;
 
@@ -1351,7 +1351,7 @@ function absences(side){const g=G;const views=((side==='h'?g.hh:g.ah)||[]).slice
   if(lr&&lr.i===0&&lr.rc>0){out.push({p,tg:tx('Suspenso','Suspended'),why:tx('expulso no último jogo','sent off in the last game')});continue;}
   if(p.st>=3&&!sq.includes(p.id)&&sq.length>10)out.push({p,tg:tx('Fora','Out'),why:tx(`titular em ${p.st} dos últimos 5, não foi relacionado no último jogo`,`started ${p.st} of the last 5, not in the last squad`)});}
  return out;}
-function absList(ab){return `<div class="abl">${ab.map(a=>`<a class="ab" href="#/jogador/${G.lg}/${a.T.id}/${a.p.id}"><img src="${headshot(a.p.id)}" alt="" data-n="${esc(a.p.n)}" ${phErr}><span><b>${esc(a.p.n)}</b><small><img class="mc" src="${crest(a.T.id)}" alt="">${esc(a.why)}</small></span><em class="${a.tg===tx('Suspenso','Suspended')?'r':''}">${esc(a.tg)}</em></a>`).join('')}</div>`;}
+function absList(ab,lg){lg=lg||(G&&G.lg)||'all';return `<div class="abl">${ab.map(a=>`<a class="ab" href="#/jogador/${lg}/${a.T.id}/${a.p.id}"><img src="${headshot(a.p.id)}" alt="" data-n="${esc(a.p.n)}" ${phErr}><span><b>${esc(a.p.n)}</b><small><img class="mc" src="${crest(a.T.id)}" alt="">${esc(a.why)}</small></span><em class="${a.tg===tx('Suspenso','Suspended')?'r':''}">${esc(a.tg)}</em></a>`).join('')}</div>`;}
 /* ---- Números ---- */
 function cover(vs,f){const n=vs.filter(f).length;return n<vs.length?`<p class="note">${tx(`Lance a lance disponível em ${n} de ${vs.length} jogos; as médias do 1º tempo usam só esses.`,`Play-by-play available for ${n} of ${vs.length} games; 1st-half averages use those only.`)}</p>`:'';}
 function hitRow(lb,H,A,f){const a=H.map(f),b=A.map(f);const r=x=>{const v=x.filter(y=>y!=null);return v.length?`${v.filter(Boolean).length}/${v.length}`:'–';};
@@ -1960,7 +1960,7 @@ function clubFill(D){const {L,tid,T,my}=D;const set=(id,h)=>{const e=document.ge
  ven.then(async v=>{const c=await ci;const nm=v.fullName||(c&&c.venue&&c.venue.n)||'';const city=(v.address&&v.address.city)||'';
   set('tven',nm?esc(nm)+(city?` <span class="muted">· ${esc(city)}</span>`:''):NAd());
   const cap=v.capacity||(c&&c.venue&&c.venue.cap);set('tcap',cap?(+cap).toLocaleString(LOC):NAd());});
- ci.then(c=>set('tcoach',c&&c.coach&&c.coach.n?esc(c.coach.n)+(c.coach.since?` <span class="muted">· ${tx('desde','since')} ${new Date(c.coach.since).getFullYear()}</span>`:''):NAd()));}
+ ci.then(c=>set('tcoach',c&&c.coach&&c.coach.n?esc(c.coach.n)+(/^\d{4}/.test(c.coach.since||'')?` <span class="muted">· ${tx('desde','since')} ${c.coach.since.slice(0,4)}</span>`:''):NAd()));}
 const CIK='fci3';let CI={};try{CI=JSON.parse(localStorage.getItem(CIK)||'{}')||{};}catch(e){CI={};}
 const CIQ=new Map();
 const WDE='https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbgetentities&ids=';
@@ -2057,7 +2057,7 @@ function timeGeral(D){const {T,L,views,row,team,tid}=D;const v10=views.slice(0,1
  if(D.next[0]){const e=D.next[0];h+=`<div class="sec">${secT(tx('Próximo jogo','Next game'))}<div class="bugs card">${bugN(e,(e.league&&e.league.slug)||'all')}</div></div>`;}
  h+=`<div class="sec" id="tkey">${secT(tx('Principais jogadores','Key players'),String(new Date().getFullYear()))}${spin(tx('Lendo os jogos do ano…','Reading this year’s games…'))}</div>`;
  const gSave=G;G={hh:views,ah:[],lg:L,h:T,a:T,s:{}};const ab=absences('h').map(x=>Object.assign(x,{T}));G=gSave;
- h+=`<div class="sec">${secT(tx('Desfalques','Absentees'))}<div class="card pad">${ab.length?absList(ab):`<p class="muted" style="margin:0">${tx('Nenhum desfalque identificado.','No absentees spotted.')}</p>`}<p class="note">${tx('Deduzidos dos últimos jogos (a ESPN não publica lesionados).','Inferred from recent games (ESPN publishes no injuries).')}</p></div></div>`;
+ h+=`<div class="sec">${secT(tx('Desfalques','Absentees'))}<div class="card pad">${ab.length?absList(ab,L):`<p class="muted" style="margin:0">${tx('Nenhum desfalque identificado.','No absentees spotted.')}</p>`}<p class="note">${tx('Deduzidos dos últimos jogos (a ESPN não publica lesionados).','Inferred from recent games (ESPN publishes no injuries).')}</p></div></div>`;
  return h;}
 function timeJogos(D){const {views,next,tid}=D;
  const nx=next.length?`<div class="bugs card">${next.map(e=>bugN(e,(e.league&&e.league.slug)||'all')).join('')}</div>`:`<div class="card pad">${tx('<p class="muted na">Nenhum jogo marcado no calendário da ESPN.</p>','<p class="muted na">No games scheduled on ESPN’s calendar.</p>')}</div>`;
