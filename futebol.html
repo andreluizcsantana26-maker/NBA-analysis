@@ -155,13 +155,19 @@ html[data-theme=dark] .form i.W{color:#06201A}html[data-theme=dark] .form i.L{co
 .cmp .sb i{display:block;height:100%;border-radius:3px;background:var(--th);transition:width .4s cubic-bezier(.2,.7,.2,1)}.cmp .sb i.a{background:var(--ta)}
 .cmp .sb i.lo{opacity:.38}.cmp.nt .sb i{opacity:.75}
 /* momento do jogo */
-.momc>svg{display:block;width:100%;height:96px}
+.momc>svg{display:block;width:100%;height:156px}
+.mom .mzh{fill:var(--th);opacity:.08}.mom .mza{fill:var(--ta);opacity:.08}.mom .mgr{stroke:var(--line);stroke-width:1;opacity:.6;vector-effect:non-scaling-stroke}
+.mom .mlab{position:absolute;left:6px;display:flex;align-items:center;gap:5px;font:600 11.5px var(--f-b);color:var(--t2);pointer-events:none;text-shadow:0 1px 2px var(--bg)}.mom .mlab img{width:14px;height:14px;object-fit:contain}.mom .mlab.t{top:4px}.mom .mlab.b{bottom:4px}
+.momx{position:relative;height:15px}.momx span{position:absolute;transform:translateX(-50%)}.momx span:first-child{transform:none}.momx span:last-child{transform:translateX(-100%)}
+.momd{margin:2px 0 12px}.momd .dl{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--t2)}.momd .dl b{font:700 20px/1 var(--f-c);color:var(--t1)}.momd .dl small{font-size:12px;color:var(--t3)}
+.momd .db{display:flex;gap:3px;height:10px;margin-top:6px}.momd .db i{border-radius:2px;background:var(--th)}.momd .db i.a{background:var(--ta)}
+.momd .dr{margin-top:8px;font-size:13px;color:var(--t2)}.momd .dr b{color:var(--t1);font-weight:600}
 .mom .m0{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}.mom .mht{stroke:var(--t3);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
 .mom .mh{fill:var(--th)}.mom .ma{fill:var(--ta)}.mom .mnow{stroke:var(--neg);stroke-width:1.5;vector-effect:non-scaling-stroke}
 .momc{position:relative;margin-top:6px}.momc svg{margin-top:0!important}
-.mom .mg{position:absolute;width:14px;height:14px;margin-left:-7px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.mom .mg svg{width:14px;height:14px;display:block;margin:0!important}.mom .mg.t{top:-2px}.mom .mg.b{bottom:-2px}
+.mom .mg{position:absolute;width:16px;height:16px;margin-left:-8px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.mom .mg svg{width:16px;height:16px;display:block;margin:0!important}.mom .mg.t{top:-2px}.mom .mg.b{bottom:-2px}
 .momh{display:flex;justify-content:space-between;font:600 13.5px var(--f-b)}.momh span{display:flex;align-items:center;gap:6px}.momh img{width:18px;height:18px;object-fit:contain}
-.momx{display:flex;justify-content:space-between;font:500 11.5px var(--f-c);color:var(--t3);margin-top:3px}
+.momx{font:500 11.5px var(--f-c);color:var(--t3);margin-top:3px}
 .seg{display:flex;gap:0;background:var(--s1);border:1px solid var(--line);padding:3px;border-radius:6px}
 .seg button{flex:1;min-width:0;height:38px;border-radius:4px;font-weight:500;font-size:14px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
 .seg button.on{background:var(--acc);color:var(--on-acc);font-weight:600}
@@ -838,7 +844,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261203211317';
+const BUILD='r20261203213808';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1375,19 +1381,28 @@ function momentum(){const g=G;const cm=g.s.commentary||[];const st=g.comp.status
  const v=new Array(N+1).fill(0);for(let m=1;m<=end;m++){let s=0,ws=0;for(let k=-3;k<=3;k++){const x=m+k;if(x<1||x>end)continue;const w=Math.exp(-(k*k)/4.5);s+=raw[x]*w;ws+=w;}v[m]=s/ws*2.2;}
  mx=Math.max(1.2,...v.map(Math.abs));return {v,end,goals,mx,live};}
 function momentumSec(){const M=momentum();if(!M)return '';const g=G;
- const W=360,H=96,mid=H/2,bw=W/90;let bars='';
- for(let m=1;m<=M.end;m++){const val=M.v[m];if(!val)continue;const h=Math.min(1,Math.abs(val)/M.mx)*(mid-6);const x=(m-1)*bw;
+ const W=360,H=156,mid=H/2,bw=W/90;let bars='';let ph=0,pa=0,lh=0,la=0;
+ for(let m=1;m<=M.end;m++){const val=M.v[m];if(!val)continue;if(val>0){ph+=val;if(m>M.end-10)lh+=val;}else{pa-=val;if(m>M.end-10)la-=val;}
+  const h=Math.min(1,Math.abs(val)/M.mx)*(mid-8);const x=(m-1)*bw;
   bars+=val>0?`<rect x="${(x+.3).toFixed(1)}" y="${(mid-h).toFixed(1)}" width="${(bw-.6).toFixed(2)}" height="${h.toFixed(1)}" rx=".8" class="mh"/>`:`<rect x="${(x+.3).toFixed(1)}" y="${mid.toFixed(1)}" width="${(bw-.6).toFixed(2)}" height="${h.toFixed(1)}" rx=".8" class="ma"/>`;}
  const gl=M.goals.map(q=>`<i class="mg ${q.sd>0?'t':'b'}" style="left:${((q.m-.5)/90*100).toFixed(2)}%">${SBALL}</i>`).join('');
  const now=M.live?`<line x1="${(M.end*bw).toFixed(1)}" x2="${(M.end*bw).toFixed(1)}" y1="2" y2="${H-2}" class="mnow"/>`:'';
+ const grid=[15,30,60,75].map(m=>`<line x1="${m*bw}" x2="${m*bw}" y1="0" y2="${H}" class="mgr"/>`).join('');
+ const tot=ph+pa,sh=tot?Math.round(ph/tot*100):50,sa=100-sh;
+ const lt=lh+la,lsh=lt?lh/lt:.5;
+ const rec=!lt?tx('Últimos 10 minutos: sem lances de ataque.','Last 10 minutes: no attacking plays.'):lsh>=.6?tx(`Últimos 10 minutos: pressão do <b>${esc(g.h.s)}</b>.`,`Last 10 minutes: <b>${esc(g.h.s)}</b> pressing.`):lsh<=.4?tx(`Últimos 10 minutos: pressão do <b>${esc(g.a.s)}</b>.`,`Last 10 minutes: <b>${esc(g.a.s)}</b> pressing.`):tx('Últimos 10 minutos: equilibrado.','Last 10 minutes: even.');
+ const ax=[[0,"0'"],[15,"15'"],[30,"30'"],[45,tx('INT','HT')],[60,"60'"],[75,"75'"],[90,"90'"]].map(([m,l])=>`<span style="left:${(m/90*100).toFixed(2)}%">${l}</span>`).join('');
  return `<div class="sec">${secT(tx('Momento do jogo','Match momentum'),M.live?tx('ao vivo','live'):'')}<div class="card pad mom" style="--th:${tc(g.h.id)};--ta:${taOf(g.h.id,g.a.id)}">
-  <div class="momh"><span><img src="${crest(g.h.id)}" alt="" ${imgErr}>${esc(g.h.s)}</span><span>${esc(g.a.s)}<img src="${crest(g.a.id)}" alt="" ${imgErr}></span></div>
-  <div class="momc"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${tx('Pressão de ataque por minuto','Attacking pressure per minute')}"><line x1="0" x2="${W}" y1="${mid}" y2="${mid}" class="m0"/><line x1="${45*bw}" x2="${45*bw}" y1="0" y2="${H}" class="mht"/>${bars}${now}</svg>${gl}</div>
-  <div class="momx"><span>0'</span><span>HT</span><span>90'</span></div>
-  <p class="note">${tx('Barras para cima: pressão do mandante; para baixo: do visitante. Conta finalizações, chutes no alvo, escanteios e bolas paradas de cada minuto. As bolas marcam os gols.','Bars up: home pressure; down: away. Counts shots, shots on target, corners and set pieces each minute. Balls mark the goals.')}</p></div></div>`;}
+  <div class="momd"><div class="dl"><span><b>${sh}%</b> ${esc(g.h.s)}</span><small>${tx('domínio no jogo','share of pressure')}</small><span>${esc(g.a.s)} <b>${sa}%</b></span></div>
+  <div class="db" role="img" aria-label="${esc(g.h.s)} ${sh}%, ${esc(g.a.s)} ${sa}%"><i style="flex:${Math.max(4,sh)}"></i><i class="a" style="flex:${Math.max(4,sa)}"></i></div>
+  <p class="dr">${rec}</p></div>
+  <div class="momc"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${tx('Pressão de ataque por minuto','Attacking pressure per minute')}"><rect x="0" y="0" width="${W}" height="${mid}" class="mzh"/><rect x="0" y="${mid}" width="${W}" height="${mid}" class="mza"/>${grid}<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" class="m0"/><line x1="${45*bw}" x2="${45*bw}" y1="0" y2="${H}" class="mht"/>${bars}${now}</svg>
+  <span class="mlab t"><img src="${crest(g.h.id)}" alt="" ${imgErr}>${esc(g.h.s)}</span><span class="mlab b"><img src="${crest(g.a.id)}" alt="" ${imgErr}>${esc(g.a.s)}</span>${gl}</div>
+  <div class="momx">${ax}</div>
+  <p class="note">${tx('Cada barra é um minuto: quanto mais alta, mais perigo o time criou (finalizações, chutes no alvo, escanteios e bolas paradas). Metade de cima é o time de cima; metade de baixo, o de baixo. As bolas marcam os gols.','Each bar is one minute: the taller, the more danger the team created (shots, shots on target, corners and set pieces). Top half is the top team; bottom half, the bottom team. Balls mark the goals.')}</p></div></div>`;}
 
 /* ---- Visão geral ---- */
-function winBox(){const g=G;const R=model();const mk=g.mkt;
+function winBox(){const g=G;const st=g.comp.status&&g.comp.status.type||{};if(st.state&&st.state!=='pre')return '';const R=model();const mk=g.mkt;
  if(!R&&!mk)return '';
  const h=R?R.fh:mk.h,d=R?R.fd:mk.d,a=R?R.fa:mk.a;const w=x=>Math.max(6,Math.round(x*100));
  const src=mk&&R?tx(`Média entre as odds (${esc(mk.prov||'casa de apostas')}) e o nosso modelo de gols.`,`Average of the odds (${esc(mk.prov||'bookmaker')}) and our goals model.`):mk?tx(`Odds de ${esc(mk.prov||'casa de apostas')}, sem a margem da casa.`,`${esc(mk.prov||'Bookmaker')} odds, margin removed.`):tx('Modelo de gols: média de gols do mandante em casa e do visitante fora nos últimos 10 jogos.','Goals model: home side’s home scoring and away side’s away scoring over the last 10 games.');
