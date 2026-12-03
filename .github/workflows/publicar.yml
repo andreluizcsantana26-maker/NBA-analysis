@@ -1,0 +1,28 @@
+name: Publicar no site
+on:
+  push:
+    branches: [main, 'app/**']
+permissions:
+  contents: write
+concurrency:
+  group: publicar
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BR="${GITHUB_REF_NAME}"
+          git checkout main && git pull --ff-only origin main
+          if [ "$BR" != "main" ]; then
+            git merge --no-edit "origin/$BR" -m "Publica $BR"
+            git push origin main
+          fi
+          git checkout gh-pages && git pull --ff-only origin gh-pages
+          git merge --no-edit main -m "Publica no site"
+          git push origin gh-pages
