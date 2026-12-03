@@ -838,7 +838,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261203184955';
+const BUILD='r20261203211317';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1211,10 +1211,9 @@ async function viewJogos(){const my=++NAV;
   const nl=ev.filter(isIn).length;if(nl)live=true;nLive+=nl;const col=!LIVE.on&&COL.has(l.k);
   h+=`<section class="lgb ${col?'col':''}"><div class="lgh"><button class="lgt" data-col="${l.k}" aria-expanded="${!col}"><img src="${lgLogo(l)}" alt="">${esc(l.n)}${nl?`<em class="lvn">${nl} ${tx('ao vivo','live')}</em>`:''}<small>${ev.length} ${ev.length>1?tx('jogos','games'):tx('jogo','game')}</small><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><a class="lgl" href="#/liga/${l.k}/tabela" aria-label="${tx('Página do campeonato','Competition page')}">${tx('Tabela','Table')}</a></div><div class="bugs card">${ev.map(e=>bug(e,l.k)).join('')}</div></section>`;}
  if(!h&&LIVE.on)h=`<div class="sec"><div class="card pad empty"><b>${tx('Nenhum jogo ao vivo agora','No live matches right now')}</b><p>${tx('Desligue o filtro Ao vivo para ver a agenda do dia.','Turn off the Live filter to see the day’s schedule.')}</p></div></div>`;
- if(!h)h=`<div class="sec"><div class="card pad empty"><b>${tx('Sem jogos neste dia','No games on this day')}</b><p>${tx('Nenhuma das competições joga nesta data. Veja os próximos jogos abaixo ou escolha outro dia.','No competition plays on this date. See the upcoming games below or pick another day.')}</p></div></div>`;
+ if(!h)h=`<div class="sec"><div class="card pad empty"><b>${tx('Sem jogos neste dia','No games on this day')}</b><p>${tx('Nenhuma das competições joga nesta data. Escolha outro dia.','No competition plays on this date. Pick another day.')}</p></div></div>`;
  box.innerHTML=h;const lc=app.querySelector('#livecnt');if(lc)lc.textContent=nLive?String(nLive):'';
  box.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{const k=b.dataset.col;const s=b.closest('.lgb');if(COL.has(k))COL.delete(k);else COL.add(k);saveCOL();const c=COL.has(k);s.classList.toggle('col',c);b.setAttribute('aria-expanded',!c);const ca=app.querySelector('#colall');if(ca)ca.textContent=COL.size?tx('Expandir todos','Expand all'):tx('Recolher todos','Collapse all');});
- if(!LIVE.on)nextGames(lgs,my);
  if(live||LIVE.on){clearTimeout(timer);timer=setTimeout(()=>{if(my===NAV&&app.dataset.v==='jogos'){const y=window.scrollY;MEMO.clear();viewJogos().then(()=>window.scrollTo(0,y));}},LIVE.on?30000:45000);}}
 /* ---- Ligas: lista das competições ---- */
 function viewLigas(){++NAV;const grp=[[tx('Ligas nacionais','Domestic leagues'),LG.filter(l=>!l.cup&&!l.eu)],[tx('Competições europeias','European competitions'),LG.filter(l=>l.eu||l.k==='uefa.champions')],[tx('Copas nacionais','Domestic cups'),LG.filter(l=>l.cup)]];
@@ -1223,18 +1222,6 @@ function viewLigas(){++NAV;const grp=[[tx('Ligas nacionais','Domestic leagues'),
 const LGC={'eng.1':'Inglaterra','esp.1':'Espanha','ita.1':'Itália','ger.1':'Alemanha','fra.1':'França','bra.1':'Brasil','uefa.champions':'Europa','uefa.europa':'Europa','uefa.europa.conf':'Europa','eng.fa':'Inglaterra','eng.league_cup':'Inglaterra','esp.copa_del_rey':'Espanha','ita.coppa_italia':'Itália','ger.dfb_pokal':'Alemanha','fra.coupe_de_france':'França','bra.copa_do_brazil':'Brasil'};
 function topSeg(k){return `<div class="tseg" role="tablist"><a href="#/" role="tab" aria-selected="${k==='jogos'}" class="${k==='jogos'?'on':''}">${tx('Jogos','Games')}</a><a href="#/ligas" role="tab" aria-selected="${k==='ligas'}" class="${k==='ligas'?'on':''}">${tx('Ligas','Leagues')}</a></div>`;}
 
-/* próximos jogos: primeiro dia com jogos depois da data escolhida, por campeonato */
-async function nextGames(lgs,my){const d0=new Date(+curDate.slice(0,4),+curDate.slice(4,6)-1,+curDate.slice(6),12);
- const found=await Promise.all(lgs.map(async l=>{const out=[];for(let i=1;i<=(l.cup||l.eu?7:10)&&out.length<4;i++){const d=new Date(d0);d.setDate(d.getDate()+i);
-   const j=await J(B+l.k+'/scoreboard?dates='+ymd(d)).catch(()=>null);if(my!==NAV)return null;
-   const ev=((j&&j.events)||[]).filter(e=>{const s=e.competitions&&e.competitions[0]&&e.competitions[0].status&&e.competitions[0].status.type;return !s||s.state==='pre';}).sort((a,b)=>new Date(a.date)-new Date(b.date));
-   out.push(...ev.slice(0,4-out.length));}return {l,ev:out};}));
- if(my!==NAV)return;const box=app.querySelector('#games');if(!box)return;
- const L=found.filter(x=>x&&x.ev.length);if(!L.length)return;
- const sec=document.createElement('div');sec.className='nxt';
- sec.innerHTML=`<h2 class="st nxh">${tx('Próximos jogos','Coming up')}<small>${tx('ligas e copas','leagues and cups')}</small></h2>`+L.map(({l,ev})=>`<section class="lgb"><a class="lgh" href="#/liga/${l.k}/tabela"><img src="${lgLogo(l)}" alt="">${esc(l.n)}</a><div class="bugs card">${ev.map(e=>bugN(e,l.k)).join('')}</div></section>`).join('');
- box.querySelectorAll('.empty').forEach(x=>{const s=x.closest('.sec');if(s)s.classList.add('slim');});
- box.appendChild(sec);}
 function bugN(e,lg){const h=bug(e,lg);const d=new Date(e.date);
  return h.replace(/<span class="ft tm">[^<]*<\/span>/,`<span class="ft tm nx"><small>${esc(d.toLocaleDateString(LOC,{weekday:'short'}).replace('.',''))} ${d.getDate()}/${d.getMonth()+1}</small>${hm(e.date)}</span>`);}
 
