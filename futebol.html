@@ -562,6 +562,7 @@ html[data-theme=dark] .lgs img[src*="leaguelogos/soccer/500/23."],html[data-them
 .fsm{margin-top:10px}
 .lgs a>span{text-align:left;min-width:0}.lgs small{justify-content:flex-start}
 .rdc{margin-top:4px;margin-bottom:10px}.rdc button{min-width:40px;padding:0 10px}
+.rdh{margin-top:20px}
 </style>
 <style id="szcss">
 /* StatsZone: letreiros + transição entre esportes */
@@ -836,7 +837,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261203124352';
+const BUILD='r20261203130610';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1728,9 +1729,13 @@ async function seasonEvents(lg,S){if(S.ev)return S.ev;
  /* temporada inteira em blocos de um mês (a ESPN limita o tamanho de cada resposta) */
  const now=new Date();let a=sd?new Date(sd):null,b=ed?new Date(ed):null;
  if(!a||isNaN(a)||!b||isNaN(b)||b-a>400*864e5||b<a){a=new Date(now.getFullYear(),now.getMonth()-6,1);b=new Date(now.getFullYear(),now.getMonth()+7,0);}
- const parts=[];for(let d=new Date(a.getFullYear(),a.getMonth(),1);d<=b;d=new Date(d.getFullYear(),d.getMonth()+1,1)){const e1=new Date(d.getFullYear(),d.getMonth()+1,0);parts.push(ymd(d<a?a:d)+'-'+ymd(e1>b?b:e1));}
- const got=await pool(parts,r=>J(B+lg+'/scoreboard?limit=300&dates='+r).catch(()=>null),4);
- got.forEach(r=>{if(r&&r.events)evs=evs.concat(r.events);});
+ const parts=[];for(let d=new Date(a.getFullYear(),a.getMonth(),1);d<=b;d=new Date(d.getFullYear(),d.getMonth()+1,1)){const e1=new Date(d.getFullYear(),d.getMonth()+1,0);parts.push({k:ymd(d).slice(0,6),r:ymd(d<a?a:d)+'-'+ymd(e1>b?b:e1)});}
+ const got=await pool(parts,p=>J(B+lg+'/scoreboard?limit=300&dates='+p.r).catch(()=>null),4);
+ const okM=new Set();got.forEach((r,i)=>{if(r&&r.events&&r.events.length){okM.add(parts[i].k);evs=evs.concat(r.events);}});
+ /* mês que não veio pelo intervalo: busca dia a dia pelas datas de jogo do calendário da ESPN */
+ const cal=(l0.calendar||[]).map(c=>typeof c==='string'?c:(c&&(c.startDate||c.value))||'').filter(Boolean).map(c=>String(c).slice(0,10).replace(/-/g,''));
+ const days=[...new Set(cal)].filter(d=>!okM.has(d.slice(0,6)));
+ if(days.length){const g2=await pool(days,d=>J(B+lg+'/scoreboard?dates='+d).catch(()=>null),6);g2.forEach(r=>{if(r&&r.events)evs=evs.concat(r.events);});}
  const seen=new Set();evs=evs.filter(e=>e&&e.competitions&&e.competitions[0]&&!seen.has(e.id)&&seen.add(e.id)).sort((a,b)=>new Date(a.date)-new Date(b.date));
  const L=lgOf(lg);const league=LG.some(l=>l.k===lg)&&!L.cup&&!L.eu&&lg!=='uefa.champions';const groups=[];
  if(league){const cnt={};evs.forEach(e=>{const ids=e.competitions[0].competitors.map(c=>String(c.team.id));const wk=e.week&&+e.week.number;const rd=wk||Math.max(0,...ids.map(i=>cnt[i]||0))+1;ids.forEach(i=>cnt[i]=(cnt[i]||0)+1);
@@ -1740,12 +1745,14 @@ async function seasonEvents(lg,S){if(S.ev)return S.ev;
  S.ev={groups,league,n:evs.length};return S.ev;}
 async function ligaJogos(lg,S){const E=await seasonEvents(lg,S);const gs=E.groups;
  if(!gs.length)return `<div class="sec"><div class="card pad">${NA()}</div></div>`;
- if(S.rd==null||!gs.some(g=>g.n===S.rd)){const cur=gs.find(g=>g.ev.some(e=>{const t=e.competitions[0].status&&e.competitions[0].status.type;return !(t&&t.completed)&&new Date(e.date)>Date.now()-864e5;}));S.rd=(cur||gs[gs.length-1]).n;}
+ if(S.rd==null||S.rd!==0&&!gs.some(g=>g.n===S.rd)){const cur=gs.find(g=>g.ev.some(e=>{const t=e.competitions[0].status&&e.competitions[0].status.type;return !(t&&t.completed)&&new Date(e.date)>Date.now()-864e5;}));S.rd=(cur||gs[gs.length-1]).n;}
+ const dayList=evs=>{const byDay={};evs.forEach(e=>{const k=new Date(e.date).toDateString();(byDay[k]=byDay[k]||[]).push(e);});return Object.keys(byDay).map(k=>`<p class="grp">${esc(dlong(new Date(k)))}</p><div class="bugs card">${byDay[k].map(e=>bugN(e,lg)).join('')}</div>`).join('');};
+ const chips=cur=>`<div class="fchips rdc"><button data-rd="0" class="${cur===0?'on':''}" aria-pressed="${cur===0}">${tx('Todas','All')}</button>${gs.map(x=>`<button data-rd="${x.n}" class="${x.n===cur?'on':''}" aria-pressed="${x.n===cur}">${E.league?x.n:esc(x.lb)}</button>`).join('')}</div>`;
+ const foot=E.league?`<p class="note">${tx('Rodadas montadas pela ordem dos jogos de cada time; um jogo adiado aparece na rodada em que foi disputado.','Rounds follow each team’s order of games; a postponed game shows in the round it was played.')}</p>`:'';
+ if(S.rd===0)return `<div class="sec"><div class="rdn"><span></span><b>${tx('Todas as rodadas','All rounds')}<small>${E.n} ${tx('jogos','games')}</small></b><span></span></div>${chips(0)}${gs.map(x=>`<h2 class="st rdh">${esc(x.lb)}<small>${x.ev.length} ${tx('jogos','games')}</small></h2>${dayList(x.ev)}`).join('')}${foot}</div>`;
  const i=gs.findIndex(g=>g.n===S.rd);const g=gs[i];
- const byDay={};g.ev.forEach(e=>{const k=new Date(e.date).toDateString();(byDay[k]=byDay[k]||[]).push(e);});
  const nav=`<div class="rdn"><button data-rd="${i>0?gs[i-1].n:g.n}" ${i>0?'':'disabled'} aria-label="${tx('Anterior','Previous')}">‹</button><b>${esc(g.lb)}<small>${g.ev.length} ${tx('jogos','games')}</small></b><button data-rd="${i<gs.length-1?gs[i+1].n:g.n}" ${i<gs.length-1?'':'disabled'} aria-label="${tx('Próxima','Next')}">›</button></div>`;
- const rch=`<div class="fchips rdc">${gs.map(x=>`<button data-rd="${x.n}" class="${x.n===g.n?'on':''}" aria-pressed="${x.n===g.n}">${E.league?x.n:esc(x.lb)}</button>`).join('')}</div>`;
- return `<div class="sec">${nav}${rch}${Object.keys(byDay).map(k=>`<p class="grp">${esc(dlong(new Date(k)))}</p><div class="bugs card">${byDay[k].map(e=>bugN(e,lg)).join('')}</div>`).join('')}${E.league?`<p class="note">${tx('Rodadas montadas pela ordem dos jogos de cada time; um jogo adiado aparece na rodada em que foi disputado.','Rounds follow each team’s order of games; a postponed game shows in the round it was played.')}</p>`:''}</div>`;}
+ return `<div class="sec">${nav}${chips(g.n)}${dayList(g.ev)}${foot}</div>`;}
 async function ligaRank(lg,S){S.tb=S.tb||await standings(lg).catch(()=>[]);const tb=S.tb;
  if(!tb.length)return `<div class="sec"><div class="card pad">${NA()}</div></div>`;
  const tm=(arr,f,fmt,per)=>`<ol class="rkl">${arr.slice(0,20).map((r,i)=>`<li class="${i>=5?'more':''}"><a href="#/time/${lg}/${r.id}" style="--tm:${tc(r.id)}"><em>${i+1}</em><img class="cr" src="${crest(r.id)}" alt="" ${imgErr}><span><b>${esc(r.s)}</b><small>${r.j} ${tx('jogos','games')}${per===false?'':` · ${ppg(f(r),r.j)} ${tx('por jogo','per game')}`}</small></span><strong>${fmt?fmt(f(r)):f(r)}</strong></a></li>`).join('')}</ol>`;
