@@ -836,7 +836,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261203124125';
+const BUILD='r20261203124352';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1252,7 +1252,7 @@ async function viewJogo(lg,id){const my=++NAV;app.innerHTML=`<div class="bar">${
  const st=comp.status&&comp.status.type||{};const ko=new Date(comp.date)-Date.now();const conf=(s.rosters||[]).filter(r=>r.roster&&r.roster.some(p=>p.starter)).length===2;
  if(st.state==='in'||(st.state==='pre'&&ko<3*36e5&&!conf)){clearTimeout(timer);timer=setTimeout(()=>{if(my===NAV){MEMO.delete(B+lg+'/summary?event='+id);MEMO.delete(B+'all/summary?event='+id);refreshJogo(lg,id,my);}},st.state==='in'?40000:60000);}}
 /* atualiza o resumo do jogo sem recarregar a página nem perder a aba */
-async function refreshJogo(lg,id,my){const s=await summary(id,lg).catch(()=>null);if(!s||my!==NAV||!G||G.id!==id)return;const g=G;g.s=s;g.comp=s.header.competitions[0];const cs=g.comp.competitors;g.H=cs.find(c=>c.homeAway==='home');g.A=cs.find(c=>c.homeAway==='away');g.mkt=marketOf((s.pickcenter&&s.pickcenter[0])||(s.odds&&s.odds[0]))||g.mkt;g.md=undefined;const y=window.scrollY;render();window.scrollTo(0,y);
+async function refreshJogo(lg,id,my){const s=await J(B+(lg||'all')+'/summary?event='+id,true).catch(()=>summary(id,lg)).catch(()=>null);if(!s||my!==NAV||!G||G.id!==id)return;const g=G;g.s=s;g.comp=s.header.competitions[0];const cs=g.comp.competitors;g.H=cs.find(c=>c.homeAway==='home');g.A=cs.find(c=>c.homeAway==='away');g.mkt=marketOf((s.pickcenter&&s.pickcenter[0])||(s.odds&&s.odds[0]))||g.mkt;g.md=undefined;const y=window.scrollY;render();window.scrollTo(0,y);
  const st=g.comp.status&&g.comp.status.type||{};const ko=new Date(g.comp.date)-Date.now();const conf=(s.rosters||[]).filter(r=>r.roster&&r.roster.some(p=>p.starter)).length===2;
  if(st.state==='in'||(st.state==='pre'&&ko<3*36e5&&!conf)){clearTimeout(timer);timer=setTimeout(()=>{if(my===NAV){MEMO.delete(B+lg+'/summary?event='+id);MEMO.delete(B+'all/summary?event='+id);refreshJogo(lg,id,my);}},st.state==='in'?40000:60000);}}
 function render(){const g=G,c=g.comp,st=c.status&&c.status.type||{};const pre=st.state==='pre';
