@@ -488,7 +488,7 @@ html[data-theme=light] .l5 i:not(.z){color:#fff}html[data-theme=light] .l5 i[sty
 .rco{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:2px}.rco img{width:18px;height:18px;object-fit:contain}.rco em{font:600 10.5px/1 var(--f-c);font-style:normal;color:var(--t3);white-space:nowrap}
 .rc{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;gap:4px;text-decoration:none;color:inherit;border-radius:6px;-webkit-tap-highlight-color:transparent;transition:transform .15s}.rc:active{transform:scale(.94)}.rc:focus-visible{outline:2px solid var(--acc);outline-offset:2px}@media(hover:hover){.rc:hover i{filter:brightness(1.15)}}
 .rc i{display:block;border-radius:4px 4px 2px 2px;background:var(--th);min-height:8px}.rcb.a .rc i{background:var(--ta)}
-.rc.L i{opacity:.35}.rc.D i{opacity:.7}
+.rc.W i,.rcb.a .rc.W i{background:var(--pos)}.rc.D i,.rcb.a .rc.D i{background:#8B949E}.rc.L i,.rcb.a .rc.L i{background:var(--neg)}html[data-theme=light] .rc.D i{background:#A3ABB5}
 .rc small{text-align:center;font:600 12px/1 var(--f-c);color:var(--t2)}.rc.W small{color:var(--pos)}.rc.L small{color:var(--neg)}
 .rcf{margin:6px 0 0;font-size:12.5px;color:var(--t3)}
 .lastg .o small{display:block;font-size:11.5px;color:var(--t3)}
@@ -902,7 +902,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204031422';
+const BUILD='r20261204102206';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
