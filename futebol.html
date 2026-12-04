@@ -998,7 +998,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204145533';
+const BUILD='r20261204181927';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1868,8 +1868,8 @@ function matchStats(){const g=G;const r=compact(g.s,g.id,g.lg);if(!r||!r.st||!r.
  const off=s=>s.sh!=null&&s.sot!=null?Math.max(0,s.sh-s.sot-(s.blk||0)):null;
  const acc=s=>s.pa&&s.apa!=null?s.apa/s.pa*100:null;
  const grp=(t,rows)=>{const x=rows.join('');return x?`<p class="grp2">${t}</p>${x}`:'';};
- return cmpHead(g.h,g.a)+grp(tx('Geral','General'),[row(tx('Posse de bola','Possession'),a.pos,b.pos,{fmt:v=>Math.round(v)+'%',neutral:true}),row(tx('Escanteios','Corners'),a.cor,b.cor),row(tx('Impedimentos','Offsides'),a.off,b.off,{neutral:true})])
-  +grp(tx('Finalizações','Shots'),[row(tx('Finalizações','Shots'),a.sh,b.sh),row(tx('No gol','On target'),a.sot,b.sot),row(tx('Para fora','Off target'),off(a),off(b)),row(tx('Bloqueadas','Blocked'),a.blk,b.blk,{neutral:true}),h1?row(tx('Finalizações no 1º tempo','1st-half shots'),h1.h.sh,h1.a.sh):'',h1?row(tx('Escanteios no 1º tempo','1st-half corners'),h1.h.cor,h1.a.cor):''])
+ return cmpHead(g.h,g.a)+grp(tx('Geral','General'),[row(tx('Posse de bola','Possession'),a.pos,b.pos,{fmt:v=>Math.round(v)+'%',neutral:true}),row(tx('Impedimentos','Offsides'),a.off,b.off,{neutral:true})])
+  +grp(tx('Finalizações','Shots'),[row(tx('Finalizações','Shots'),a.sh,b.sh),row(tx('No gol','On target'),a.sot,b.sot),row(tx('Para fora','Off target'),off(a),off(b)),row(tx('Bloqueadas','Blocked'),a.blk,b.blk,{neutral:true}),row(tx('Escanteios','Corners'),a.cor,b.cor),h1?row(tx('Finalizações no 1º tempo','1st-half shots'),h1.h.sh,h1.a.sh):'',h1?row(tx('Escanteios no 1º tempo','1st-half corners'),h1.h.cor,h1.a.cor):''])
   +grp(tx('Passes e defesa','Passing and defending'),[row(tx('Passes','Passes'),a.pa,b.pa),row(tx('Passes certos','Accurate passes'),a.apa,b.apa),row(tx('Precisão dos passes','Pass accuracy'),acc(a),acc(b),{fmt:v=>Math.round(v)+'%'}),row(tx('Desarmes','Tackles'),a.tk,b.tk),row(tx('Interceptações','Interceptions'),a.int,b.int),row(tx('Defesas do goleiro','Goalkeeper saves'),a.sv,b.sv)])
   +grp(tx('Disciplina','Discipline'),[row(tx('Faltas cometidas','Fouls'),a.fc,b.fc,{lower:true}),row(tx('Cartões amarelos','Yellow cards'),a.yc,b.yc,{lower:true}),row(tx('Cartões vermelhos','Red cards'),a.rc,b.rc,{lower:true})]);}
 /* momento recente: colunas com os pontos dos últimos 5 jogos de cada time */
