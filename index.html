@@ -520,6 +520,77 @@ html[data-theme=light] .top.tcol .jn{-webkit-text-stroke-color:color-mix(in srgb
 .tg button,.rkm,.pcgo,.lupill,.mtag,.tmk span,.lad small{text-transform:none;letter-spacing:0;font-family:var(--f-b);font-weight:600}
 .tg button{font-size:12px;border-radius:999px}.mtag{font-size:11px}.tmk span{font-size:11px}.lad small{font-size:11px}
 </style>
+
+
+<style id="apcss">:root{--apnb:76px}
+/* Apostas (chat) */
+@media(max-width:1023px){.nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.aphd h1{margin:0}
+.apsub{margin:6px 0 0;color:var(--t3);font-size:13.5px}
+.apclr{margin-left:6px;padding:0;border:0;background:none;color:var(--acc-t);font:600 13.5px/1 var(--f-b);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.apclr[hidden]{display:none}
+.apw{display:flex;flex-direction:column;gap:10px;padding:14px 16px 6px;min-height:calc(100dvh - 260px)}
+.apm{max-width:86%;padding:10px 13px;border-radius:18px;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere;animation:apin .25s ease-out both}
+.apm p{margin:0 0 6px}.apm p:last-child{margin-bottom:0}
+.apm.u{align-self:flex-end;background:var(--acc);color:var(--on-acc);border-bottom-right-radius:6px;font-weight:600}
+.apm.b{align-self:stretch;max-width:100%;background:var(--s1);border:1px solid var(--line);border-bottom-left-radius:6px;color:var(--t1)}
+@keyframes apin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.apm{animation:none}}
+.apx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.apx button{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--s2);color:var(--t1);font:500 13.5px/1.2 var(--f-b);text-align:left;cursor:pointer}
+.apc{margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.apc:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.aphd2{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-width:0}
+.aphd2>div{min-width:0;flex:1}
+.aphd2 a{color:inherit;text-decoration:none}
+.aphd2 b{font-size:15px;font-weight:700;color:var(--t1)}
+.aphd2 small{display:flex;align-items:center;gap:5px;color:var(--t3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aphd2 small img{width:14px;height:14px;object-fit:contain;flex:0 0 auto}
+.aphd2 .head,.aphimg{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:top;background:var(--s2);flex:0 0 auto}
+.aphcr{width:32px;height:32px;object-fit:contain;flex:0 0 auto}
+.apvs{display:flex;gap:2px;flex:0 0 auto}
+.apl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:15.5px;margin-bottom:8px}
+.apl span{min-width:0}
+.apv{flex:0 0 auto;font-style:normal;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.apv.good{background:color-mix(in srgb,var(--up) 16%,transparent);color:var(--up)}
+.apv.mid{background:color-mix(in srgb,var(--mid) 18%,transparent);color:var(--mid)}
+.apv.bad{background:color-mix(in srgb,var(--down) 16%,transparent);color:var(--down)}
+.apt{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.apt>div{background:var(--s2);border-radius:10px;padding:8px 4px 7px;text-align:center;min-width:0}
+.apt b{display:block;font:700 20px/1.1 var(--f-h);font-variant-numeric:tabular-nums}
+.apt span{display:block;margin-top:3px;font-size:11.5px;line-height:1.2;color:var(--t2)}
+.apt small{display:block;font-size:11px;color:var(--t3)}
+.apbars{margin:12px 0 0}
+.apbi{position:relative;display:flex;align-items:flex-end;gap:4px;height:62px}
+.apbi span{flex:1;height:100%;display:flex;align-items:flex-end}
+.apbi u{display:block;width:100%;border-radius:4px 4px 1px 1px}
+.apbi .h u{background:var(--up)}
+.apbi .m u{background:var(--down);opacity:.55}
+.apln{position:absolute;left:-2px;right:-2px;height:0;border-top:1.5px dashed var(--t2);z-index:1;pointer-events:none}
+.apbl{display:flex;gap:4px;margin-top:3px}
+.apbl span{flex:1;min-width:0;text-align:center;line-height:1.15}
+.apbl em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--t1)}
+.apbl small{display:block;font-size:9.5px;color:var(--t3);white-space:nowrap;overflow:hidden}
+.apr{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px;font-size:13.5px;line-height:1.4;color:var(--t2)}
+.apr li{position:relative;padding-left:14px}
+.apr li::before{content:'';position:absolute;left:1px;top:.5em;width:6px;height:6px;border-radius:50%;background:var(--t3)}
+.apr li.up::before{background:var(--up)}.apr li.dn::before{background:var(--down)}
+.apf{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:13.5px;color:var(--t2)}
+.apf b{margin-left:4px;font:700 18px/1 var(--f-h);color:var(--t1);font-variant-numeric:tabular-nums}
+.apm .aps{margin:6px 0 0;font-size:13.5px;color:var(--t2)}
+.apm .aph2{margin-top:10px;color:var(--t3);font-size:13px}
+.apty{display:flex;align-items:center;gap:4px;align-self:flex-start!important;max-width:max-content!important}
+.apty span{width:7px;height:7px;border-radius:50%;background:var(--t3);animation:apdot 1s infinite}
+.apty span:nth-child(2){animation-delay:.15s}.apty span:nth-child(3){animation-delay:.3s}
+.apty em{margin-left:6px;font-style:normal;font-size:13px;color:var(--t3)}
+@keyframes apdot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.apin{position:sticky;bottom:calc(var(--apnb) + env(safe-area-inset-bottom));z-index:4;display:flex;gap:8px;padding:10px 16px 12px;background:linear-gradient(to bottom,transparent,var(--bg) 35%)}
+.apin input{flex:1;min-width:0;height:46px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--t1);font:500 16px var(--f-b);outline:none}
+.apin input:focus{border-color:var(--acc)}
+.apin button{width:46px;height:46px;flex:0 0 auto;border-radius:50%;border:0;background:var(--acc);color:var(--on-acc);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.apin svg{width:20px;height:20px}
+@media(min-width:1024px){.apin{bottom:0}.apw{min-height:calc(100dvh - 200px)}}
+</style>
 </head>
 <body>
 <script id="szjs">(function(){
@@ -720,6 +791,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   <a href="#/jogadores" data-k="jogadores"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Jogadores</a>
   <a href="#/tabela" data-k="tabela"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Tabela</a>
   <a href="#/favoritos" data-k="favoritos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>Favoritos</a>
+ 
+ 
+  <a href="#/apostas" data-k="apostas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.8A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5l2.3 2.3 4.7-4.7"/></svg>Apostas</a>
   <a href="futebol.html" data-k="futebol" class="fut"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 7.5V3M16 10.4l4.2-1.4M14.5 15.1l2.6 3.6M9.5 15.1l-2.6 3.6M8 10.4L3.8 9"/></svg>Futebol</a>
 </nav>
 <script>
@@ -766,7 +840,7 @@ const I18N_RULES=[
  [/^([\d.,]+) de ([\d.,]+)$/,'$1 of $2'], [/^(\d+) V$/,'$1 W'],[/^(\d+) D$/,'$1 L'],[/^([VD])(\d+)$/,(m,a,n)=>(a==='V'?'W':'L')+n]
 ];
 const I18N={
-'Campanha':'Record','Sequência':'Streak','Pontos feitos':'Points scored','Saldo':'Margin','Últimos 5':'Last 5','Últimos 10':'Last 10','Casa e fora':'Home and away','Só em casa':'Home only','Só fora':'Away only','Próximo jogo:':'Next game:','Mais pontos':'Most points','Menos pontos':'Fewest points','Resumo do time':'Team summary','DESTAQUES DO ELENCO':'ROSTER LEADERS','Todos os jogos da temporada':'All season games','Time não encontrado.':'Team not found.','Nenhum jogo encerrado nesse filtro.':'No finished games for this filter.','Toque em um jogo para ver o resumo completo dele.':'Tap a game to see its full summary.','Vitória':'Win','Derrota':'Loss','Sofridos':'Allowed','Média':'Average',
+'Apostas':'Bets','Campanha':'Record','Sequência':'Streak','Pontos feitos':'Points scored','Saldo':'Margin','Últimos 5':'Last 5','Últimos 10':'Last 10','Casa e fora':'Home and away','Só em casa':'Home only','Só fora':'Away only','Próximo jogo:':'Next game:','Mais pontos':'Most points','Menos pontos':'Fewest points','Resumo do time':'Team summary','DESTAQUES DO ELENCO':'ROSTER LEADERS','Todos os jogos da temporada':'All season games','Time não encontrado.':'Team not found.','Nenhum jogo encerrado nesse filtro.':'No finished games for this filter.','Toque em um jogo para ver o resumo completo dele.':'Tap a game to see its full summary.','Vitória':'Win','Derrota':'Loss','Sofridos':'Allowed','Média':'Average',
 'carregando os jogos de hoje…':'loading today’s games…','NBA Análises':'NBA Analytics',
 'Jogos':'Games','JOGOS':'GAMES','Jogadores':'Players','Rankings':'Rankings','Tabela':'Standings','Futebol':'Football','Favoritos':'Favorites','Classificação':'Standings',
 'Hoje':'Today','Ontem':'Yesterday','Amanhã':'Tomorrow','Mais tarde':'Later','Encerrados':'Final','Encerrado':'Final','Ao vivo':'Live','● AO VIVO ·':'● LIVE ·','Intervalo':'Halftime','Prorrogação':'Overtime','Final ·':'Final ·',
@@ -1895,6 +1969,142 @@ async function viewFavoritos(){
   if(ch&&location.hash===tok){const cur=store.get('nfavg',{});gids.forEach(id=>{if(cur[id])cur[id].e=G[id].e;});store.set('nfavg',cur);draw();}
 }
 
+/* @@AP-INI@@ */
+/* ---------- Apostas · NBA ---------- */
+const APN_ST=[
+ ['td',/\b(triplo[ -]?duplo|triple[ -]?double)s?\b/,'Triplo-duplo','Triple-double',g=>[g.pts,g.reb,g.ast,g.stl,g.blk].filter(x=>x>=10).length>=3?1:0,1],
+ ['dd',/\b(duplo[ -]?duplo|double[ -]?double)s?\b/,'Duplo-duplo','Double-double',g=>[g.pts,g.reb,g.ast,g.stl,g.blk].filter(x=>x>=10).length>=2?1:0,1],
+ ['pra',/\b(p ?\+ ?r ?\+ ?a|pontos ?(\+|,|e) ?rebotes ?(\+|e) ?assist\w*|pts ?\+ ?reb ?\+ ?ast)\b/,'P+R+A','P+R+A',g=>g.pts+g.reb+g.ast],
+ ['pr',/\b(p ?\+ ?r|pontos ?(\+|e) ?rebotes|pts ?\+ ?reb)\b/,'Pontos + rebotes','Points + rebounds',g=>g.pts+g.reb],
+ ['pa',/\b(p ?\+ ?a|pontos ?(\+|e) ?assist\w*|pts ?\+ ?ast)\b/,'Pontos + assistências','Points + assists',g=>g.pts+g.ast],
+ ['ra',/\b(r ?\+ ?a|rebotes ?(\+|e) ?assist\w*|reb ?\+ ?ast)\b/,'Rebotes + assistências','Rebounds + assists',g=>g.reb+g.ast],
+ ['tres',/\b((bolas?|cestas?|arremessos?|chutes?) (certas? )?de (3|tres)( pontos?)?|de (3|tres) pontos|triplos?|3 ?pts?|3pm|3pt|threes?|three pointers?|de tres)\b/,'Bolas de 3','Threes',g=>g.tm],
+ ['pts',/\b(pontos?|pts|points?|pt)\b/,'Pontos','Points',g=>g.pts],
+ ['reb',/\b(rebotes?|reb|rebs|rebounds?)\b/,'Rebotes','Rebounds',g=>g.reb],
+ ['ast',/\b(assistencias?|assist\w*|ast|asts|passes?)\b/,'Assistências','Assists',g=>g.ast],
+ ['blk',/\b(tocos?|bloqueios?|blk|blocks?|bloqueadas?)\b/,'Tocos','Blocks',g=>g.blk],
+ ['stl',/\b(roubos?( de bola)?|roubadas?( de bola)?|stl|steals?)\b/,'Roubos de bola','Steals',g=>g.stl]];
+const APN_AL={wemby:'victor wembanyama',bron:'lebron james',lbj:'lebron james','king james':'lebron james',sga:'shai gilgeousalexander',shai:'shai gilgeousalexander',kd:'kevin durant',steph:'stephen curry',curry:'stephen curry',chef:'stephen curry',ad:'anthony davis',luka:'luka doncic',joker:'nikola jokic',jokic:'nikola jokic',greek:'giannis antetokounmpo','greek freak':'giannis antetokounmpo',ant:'anthony edwards',antman:'anthony edwards',jt:'jayson tatum',jb:'jaylen brown',dame:'damian lillard',cp3:'chris paul',kat:'karlanthony towns',towns:'karlanthony towns',pg:'paul george',pg13:'paul george',book:'devin booker',jojo:'joel embiid',spida:'donovan mitchell',beard:'james harden',hali:'tyrese haliburton',jjj:'jaren jackson',chet:'chet holmgren',paolo:'paolo banchero',zion:'zion williamson',trae:'trae young',bam:'bam adebayo',jimmy:'jimmy butler',cade:'cade cunningham',flagg:'cooper flagg',kawhi:'kawhi leonard',brunson:'jalen brunson',sabonis:'domantas sabonis',giannis:'giannis antetokounmpo',embiid:'joel embiid',lebron:'lebron james'};
+async function apnIndex(){let c=null;try{c=JSON.parse(localStorage.getItem('apidx1')||'null');}catch(e){}
+ if(c&&c.a&&c.a.length>300&&Date.now()-c.t<12*36e5)return c.a;const out=[];
+ await pool(ensureTeams(),6,async tm=>{const ath=await rosterOf(tm.id);ath.forEach(a=>out.push([String(a.id),a.displayName,tm.abbreviation,String(tm.id),(a.position&&a.position.abbreviation)||'']));});
+ if(out.length>300){try{localStorage.setItem('apidx1',JSON.stringify({t:Date.now(),a:out}));}catch(e){}}return out;}
+function apnScore(name,q){const n=norm(name);if(n===q)return 100;const nt=n.split(' '),qt=q.split(' ').filter(Boolean);if(!qt.length)return 0;let s=0;
+ for(const w of qt){let b=0;for(const x of nt){if(x===w)b=Math.max(b,10);else if(w.length>=3&&x.startsWith(w))b=Math.max(b,6);else if(w.length>=4&&x.includes(w))b=Math.max(b,3);}if(!b)return 0;s+=b;}
+ if(nt[nt.length-1]===qt[qt.length-1])s+=2;return s;}
+async function apnFind(q0){let q=norm(q0);if(APN_AL[q])q=APN_AL[q];else{const t=q.split(' ');if(t.length===1&&APN_AL[t[0]])q=APN_AL[t[0]];}
+ const idx=await apnIndex();const sc=idx.map(a=>[a,apnScore(a[1],q)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+ if(!sc.length)return [];const top=sc[0][1];return sc.filter(x=>x[1]===top).map(x=>x[0]);}
+const APS={key:'apc1',ph:tx('Ex.: 5 assistências do LeBron','E.g. LeBron 5+ assists'),
+ ex:[tx('5 assistências do LeBron','5 assists LeBron'),tx('14 pontos do Embiid','14 points Embiid'),tx('2 tocos do Wemby','2 blocks Wemby'),tx('Mais de 2.5 bolas de 3 do Curry','Over 2.5 threes Curry')],
+ nav(){setNav('apostas');},
+ head(){return `<div class="hdr aphd"><div><h1>${tx('Apostas','Bets')}</h1><p class="apsub">${tx('Sua aposta contra os jogos do jogador','Your bet vs the player’s games')} <button type="button" id="apclr" class="apclr" hidden>${tx('Limpar conversa','Clear chat')}</button></p></div></div>`;},
+ async leg(raw){const st=APN_ST.find(s=>s[1].test(raw));
+  if(!st)return {err:tx(`Em “${esc(raw)}” não achei a estatística. Use pontos, rebotes, assistências, tocos, roubos, bolas de 3, P+R+A ou duplo-duplo.`,`In “${esc(raw)}” I could not find the stat. Use points, rebounds, assists, blocks, steals, threes, P+R+A or double-double.`)};
+  const ln=apLine(raw.replace(st[1],' '),st[5]);
+  if(ln.num==null)return {err:tx(`Qual a linha? Ex.: <b>5 ${st[2].toLowerCase()}</b> do jogador.`,`What line? E.g. <b>5 ${st[3].toLowerCase()}</b> plus the player.`)};
+  const q=apName(ln.rest);if(!q)return {err:tx('De qual jogador?','Which player?')};
+  const C=await apnFind(q);
+  if(!C.length)return {err:tx(`Não achei “${esc(q)}” nos elencos da NBA.`,`Could not find “${esc(q)}” on NBA rosters.`)};
+  const lab=(st[5]?st[LANG==='en'?3:2]:`${ln.lab} ${(st[LANG==='en'?3:2]).toLowerCase()}`);
+  if(C.length>1)return {err:`${tx('Qual deles?','Which one?')}<span class="apx">${C.slice(0,5).map(a=>`<button type="button" data-aps="${esc(`${ln.canon} ${st[0]==='pra'?'pra':st[0]==='tres'?'bolas de 3':st[0]==='dd'?'duplo duplo':st[0]==='td'?'triplo duplo':st[2].toLowerCase()} ${norm(a[1])}`)}">${esc(a[1])} · ${esc(tri(a[2]))}</button>`).join('')}</span>`};
+  const P=C[0];const [gl,ath]=await Promise.all([gamelog(P[0]),get(`${ESPNW}/athletes/${P[0]}`,3600000).catch(()=>null)]);
+  const at=(ath&&ath.athlete)||{};const tm=at.team||{};const ab=tm.abbreviation||P[2];const tid=tm.id||P[3];
+  const pl=gl.filter(g=>g.min>0).reverse();
+  if(!pl.length)return {err:tx(`${esc(P[1])} ainda não jogou nesta temporada.`,`${esc(P[1])} has not played this season.`)};
+  let nx=null;try{const sp=await teamSplits(tid);const n=sp.next;if(n){const c=n.competitions[0];const me=c.competitors.find(x=>String(x.team.id)===String(tid)),op=c.competitors.find(x=>String(x.team.id)!==String(tid));if(me&&op)nx={home:me.homeAway==='home',opp:op.team.abbreviation,date:n.date};}}catch(e){}
+  const rows=pl.map(g=>({v:st[4](g),home:g.home,opp:g.opp,min:g.min,date:g.date,t:ddmm(g.date)}));
+  const M=apModel(rows,ln.test,nx?nx.home:null);const why=[];
+  const sAvg=M.S.m,l5=M.L5.m;
+  if(!st[5]&&sAvg>0&&M.L5.n>=4){const d=(l5-sAvg)/sAvg;const gd=o=>((o>0)===(ln.dir==='o'))?'up':'dn';if(d>=.15)why.push([gd(1),tx(`Em alta: média ${apNum(l5)} nos últimos 5, contra ${apNum(sAvg)} na temporada.`,`Trending up: ${apNum(l5)} avg in last 5 vs ${apNum(sAvg)} season.`)]);else if(d<=-.15)why.push([gd(-1),tx(`Em queda: média ${apNum(l5)} nos últimos 5, contra ${apNum(sAvg)} na temporada.`,`Trending down: ${apNum(l5)} avg in last 5 vs ${apNum(sAvg)} season.`)]);}
+  if(!st[5]&&M.L10.m!=null){const gap=M.L10.m-ln.num;if(Math.abs(gap)>=.5)why.push([((gap>0)===(ln.dir==='o'))?'up':'dn',tx(`A média dos últimos 10 (${apNum(M.L10.m)}) está ${apNum(Math.abs(gap))} ${gap>0?'acima':'abaixo'} da linha.`,`Last-10 average (${apNum(M.L10.m)}) is ${apNum(Math.abs(gap))} ${gap>0?'above':'below'} the line.`)]);}
+  const mS=avg(pl.map(g=>g.min)),m5=avg(pl.slice(0,5).map(g=>g.min));if(pl.length>=8&&m5<mS-4)why.push(['dn',tx(`Minutos caíram: ${Math.round(m5)} nos últimos 5, contra ${Math.round(mS)} na temporada.`,`Minutes dropped: ${Math.round(m5)} in last 5 vs ${Math.round(mS)} season.`)]);
+  if(nx){const vs=rows.filter(r=>r.opp===nx.opp);if(vs.length)why.push(['n',tx(`Contra ${esc(tri(nx.opp))} nesta temporada: bateu ${vs.filter(r=>ln.test(r.v)).length} de ${vs.length}.`,`Vs ${esc(tri(nx.opp))} this season: hit ${vs.filter(r=>ln.test(r.v)).length} of ${vs.length}.`)]);}
+  const inj=(at.injuries||[])[0];if(inj&&inj.status&&!/active/i.test(inj.status))why.unshift(['dn',tx(`Atenção: aparece como ${esc(inj.status)} na lista de lesões.`,`Heads up: listed as ${esc(inj.status)} on the injury report.`)]);
+  const last=new Date(pl[0].date);if(Date.now()-last>9*864e5)why.unshift(['dn',tx(`Não joga desde ${ddmm(pl[0].date)}. Confira se ele vai jogar.`,`Has not played since ${ddmm(pl[0].date)}. Check he is playing.`)]);
+  const head=`<div class="aphd2">${img(headUrl(P[1],P[0]),'head sm',P[1])}<div><a href="#/jogador/${esc(P[0])}"><b>${esc(P[1])}</b></a><small>${esc(tri(ab))}${nx?` · ${tx('próximo','next')}: ${nx.home?'vs':'@'} ${esc(tri(nx.opp))} ${ddmm(nx.date)}`:''}</small></div></div>`;
+  M.sLab=tx('Temporada','Season');
+  const html=apCard({yn:!!st[5],head,label:lab,M,rows,test:ln.test,line:st[5]?null:(ln.dir==='o'&&ln.num%1===0?ln.num-.5:ln.num),why,vlab:nx?(nx.home?tx('Em casa','At home'):tx('Fora','Away')):''});
+  return {p:M.p,label:`${P[1]} · ${lab}`,html};}};
+/* ================= Analisador de apostas (chat) · núcleo comum NBA/futebol ================= */
+/* Depende de: APS (definido por cada esporte: key, title, sub, ex[], leg(text) async), tx, esc, app, setNav */
+const apNum=(v,d)=>{if(v==null||isNaN(v))return '–';const s=(+v).toFixed(d==null?1:d);return LANG==='en'?s:s.replace('.',',');};
+function apNorm(s){return String(s||'').replace(/[º°]/g,'o').replace(/ª/g,'a').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)(?=[a-z])(?!pm\b|pts?\b)/g,'$1 ').replace(/[“”"']/g,' ').replace(/\s+/g,' ').trim();}
+/* odd informada pelo usuário: "odd 1.85", "deu 2,10", "@1.9", "+150", ou só o número */
+function apOdd(t){let m=t.match(/(?:\bodds?\b|\bcotacao\b|\bcota\b|@)\s*(?:de|e|foi|ficou|:|=|a)?\s*([+-]?\d+(?:\.\d+)?)/);
+ if(!m)m=t.match(/^(?:a casa |a bet |a odd )?(?:deu|pagou|paga|pagava|ta|esta|foi|ficou|saiu)?\s*(?:a |em |de )?([+-]?\d+(?:\.\d+)?)\s*(?:de odd|na casa|na bet)?\s*[?!.]*$/);
+ if(!m)return null;const raw=m[1];let v=parseFloat(raw);if(isNaN(v))return null;
+ if(/^[+-]/.test(raw)&&Math.abs(v)>=100)v=v>0?1+v/100:1+100/Math.abs(v);
+ if(!(v>1.005&&v<500))return null;return {o:v,rest:t.replace(m[0],' ').replace(/\s+/g,' ').trim()};}
+/* várias apostas na mesma mensagem viram múltipla */
+function apSplit(t){let parts=t.split(/\s*(?:[;\n]|,(?!\d)|\bmais uma\b)\s*/).map(x=>x.trim()).filter(Boolean);
+ const out=[];parts.forEach(p=>{const sub=p.split(/\s+e\s+(?=(?:mais de |menos de |over |under |o |u )?\d)/);sub.forEach(s=>s.trim()&&out.push(s.trim()));});return out;}
+/* linha: número + direção. Inteiro "5 assistências" = 5 ou mais; "mais de 4.5" = 5 ou mais; "menos de 8" = até 7 */
+function apLine(t,def){const under=/\b(menos de|abaixo de|under|no maximo|ate|max)\b/.test(t)||/\bu\s*\d/.test(t);const atMost=/\b(no maximo|ate|max)\b/.test(t);
+ const m=t.match(/(\d+(?:\.\d+)?)\s*\+?/);let num=m?parseFloat(m[1]):def;let rest=m?t.replace(m[0],' '):t;
+ rest=rest.replace(/\b(mais de|menos de|acima de|abaixo de|over|under|no maximo|pelo menos|no minimo|ate|max|min|o|u)\b/g,' ');
+ if(num==null||isNaN(num))return {num:null,rest};const half=num%1!==0;const dir=under?'u':'o';
+ const test=dir==='o'?(half?v=>v>num:v=>v>=num):(atMost?v=>v<=num:(half?v=>v<num:v=>v<num));
+ const lab=dir==='o'?(half?tx(`Mais de ${apNum(num)}`,`Over ${apNum(num)}`):`${num}+`):(atMost?tx(`No máximo ${num}`,`At most ${num}`):tx(`Menos de ${half?apNum(num):num}`,`Under ${half?apNum(num):num}`));
+ const canon=dir==='o'?(half?`mais de ${num}`:`${num}`):(atMost?`no maximo ${num}`:`menos de ${num}`);
+ return {num,dir,test,lab,canon,rest};}
+const AP_FILL=new Set('do da de dos das di du o a os as e pro pra para no na nos nas em um uma que ele ela faz fazer fara vai vou apostar aposta apostando jogo jogos hoje amanha linha ou x vs contra pelo menos minimo maximo mais acima abaixo the of for to get will at least more than less by with sera sera? sera bom boa vale valeu acha voce analisa analise ver quero tem no ao pelo pela seu sua dele dela time partida na nesse neste proximo proxima'.split(' '));
+function apName(t){return t.replace(/[^a-z0-9 .\-]/g,' ').split(/\s+/).filter(w=>w&&!AP_FILL.has(w)&&!/^[\d.+\-]+$/.test(w)).join(' ').trim();}
+/* chance estimada: temporada 35%, últimos 10 30%, últimos 5 20%, casa/fora do próximo jogo 15%; puxada um pouco para 50% com poucos jogos */
+function apModel(rows,test,home){const hit=a=>a.filter(r=>test(r.v)).length;const R=(a)=>({h:hit(a),n:a.length,p:a.length?hit(a)/a.length:null,m:a.length?a.reduce((s,r)=>s+r.v,0)/a.length:null});
+ const S=R(rows),L10=R(rows.slice(0,10)),L5=R(rows.slice(0,5));const V=home==null?null:R(rows.filter(r=>r.home===home));
+ const parts=[[S,.35],[L10,.30],[L5,.20]];if(V&&V.n>=4)parts.push([V,.15]);let w=0,p=0;parts.forEach(([x,k])=>{if(x.p!=null){p+=x.p*k;w+=k;}});
+ p=w?p/w:.5;const n=S.n;p=(p*n+.5*3)/(n+3);p=Math.min(.97,Math.max(.03,p));return {p,S,L10,L5,V};}
+function apAvgModels(ms){const avgR=f=>{const v=ms.map(f).filter(x=>x&&x.p!=null);if(!v.length)return {h:0,n:0,p:null,m:null};return {h:v.reduce((s,x)=>s+x.h,0),n:v.reduce((s,x)=>s+x.n,0),p:v.reduce((s,x)=>s+x.p,0)/v.length,m:v.reduce((s,x)=>s+x.m,0)/v.length};};
+ return {p:ms.reduce((s,m)=>s+m.p,0)/ms.length,S:avgR(m=>m.S),L10:avgR(m=>m.L10),L5:avgR(m=>m.L5),V:null};}
+function apVerd(p){return p>=.62?['good',tx('Boa aposta','Good bet')]:p>=.45?['mid',tx('Neutra','Neutral')]:['bad',tx('Difícil','Tough')];}
+function apSay(p){return p>=.62?tx('Bate com frequência e a fase ajuda.','Hits often and recent form helps.'):p>=.45?tx('Bate em pouco mais da metade dos jogos. Depende da odd.','Hits in about half the games. Depends on the odds.'):tx('Chega nessa linha poucas vezes. Só vale com odd alta.','Rarely reaches this line. Only worth it at a high price.');}
+const apPc=p=>p==null?'–':Math.round(p*100)+'%';
+const apCol=p=>p==null?'var(--t3)':p>=.62?'var(--up)':p>=.45?'var(--mid)':'var(--down)';
+function apTiles(M,vlab,yn){const t=(x,l)=>`<div><b style="color:${apCol(x.p)}">${x.n?x.h+'/'+x.n:'–'}</b><span>${l}</span><small>${x.m!=null&&!yn?tx('média ','avg ')+apNum(x.m):''}</small></div>`;
+ return `<div class="apt">${t(M.S,M.sLab||tx('Temporada','Season'))}${t(M.L10,tx('Últimos 10','Last 10'))}${t(M.L5,tx('Últimos 5','Last 5'))}${M.V&&M.V.n>=3?t(M.V,vlab):''}</div>`;}
+/* barras dos últimos 10 (mais antigo à esquerda), verde quando bateu */
+function apBars(rows,test,line){const r=rows.slice(0,10).reverse();if(!r.length)return '';const mx=Math.max(1,line||0,...r.map(x=>x.v))*1.1;
+ return `<div class="apbars" aria-hidden="true"><div class="apbi">${line!=null?`<i class="apln" style="bottom:${(line/mx*100).toFixed(1)}%"></i>`:''}${r.map(x=>`<span class="${test(x.v)?'h':'m'}"><u style="height:${Math.max(3,x.v/mx*100).toFixed(1)}%"></u></span>`).join('')}</div><div class="apbl">${r.map(x=>`<span><em>${Number.isInteger(x.v)?x.v:apNum(x.v)}</em><small>${esc(x.t||'')}</small></span>`).join('')}</div></div>`;}
+function apCard(o){const [vk,vl]=apVerd(o.M.p);
+ return `<div class="apc">${o.head}<div class="apl"><span>${esc(o.label)}</span><em class="apv ${vk}">${vl}</em></div>${apTiles(o.M,o.vlab,o.yn)}${o.yn?'':apBars(o.rows,o.test,o.line)}${o.why&&o.why.length?`<ul class="apr">${o.why.slice(0,4).map(w=>`<li class="${w[0]}">${w[1]}</li>`).join('')}</ul>`:''}<div class="apf"><span>${tx('Chance estimada','Estimated chance')} <b style="color:${apCol(o.M.p)}">${apPc(o.M.p)}</b></span><span>${tx('Odd justa','Fair odds')} <b>${apNum(1/o.M.p,2)}</b></span></div><p class="aps">${apSay(o.M.p)}</p></div>`;}
+function apCombo(legs){const p=legs.reduce((s,l)=>s*l.p,1);const [vk,vl]=apVerd(p);
+ return `<div class="apc"><div class="apl"><span>${tx('Múltipla','Parlay')} · ${legs.length} ${tx('seleções','legs')}</span><em class="apv ${vk}">${vl}</em></div><ul class="apr">${legs.map(l=>`<li class="n">${esc(l.label)} <b style="color:${apCol(l.p)}">${apPc(l.p)}</b></li>`).join('')}</ul><div class="apf"><span>${tx('Chance de bater tudo','Chance all hit')} <b style="color:${apCol(p)}">${apPc(p)}</b></span><span>${tx('Odd justa','Fair odds')} <b>${apNum(1/p,2)}</b></span></div><p class="aps">${tx('Conta cada seleção como independente. Quanto mais seleções, menor a chance.','Treats each leg as independent. More legs, lower chance.')}</p></div>`;}
+function apOddCard(ctx,odd){const p=ctx.p,imp=1/odd,ev=p*odd-1;
+ const v=ev>=.08?['good',tx('Vale a pena','Worth it'),tx('A odd paga mais do que o risco que você corre. Tem valor.','The price pays more than the risk. There is value.')]:ev>=0?['mid',tx('Valor pequeno','Small edge'),tx('A odd está perto do preço justo. Vale pouco.','The price is close to fair. Thin value.')]:ev>-.08?['mid',tx('Sem valor','No value'),tx('A odd paga um pouco menos do que deveria.','The price pays a bit less than it should.')]:['bad',tx('Não vale','Not worth it'),tx('A odd está baixa demais para o risco.','The price is too low for the risk.')];
+ const minOdd=1.05/p;const pr=Math.round(ev*100);
+ return `<div class="apc"><div class="apl"><span>${esc(ctx.label)} · ${tx('odd','odds')} ${apNum(odd,2)}</span><em class="apv ${v[0]}">${v[1]}</em></div><div class="apt"><div><b>${apPc(imp)}</b><span>${tx('Chance que a odd paga','Chance the odds imply')}</span></div><div><b style="color:${apCol(p)}">${apPc(p)}</b><span>${tx('Nossa estimativa','Our estimate')}</span></div><div><b style="color:${pr>=0?'var(--up)':'var(--down)'}">${pr>=0?'+':'−'}R$ ${Math.abs(pr)}</b><span>${tx('Lucro esperado a cada R$ 100','Expected profit per R$ 100')}</span></div></div><p class="aps">${v[2]} ${tx(`Odd justa ${apNum(1/p,2)}; acima de ${apNum(minOdd,2)} já compensa.`,`Fair odds ${apNum(1/p,2)}; above ${apNum(minOdd,2)} it pays off.`)}</p></div>`;}
+/* ---- tela ---- */
+function apState(){let s=null;try{s=JSON.parse(localStorage.getItem(APS.key)||'null');}catch(e){}return s&&s.m?s:{m:[],c:null};}
+function apStore(s){try{s.m=s.m.slice(-40);localStorage.setItem(APS.key,JSON.stringify(s));}catch(e){}}
+const AP_SEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+function apWelcome(){return `<div class="apm b"><p>${tx('Me diga a aposta que você está pensando. Eu olho todos os jogos da temporada, os últimos 10 e os últimos 5 e digo se é boa, neutra ou difícil.','Tell me the bet you have in mind. I check the whole season, the last 10 and the last 5 games and tell you if it is good, neutral or tough.')}</p><p>${tx('Depois me mande a odd da casa (ex.: <b>odd 1.85</b>) e eu digo se vale a pena.','Then send me the bookmaker odds (e.g. <b>odds 1.85</b>) and I tell you if it is worth it.')}</p><div class="apx">${APS.ex.map(e=>`<button type="button" data-aps="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>`;}
+function apDraw(){const w=document.getElementById('apw');if(!w)return;const s=apState();const c=document.getElementById('apclr');if(c)c.hidden=!s.m.length;w.innerHTML=apWelcome()+s.m.map(x=>`<div class="apm ${x.w}">${x.h}</div>`).join('');}
+function apBottom(){requestAnimationFrame(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'}));}
+function viewApostas(){APS.nav();
+ app.innerHTML=`${APS.head()}<div class="apw" id="apw"></div><form class="apin" id="apin" autocomplete="off"><input id="apq" type="text" enterkeyhint="send" autocorrect="off" spellcheck="false" placeholder="${esc(APS.ph)}" aria-label="${tx('Sua aposta','Your bet')}"><button type="submit" aria-label="${tx('Enviar','Send')}">${AP_SEND}</button></form>`;
+ apDraw();const f=document.getElementById('apin'),q=document.getElementById('apq');
+ f.onsubmit=e=>{e.preventDefault();const v=q.value.trim();if(!v||AP_BUSY)return;q.value='';apSend(v);};
+ document.getElementById('apw').addEventListener('click',e=>{const b=e.target.closest('[data-aps]');if(b&&!AP_BUSY)apSend(b.dataset.aps);});
+ const clr=document.getElementById('apclr');if(clr)clr.onclick=()=>{apStore({m:[],c:null});apDraw();};
+ if(apState().m.length)setTimeout(()=>window.scrollTo(0,document.documentElement.scrollHeight),30);}
+let AP_BUSY=false;
+async function apSend(text){const s=apState();s.m.push({w:'u',h:esc(text)});apStore(s);apDraw();
+ const w=document.getElementById('apw');const ty=document.createElement('div');ty.className='apm b apty';ty.innerHTML=`<span></span><span></span><span></span><em>${tx('Lendo os jogos…','Reading the games…')}</em>`;if(w)w.appendChild(ty);apBottom();
+ AP_BUSY=true;let html='';
+ try{html=await apAnswer(text,s);}catch(e){console.error(e);html=`<p>${tx('Os dados da ESPN não chegaram agora. Tente de novo em alguns segundos.','ESPN data did not arrive. Try again in a few seconds.')}</p>`;}
+ AP_BUSY=false;s.m.push({w:'b',h:html});apStore(s);if(document.getElementById('apw')){apDraw();apBottom();}}
+async function apAnswer(text,s){const t=apNorm(text);const od=apOdd(t);const rest=od?od.rest:t;
+ const hasBet=/[a-z]{3,}/.test(rest.replace(/\b(odd|odds|deu|pagou|valeu|vale|pena|a|casa|bet|e|foi|ficou|essa|isso|na|de|da|o|que)\b/g,''));
+ if(hasBet){const pieces=apSplit(rest);const res=[];for(const p of pieces)res.push(await APS.leg(p).catch(e=>({err:tx('Não consegui ler os jogos agora. Tente de novo.','Could not read the games now. Try again.')})));
+  const ok=res.filter(r=>r.p!=null);let h=res.map(r=>r.html||`<p>${r.err}</p>`).join('');
+  if(ok.length>1){h+=apCombo(ok);s.c={p:ok.reduce((a,l)=>a*l.p,1),label:tx(`Múltipla de ${ok.length}`,`${ok.length}-leg parlay`)};}
+  else if(ok.length===1)s.c={p:ok[0].p,label:ok[0].label};
+  if(od&&s.c)h+=apOddCard(s.c,od.o);else if(ok.length)h+=`<p class="aph2">${tx('Já tem a odd? Me mande, ex.: <b>odd 1.85</b>.','Got the odds? Send them, e.g. <b>odds 1.85</b>.')}</p>`;
+  return h;}
+ if(od){if(!s.c)return `<p>${tx('Primeiro me diga a aposta, depois a odd.','Tell me the bet first, then the odds.')}</p>`;return apOddCard(s.c,od.o);}
+ return `<p>${tx('Não entendi. Escreva a linha, a estatística e o nome, por exemplo:','I did not get it. Write the line, the stat and the name, for example:')}</p><div class="apx">${APS.ex.map(e=>`<button type="button" data-aps="${esc(e)}">${esc(e)}</button>`).join('')}</div>`;}
+/* @@AP-FIM@@ */
 /* ---------- Rotas ---------- */
 function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.replace(/^#\/?/,'');const[p,id]=h.split('/');app.dataset.v=p||'hoje';
   if(p==='jogo'&&id){loading();gameTab=gameTab||'resumo';viewJogo(id);}
@@ -1904,8 +2114,9 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='rankings')viewRk();
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
+  else if(p==='apostas')viewApostas();
   else{loading();viewHoje();}}
-const BUILD='r20261204102206';
+const BUILD='r20261204125306';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
