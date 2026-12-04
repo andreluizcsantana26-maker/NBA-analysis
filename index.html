@@ -1807,7 +1807,6 @@ async function viewTime(key){
     const rows=[...L].reverse().map(x=>{const m=x.pf-x.pa;return `<a class="prow tmg" href="#/jogo/${x.id}"><span class="muted" style="width:38px;font-size:11px;font-family:var(--f-n)">${ddmm(x.date)}</span><span class="tmres ${x.w?'W':'L'}">${x.w?'V':'D'}</span><span style="flex:1;min-width:0;display:flex;align-items:center;gap:7px"><span class="muted" style="font-size:11px;width:20px">${x.home?'vs':'@'}</span>${logo(x.opp).replace('class="logo','style="width:24px;height:24px" class="logo')}<b style="font-size:14px">${esc(tri(x.opp))}</b><span class="muted" style="font-size:11px">${x.home?'casa':'fora'}</span></span><span style="text-align:right"><b style="font-family:var(--f-n);font-size:15px">${x.pf}-${x.pa}</b><br><span style="font-size:11px;font-weight:600;color:${m>0?'var(--up)':'var(--down)'}">${m>0?'+':''}${m}</span></span>${chev}</a>`;}).join('');
     el.innerHTML=`<div class="sec"><div class="card pad"><div class="tmkpis in">${kp(w+'-'+(L.length-w),'V-D')}${kp(f1(pf),'Pontos feitos')}${kp(f1(pa),'Pontos sofridos')}${kp((mg>=0?'+':'')+f1(mg),'Saldo',mg>=0?'var(--up)':'var(--down)')}${kp(hi,'Mais pontos')}${kp(lo,'Menos pontos')}</div></div></div>
     <div class="sec"><div class="card pad"><div class="sec-t" style="flex-direction:column;align-items:flex-start;gap:2px"><h2>Pontos por jogo</h2><span class="tmleg"><span><i style="background:var(--up)"></i>Vitória</span><span><i style="background:var(--down)"></i>Derrota</span><span><i class="pa"></i>Sofridos</span><span><i class="av"></i>Média <b id="tmchavg" style="font-weight:500"></b></span></span><span class="muted" id="tmchn" style="font-size:11px"></span></div>${svg}</div></div>
-    <div class="sec"><div class="card pad ia"><div style="display:flex;align-items:center;gap:8px"><span class="iatag">IA</span><b style="font-size:15px">Resumo do time</b></div><div class="bul">${bul.map(b=>'<span>• '+b+'</span>').join('')}</div></div></div>
     <div class="sec"><div class="sec-t"><h2>${tmWin?'Últimos '+L.length+' jogos':'Todos os jogos da temporada'}</h2></div><div class="card">${rows}</div></div>`;
     fillCh();
   }
@@ -1899,7 +1898,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261204025833';
+const BUILD='r20261204030121';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
