@@ -995,7 +995,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  <a href="#/rankings" data-k="rankings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20v-7h4v7M10 20V5h4v15M16 20v-10h4v10M3 20h18"/></svg><span>Rankings</span></a>
  <a href="#/favoritos" data-k="favoritos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg><span>Favoritos</span></a>
  <a href="#/busca" data-k="busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Pesquisa</span></a>
- <a href="#/apostas" data-k="apostas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.8A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5l2.3 2.3 4.7-4.7"/></svg><span>cacique dotado</span></a>
  <a href="./" class="nba" data-k="nba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/></svg><span>NBA</span></a>
 </nav>
 <script>
@@ -1005,7 +1004,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204194317';
+const BUILD='r20261204234305';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -2840,7 +2839,7 @@ function route(){clearTimeout(timer);app.classList.remove('vt');void app.offsetW
  else if(v==='liga'&&p[1])run(()=>viewLiga(p[1],p[2]));
  else if(v==='busca')run(()=>viewBusca());
  else if(v==='favoritos')run(()=>viewFav());
- else if(v==='apostas')run(()=>viewApostas());
+ else if(v==='apostas'){location.replace('#/');return;}
  else run(()=>viewJogos());}
 window.addEventListener('hashchange',route);
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rlf')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rlf',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
