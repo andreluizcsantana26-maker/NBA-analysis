@@ -887,7 +887,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204022214';
+const BUILD='r20261204022524';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1545,9 +1545,6 @@ function tabStats(){const g=G;const H=cut(g.hh),A=cut(g.ah);const n1=v=>v.sh1!=n
   ${cmp(tx('Esc. concedidos no jogo','Corners conceded'),avg(H,v=>v.corA),avg(A,v=>v.corA),{lower:true})}
   ${cmp(tx('Esc. conced. no 1º tempo','Conceded, 1st half'),avg(H1,v=>v.cor1A),avg(A1,v=>v.cor1A),{lower:true})}
   ${cmp(tx('Esc. conced. no 2º tempo','Conceded, 2nd half'),avg(H1,cor2A),avg(A1,cor2A),{lower:true})}
-  ${cmp(tx('Total de esc. no jogo','Match corners total'),avg(H,v=>v.cor+v.corA),avg(A,v=>v.cor+v.corA),{neutral:true})}
-  ${cmp(tx('Total de esc. no 1º tempo','1st-half corners total'),avg(H1,v=>v.cor1+v.cor1A),avg(A1,v=>v.cor1+v.cor1A),{neutral:true})}
-  ${cmp(tx('Total de esc. no 2º tempo','2nd-half corners total'),avg(H1,v=>cor2(v)+cor2A(v)),avg(A1,v=>cor2(v)+cor2A(v)),{neutral:true})}
   ${cover(H.concat(A),n1)}</div></div>`;
  const ht=v=>v.hf==null||v.ha==null?null:v.hf+v.ha;const R=model();
  h+=`<div class="sec">${secT(tx('Gols no 1º tempo','1st-half goals'),tx('jogos que bateram a linha','games that hit the line'))}<div class="card pad">
