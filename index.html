@@ -124,7 +124,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ttabs button{height:44px;border:0;background:transparent;color:var(--t3);font-size:13px;border-bottom:2px solid transparent}
 .ttabs button.on{color:var(--t1);font-weight:600;border-bottom-color:var(--acc)}
 .top{background:var(--bar);border-bottom:1px solid var(--line2);padding:8px 16px 0}
-.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;height:76px;background:var(--bar);border-top:1px solid var(--line2);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));z-index:5}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;height:76px;background:var(--bar);border-top:1px solid var(--line2);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5}
 .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--t3)}
 .nav a.on{color:var(--acc-t)}
 .iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--t2);display:flex;align-items:center;justify-content:center}
@@ -339,7 +339,7 @@ img{max-width:100%}
 #radar svg{max-width:400px;display:block;margin:0 auto}
 .xray .card>svg{max-width:340px;display:block;margin:0 auto}
 .lc text{font-family:var(--f-n)}
-@media(min-width:700px){.xray{grid-template-columns:3fr 2fr}}
+
 @media(min-width:1024px){#hj .boards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bxr{display:grid;grid-template-columns:34px minmax(0,1fr) 40px 36px 36px;align-items:center;gap:8px;padding:7px 10px 7px 12px;border-bottom:1px solid var(--line2);position:relative;color:inherit}
 .bxr.st:before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;border-radius:0 2px 2px 0;background:var(--acc)}
@@ -711,7 +711,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <nav class="nav" id="nav"><div class="brand"><span class="szw szn" style="font-size:28px"><span>Stats</span><span class="z">Z<i></i>ne</span></span></div>
   <a href="#/" data-k="hoje"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/></svg>Jogos</a>
   <a href="#/jogadores" data-k="jogadores"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Jogadores</a>
-  <a href="#/rankings" data-k="rankings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20v-7h4v7M10 20V5h4v15M16 20v-10h4v10M3 20h18"/></svg>Rankings</a>
   <a href="#/tabela" data-k="tabela"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Tabela</a>
   <a href="#/favoritos" data-k="favoritos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>Favoritos</a>
   <a href="futebol.html" data-k="futebol" class="fut"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 7.5V3M16 10.4l4.2-1.4M14.5 15.1l2.6 3.6M9.5 15.1l-2.6 3.6M8 10.4L3.8 9"/></svg>Futebol</a>
@@ -1348,7 +1347,7 @@ async function renderJogador(id,a,gl){
   app.innerHTML=`<div class="top tcol" style="--tc:#${tcHex};padding-bottom:16px"><span class="jn" aria-hidden="true">${esc(String(at.displayJersey||'').replace('#',''))}</span><div style="display:flex;justify-content:space-between;align-items:center"><a class="back" href="javascript:history.back()" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><button class="back" id="fav" aria-label="${isFav?'Remover dos favoritos':'Favoritar jogador'}" style="justify-content:flex-end;border:0;background:transparent;color:${isFav?'var(--acc)':'var(--t2)'}"><svg width="22" height="22" viewBox="0 0 24 24" fill="${isFav?'currentColor':'none'}" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></button></div>
   <div style="display:flex;gap:14px;align-items:center">${img(headUrl(at.displayName,id),'head xl',at.displayName)}<div style="min-width:0"><div class="nm-a" style="font-size:28px;font-weight:700;line-height:1">${esc(at.displayName)}</div><div class="t2" style="font-size:13px;display:flex;align-items:center;gap:6px;margin-top:4px">${ab?logo(ab).replace('class="logo','style="width:18px;height:18px" class="logo'):''}${esc(at.displayJersey||'')} · ${esc(at.position&&at.position.abbreviation||'')} · ${esc(team.displayName||'')}</div>${nextTxt?`<div style="font-size:12px;margin-top:6px;color:#C9D0DA">${nextTxt}</div>`:''}</div></div>
   <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 4px;margin-top:14px">${season.map(s=>`<div style="text-align:center"><div class="disp" style="font-size:18px">${s[0]}</div><div class="muted" style="font-size:10px;font-weight:600">${s[1]}</div></div>`).join('')}</div>${(()=>{const c=g=>[g.pts,g.reb,g.ast,g.stl,g.blk].filter(x=>x>=10).length;const dd=played.filter(g=>c(g)>=2).length,td=played.filter(g=>c(g)>=3).length;return `<div class="ddrow"><span><b>${dd}</b> Duplos-duplos</span><span class="${td?'hot':''}"><b>${td}</b> Triplos-duplos</span><span class="muted">na temporada</span></div>`;})()}</div>
-  <div class="sec" id="xray"><div class="xray"><div class="card"><div class="sec-t"><h2>Raio-X do jogador</h2><span class="muted" style="font-size:11px">vs líder da liga</span></div><div id="radar"><div class="spin" style="margin:30px auto"></div></div></div><div class="card"><div class="sec-t"><h2>Chance de passar</h2><span class="muted" style="font-size:11px">${esc(STATS[pStat][0].toLowerCase())}</span></div>${gaugeSvg(conf,line)}</div></div></div>
+  <div class="sec" id="xray"><div class="xray"><div class="card"><div class="sec-t"><h2>Chance de passar</h2><span class="muted" style="font-size:11px">${esc(STATS[pStat][0].toLowerCase())}</span></div>${gaugeSvg(conf,line)}</div></div></div>
   ${nextEv?'<div class="sec" id="smu"><div id="smub"></div></div>':''}
   <div class="tabs">${Object.entries(STATS).map(([k,v])=>`<button class="chip ${pStat===k?'on':''}" data-st="${k}">${v[0]}</button>`).join('')}</div>
   <div class="sec" id="sgraf"><div class="card pad"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><span class="muted" style="font-size:11px;min-width:0">${pMode==='prov'?tx('Passou em 8+ dos últimos 10','Cleared in 8+ of last 10'):tx('Média da temporada','Season average')}</span>${seg([['prov',tx('Provável','Likely')],['dif',tx('Difícil','Tough')]],pMode,'lmode')}</div><div style="display:flex;align-items:center;justify-content:space-between"><div><div class="muted" style="font-size:11px;font-weight:600">LINHA · ${esc(STATS[pStat][0].toUpperCase())}</div><div class="disp" style="font-size:26px">${f1(line)}</div></div><div class="stepper" style="display:flex;gap:6px"><button id="lm" aria-label="Diminuir linha">−</button><button id="lp" aria-label="Aumentar linha">+</button></div><div style="text-align:right"><div class="muted" style="font-size:11px;font-weight:600">MÉDIA</div><div class="disp" style="font-size:26px;color:${avgSel>line?'var(--up)':'var(--down)'}">${f1(avgSel)}</div></div></div>
@@ -1476,7 +1475,7 @@ function bindCourtLineup(){
 /* ---------- Revelar ao rolar e ocultar seções ---------- */
 function whenSeen(el,fn,th){if(!el)return;if(!('IntersectionObserver' in window)){fn();return;}
   const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.disconnect();fn();}},{threshold:th||.3});io.observe(el);}
-const SECS=[['xray','Raio-X e chance'],['smu','Próximo confronto'],['sgraf','Gráfico jogo a jogo'],['shits','Acertos da linha'],['court','Mapa na quadra'],['sarr','Arremessos'],['sia','Análise IA']];
+const SECS=[['xray','Chance de passar'],['smu','Próximo confronto'],['sgraf','Gráfico jogo a jogo'],['shits','Acertos da linha'],['court','Mapa na quadra'],['sarr','Arremessos'],['sia','Análise IA']];
 function addToggles(){const hid=new Set(store.get('ocultos',[]));
   for(const[id,lab]of SECS){const el=document.getElementById(id);if(!el||el.querySelector(':scope>.tg'))continue;
     const off=hid.has(id);el.classList.toggle('col',off);
@@ -1898,7 +1897,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261204030121';
+const BUILD='r20261204030454';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
