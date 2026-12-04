@@ -616,6 +616,11 @@ html[data-theme=light] .top.tcol .jn{-webkit-text-stroke-color:color-mix(in srgb
 @media(max-width:374px){.apw{padding-left:12px;padding-right:12px}.apm{font-size:14px;padding:9px 11px}.apt{gap:4px}.apt b{font-size:17px}.apt span{font-size:10.5px}.apt small{font-size:10px}.apbl small{display:none}.apl{font-size:14.5px}.apf b{font-size:16px}.apmode{margin:10px 12px 0}}
 </style>
 <style id="apnav">@media(max-width:1023px){.nav a[data-k=apostas]{text-align:center;line-height:1.05;gap:2px!important;word-spacing:100vw}}</style>
+<style id="szlockcss">html.szlock,html.szlock body{background:#000!important}html.szlock body>*:not(#szauth){visibility:hidden!important}</style>
+<script>document.documentElement.classList.add('szlock');window.addEventListener('error',function(e){var s=e.target;if(s&&s.tagName==='SCRIPT'&&/\/auth\//.test(s.src||'')){document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.id='szauth';d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#000;color:#eee;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:16px system-ui';d.textContent='N\u00e3o foi poss\u00edvel carregar o login. Verifique a internet e abra o app de novo.';document.body.appendChild(d);});}},true);</script>
+<script src="auth/config.js?v=1" defer></script>
+<script src="auth/fb-auth.js?v=1" defer></script>
+<script src="auth/gate.js?v=1" defer></script>
 </head>
 <body>
 <script id="szjs">(function(){
@@ -2201,7 +2206,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='favoritos')viewFavoritos();
   else if(p==='apostas')viewApostas();
   else{loading();viewHoje();}}
-const BUILD='r20261204184517';
+const BUILD='r20261204190542';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;

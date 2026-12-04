@@ -788,6 +788,11 @@ html[data-theme=light] #szlb .mk .w{background-image:url(brand/logo-light.svg?v=
 @media(max-width:374px){.apw{padding-left:12px;padding-right:12px}.apm{font-size:14px;padding:9px 11px}.apt{gap:4px}.apt b{font-size:17px}.apt span{font-size:10.5px}.apt small{font-size:10px}.apbl small{display:none}.apl{font-size:14.5px}.apf b{font-size:16px}.apmode{margin:10px 12px 0}}
 </style>
 <style id="apnav">@media(max-width:1023px){.nav a[data-k=apostas]{text-align:center;line-height:1.05;gap:2px!important;word-spacing:100vw}}</style>
+<style id="szlockcss">html.szlock,html.szlock body{background:#000!important}html.szlock body>*:not(#szauth){visibility:hidden!important}</style>
+<script>document.documentElement.classList.add('szlock');window.addEventListener('error',function(e){var s=e.target;if(s&&s.tagName==='SCRIPT'&&/\/auth\//.test(s.src||'')){document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.id='szauth';d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#000;color:#eee;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:16px system-ui';d.textContent='N\u00e3o foi poss\u00edvel carregar o login. Verifique a internet e abra o app de novo.';document.body.appendChild(d);});}},true);</script>
+<script src="auth/config.js?v=1" defer></script>
+<script src="auth/fb-auth.js?v=1" defer></script>
+<script src="auth/gate.js?v=1" defer></script>
 </head>
 <body>
 <script id="szjs">(function(){
@@ -1000,7 +1005,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204184517';
+const BUILD='r20261204190542';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
