@@ -998,7 +998,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204133536';
+const BUILD='r20261204141102';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1455,7 +1455,7 @@ async function viewJogos(){const my=++NAV;
  const res=await Promise.all(lgs.map(l=>J(B+l.k+'/scoreboard'+qd,LIVE.on).then(j=>{learnLg(l.k,j);return {l,ev:j.events||[]};}).catch(()=>({l,ev:null}))));
  if(my!==NAV)return;
  const box=app.querySelector('#games');let h='';let live=false,nLive=0;
- for(const {l,ev} of res){if(ev==null&&(l.cup||l.eu))continue;if(ev==null){h+=`<section class="lgb"><div class="lgh"><img src="${lgLogo(l)}" alt="">${esc(l.n)}</div><p class="muted pad0">${tx('Não carregou agora.','Did not load.')}</p></section>`;continue;}
+ for(let {l,ev} of res){if(ev==null&&(l.cup||l.eu))continue;if(ev==null){h+=`<section class="lgb"><div class="lgh"><img src="${lgLogo(l)}" alt="">${esc(l.n)}</div><p class="muted pad0">${tx('Não carregou agora.','Did not load.')}</p></section>`;continue;}
   const isIn=e=>e.status&&e.status.type&&e.status.type.state==='in';
   if(LIVE.on)ev=ev.filter(isIn);
   if(!ev.length)continue;ev.sort((a,b)=>new Date(a.date)-new Date(b.date));
@@ -1852,7 +1852,7 @@ function timeline(){const g=G;const ke=g.s.keyEvents||[];const hid=String(g.H.te
 const TLI={goal:SBALL,yel:'<i class="cd y"></i>',red:'<i class="cd r"></i>',sub:'<svg viewBox="0 0 16 16"><path d="M5 13V4M2 7l3-3 3 3" stroke="#22C55E" stroke-width="1.8" fill="none"/><path d="M11 3v9M8 9l3 3 3-3" stroke="#EF4444" stroke-width="1.8" fill="none"/></svg>',pm:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 12l8-8" stroke="currentColor" stroke-width="1.6"/></svg>',var:'<b class="vr">VAR</b>'};
 function timelineSec(){const g=G;const st=g.comp.status&&g.comp.status.type||{};const head=secT(tx('Linha do tempo','Timeline'),st.state==='in'?tx('ao vivo','live'):'');
  if(st.state==='pre')return `<div class="sec">${head}<div class="card pad"><p class="muted na">${tx('Os lances aparecem aqui quando o jogo começar.','Events appear here once the match starts.')}</p></div></div>`;
- const ev=timeline();if(!ev.length)return `<div class="sec">${head}<div class="card pad">${NA()}</div></div>`;
+ const ev=timeline();if(!ev.length)return `<div class="sec">${head}<div class="card pad">${st.state==='in'?`<p class="muted na">${tx('Nenhum lance ainda. Gols, cartões e substituições aparecem aqui.','No events yet. Goals, cards and subs show up here.')}</p>`:NA()}</div></div>`;
  let hs=0,as=0;
  const row=e=>{if(e.z){const lab=e.t==='ht'?tx('Intervalo','Half-time'):tx('Fim de jogo','Full time');return `<div class="tlz"><span>${lab}${e.x?` · ${tx('acréscimos','added time')} +${e.x}'`:''}</span><b>${hs} – ${as}</b></div>`;}
   if(e.t==='goal'){if(e.side==='h')hs++;else as++;}
