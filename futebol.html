@@ -872,7 +872,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261203235917';
+const BUILD='r20261204000104';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1937,7 +1937,7 @@ async function ligaChave(lg,S){let C=await cupSeason(lg,S,S.yr);let T=koTracks(C
  let top='',bot='';for(let i=0;i<L-1;i++){const k=n[i]/2;top+=row(sl[i].slice(0,k),xs(k))+bkConn(xs(k),xs(Math.max(1,k/2)));}
  for(let i=L-2;i>=0;i--){const k=n[i]/2;bot+=bkConn(xs(k),xs(Math.max(1,k/2)),1)+row(sl[i].slice(k,2*k),xs(k));}
  const html=(L>1?lab(R[0]):'')+top+lab('final')+fin+bot+(L>1?lab(R[0]):'');
- const champTxt=champ?`<p class="bkch">${tx('Campeão','Champion')}${K!==T[0]?` · ${esc(trName(K.tr))}`:''}: <b>${esc(nameS(F.tm[champ]||{}))}</b></p>`:'';
+ const champTxt=champ?`<p class="bkch">${lgOf(lg).ko?tx('Vencedor','Winner')+(K.tr?` · ${esc(trName(K.tr))}`:''):tx('Campeão','Champion')+(K!==T[0]?` · ${esc(trName(K.tr))}`:'')}: <b>${esc(nameS(F.tm[champ]||{}))}</b></p>`:'';
  const liveTxt=S.live?`<p class="bklv"><i></i>${tx('Jogo ao vivo · o chaveamento se atualiza sozinho','Live game · bracket updates by itself')}</p>`:'';
  return `<div class="sec">${yrs}${trc}${liveTxt}${champTxt}<div class="bkw">${html}</div><p class="note">${L>1?tx('De cima e de baixo para o meio: ','From top and bottom to the middle: ')+R.map(k=>esc(phName(k))).join(' → ')+'. ':''}${tx('Em confrontos de ida e volta, o placar soma os dois jogos; entre parênteses, os pênaltis. Toque num confronto para abrir o jogo.','In two-legged ties the score is the aggregate; penalties in brackets. Tap a tie to open the game.')}</p></div>`;}
 async function ligaRank(lg,S){S.tb=S.tb||await standings(lg).catch(()=>[]);const tb=S.tb;
