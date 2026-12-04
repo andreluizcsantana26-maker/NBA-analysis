@@ -486,7 +486,7 @@ html[data-theme=light] .l5 i:not(.z){color:#fff}html[data-theme=light] .l5 i[sty
 .rcb .rch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.rch img{width:20px;height:20px;object-fit:contain}.rch b{font:600 14.5px var(--f-b)}.rch em{margin-left:auto;font:700 15px var(--f-c);font-style:normal}
 .rcc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;height:126px;align-items:end}
 .rco{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:2px}.rco img{width:18px;height:18px;object-fit:contain}.rco em{font:600 10.5px/1 var(--f-c);font-style:normal;color:var(--t3);white-space:nowrap}
-.rc{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;gap:4px}
+.rc{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;gap:4px;text-decoration:none;color:inherit;border-radius:6px;-webkit-tap-highlight-color:transparent;transition:transform .15s}.rc:active{transform:scale(.94)}.rc:focus-visible{outline:2px solid var(--acc);outline-offset:2px}@media(hover:hover){.rc:hover i{filter:brightness(1.15)}}
 .rc i{display:block;border-radius:4px 4px 2px 2px;background:var(--th);min-height:8px}.rcb.a .rc i{background:var(--ta)}
 .rc.L i{opacity:.35}.rc.D i{opacity:.7}
 .rc small{text-align:center;font:600 12px/1 var(--f-c);color:var(--t2)}.rc.W small{color:var(--pos)}.rc.L small{color:var(--neg)}
@@ -887,7 +887,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204020629';
+const BUILD='r20261204020818';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1716,7 +1716,7 @@ function matchStats(){const g=G;const r=compact(g.s,g.id,g.lg);if(!r||!r.st||!r.
 const visC=c=>{const m=/^#?([0-9a-f]{6})$/i.exec(c||'');if(!m)return c;const n=parseInt(m[1],16),L=(.2126*((n>>16)&255)+.7152*((n>>8)&255)+.0722*(n&255))/255;return L<.12?'#8E9A94':c;};
 function recentCols(){const g=G;if(!g.hh)return '';const H=g.hh.slice(0,5).reverse(),A=g.ah.slice(0,5).reverse();if(!H.length&&!A.length)return '';
  const pts=v=>v.res==='W'?3:v.res==='D'?1:0;
- const col=(v,c)=>`<span class="rc ${v.res}" title="${esc(v.opp.n)} ${v.gf}-${v.ga}"><i style="height:${[22,55,100][pts(v)===3?2:pts(v)]}%"></i><small>${v.gf}-${v.ga}</small><span class="rco"><img src="${crest(v.opp.id)}" alt="" ${imgErr}><em>${v.home?'vs':'@'} ${esc((v.opp.ab||v.opp.n||'').slice(0,3).toUpperCase())}</em></span></span>`;
+ const col=(v,c)=>`<a class="rc ${v.res}" href="#/jogo/${v.lg||'all'}/${v.id}" title="${esc(v.opp.n)} ${v.gf}-${v.ga}" aria-label="${esc(v.opp.n)} ${v.gf}-${v.ga}"><i style="height:${[22,55,100][pts(v)===3?2:pts(v)]}%"></i><small>${v.gf}-${v.ga}</small><span class="rco"><img src="${crest(v.opp.id)}" alt="" ${imgErr}><em>${v.home?'vs':'@'} ${esc((v.opp.ab||v.opp.n||'').slice(0,3).toUpperCase())}</em></span></a>`;
  const blk=(T,vs,cls)=>`<div class="rcb ${cls}"><div class="rch"><img src="${crest(T.id)}" alt="" ${imgErr}><b>${esc(T.s)}</b><em>${sum(vs,pts)} pts</em></div><div class="rcc">${vs.map(v=>col(v)).join('')}</div><p class="rcf">${tx('Gols','Goals')} ${sum(vs,v=>v.gf)}:${sum(vs,v=>v.ga)} · ${rec(vs)}</p></div>`;
  return `<div class="sec">${secT(tx('Momento recente','Recent form'),tx('últimos 5 jogos','last 5 games'))}<div class="card pad rcw" style="--th:${visC(tc(g.h.id))};--ta:${visC(taOf(g.h.id,g.a.id))}">${blk(g.h,H,'h')}${blk(g.a,A,'a')}</div></div>`;}
 function tabStatsMatch(){const g=G;const st=g.comp.status&&g.comp.status.type||{};let h='';
