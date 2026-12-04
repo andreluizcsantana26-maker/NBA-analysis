@@ -695,6 +695,7 @@ html[data-theme=light] #szlb .mk .w{background-image:url(brand/logo-light.svg?v=
 
 
 
+
 <style id="apcss">:root{--apnb:64px}
 /* Apostas (chat) */
 @media(max-width:1023px){.nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -992,7 +993,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204132255';
+const BUILD='r20261204132425';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -2522,7 +2523,8 @@ function afSides(t){return t.split(AF_VS).map(s=>afAlias(apName(s))).filter(Bool
 async function afGame(sides){const [A0,B0]=await Promise.all([afTeams(sides[0]),sides[1]?afTeams(sides[1]):Promise.resolve(null)]);
  if(!A0.length)return {err:tx(`Não achei o time “${esc(sides[0])}”.`,`Could not find team “${esc(sides[0])}”.`)};
  if(B0&&!B0.length)return {err:tx(`Não achei o time “${esc(sides[1])}”.`,`Could not find team “${esc(sides[1])}”.`)};
- let A=A0[0],B=B0?B0[0]:null;let sc=null;try{sc=await allSched(A.id);}catch(e){}const evs=(sc&&sc.events)||[];const now=Date.now();
+ let A=A0[0],B=B0?B0[0]:null;let sc=null;try{sc=await allSched(A.id);}catch(e){}let evs=(sc&&sc.events)||[];const now=Date.now();
+ if(B&&!evs.some(e=>((e.competitions&&e.competitions[0]&&e.competitions[0].competitors)||[]).some(c=>String(c.team&&c.team.id)===B.id))){try{const s2=await allSched(B.id);evs=evs.concat((s2&&s2.events)||[]);}catch(e){}}
  const tm=c=>({id:String(c.team.id),n:c.team.displayName||c.team.shortDisplayName||c.team.name,lg:'all'});
  const comp=e=>(e.competitions&&e.competitions[0]&&e.competitions[0].competitors)||[];
  let ev=null;
