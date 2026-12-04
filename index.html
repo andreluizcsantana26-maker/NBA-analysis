@@ -825,7 +825,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  
  
  
-  <a href="#/apostas" data-k="apostas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.8A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5l2.3 2.3 4.7-4.7"/></svg>cuzin</a>
+  <a href="#/apostas" data-k="apostas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.8A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5l2.3 2.3 4.7-4.7"/></svg>Comparativos</a>
   <a href="futebol.html" data-k="futebol" class="fut"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 7.5V3M16 10.4l4.2-1.4M14.5 15.1l2.6 3.6M9.5 15.1l-2.6 3.6M8 10.4L3.8 9"/></svg>Futebol</a>
 </nav>
 <script>
@@ -872,7 +872,7 @@ const I18N_RULES=[
  [/^([\d.,]+) de ([\d.,]+)$/,'$1 of $2'], [/^(\d+) V$/,'$1 W'],[/^(\d+) D$/,'$1 L'],[/^([VD])(\d+)$/,(m,a,n)=>(a==='V'?'W':'L')+n]
 ];
 const I18N={
-'Apostas':'Bets','cuzin':'Bets','Campanha':'Record','Sequência':'Streak','Pontos feitos':'Points scored','Saldo':'Margin','Últimos 5':'Last 5','Últimos 10':'Last 10','Casa e fora':'Home and away','Só em casa':'Home only','Só fora':'Away only','Próximo jogo:':'Next game:','Mais pontos':'Most points','Menos pontos':'Fewest points','Resumo do time':'Team summary','DESTAQUES DO ELENCO':'ROSTER LEADERS','Todos os jogos da temporada':'All season games','Time não encontrado.':'Team not found.','Nenhum jogo encerrado nesse filtro.':'No finished games for this filter.','Toque em um jogo para ver o resumo completo dele.':'Tap a game to see its full summary.','Vitória':'Win','Derrota':'Loss','Sofridos':'Allowed','Média':'Average',
+'Apostas':'Comparisons','Comparativos':'Comparisons','Campanha':'Record','Sequência':'Streak','Pontos feitos':'Points scored','Saldo':'Margin','Últimos 5':'Last 5','Últimos 10':'Last 10','Casa e fora':'Home and away','Só em casa':'Home only','Só fora':'Away only','Próximo jogo:':'Next game:','Mais pontos':'Most points','Menos pontos':'Fewest points','Resumo do time':'Team summary','DESTAQUES DO ELENCO':'ROSTER LEADERS','Todos os jogos da temporada':'All season games','Time não encontrado.':'Team not found.','Nenhum jogo encerrado nesse filtro.':'No finished games for this filter.','Toque em um jogo para ver o resumo completo dele.':'Tap a game to see its full summary.','Vitória':'Win','Derrota':'Loss','Sofridos':'Allowed','Média':'Average',
 'carregando os jogos de hoje…':'loading today’s games…','NBA Análises':'NBA Analytics',
 'Jogos':'Games','JOGOS':'GAMES','Jogadores':'Players','Rankings':'Rankings','Tabela':'Standings','Futebol':'Football','Favoritos':'Favorites','Classificação':'Standings',
 'Hoje':'Today','Ontem':'Yesterday','Amanhã':'Tomorrow','Mais tarde':'Later','Encerrados':'Final','Encerrado':'Final','Ao vivo':'Live','● AO VIVO ·':'● LIVE ·','Intervalo':'Halftime','Prorrogação':'Overtime','Final ·':'Final ·',
@@ -2031,7 +2031,7 @@ const APS={key:'apc1',ph:tx('Ex.: 5 assistências do LeBron','E.g. LeBron 5+ ass
  ex:[tx('5 assistências do LeBron','5 assists LeBron'),tx('14 pontos do Embiid','14 points Embiid'),tx('2 tocos do Wemby','2 blocks Wemby'),tx('Mais de 2.5 bolas de 3 do Curry','Over 2.5 threes Curry')],
  nav(){setNav('apostas');},
  mk(t){return APN_ST.some(x=>x[1].test(t));},
- head(){return `<div class="hdr aphd"><div><h1>${tx('cuzin','Bets')}</h1><p class="apsub">${tx('Sua aposta contra os jogos do jogador','Your bet vs the player’s games')} <button type="button" id="apclr" class="apclr" hidden>${tx('Limpar conversa','Clear chat')}</button></p></div></div>`;},
+ head(){return `<div class="hdr aphd"><div><h1>${tx('Comparativos','Comparisons')}</h1><p class="apsub">${tx('Sua aposta contra os jogos do jogador','Your bet vs the player’s games')} <button type="button" id="apclr" class="apclr" hidden>${tx('Limpar conversa','Clear chat')}</button></p></div></div>`;},
  async leg(raw){const st=APN_ST.find(s=>s[1].test(raw));
   if(!st)return {err:tx(`Em “${esc(raw)}” não achei a estatística. Use pontos, rebotes, assistências, tocos, roubos, bolas de 3, P+R+A ou duplo-duplo.`,`In “${esc(raw)}” I could not find the stat. Use points, rebounds, assists, blocks, steals, threes, P+R+A or double-double.`)};
   const ln=apLine(raw.replace(st[1],' '),st[5]);
@@ -2197,7 +2197,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='favoritos')viewFavoritos();
   else if(p==='apostas')viewApostas();
   else{loading();viewHoje();}}
-const BUILD='r20261204182831';
+const BUILD='r20261204183210';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
