@@ -998,7 +998,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204142334';
+const BUILD='r20261204145533';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1185,7 +1185,7 @@ function pitchLines(full){const L=`stroke="rgba(255,255,255,.72)" stroke-width="
  const top=`<rect x="13.84" y="0.6" width="40.32" height="16.5" ${L}/><rect x="24.84" y="0.6" width="18.32" height="5.5" ${L}/><circle cx="34" cy="11.6" r=".45" fill="rgba(255,255,255,.8)"/><path d="M26.7 17.1a9.15 9.15 0 0 0 14.6 0" ${L}/><rect x="30.34" y="-1.4" width="7.32" height="2" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.72)" stroke-width=".3"/>`;
  if(!full)return stripes+`<rect x=".6" y=".6" width="66.8" height="56" ${L}/>`+top+`<path d="M24.85 52.5a9.15 9.15 0 0 1 18.3 0" ${L}/><line x1=".6" y1="52.5" x2="67.4" y2="52.5" ${L}/>`;
  return stripes+`<rect x=".6" y=".6" width="66.8" height="103.8" ${L}/><line x1=".6" y1="52.5" x2="67.4" y2="52.5" ${L}/><circle cx="34" cy="52.5" r="9.15" ${L}/><circle cx="34" cy="52.5" r=".5" fill="rgba(255,255,255,.8)"/>`+top+`<g transform="translate(0 105) scale(1 -1)">${top}</g>`;}
-const depthOf=ps=>{const p=String(ps||'').toUpperCase();if(/^G/.test(p))return 0;if(/WB/.test(p))return 1.6;if(/^(CD|CB|LB|RB|SW|D)/.test(p))return 1;if(/^DM/.test(p))return 2;if(/^(CM|LM|RM|M)/.test(p))return 2.6;if(/^(AM|LW|RW|W)/.test(p))return 3.4;if(/^(F|CF|ST|S)/.test(p))return 4.4;return 2.5;};
+const depthOf=ps=>{const p=String(ps||'').toUpperCase();if(/^G/.test(p))return 0;if(/WB/.test(p))return 1.6;if(/^(DM|SW)/.test(p))return 2;if(/^(CD|CB|LB|RB|D)/.test(p))return 1;if(/^M$/.test(p))return 3;if(/^(CM|LM|RM|M)/.test(p))return 2.6;if(/^(AM|LW|RW|W)/.test(p))return 3.4;if(/^(RCF|LCF)$/.test(p))return 3.9;if(/^CF-[LR]$/.test(p))return 4.2;if(/^(F|CF|ST|S|LF|RF|LS|RS)/.test(p))return 4.4;return 2.5;};
 const latOf=ps=>{const p=String(ps||'').toUpperCase();if(/-L$/.test(p))return .3;if(/-R$/.test(p))return .7;if(/^L/.test(p))return .02;if(/^R/.test(p))return .98;return .5;};
 function placeXI(lu,fm){const gk=lu.find(p=>/^G/i.test(p.ps))||lu.find(p=>p.fp===1)||null;const of=lu.filter(p=>p!==gk).slice();
  of.sort((a,b)=>depthOf(a.ps)-depthOf(b.ps)||a.fp-b.fp);
