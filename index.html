@@ -390,6 +390,13 @@ html[data-theme=light] .nfav svg{stroke:#D4A106}html[data-theme=light] .nfav.on 
 .nfh{width:44px;height:44px;margin:0}.nfh svg{width:26px;height:26px}
 .nfhd{display:flex;align-items:center;gap:10px;padding:0 0 4px}.nfhd a{display:flex;align-items:center;gap:10px;min-width:0;flex:1;color:inherit;text-decoration:none}.nfhd b{font:700 19px/1.2 Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nfday{margin:12px 0 8px;font-size:14px;font-weight:600;color:var(--t2)}.nfsub{margin:14px 0 0;font-size:12px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.06em}
+.picks{align-items:flex-start}
+.pick{gap:10px}
+.pick:not(.open) .mbox,.pick:not(.open) .streak,.pick:not(.open) .lad{display:none}
+.pmore{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;color:var(--t3);margin-top:-2px}
+.pmore svg{vertical-align:-2px}
+.pm2,.pgo{display:none}.pick.open .pm1{display:none}.pick.open .pm2{display:inline}
+.pick.open .pgo{display:inline;color:var(--acc-t);padding:4px 0}
 </style>
 <style id="szcss">
 /* StatsZone: letreiros + transição entre esportes */
@@ -1083,7 +1090,7 @@ async function buildPicks(evs){
     return `<a class="card pick" href="#/jogador/${p.id}"><div style="display:flex;gap:10px;align-items:center">${img(headUrl(p.name,p.id),'head md',p.name)}<div style="min-width:0;flex:1"><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div><div class="muted" style="font-size:12px">${esc(tri(p.team))} ${p.home?'vs':'@'} ${esc(tri(p.opp))}${mu?' · '+esc(GRPN(mu.grp)):''}</div></div>${mu?muTag(mu.tag):''}</div>
     <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="t2" style="font-size:12px">${STATS[p.key][0]}</div><div class="disp" style="font-size:22px;color:${hcol(pp)}">${prov||pp>=50?'▲':'▼'} ${f1(p.line)}</div></div><div class="spark">${bars}</div></div>
     ${mu?`<div class="mbox">${duelHtml(mu,p.key)}${why.length?`<ul class="why">${why.map(r=>`<li class="${r.w>0?'pos':'neg'}">${esc(r.t)}</li>`).join('')}</ul>`:`<div class="muted" style="font-size:11px">${tx('Adversário dentro da média da liga para essa posição.','Opponent is league-average against this position.')}</div>`}</div>`:''}
-    ${hitRow(p,prov||pp>=50)}</a>`;};
+    ${hitRow(p,prov||pp>=50)}<div class="pmore"><span class="pm1">${tx('Ver mais','See more')} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="pm2">${tx('Ver menos','See less')}</span><span class="pgo">${tx('Ver jogador ›','View player ›')}</span></div></a>`;};
   const mnote={prov:tx('Prováveis: linhas que ele passou em 8 ou mais dos últimos 10 jogos.','Likely: lines he cleared in 8+ of his last 10 games.'),dif:tx('Difíceis: linha = média da temporada, mais arriscado.','Tough: line = season average, riskier.')};
   let mode=store.get('pmode','prov');if(!provL.length)mode='dif';
   const seg=document.getElementById('pmode');
@@ -1092,6 +1099,7 @@ async function buildPicks(evs){
     b.innerHTML=L.length?L.map(p=>card(p,m==='prov')).join(''):`<div class="muted" style="font-size:13px;padding:8px 0">${tx('Nenhuma linha provável para esta data.','No likely lines for this date.')}</div>`;
     if(seg){seg.hidden=false;seg.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x.dataset.pm===m);x.setAttribute('aria-pressed',x.dataset.pm===m);});}
     const ft=document.getElementById('pickft');if(ft){ft.hidden=false;ft.textContent=mnote[m]+(L.some(p=>p.mu)?' '+tx("Confronto: o que cada posição fez contra o adversário nos últimos 8 jogos (por minuto), comparado com a média da liga. Duelo = titular provável da mesma posição.","Matchup: what each position did against the opponent in its last 8 games (per minute), vs the league average. Duel = probable starter at the same position."):'');}
+    b.addEventListener('click',ev=>{const c=ev.target.closest('.pick');if(!c||ev.target.closest('.pgo'))return;ev.preventDefault();const o=c.classList.toggle('open');c.setAttribute('aria-expanded',o);});
     pickRail(b);};
   if(seg)seg.querySelectorAll('button').forEach(x=>x.onclick=()=>{if(x.dataset.pm!==mode)show(x.dataset.pm);});
   show(mode);
@@ -1897,7 +1905,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261204030942';
+const BUILD='r20261204031422';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
