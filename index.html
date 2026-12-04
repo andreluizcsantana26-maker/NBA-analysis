@@ -525,6 +525,7 @@ html[data-theme=light] .top.tcol .jn{-webkit-text-stroke-color:color-mix(in srgb
 
 
 
+
 <style id="apcss">:root{--apnb:76px}
 /* Apostas (chat) */
 @media(max-width:1023px){.nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -810,6 +811,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   <a href="#/jogadores" data-k="jogadores"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Jogadores</a>
   <a href="#/tabela" data-k="tabela"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Tabela</a>
   <a href="#/favoritos" data-k="favoritos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>Favoritos</a>
+ 
  
  
  
@@ -2053,11 +2055,11 @@ const APS={key:'apc1',ph:tx('Ex.: 5 assistências do LeBron','E.g. LeBron 5+ ass
 
 const APN_WIDE=new Set(['pts','pr','pa','pra']);
 async function apnLive(o){const {P,st,ln,lab,pl,tid,head,raw}=o;
- let sb=null;try{sb=await get(`${ESPN}/scoreboard`,15000);}catch(e){}
- const ev=((sb&&sb.events)||[]).find(e=>((e.competitions[0]||{}).competitors||[]).some(c=>String(c.team.id)===String(tid)));
+ const evs=[];for(const u of [`${ESPN}/scoreboard`,`${ESPN}/scoreboard?dates=${ymd(new Date())}`,`${ESPN}/scoreboard?dates=${ymd(new Date(Date.now()-864e5))}`]){try{const sb=await get(u,15000);(sb.events||[]).forEach(e=>{if(!evs.some(x=>x.id===e.id))evs.push(e);});}catch(e){}}
+ const ev=evs.filter(e=>Math.abs(new Date(e.date)-Date.now())<20*36e5).sort((a,b)=>{const sa=((a.competitions[0].status||a.status||{}).type||{}).state==='in'?0:1,sb2=((b.competitions[0].status||b.status||{}).type||{}).state==='in'?0:1;return sa-sb2||Math.abs(new Date(a.date)-Date.now())-Math.abs(new Date(b.date)-Date.now());}).find(e=>((e.competitions[0]||{}).competitors||[]).some(c=>String(c.team.id)===String(tid)));
  if(!ev)return {note:tx('Ele não joga hoje. Segue a análise pré-jogo:','He does not play today. Pre-game analysis below:')};
  const st0=(ev.competitions[0].status||ev.status).type.state;
- if(st0==='pre')return {note:tx(`O jogo dele começa às ${hhmm(ev.date)}. Até lá, vale a análise pré-jogo:`,`His game starts at ${hhmm(ev.date)}. Until then, pre-game analysis:`)};
+ if(st0==='pre')return {note:tx(`O jogo dele começa ${ymd(new Date(ev.date))===ymd(new Date())?'hoje':ddmm(ev.date)} às ${hhmm(ev.date)}. Até lá, vale a análise pré-jogo:`,`His game starts at ${hhmm(ev.date)}. Until then, pre-game analysis:`)};
  cache.delete(`${ESPN}/summary?event=${ev.id}`);const s=await get(`${ESPN}/summary?event=${ev.id}`,15000);
  const hc=s.header.competitions[0];const hs=hc.status||{};const state=hs.type&&hs.type.state||st0;const cs=hc.competitors||[];
  const me=cs.find(c=>String(c.team.id)===String(tid))||cs[0],op=cs.find(c=>c!==me)||cs[1];
@@ -2187,7 +2189,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='favoritos')viewFavoritos();
   else if(p==='apostas')viewApostas();
   else{loading();viewHoje();}}
-const BUILD='r20261204132425';
+const BUILD='r20261204132551';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
