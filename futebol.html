@@ -998,7 +998,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204141944';
+const BUILD='r20261204142334';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -2598,39 +2598,61 @@ async function afLiveGame(tid){let sc=null;try{sc=await afSched(tid);}catch(e){}
  const lg=(ev.league&&ev.league.slug)||'all';let s=null;try{s=await J(B+lg+'/summary?event='+ev.id,true);}catch(e){s=await J(B+'all/summary?event='+ev.id,true);}
  const hs=(s.header.competitions[0].status)||{};const ty=hs.type||{};const state=ty.state;if(state==='pre')return pre(ev.date);
  const r=compact(s,ev.id,lg);if(!r)return {note:tx('Os dados do jogo ainda não chegaram.','Match data has not arrived yet.')};
- const m=minOf(hs.displayClock).m;const per=hs.period||1;const ht=/half/i.test(ty.description||'')||ty.name==='STATUS_HALFTIME';
+ const m=minOf(hs.displayClock).m;const per=hs.period||1;const ht=ty.name==='STATUS_HALFTIME'||/^half[ -]?time$/i.test(ty.description||'');
  const rem=state==='post'?0:ht?48:per<=1?Math.max(0,45-m)+50:Math.max(1.5,94-m);const played=state==='post'?95:ht?47:Math.min(94,per>=2?m+2:m);
  const status=`${state==='post'?'':(ht?tx('Intervalo','Halftime'):esc(hs.displayClock||m+"'"))+' · '}${esc(r.h.ab||r.h.n)} ${r.h.s} x ${r.a.s} ${esc(r.a.ab||r.a.n)}`;
  return {r,state,rem,played,status,fin:state==='post'};}
-function afPace(rate,cur,G){return G.played>=25?.75*rate+.25*(cur/G.played):rate;}
+function afPace(rate,cur,G){if(G.played<10)return rate;const lw=Math.min(.55,.15+G.played/160);return (1-lw)*rate+lw*(cur/G.played);}
+/* contexto do jogo em curso: chutes, no alvo, escanteios, posse, expulsões e pressão dos últimos 15 min */
+function afXg(t){if(!t)return 0;const sh=+t.sh||0,sot=+t.sot||0,cor=+t.cor||0;return sot*.2+Math.max(0,sh-sot)*.04+cor*.02;}
+function afHas(G){const S=G.r.st||{};return !!(S.h&&S.a&&S.h.sh!=null&&S.a.sh!=null);}
+function afRecent(G){const r=G.r;if(!r.sx||!r.sx.length||G.played<20)return null;const m0=G.played-15;const o={h:{x:0,n:0},a:{x:0,n:0}};
+ for(const q of r.sx){if(q.m<=m0)continue;const w=q.k==='g'?.3:q.k==='on'?.2:.04;o[q.t].x+=w;o[q.t].n++;}return o;}
+/* fator de pressão recente de um lado (0,8 a 1,25) */
+function afRec(G,s){const R=afRecent(G);if(!R||!afHas(G))return 1;const live=afXg(G.r.st[s])/Math.max(1,G.played);const rec=R[s].x/15;
+ return Math.max(.8,Math.min(1.25,1+.5*(rec/Math.max(.006,live)-1)));}
+function afRed(G,s){const S=G.r.st||{};const o=s==='h'?'a':'h';const a=+(S[s]&&S[s].rc)||0,b=+(S[o]&&S[o].rc)||0;return Math.pow(.75,a)*Math.pow(1.2,b);}
+/* gols por minuto que faltam para um lado: média pré-jogo (gols por 95') misturada com o ataque do jogo em curso */
+function afRate(G,s,pre95){const pre=(pre95||0)/95;let b=pre;if(afHas(G)&&G.played>=10){const lw=Math.min(.5,G.played/120);b=(1-lw)*pre+lw*afXg(G.r.st[s])/G.played;}return b*afRec(G,s)*afRed(G,s);}
+function afWhy(G){const r=G.r,S=r.st||{},w=[];if(G.fin)return w;
+ w.push(['n',tx(`Faltam ~${Math.round(G.rem)} min de jogo (com acréscimos).`,`~${Math.round(G.rem)} min left (incl. added time).`)]);
+ if(afHas(G)){const h=S.h,a=S.a;const ps=h.pos!=null&&a.pos!=null?tx(` · posse ${Math.round(h.pos)}% x ${Math.round(a.pos)}%`,` · possession ${Math.round(h.pos)}%-${Math.round(a.pos)}%`):'';
+  w.push(['n',tx(`Jogo até agora (${esc(r.h.ab||r.h.n)} x ${esc(r.a.ab||r.a.n)}): chutes ${h.sh} x ${a.sh}, no alvo ${h.sot} x ${a.sot}, escanteios ${h.cor} x ${a.cor}${ps}.`,`So far (${esc(r.h.ab||r.h.n)} v ${esc(r.a.ab||r.a.n)}): shots ${h.sh}-${a.sh}, on target ${h.sot}-${a.sot}, corners ${h.cor}-${a.cor}${ps}.`)]);}
+ const R=afRecent(G);if(R){const d=R.h.x-R.a.x;const nm=x=>esc(r[x].ab||r[x].n);
+  if(Math.abs(d)>=.15)w.push([d>0?'up':'dn',tx(`Pressão nos últimos 15 min: ${nm(d>0?'h':'a')} (${R[d>0?'h':'a'].n} finalizações x ${R[d>0?'a':'h'].n}).`,`Pressure in the last 15 min: ${nm(d>0?'h':'a')} (${R[d>0?'h':'a'].n} shots v ${R[d>0?'a':'h'].n}).`)]);
+  else w.push(['n',tx(`Últimos 15 min equilibrados (${R.h.n} x ${R.a.n} finalizações).`,`Last 15 min even (${R.h.n}-${R.a.n} shots).`)]);}
+ for(const x of ['h','a']){const n=+(S[x]&&S[x].rc)||0;if(n)w.push(['dn',tx(`${esc(r[x].n)} com ${n>1?n+' a menos':'um a menos'} (expulsão).`,`${esc(r[x].n)} down to ${11-n} (red card).`)]);}
+ return w;}
 async function afLivePlayer(o,tid,p,st,ln,lab,head){const G=await afLiveGame(tid);if(G.note)return G;const r=G.r;const side=r.h.id===String(tid)?'h':'a';const pid=String(o.id);
  const x=r.pl.find(q=>q.id===pid);const why=[];let k=1,on=true,cur=0;
  const R=p.rows.filter(q=>q.mi);const rate=sum(R,q=>+st[4].p(q)||0)/Math.max(1,sum(R,q=>q.mi));const avgMi=R.length?sum(R,q=>q.mi)/R.length:60;
  if(x){cur=+st[4].p(x)||0;if(x.s&&r.sb[pid]!=null){on=false;why.push(['dn',tx(`Já saiu de campo (aos ${r.sb[pid]}').`,`Already subbed off (${r.sb[pid]}').`)]);}else if(!x.s){why.push(['n',tx(`Entrou aos ${r.sb[pid]}'.`,`Came on at ${r.sb[pid]}'.`)]);}else k=Math.min(1,avgMi/85);}
  else if((r.sq[side]||[]).includes(pid)){k=.3;why.push(['dn',tx('Está no banco.','On the bench.')]);}
  else{on=false;why.push(['dn',tx('Não está relacionado para o jogo.','Not in the squad.')]);}
+ if(on&&/^(sh|sot|g|ga|as)$/.test(st[0]))k*=afRec(G,side)*afRed(G,side);why.push(...afWhy(G));
  const lam=on&&!G.fin?afPace(rate,cur,G)*G.rem*k:0;const pr=G.fin||!on?(ln.test(cur)?1:0):apLiveP(cur,lam,ln.test,ln.dir,false);
  const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:ln.dir,curTxt:String(cur),curSub:'',needTxt:apNeedTxt(cur,ln.test,ln.dir),proj:cur+lam,projSub:G.fin?'':tx(`~${Math.round(G.rem)} min de jogo`,`~${Math.round(G.rem)} min left`),why,raw:AF_RAW});
  return {p:pr,label:`${o.n} · ${lab} (${tx('ao vivo','live')})`,html};}
 function afWinP(gf,ga,l1,l2){let p=0;for(let a=0;a<=10;a++)for(let b=0;b<=10;b++)if(gf+a>ga+b)p+=apPoisPMF(l1,a)*apPoisPMF(l2,b);return p;}
-async function afLiveTeam(T,S,st,ln,lab,head){const G=await afLiveGame(T.id);if(G.note)return G;const v=pv(G.r,T.id);if(!v)return {note:''};
+async function afLiveTeam(T,S,st,ln,lab,head){const G=await afLiveGame(T.id);if(G.note)return G;const v=pv(G.r,T.id);if(!v)return {note:''};const sd=G.r.h.id===String(T.id)?'h':'a',od=sd==='h'?'a':'h';
  const vs=S.views;const mean=f=>{const a=vs.map(f).filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:0;};const why=[];let pr,cur,lam=0;
- if(st[0]==='w'){const l1=mean(x=>x.gf)/95*G.rem,l2=mean(x=>x.ga)/95*G.rem;cur=v.gf;pr=G.fin?(v.gf>v.ga?1:0):afWinP(v.gf,v.ga,l1,l2);lam=l1;why.push(['n',tx(`Placar agora: ${v.gf} x ${v.ga}.`,`Score now: ${v.gf}-${v.ga}.`)]);
+ if(st[0]==='w'){const l1=afRate(G,sd,mean(x=>x.gf))*G.rem,l2=afRate(G,od,mean(x=>x.ga))*G.rem;cur=v.gf;pr=G.fin?(v.gf>v.ga?1:0):afWinP(v.gf,v.ga,l1,l2);lam=l1;why.push(['n',tx(`Placar agora: ${v.gf} x ${v.ga}.`,`Score now: ${v.gf}-${v.ga}.`)],...afWhy(G));
   const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:'o',curTxt:`${v.gf}–${v.ga}`,curSub:'',needTxt:v.gf>v.ga?'✓':String(v.ga-v.gf+1),proj:v.gf+l1,projSub:tx('gols do time','team goals'),why,raw:AF_RAW});return {p:pr,label:`${T.n} · ${lab} (${tx('ao vivo','live')})`,html};}
- if(st[0]==='btts'){const l1=mean(x=>x.gf)/95*G.rem,l2=mean(x=>x.ga)/95*G.rem;pr=(v.gf>0?1:1-Math.exp(-l1))*(v.ga>0?1:1-Math.exp(-l2));if(G.fin)pr=v.gf>0&&v.ga>0?1:0;
-  const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:'o',curTxt:`${v.gf}–${v.ga}`,curSub:'',needTxt:v.gf>0&&v.ga>0?'✓':String((v.gf>0?0:1)+(v.ga>0?0:1)),proj:v.gf+v.ga+l1+l2,projSub:tx('gols no jogo','match goals'),why:[],raw:AF_RAW});return {p:pr,label:`${T.n} · ${lab} (${tx('ao vivo','live')})`,html};}
+ if(st[0]==='btts'){const l1=afRate(G,sd,mean(x=>x.gf))*G.rem,l2=afRate(G,od,mean(x=>x.ga))*G.rem;pr=(v.gf>0?1:1-Math.exp(-l1))*(v.ga>0?1:1-Math.exp(-l2));if(G.fin)pr=v.gf>0&&v.ga>0?1:0;
+  const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:'o',curTxt:`${v.gf}–${v.ga}`,curSub:'',needTxt:v.gf>0&&v.ga>0?'✓':String((v.gf>0?0:1)+(v.ga>0?0:1)),proj:v.gf+v.ga+l1+l2,projSub:tx('gols no jogo','match goals'),why:afWhy(G),raw:AF_RAW});return {p:pr,label:`${T.n} · ${lab} (${tx('ao vivo','live')})`,html};}
  const f=st[4].t;cur=f(v);if(cur==null)return {note:tx('Essa estatística ainda não saiu neste jogo.','No live data for this stat yet.')};
- lam=G.fin?0:afPace(mean(f)/95,cur,G)*G.rem;pr=G.fin?(ln.test(cur)?1:0):apLiveP(cur,lam,ln.test,ln.dir,false);
+ lam=G.fin?0:st[0]==='g'?afRate(G,sd,mean(f))*G.rem:afPace(mean(f)/95,cur,G)*G.rem*(/^(sh|sot|cor)$/.test(st[0])?afRec(G,sd)*afRed(G,sd):1);why.push(...afWhy(G));pr=G.fin?(ln.test(cur)?1:0):apLiveP(cur,lam,ln.test,ln.dir,false);
  const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:ln.dir,curTxt:String(cur),curSub:'',needTxt:apNeedTxt(cur,ln.test,ln.dir),proj:cur+lam,projSub:G.fin?'':tx(`~${Math.round(G.rem)} min de jogo`,`~${Math.round(G.rem)} min left`),why,raw:AF_RAW});
  return {p:pr,label:`${T.n} · ${lab} (${tx('ao vivo','live')})`,html};}
 async function afLiveMatch(A,B,SA,SB,ma,mb,st,ln,lab,head){const G=await afLiveGame(A.id);if(G.note)return G;const r=G.r;
  if(![r.h.id,r.a.id].includes(String(B.id)))return {note:tx(`${esc(A.n)} não está jogando contra ${esc(B.n)} agora. Segue a análise pré-jogo:`,`${esc(A.n)} is not playing ${esc(B.n)} now. Pre-game analysis below:`)};
  const v=pv(r,A.id);const gm=(S,f)=>{const a=S.views.map(f).filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:0;};let pr,lam=0,cur;
- if(st[0]==='btts'){const l1=(gm(SA,x=>x.gf)+gm(SB,x=>x.ga))/2/95*G.rem,l2=(gm(SB,x=>x.gf)+gm(SA,x=>x.ga))/2/95*G.rem;pr=G.fin?(v.gf>0&&v.ga>0?1:0):(v.gf>0?1:1-Math.exp(-l1))*(v.ga>0?1:1-Math.exp(-l2));
-  const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:'o',curTxt:`${v.gf}–${v.ga}`,curSub:'',needTxt:v.gf>0&&v.ga>0?'✓':String((v.gf>0?0:1)+(v.ga>0?0:1)),proj:v.gf+v.ga+l1+l2,projSub:tx('gols no jogo','match goals'),why:[],raw:AF_RAW});return {p:pr,label:`${A.n} x ${B.n} · ${lab} (${tx('ao vivo','live')})`,html};}
+ const sa=r.h.id===String(A.id)?'h':'a',sb=sa==='h'?'a':'h';const why=afWhy(G);
+ if(st[0]==='btts'){const l1=afRate(G,sa,(gm(SA,x=>x.gf)+gm(SB,x=>x.ga))/2)*G.rem,l2=afRate(G,sb,(gm(SB,x=>x.gf)+gm(SA,x=>x.ga))/2)*G.rem;pr=G.fin?(v.gf>0&&v.ga>0?1:0):(v.gf>0?1:1-Math.exp(-l1))*(v.ga>0?1:1-Math.exp(-l2));
+  const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:'o',curTxt:`${v.gf}–${v.ga}`,curSub:'',needTxt:v.gf>0&&v.ga>0?'✓':String((v.gf>0?0:1)+(v.ga>0?0:1)),proj:v.gf+v.ga+l1+l2,projSub:tx('gols no jogo','match goals'),why,raw:AF_RAW});return {p:pr,label:`${A.n} x ${B.n} · ${lab} (${tx('ao vivo','live')})`,html};}
  const f=st[4].m;cur=f(v);if(cur==null)return {note:tx('Essa estatística ainda não saiu neste jogo.','No live data for this stat yet.')};
- lam=G.fin?0:afPace((gm(SA,f)+gm(SB,f))/2/95,cur,G)*G.rem;pr=G.fin?(ln.test(cur)?1:0):apLiveP(cur,lam,ln.test,ln.dir,false);
- const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:ln.dir,curTxt:String(cur),curSub:'',needTxt:apNeedTxt(cur,ln.test,ln.dir),proj:cur+lam,projSub:G.fin?'':tx(`~${Math.round(G.rem)} min de jogo`,`~${Math.round(G.rem)} min left`),why:[],raw:AF_RAW});
+ lam=G.fin?0:st[0]==='g'?(afRate(G,sa,(gm(SA,x=>x.gf)+gm(SB,x=>x.ga))/2)+afRate(G,sb,(gm(SB,x=>x.gf)+gm(SA,x=>x.ga))/2))*G.rem:afPace((gm(SA,f)+gm(SB,f))/2/95,cur,G)*G.rem*(/^(sh|sot|cor)$/.test(st[0])?(afRec(G,'h')+afRec(G,'a'))/2:1);pr=G.fin?(ln.test(cur)?1:0):apLiveP(cur,lam,ln.test,ln.dir,false);
+ const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:ln.dir,curTxt:String(cur),curSub:'',needTxt:apNeedTxt(cur,ln.test,ln.dir),proj:cur+lam,projSub:G.fin?'':tx(`~${Math.round(G.rem)} min de jogo`,`~${Math.round(G.rem)} min left`),why,raw:AF_RAW});
  return {p:pr,label:`${A.n} x ${B.n} · ${lab} (${tx('ao vivo','live')})`,html};}
 /* ================= Analisador de apostas (chat) · núcleo comum NBA/futebol ================= */
 /* Depende de: APS (definido por cada esporte: key, title, sub, ex[], leg(text) async), tx, esc, app, setNav */
@@ -2674,7 +2696,7 @@ function apTiles(M,vlab,yn){const t=(x,l)=>`<div><b style="color:${apCol(x.p)}">
 function apBars(rows,test,line){const r=rows.slice(0,10).reverse();if(!r.length)return '';const mx=Math.max(1,line||0,...r.map(x=>x.v))*1.1;
  return `<div class="apbars" aria-hidden="true"><div class="apbi">${line!=null?`<i class="apln" style="bottom:${(line/mx*100).toFixed(1)}%"></i>`:''}${r.map(x=>`<span class="${test(x.v)?'h':'m'}"><u style="height:${Math.max(3,x.v/mx*100).toFixed(1)}%"></u></span>`).join('')}</div><div class="apbl">${r.map(x=>`<span><em>${Number.isInteger(x.v)?x.v:apNum(x.v)}</em><small>${esc(x.t||'')}</small></span>`).join('')}</div></div>`;}
 function apCard(o){const [vk,vl]=apVerd(o.M.p);
- return `<div class="apc">${o.head}<div class="apl"><span>${esc(o.label)}</span><em class="apv ${vk}">${vl}</em></div>${apTiles(o.M,o.vlab,o.yn)}${o.yn?'':apBars(o.rows,o.test,o.line)}${o.why&&o.why.length?`<ul class="apr">${o.why.slice(0,4).map(w=>`<li class="${w[0]}">${w[1]}</li>`).join('')}</ul>`:''}<div class="apf"><span>${tx('Chance estimada','Estimated chance')} <b style="color:${apCol(o.M.p)}">${apPc(o.M.p)}</b></span><span>${tx('Odd justa','Fair odds')} <b>${apNum(1/o.M.p,2)}</b></span></div><p class="aps">${apSay(o.M.p)}</p></div>`;}
+ return `<div class="apc">${o.head}<div class="apl"><span>${esc(o.label)}</span><em class="apv ${vk}">${vl}</em></div>${apTiles(o.M,o.vlab,o.yn)}${o.yn?'':apBars(o.rows,o.test,o.line)}${o.why&&o.why.length?`<ul class="apr">${o.why.slice(0,6).map(w=>`<li class="${w[0]}">${w[1]}</li>`).join('')}</ul>`:''}<div class="apf"><span>${tx('Chance estimada','Estimated chance')} <b style="color:${apCol(o.M.p)}">${apPc(o.M.p)}</b></span><span>${tx('Odd justa','Fair odds')} <b>${apNum(1/o.M.p,2)}</b></span></div><p class="aps">${apSay(o.M.p)}</p></div>`;}
 function apCombo(legs){const p=legs.reduce((s,l)=>s*l.p,1);const [vk,vl]=apVerd(p);
  return `<div class="apc"><div class="apl"><span>${tx('Múltipla','Parlay')} · ${legs.length} ${tx('seleções','legs')}</span><em class="apv ${vk}">${vl}</em></div><ul class="apr">${legs.map(l=>`<li class="n">${esc(l.label)} <b style="color:${apCol(l.p)}">${apPc(l.p)}</b></li>`).join('')}</ul><div class="apf"><span>${tx('Chance de bater tudo','Chance all hit')} <b style="color:${apCol(p)}">${apPc(p)}</b></span><span>${tx('Odd justa','Fair odds')} <b>${apNum(1/p,2)}</b></span></div><p class="aps">${tx('Conta cada seleção como independente. Quanto mais seleções, menor a chance.','Treats each leg as independent. More legs, lower chance.')}</p></div>`;}
 function apOddCard(ctx,odd){const p=Math.min(.995,Math.max(.005,ctx.p)),imp=1/odd,ev=p*odd-1;
@@ -2723,7 +2745,7 @@ function apLiveP(cur,lam,test,dir,wide){if(dir==='o'){if(test(cur))return 1;let 
  if(!test(cur))return 0;let mx=0;while(mx<300&&test(cur+mx+1))mx++;return 1-apGE(lam,mx+1,wide);}
 function apLiveCard(o){const p=o.p;const done=p>=1||p<=0;const [vk,vl]=done?(p>=1?['vg',o.final?tx('Bateu','Hit'):tx('Já bateu','Already hit')]:['vb',o.final?tx('Não bateu','Missed'):tx('Já perdeu','Already lost')]):apVerd(p);
  const t=(b,l,s,c)=>`<div><b${c?` style="color:${c}"`:''}>${b}</b><span>${l}</span>${s?`<small>${s}</small>`:''}</div>`;
- return `<div class="apc">${o.head}<p class="aplv"><i class="${o.final?'end':''}"></i>${o.final?tx('Encerrado','Final'):tx('Ao vivo','Live')} · ${o.status}</p><div class="apl"><span>${esc(o.label)}</span><em class="apv ${vk}">${vl}</em></div><div class="apt">${t(o.curTxt,tx('Agora','Now'),o.curSub)}${t(o.needTxt,o.dir==='o'?tx('Falta','Needed'):tx('Margem','Room'),'')}${t(apNum(o.proj),tx('Projeção final','Projected'),o.projSub||'')}</div>${o.why&&o.why.length?`<ul class="apr">${o.why.slice(0,4).map(w=>`<li class="${w[0]}">${w[1]}</li>`).join('')}</ul>`:''}<div class="apf"><span>${tx('Chance agora','Chance now')} <b style="color:${apCol(p)}">${apPc(p)}</b></span><span>${tx('Odd justa','Fair odds')} <b>${p>0?apNum(1/p,2):'–'}</b></span></div>${o.final?'':`<div class="apx"><button type="button" data-aps="${esc(o.raw)}">↻ ${tx('Atualizar','Refresh')}</button></div>`}</div>`;}
+ return `<div class="apc">${o.head}<p class="aplv"><i class="${o.final?'end':''}"></i>${o.final?tx('Encerrado','Final'):tx('Ao vivo','Live')} · ${o.status}</p><div class="apl"><span>${esc(o.label)}</span><em class="apv ${vk}">${vl}</em></div><div class="apt">${t(o.curTxt,tx('Agora','Now'),o.curSub)}${t(o.needTxt,o.dir==='o'?tx('Falta','Needed'):tx('Margem','Room'),'')}${t(apNum(o.proj),tx('Projeção final','Projected'),o.projSub||'')}</div>${o.why&&o.why.length?`<ul class="apr">${o.why.slice(0,6).map(w=>`<li class="${w[0]}">${w[1]}</li>`).join('')}</ul>`:''}<div class="apf"><span>${tx('Chance agora','Chance now')} <b style="color:${apCol(p)}">${apPc(p)}</b></span><span>${tx('Odd justa','Fair odds')} <b>${p>0?apNum(1/p,2):'–'}</b></span></div>${o.final?'':`<div class="apx"><button type="button" data-aps="${esc(o.raw)}">↻ ${tx('Atualizar','Refresh')}</button></div>`}</div>`;}
 function apNeedTxt(cur,test,dir){if(dir==='o'){if(test(cur))return '✓';let n=1;while(n<300&&!test(cur+n))n++;return '+'+n;}if(!test(cur))return '✗';let mx=0;while(mx<300&&test(cur+mx+1))mx++;return String(mx);}
 const apNote=t=>`<p class="apnote">${t}</p>`;
 /* @@AP-FIM@@ */
