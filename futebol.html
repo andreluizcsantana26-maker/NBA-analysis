@@ -1005,7 +1005,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204190542';
+const BUILD='r20261204193347';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1148,15 +1148,21 @@ function pv(r,tid){const s=r.h.id===String(tid)?'h':r.a.id===String(tid)?'a':nul
 /* últimos N jogos oficiais de um time (todas as competições, sem amistosos) */
 /* calendário do time em todas as competições. A API às vezes devolve vazio sem ?season= (ex.: times brasileiros) */
 const ASC=new Map();
-function allSched(tid){if(ASC.has(tid))return ASC.get(tid);const p=(async()=>{
+// jogos que acabaram há pouco ainda não entram no calendário do time: completa com os placares dos últimos dias
+let RSB=null;function recentBoards(){if(RSB&&Date.now()-RSB.t<3e5)return RSB.p;const ds=[0,1,2].map(k=>{const d=new Date(Date.now()-k*864e5);return ''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');});
+ const p=Promise.all(ds.map(d=>J(B+'all/scoreboard?dates='+d).then(x=>(x&&x.events)||[]).catch(()=>[]))).then(a=>a.flat());RSB={t:Date.now(),p};return p;}
+async function withRecent(tid,sc){if(!sc)return sc;try{tid=String(tid);const evs=sc.events||[];const have=new Set(evs.map(e=>String(e.id)));const lgs={};evs.forEach(e=>{if(e.league&&e.league.id)lgs[String(e.league.id)]=e.league;});
+ const add=(await recentBoards()).filter(e=>{const c=e.competitions&&e.competitions[0];return c&&!have.has(String(e.id))&&c.status&&c.status.type&&c.status.type.completed&&(c.competitors||[]).some(t=>String(t.team&&t.team.id)===tid);}).map(e=>{const m=/~l:(\d+)/.exec(e.uid||'');const lg=(m&&lgs[m[1]])||{slug:'all'};const ex=Object.assign({},e,{league:lg});have.add(String(e.id));return ex;});
+ if(!add.length)return sc;return Object.assign({},sc,{events:evs.concat(add).sort((a,b)=>new Date(b.date)-new Date(a.date))});}catch(e){return sc;}}
+function allSched(tid){const c0=ASC.get(tid);if(c0&&Date.now()-c0.t<3e5)return c0.p;const p=(async()=>{
  const sc=await J(B+'all/teams/'+tid+'/schedule').catch(()=>null);
  const yr=(sc&&((sc.requestedSeason&&sc.requestedSeason.year)||(sc.season&&sc.season.year)))||new Date().getFullYear();
  const done=x=>((x&&x.events)||[]).filter(e=>e.competitions&&e.competitions[0]&&e.competitions[0].status&&e.competitions[0].status.type&&e.competitions[0].status.type.completed);
  const fresh=x=>{const d=done(x).map(e=>+new Date(e.date));return d.length&&Date.now()-Math.max(...d)<45*864e5;};
- if(fresh(sc))return Object.assign({},sc,{requestedSeason:{year:yr}});
+ if(fresh(sc))return withRecent(tid,Object.assign({},sc,{requestedSeason:{year:yr}}));
  const cands=[...new Set([yr,new Date().getFullYear(),yr+1])];
- for(const y of cands){const s2=await J(B+'all/teams/'+tid+'/schedule?season='+y).catch(()=>null);if(fresh(s2))return Object.assign({},s2,{requestedSeason:{year:y}});}
- return Object.assign({events:[]},sc||{},{requestedSeason:{year:yr}});})();ASC.set(tid,p);return p;}
+ for(const y of cands){const s2=await J(B+'all/teams/'+tid+'/schedule?season='+y).catch(()=>null);if(fresh(s2))return withRecent(tid,Object.assign({},s2,{requestedSeason:{year:y}}));}
+ return withRecent(tid,Object.assign({events:[]},sc||{},{requestedSeason:{year:yr}}));})();ASC.set(tid,{t:Date.now(),p});p.catch(()=>ASC.delete(tid));return p;}
 async function hist(tid,before,n){n=n||10;let evs=[];let yr=null;
  try{const sc=await allSched(tid);evs=sc.events||[];yr=(sc.requestedSeason&&sc.requestedSeason.year)||(sc.season&&sc.season.year)||null;}catch(e){}
  const ok=e=>{const c=e.competitions&&e.competitions[0];return c&&c.status&&c.status.type&&c.status.type.completed&&!/friendly/i.test((e.league&&e.league.slug)||'')&&new Date(e.date)<before;};
