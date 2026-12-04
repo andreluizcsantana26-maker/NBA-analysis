@@ -887,7 +887,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204021125';
+const BUILD='r20261204022214';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1531,27 +1531,23 @@ function tabStats(){const g=G;const H=cut(g.hh),A=cut(g.ah);const n1=v=>v.sh1!=n
  const H1=H.filter(n1),A1=A.filter(n1);
  const base=`<p class="note">${esc(g.h.s)}: ${H.length} ${tx('jogos','games')} · ${esc(g.a.s)}: ${A.length} ${tx('jogos','games')}${FILT.v==='home'?tx(' (só como mandante)',' (home only)'):FILT.v==='away'?tx(' (só como visitante)',' (away only)'):''}</p>`;
  let h=`<div class="sec stick">${segF()}${base}</div>`;
- h+=`<div class="sec">${secT(tx('Finalizações','Shots'),tx('média por jogo','per game'))}<div class="card pad">${cmpHead(g.h,g.a)}
-  ${cmp(tx('Feitas no jogo','Taken, full game'),avg(H,v=>v.sh),avg(A,v=>v.sh))}
-  ${cmp(tx('Feitas no 1º tempo','Taken, 1st half'),avg(H1,v=>v.sh1),avg(A1,v=>v.sh1))}
-  ${cmp(tx('Feitas no 2º tempo','Taken, 2nd half'),avg(H1,sh2),avg(A1,sh2))}
-  ${cmp(tx('No alvo','On target'),avg(H,v=>v.sot),avg(A,v=>v.sot))}
-  ${cmp(tx('Fora do alvo','Off target'),avg(H,off),avg(A,off),{neutral:true})}
-  ${cmp(tx('Concedidas no jogo','Allowed, full game'),avg(H,v=>v.shA),avg(A,v=>v.shA),{lower:true})}
-  ${cmp(tx('Concedidas no 1º tempo','Allowed, 1st half'),avg(H1,v=>v.sh1A),avg(A1,v=>v.sh1A),{lower:true})}
-  ${cmp(tx('No alvo, concedidas','On target, allowed'),avg(H,v=>v.sotA),avg(A,v=>v.sotA),{lower:true})}
-  ${cmp(tx('Fora do alvo, concedidas','Off target, allowed'),avg(H,offA),avg(A,offA),{neutral:true})}
-  <p class="note">${tx('Fora do alvo inclui chutes bloqueados.','Off target includes blocked shots.')}</p>${cover(H.concat(A),n1)}</div></div>`;
- h+=`<div class="sec">${secT(tx('Escanteios','Corners'),tx('média por jogo','per game'))}<div class="card pad">${cmpHead(g.h,g.a)}
-  ${cmp(tx('A favor no jogo','Won, full game'),avg(H,v=>v.cor),avg(A,v=>v.cor))}
-  ${cmp(tx('A favor no 1º tempo','Won, 1st half'),avg(H1,v=>v.cor1),avg(A1,v=>v.cor1))}
-  ${cmp(tx('A favor no 2º tempo','Won, 2nd half'),avg(H1,cor2),avg(A1,cor2))}
-  ${cmp(tx('Contra no jogo','Conceded, full game'),avg(H,v=>v.corA),avg(A,v=>v.corA),{lower:true})}
-  ${cmp(tx('Contra no 1º tempo','Conceded, 1st half'),avg(H1,v=>v.cor1A),avg(A1,v=>v.cor1A),{lower:true})}
-  ${cmp(tx('Contra no 2º tempo','Conceded, 2nd half'),avg(H1,cor2A),avg(A1,cor2A),{lower:true})}
-  ${cmp(tx('Total do jogo','Match total'),avg(H,v=>v.cor+v.corA),avg(A,v=>v.cor+v.corA),{neutral:true})}
-  ${cmp(tx('Total no 1º tempo','1st-half total'),avg(H1,v=>v.cor1+v.cor1A),avg(A1,v=>v.cor1+v.cor1A),{neutral:true})}
-  ${cmp(tx('Total no 2º tempo','2nd-half total'),avg(H1,v=>cor2(v)+cor2A(v)),avg(A1,v=>cor2(v)+cor2A(v)),{neutral:true})}
+ h+=`<div class="sec">${secT(tx('Chutes e escanteios','Shots and corners'),tx('média por jogo','per game'))}<div class="card pad">${cmpHead(g.h,g.a)}
+  ${cmp(tx('Chutes no jogo','Shots, full game'),avg(H,v=>v.sh),avg(A,v=>v.sh))}
+  ${cmp(tx('Chutes no 1º tempo','Shots, 1st half'),avg(H1,v=>v.sh1),avg(A1,v=>v.sh1))}
+  ${cmp(tx('Chutes no 2º tempo','Shots, 2nd half'),avg(H1,sh2),avg(A1,sh2))}
+  ${cmp(tx('Chutes no alvo','Shots on target'),avg(H,v=>v.sot),avg(A,v=>v.sot))}
+  ${cmp(tx('Chutes concedidos','Shots allowed'),avg(H,v=>v.shA),avg(A,v=>v.shA),{lower:true})}
+  ${cmp(tx('Chutes conced. no 1º tempo','Shots allowed, 1st half'),avg(H1,v=>v.sh1A),avg(A1,v=>v.sh1A),{lower:true})}
+  ${cmp(tx('Chutes no alvo conced.','On target allowed'),avg(H,v=>v.sotA),avg(A,v=>v.sotA),{lower:true})}
+  ${cmp(tx('Escanteios no jogo','Corners, full game'),avg(H,v=>v.cor),avg(A,v=>v.cor))}
+  ${cmp(tx('Escanteios no 1º tempo','Corners, 1st half'),avg(H1,v=>v.cor1),avg(A1,v=>v.cor1))}
+  ${cmp(tx('Escanteios no 2º tempo','Corners, 2nd half'),avg(H1,cor2),avg(A1,cor2))}
+  ${cmp(tx('Esc. concedidos no jogo','Corners conceded'),avg(H,v=>v.corA),avg(A,v=>v.corA),{lower:true})}
+  ${cmp(tx('Esc. conced. no 1º tempo','Conceded, 1st half'),avg(H1,v=>v.cor1A),avg(A1,v=>v.cor1A),{lower:true})}
+  ${cmp(tx('Esc. conced. no 2º tempo','Conceded, 2nd half'),avg(H1,cor2A),avg(A1,cor2A),{lower:true})}
+  ${cmp(tx('Total de esc. no jogo','Match corners total'),avg(H,v=>v.cor+v.corA),avg(A,v=>v.cor+v.corA),{neutral:true})}
+  ${cmp(tx('Total de esc. no 1º tempo','1st-half corners total'),avg(H1,v=>v.cor1+v.cor1A),avg(A1,v=>v.cor1+v.cor1A),{neutral:true})}
+  ${cmp(tx('Total de esc. no 2º tempo','2nd-half corners total'),avg(H1,v=>cor2(v)+cor2A(v)),avg(A1,v=>cor2(v)+cor2A(v)),{neutral:true})}
   ${cover(H.concat(A),n1)}</div></div>`;
  const ht=v=>v.hf==null||v.ha==null?null:v.hf+v.ha;const R=model();
  h+=`<div class="sec">${secT(tx('Gols no 1º tempo','1st-half goals'),tx('jogos que bateram a linha','games that hit the line'))}<div class="card pad">
@@ -1563,7 +1559,7 @@ function tabStats(){const g=G;const H=cut(g.hh),A=cut(g.ah);const n1=v=>v.sh1!=n
   ${hitRow(tx('Mais de 1,5 gol no 1º tempo','Over 1.5 1st-half goals'),H,A,v=>ht(v)==null?null:ht(v)>=2)}
   ${hitRow(tx('Marcou no 1º tempo','Scored in 1st half'),H,A,v=>v.hf==null?null:v.hf>=1)}
   ${hitRow(tx('Sofreu gol no 1º tempo','Conceded in 1st half'),H,A,v=>v.ha==null?null:v.ha>=1)}
-  <p class="note">${tx('A chance cruza os gols do mandante em casa com os do visitante fora, só no 1º tempo. Cada quadrado é um jogo, do mais recente (esquerda) ao mais antigo. Verde: a linha bateu.','The chance crosses the home side’s home 1st halves with the away side’s away 1st halves. Each square is a game, newest on the left. Green: the line hit.')}</p></div></div>`;
+</div></div>`;
  h+=`<div class="sec">${secT(tx('Gols no jogo','Full-game goals'))}<div class="card pad">${cmpHead(g.h,g.a)}
   ${cmp(tx('Marcados por jogo','Scored per game'),avg(H,v=>v.gf),avg(A,v=>v.gf))}
   ${cmp(tx('Sofridos por jogo','Conceded per game'),avg(H,v=>v.ga),avg(A,v=>v.ga),{lower:true})}
@@ -1571,15 +1567,7 @@ function tabStats(){const g=G;const H=cut(g.hh),A=cut(g.ah);const n1=v=>v.sh1!=n
   ${hitRow(tx('Mais de 2,5 gols','Over 2.5 goals'),H,A,v=>v.gf+v.ga>=3)}
   ${hitRow(tx('Ambos marcam','Both teams score'),H,A,v=>v.gf>0&&v.ga>0)}
   ${hitRow(tx('Gol no 2º tempo','Goal in 2nd half'),H,A,v=>v.hf==null?null:(v.gf+v.ga)-(v.hf+v.ha)>=1)}</div></div>`;
- h+=`<div class="sec">${secT(tx('Quando saem os gols','When goals happen'),tx('por faixa de minutos','by minute band'))}<div class="clks">${clock(g.h,H)}${clock(g.a,A)}</div><p class="note">${tx('Do azul (poucos gols) ao vermelho (muitos); o contorno âmbar marca o pico. Acréscimos do 1º tempo contam em 30–45 e os do 2º em 75–90.','Blue (few goals) to red (many); the amber outline marks the peak. 1st-half stoppage time counts in 30–45, 2nd-half in 75–90.')}</p></div>`;
- h+=`<div class="sec">${secT(tx('Jogo com bola e disciplina','On the ball and discipline'),tx('média por jogo','per game'))}<div class="card pad">${cmpHead(g.h,g.a)}
-  ${cmp(tx('Posse de bola','Possession'),avg(H,v=>v.pos),avg(A,v=>v.pos),{fmt:v=>Math.round(v)+'%',neutral:true})}
-  ${cmp(tx('Passes','Passes'),avg(H,v=>v.pa),avg(A,v=>v.pa),{fmt:v=>String(Math.round(v))})}
-  ${cmp(tx('Acerto de passe','Pass accuracy'),avg(H,v=>v.pa&&v.apa!=null?v.apa/v.pa*100:null),avg(A,v=>v.pa&&v.apa!=null?v.apa/v.pa*100:null),{fmt:v=>Math.round(v)+'%'})}
-  ${cmp(tx('Desarmes','Tackles'),avg(H,v=>v.tk),avg(A,v=>v.tk))}
-  ${cmp(tx('Interceptações','Interceptions'),avg(H,v=>v.int),avg(A,v=>v.int))}
-  ${cmp(tx('Faltas cometidas','Fouls committed'),avg(H,v=>v.fc),avg(A,v=>v.fc),{neutral:true})}
-  ${cmp(tx('Cartões amarelos','Yellow cards'),avg(H,v=>v.yc),avg(A,v=>v.yc),{neutral:true})}</div></div>`;
+ h+=`<div class="sec">${secT(tx('Quando saem os gols','When goals happen'),tx('por faixa de minutos','by minute band'))}<div class="clks">${clock(g.h,H)}${clock(g.a,A)}</div></div>`;
  h+=`<div class="sec">${secT(tx('Jogo a jogo','Game by game'))}<div class="gtbs">${gameTable(g.h,H)}${gameTable(g.a,A)}</div></div>`;
  return h;}
 
