@@ -902,7 +902,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204025515';
+const BUILD='r20261204025833';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1305,16 +1305,16 @@ function favDays(list){let h='',last='';for(const x of list){const k=ymd(new Dat
 async function viewFav(){const my=++NAV;const o=favAll();const ids=Object.keys(o);const C=fcAll();const ck=Object.keys(C).sort((x,y)=>C[x].t-C[y].t);
  const head=`<header class="top"><a class="szhome" href="./?lobby"><span class="szw szf"><span>Stats</span><span class="z">Z<i></i>ne</span></span></a><h1 class="fvt">${tx('Favoritos','Favourites')}</h1></header>`;
  if(!ids.length&&!ck.length){app.innerHTML=head+`<div class="sec"><div class="card pad empty"><b>${tx('Nada favoritado ainda','Nothing saved yet')}</b><p>${tx('Toque na estrela de um jogo, campeonato ou time.','Tap the star on a match, competition or team.')}</p></div></div>`;return;}
- const now=Date.now();const cut3=x=>new Date(x.e.date)>=now-3*36e5;
+ const now=Date.now();const t0=new Date();t0.setHours(0,0,0,0);const cut3=x=>new Date(x.e.date)>=t0;
  const gamesHtml=()=>{if(!ids.length)return '';const L=ids.map(id=>o[id]).filter(Boolean).map(x=>Object.assign({tag:(lgOf(x.lg)||{}).s||''},x)).sort((a,b)=>new Date(a.e.date)-new Date(b.e.date));
-  const up=L.filter(cut3),past=L.filter(x=>!cut3(x)).reverse();
-  return `<div class="sec">${secT(tx('Jogos favoritos','Favourite matches'))}${up.length?favDays(up):''}${past.length?`<p class="fvsub">${tx('Já jogados','Played')}</p>${favDays(past)}`:''}</div>`;};
+  const up=L.filter(cut3);if(!up.length)return '';
+  return `<div class="sec">${secT(tx('Jogos favoritos','Favourite matches'))}${favDays(up)}</div>`;};
  const secs={};
  const blockHtml=k=>{const m=C[k];const d=secs[k];const isT=m.type==='tm';
   const img=isT?`<img src="${crest(m.id)}" alt="" ${imgErr}>`:`<img src="${lgLogo(lgOf(m.lg))}" alt="" ${imgErr}>`;
   const href=isT?`#/time/${m.lg}/${m.id}`:`#/liga/${m.lg}`;
-  let body;if(d===undefined)body=spin();else if(!d||(!d.up.length&&!d.past.length))body=`<div class="card pad"><p class="muted" style="margin:0">${tx('Sem jogos próximos.','No upcoming matches.')}</p></div>`;
-  else body=(d.up.length?`<p class="fvsub">${tx('Próximos','Upcoming')}</p>${favDays(d.up)}`:'')+(d.past.length?`<p class="fvsub">${tx('Últimos resultados','Latest results')}</p>${favDays(d.past)}`:'');
+  let body;if(d===undefined)body=spin();else if(!d||!d.up.length)body=`<div class="card pad"><p class="muted" style="margin:0">${tx('Sem jogos hoje nem nos próximos dias.','No matches today or in the next days.')}</p></div>`;
+  else body=favDays(d.up);
   return `<div class="sec" data-fcs="${esc(k)}"><div class="fvhd"><a href="${href}">${img}<b>${esc(m.n||'')}</b></a>${favStar(k,m)}</div>${body}</div>`;};
  const draw=()=>{if(my!==NAV)return;app.innerHTML=head+gamesHtml()+ck.map(blockHtml).join('');};
  draw();
@@ -1324,13 +1324,11 @@ async function viewFav(){const my=++NAV;const o=favAll();const ids=Object.keys(o
     const all=[].concat((fx&&fx.events)||[],(rs&&rs.events)||[]).filter(e=>!isFriendly(e)).map(normEv);const seen=new Set();
     const L=all.filter(e=>!seen.has(e.id)&&seen.add(e.id)).map(e=>({e,lg:(e.league&&e.league.slug)||m.lg,tag:(e.league&&(e.league.abbreviation||e.league.shortName))||''}));
     const done=x=>{const t=x.e.competitions[0].status&&x.e.competitions[0].status.type||{};return t.completed||t.state==='post';};
-    up=L.filter(x=>!done(x)&&cut3(x)).sort((a,b)=>new Date(a.e.date)-new Date(b.e.date)).slice(0,5);
-    past=L.filter(done).sort((a,b)=>new Date(b.e.date)-new Date(a.e.date)).slice(0,5);}
-   else{const ds=[];for(let i=-3;i<=7;i++)ds.push(ymd(new Date(now+i*864e5)));
+    up=L.filter(cut3).sort((a,b)=>new Date(a.e.date)-new Date(b.e.date)).slice(0,6);}
+   else{const ds=[];for(let i=-1;i<=7;i++)ds.push(ymd(new Date(now+i*864e5)));
     const rs=await pool(ds,d=>J(B+m.lg+'/scoreboard?dates='+d).catch(()=>null),6);const seen=new Set();
     const L=[].concat(...rs.map(r=>(r&&r.events)||[])).filter(e=>!seen.has(e.id)&&seen.add(e.id)).map(e=>({e,lg:m.lg}));
-    up=L.filter(cut3).sort((a,b)=>new Date(a.e.date)-new Date(b.e.date));
-    past=L.filter(x=>!cut3(x)).sort((a,b)=>new Date(b.e.date)-new Date(a.e.date));}}
+    up=L.filter(cut3).sort((a,b)=>new Date(a.e.date)-new Date(b.e.date));}}
   catch(e){}
   if(my!==NAV)return;secs[k]={up,past};const el=document.querySelector(`[data-fcs="${CSS.escape(k)}"]`);if(el)el.outerHTML=blockHtml(k);});
  if(!ids.length)return;
