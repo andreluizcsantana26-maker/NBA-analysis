@@ -887,7 +887,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204020108';
+const BUILD='r20261204020211';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1717,7 +1717,7 @@ function recentCols(){const g=G;if(!g.hh)return '';const H=g.hh.slice(0,5).rever
  const pts=v=>v.res==='W'?3:v.res==='D'?1:0;
  const col=(v,c)=>`<span class="rc ${v.res}" title="${esc(v.opp.n)} ${v.gf}-${v.ga}"><i style="height:${[22,55,100][pts(v)===3?2:pts(v)]}%"></i><small>${v.gf}-${v.ga}</small><span class="rco"><img src="${crest(v.opp.id)}" alt="" ${imgErr}><em>${v.home?'vs':'@'} ${esc((v.opp.ab||v.opp.n||'').slice(0,3).toUpperCase())}</em></span></span>`;
  const blk=(T,vs,cls)=>`<div class="rcb ${cls}"><div class="rch"><img src="${crest(T.id)}" alt="" ${imgErr}><b>${esc(T.s)}</b><em>${sum(vs,pts)} pts</em></div><div class="rcc">${vs.map(v=>col(v)).join('')}</div><p class="rcf">${tx('Gols','Goals')} ${sum(vs,v=>v.gf)}:${sum(vs,v=>v.ga)} · ${rec(vs)}</p></div>`;
- return `<div class="sec">${secT(tx('Momento recente','Recent form'),tx('últimos 5 jogos','last 5 games'))}<div class="card pad rcw" style="--th:${tc(g.h.id)};--ta:${taOf(g.h.id,g.a.id)}">${blk(g.h,H,'h')}${blk(g.a,A,'a')}<p class="note">${tx('Altura da coluna: vitória (alta), empate (média) ou derrota (baixa), do mais antigo ao mais recente. Embaixo, o placar e o adversário (vs = em casa, @ = fora).','Column height: win (tall), draw (mid) or loss (short), oldest to newest. Below, the score and the opponent (vs = home, @ = away).')}</p></div></div>`;}
+ return `<div class="sec">${secT(tx('Momento recente','Recent form'),tx('últimos 5 jogos','last 5 games'))}<div class="card pad rcw" style="--th:${tc(g.h.id)};--ta:${taOf(g.h.id,g.a.id)}">${blk(g.h,H,'h')}${blk(g.a,A,'a')}</div></div>`;}
 function tabStatsMatch(){const g=G;const st=g.comp.status&&g.comp.status.type||{};let h='';
  if(st.state==='pre')h+=`<div class="sec">${secT(tx('Estatísticas da partida','Match stats'))}<div class="card pad"><p class="muted na">${tx('Dados indisponíveis: o jogo ainda não começou. As médias dos times estão na aba Médias.','Data unavailable: the match has not started. Team averages are in the Averages tab.')}</p></div></div>`;
  else{const ms=matchStats();h+=`<div class="sec">${secT(tx('Estatísticas da partida','Match stats'),st.state==='in'?tx('ao vivo','live'):'')}<div class="card pad">${ms||NA()}</div></div>`;}
