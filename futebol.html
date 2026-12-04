@@ -998,7 +998,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204141102';
+const BUILD='r20261204141621';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1626,7 +1626,7 @@ function momentum(){const g=G;const cm=g.s.commentary||[];const st=g.comp.status
  const live=st.state==='in';const clk=live?minOf(g.comp.status.displayClock).m:90;const end=Math.max(maxMin,Math.min(90,live?clk:90));
  const v=new Array(N+1).fill(0);for(let m=1;m<=end;m++){let s=0,ws=0;for(let k=-3;k<=3;k++){const x=m+k;if(x<1||x>end)continue;const w=Math.exp(-(k*k)/4.5);s+=raw[x]*w;ws+=w;}v[m]=s/ws*2.2;}
  mx=Math.max(1.2,...v.map(Math.abs));return {v,end,goals,mx,live};}
-function momentumSec(){const M=momentum();if(!M)return '';const g=G;
+function momentumSec(){const M=momentum();const g=G;if(!M){const st=g.comp.status&&g.comp.status.type||{};if(st.state==='pre')return '';return `<div class="sec">${secT(tx('Momento do jogo','Match momentum'),st.state==='in'?tx('ao vivo','live'):'')}<div class="card pad"><p class="muted na">${tx('A ESPN não envia o lance a lance deste campeonato, então o gráfico não pode ser montado. Ele aparece nas ligas principais (Brasileirão, Premier League, La Liga…).','ESPN does not send play-by-play for this competition, so the chart cannot be built. It shows up in the main leagues.')}</p></div></div>`;}
  const W=360,H=156,mid=H/2,bw=W/90;let bars='';let ph=0,pa=0,lh=0,la=0;
  for(let m=1;m<=M.end;m++){const val=M.v[m];if(!val)continue;if(val>0){ph+=val;if(m>M.end-10)lh+=val;}else{pa-=val;if(m>M.end-10)la-=val;}
   const h=Math.min(1,Math.abs(val)/M.mx)*(mid-8);const x=(m-1)*bw;
