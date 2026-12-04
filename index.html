@@ -780,7 +780,7 @@ function lobby(){
    '<a class="cd n" href="./" data-sz="n" id="szcn"><div class="szh">'+BBALL+'<h2>NBA</h2><span class="szct"></span>'+chev+'</div><div class="bugs">'+sk+'</div></a>'+
    '<a class="cd f" href="futebol.html" data-sz="f" id="szcf"><div class="szh">'+FBALL+'<h2>'+T('Futebol','Football')+'</h2><span class="szct"></span>'+chev+'</div><div class="bugs">'+sk+'</div></a>'+
   '</div>'+
-  '<div class="fo">'+T('Dados ESPN, atualizados ao vivo','ESPN data, updated live')+'</div>'+
+  '<div class="fo">'+T('Atualizado ao vivo','Updated live')+'</div>'+
  '</div>';
  document.body.appendChild(lb);
  lb.addEventListener('click',function(ev){var a=ev.target.closest('[data-sz]');if(!a)return;ev.preventDefault();ev.stopPropagation();var k=a.dataset.sz;try{localStorage.setItem('szlast',k);sessionStorage.setItem('szlb','1');}catch(e){}
@@ -879,12 +879,12 @@ const I18N={
 'Nenhum jogo da NBA nesta data.':'No NBA games on this date.','Sem destaques para esta data.':'No highlights for this date.','Destaques da análise':'Analysis highlights','Próximo confronto':'Next matchup','Ver análise ›':'See analysis ›','Analisando jogadores…':'Analyzing players…','Deslize':'Swipe','Voltar ao início':'Back to start',
 'Toque em um jogador para ver o gráfico jogo a jogo e a análise completa.':'Tap a player to see the game-by-game chart and the full analysis.','Toque no nome de uma coluna (PTS, REB, AST, 3PT…) para ordenar (toque de novo para inverter). Toque em um jogador para ver a análise completa.':'Tap a column name (PTS, REB, AST, 3PT…) to sort (tap again to reverse). Tap a player for the full analysis.','Números':'Stats','Média por jogo':'Per-game average','Titular':'Starter','‹ deslize para ver os jogos anteriores':'‹ swipe to see earlier games','deslize para o lado ›':'swipe sideways ›','Legenda:':'Key:','faixa amarela = titular · 3PT cestas de 3 · 2PT cestas de 2 · LL lances livres (acertados/tentados) · ROU roubos · TOC tocos · FAL faltas (6 = eliminado).':'yellow stripe = starter · 3PT threes · 2PT twos · LL free throws (made/attempted) · ROU steals · TOC blocks · FAL fouls (6 = fouled out).','Faltas':'Fouls','FALTAS':'FOULS','3PT cestas de 3 · 2PT cestas de 2 · LL lances livres (acertados/tentados) · ROU roubos · TOC tocos · FAL faltas.':'3PT threes · 2PT twos · LL free throws (made/attempted) · ROU steals · TOC blocks · FAL fouls.',
 'Toque em qualquer jogador para ver gráfico jogo a jogo, linhas, casa/fora e a análise.':'Tap any player to see the game-by-game chart, lines, home/away and the analysis.',
-'Dados: ESPN (estatísticas) · Fotos e logos: NBA.com · Atualiza sozinho a cada 30 s nos jogos ao vivo.':'Data: ESPN (stats) · Photos and logos: NBA.com · Updates by itself every 30 s during live games.',
+'Atualiza sozinho a cada 30 s nos jogos ao vivo.':'Updates by itself every 30 s during live games.',
 'Não consegui carregar os jogos (':'Couldn’t load the games (','Não consegui carregar os dados agora (':'Couldn’t load the data right now (','Não consegui carregar esta parte (':'Couldn’t load this part (','Verifique a internet e toque para tentar de novo.':'Check your connection and tap to try again.','Tentar de novo':'Try again','↻ Repetir':'↻ Replay','Voltar':'Back','Carregando':'Loading',
 'Resumo':'Summary','Escalação':'Lineups','Equipes':'Teams','Confronto':'Matchup','Chance de vitória':'Win probability','Momento':'Momentum','Leitura do jogo':'Game read','Líderes do jogo':'Game leaders','Estatísticas do jogo':'Game stats','Aproveitamento na temporada':'Season shooting','Os números do jogo aparecem aqui quando a bola subir.':'Game numbers show up here at tip-off.','Números de cada jogador':'Each player’s numbers',
 'O jogo ainda não começou. O gráfico de momento aparece aqui assim que a bola subir. Veja as abas Equipes e Confronto para a pré-análise.':'The game hasn’t started yet. The momentum chart shows up here at tip-off. See the Teams and Matchup tabs for the pre-game analysis.',
 'Sem dados de jogadores ainda.':'No player data yet.','Titulares':'Starters','Reservas que entraram':'Bench players who played','Podem não jogar':'May not play','Nenhum desfalque informado.':'No injuries reported.','Sem escalação disponível ainda.':'No lineup available yet.','Não consegui montar a provável escalação.':'Couldn’t build the probable lineup.',
-'Confirmada':'Confirmed','Provável':'Probable','provável':'probable','prováveis':'probable','confirmada (jogo começou) ·':'confirmed (game started) ·','provável. Desfalques e titulares: ESPN. Antes do jogo, a escalação oficial só sai perto do horário.':'probable. Injuries and starters: ESPN. Before the game, the official lineup only comes out close to tip-off.',
+'Confirmada':'Confirmed','Provável':'Probable','provável':'probable','prováveis':'probable','confirmada (jogo começou) ·':'confirmed (game started) ·','provável. Antes do jogo, a escalação oficial só sai perto do horário.':'probable. Before the game, the official lineup only comes out close to tip-off.',
 'Formação em quadra':'Court formation','Titulares confirmados':'Confirmed starters','Titulares prováveis':'Probable starters','· toque no jogador para ver as médias':'· tap a player to see his averages','Ir para estatísticas →':'Go to stats →','Fechar':'Close','visitante':'away','mandante':'home','no lugar de':'in place of',
 'Fora':'Away','Dia a dia':'Day-to-day','Dúvida':'Questionable','Improvável':'Doubtful','Suspenso':'Suspended','Suspensão':'Suspension','Posterior da coxa':'Hamstring','Joelho':'Knee','Tornozelo':'Ankle','Pé':'Foot','Quadril':'Hip','Costas':'Back','Ombro':'Shoulder','Panturrilha':'Calf','Virilha':'Groin','Punho':'Wrist','Mão':'Hand','Doença':'Illness','Concussão':'Concussion','Tendão de Aquiles':'Achilles','Coxa':'Thigh','Cotovelo':'Elbow','Descanso':'Rest','Motivo pessoal':'Personal','· volta':'· back',
 'Casa x fora na temporada':'Home vs away this season','em casa contra':'at home vs','fora':'away','Vitórias em casa (%)':'Home wins (%)','Vitórias fora (%)':'Road wins (%)','Pontos feitos em casa':'Points scored at home','Pontos sofridos em casa':'Points allowed at home','Pontos feitos fora':'Points scored on the road','Pontos sofridos fora':'Points allowed on the road','Últimos 5 jogos':'Last 5 games','Pré-análise':'Pre-game analysis',
@@ -1014,7 +1014,7 @@ async function viewHoje(){
   if(live.length)html+=`<div class="sec"><div class="sec-t"><h2>Ao vivo</h2></div><div class="boards">${live.map(row).join('')}</div></div>`;
   if(pre.length)html+=`<div class="sec"><div class="sec-t"><h2>${dayOffset===0?'Mais tarde':'Jogos'}</h2></div><div class="boards">${pre.map(row).join('')}</div></div>`;
   if(post.length)html+=`<div class="sec"><div class="sec-t"><h2>Encerrados</h2></div><div class="boards">${post.map(row).join('')}</div></div>`;
-  html+=`<p class="foot">Dados: ESPN (estatísticas) · Fotos e logos: NBA.com · Atualiza sozinho a cada 30 s nos jogos ao vivo.</p>`;
+  html+=`<p class="foot">Atualiza sozinho a cada 30 s nos jogos ao vivo.</p>`;
   document.getElementById('hj').innerHTML=html;
   if(live.length&&dayOffset===0){clearTimeout(timer);timer=setTimeout(()=>{if(location.hash===''||location.hash==='#/')viewHoje();},30000);}
   if(pre.length||live.length)buildPicks([...live,...pre]);
@@ -1055,7 +1055,7 @@ function pickRail(box){
   measure();cur=M?box.scrollLeft/M*W:0;paint(cur);side();setTimeout(()=>{measure();tick();},450);
 }
 /* ---------- Confronto: defesa por posição, ritmo e duelo direto ----------
-   A ESPN não publica "defesa por posição". O app monta isso sozinho: lê o box score dos últimos 8 jogos
+   A API não publica "defesa por posição". O app monta isso sozinho: lê o box score dos últimos 8 jogos
    do adversário, soma o que os jogadores de cada posição (G/F/C) fizeram contra ele por minuto
    e compara com a média de todos os jogos já lidos (os dois lados de cada jogo). Fica salvo no aparelho. */
 const tx=(pt,en)=>LANG==='en'?en:pt;
@@ -1546,7 +1546,7 @@ async function escalacaoTab(body,s,H,A,state){
     ${L.inj.length?L.inj.map(i=>{const[t,c]=stPt(i.status);const d=i.details||{};return `<div class="lui"><span style="flex:1;min-width:0;font-size:13px">${esc(i.athlete&&i.athlete.displayName)} <span class="muted" style="font-size:11px">${esc(({Suspension:'Suspensão',Hamstring:'Posterior da coxa',Knee:'Joelho',Ankle:'Tornozelo',Foot:'Pé',Hip:'Quadril',Back:'Costas',Shoulder:'Ombro',Calf:'Panturrilha',Groin:'Virilha',Wrist:'Punho',Hand:'Mão',Illness:'Doença',Concussion:'Concussão',Achilles:'Tendão de Aquiles',Thigh:'Coxa',Elbow:'Cotovelo',Rest:'Descanso',Personal:'Motivo pessoal'})[d.type]||d.type||'')}${d.returnDate?' · volta '+String(d.returnDate).slice(8,10)+'/'+String(d.returnDate).slice(5,7):''}</span></span><span style="color:${c};font-family:var(--f-n);font-size:11px;font-weight:700;white-space:nowrap">${t}</span></div>`;}).join(''):'<div class="muted" style="font-size:12px;padding:6px 0">Nenhum desfalque informado.</div>'}
     ${L.bench.length?`<div class="lus">Reservas que entraram</div><div class="muted" style="font-size:12px;line-height:1.6">${L.bench.map(b=>esc(b.name)).join(' · ')}</div>`:''}
     ${L.note?`<div class="muted" style="font-size:11px;margin-top:10px;line-height:1.5">${esc(L.note)}</div>`:''}</div>`;};
-  body.innerHTML=`${courtLineup(A,la,H,lh)}<div class="sec"><div class="lugrid">${col(A,la,'visitante')}${col(H,lh,'mandante')}</div><p class="foot" style="text-align:left;padding:10px 2px 0"><span style="color:var(--up)">●</span> confirmada (jogo começou) · <span style="color:var(--mid)">●</span> provável. Desfalques e titulares: ESPN. Antes do jogo, a escalação oficial só sai perto do horário.</p></div>`;
+  body.innerHTML=`${courtLineup(A,la,H,lh)}<div class="sec"><div class="lugrid">${col(A,la,'visitante')}${col(H,lh,'mandante')}</div><p class="foot" style="text-align:left;padding:10px 2px 0"><span style="color:var(--up)">●</span> confirmada (jogo começou) · <span style="color:var(--mid)">●</span> provável. Antes do jogo, a escalação oficial só sai perto do horário.</p></div>`;
   bindCourtLineup();
 }
 
@@ -2158,7 +2158,7 @@ let AP_BUSY=false;
 async function apSend(text){const s=apState();s.m.push({w:'u',h:esc(text)+(apIsLive()?' <small class="aplt">LIVE</small>':'')});apStore(s);apDraw();
  const w=document.getElementById('apw');const ty=document.createElement('div');ty.className='apm b apty';ty.innerHTML=`<span></span><span></span><span></span><em>${tx('Lendo os jogos…','Reading the games…')}</em>`;if(w)w.appendChild(ty);apBottom();
  AP_BUSY=true;let html='';
- try{html=await apAnswer(text,s);}catch(e){console.error(e);html=`<p>${tx('Os dados da ESPN não chegaram agora. Tente de novo em alguns segundos.','ESPN data did not arrive. Try again in a few seconds.')}</p>`;}
+ try{html=await apAnswer(text,s);}catch(e){console.error(e);html=`<p>${tx('Os dados não chegaram agora. Tente de novo em alguns segundos.','Data did not arrive. Try again in a few seconds.')}</p>`;}
  AP_BUSY=false;s.m.push({w:'b',h:html});apStore(s);if(document.getElementById('apw')){apDraw();apBottom();}}
 async function apAnswer(text,s){const t=apNorm(text);const od=apOdd(t);const rest=od?od.rest:t;
  const hasBet=/[a-z]{3,}/.test(rest.replace(/\b(odd|odds|deu|pagou|valeu|vale|pena|a|casa|bet|e|foi|ficou|essa|isso|na|de|da|o|que)\b/g,''));
@@ -2197,7 +2197,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='favoritos')viewFavoritos();
   else if(p==='apostas')viewApostas();
   else{loading();viewHoje();}}
-const BUILD='r20261204141621';
+const BUILD='r20261204141944';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
