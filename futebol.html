@@ -698,6 +698,7 @@ html[data-theme=light] #szlb .mk .w{background-image:url(brand/logo-light.svg?v=
 
 
 
+
 <style id="apcss">:root{--apnb:64px}
 /* Apostas (chat) */
 @media(max-width:1023px){.nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -995,7 +996,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204133139';
+const BUILD='r20261204133258';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -2487,7 +2488,11 @@ async function afPlayers(q){const pl=new Map();Object.entries(PIX()).forEach(([i
   ((j&&j.results)||[]).forEach(g=>(g.contents||[]).forEach(c=>{const uid=String(c.uid||'');if(!/s:600/.test(uid))return;const m=uid.match(/~a:(\d+)/);if(!m||R.some(r=>r.id===m[1]))return;R.push({id:m[1],n:c.displayName||'',tid:null,lg:'all'});}));
   const rs=R.map(o=>[o,afScore(o.n,q)||5]).sort((a,b)=>b[1]-a[1]);if(rs.length&&(!sc.length||rs[0][1]>sc[0][1]))sc=rs.slice(0,1).concat(sc);}catch(e){}}
  if(!sc.length)return [];const top=sc[0][1];return sc.filter(x=>x[1]===top).slice(0,5).map(x=>Object.assign({s:top},x[0]));}
-async function afNext(tid){try{const sc=await allSched(tid);const now=Date.now();const ev=(sc.events||[]).filter(e=>{const c=e.competitions&&e.competitions[0];return c&&!(c.status&&c.status.type&&c.status.type.completed)&&new Date(e.date)>now-3*36e5;}).sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
+const AFX=new Map();
+/* calendário completo: jogos já feitos + próximos (a ESPN só manda os próximos com ?fixture=true) */
+function afSched(tid){tid=String(tid);const c=AFX.get(tid);if(c&&Date.now()-c.t<5*6e4)return c.p;const p=(async()=>{const [a,f]=await Promise.all([allSched(tid).catch(()=>null),J(B+'all/teams/'+tid+'/schedule?fixture=true').catch(()=>null)]);
+ const ev=[];const seen=new Set();[...((f&&f.events)||[]),...((a&&a.events)||[])].forEach(e=>{if(e&&e.id&&!seen.has(e.id)){seen.add(e.id);ev.push(e);}});return Object.assign({},a||{},{events:ev});})();AFX.set(tid,{t:Date.now(),p});return p;}
+async function afNext(tid){try{const sc=await afSched(tid);const now=Date.now();const ev=(sc.events||[]).filter(e=>{const c=e.competitions&&e.competitions[0];return c&&!(c.status&&c.status.type&&c.status.type.completed)&&new Date(e.date)>now-3*36e5;}).sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
  if(!ev)return null;const cs=ev.competitions[0].competitors||[];const me=cs.find(x=>String(x.team&&x.team.id)===String(tid)),op=cs.find(x=>String(x.team&&x.team.id)!==String(tid));if(!me||!op)return null;return {home:me.homeAway==='home',opp:op.team.shortDisplayName||op.team.displayName,oid:String(op.team.id),date:ev.date};}catch(e){return null;}}
 async function afSeason(tid){const [views,sc]=await Promise.all([hist(tid,new Date(),30),allSched(tid).catch(()=>null)]);
  const ds=((sc&&sc.events)||[]).map(e=>+new Date(e.date)).filter(x=>!isNaN(x));const st=ds.length?Math.min(...ds):0;
@@ -2527,8 +2532,8 @@ function afSides(t){return t.split(AF_VS).map(s=>afAlias(apName(s))).filter(Bool
 async function afGame(sides){const [A0,B0]=await Promise.all([afTeams(sides[0]),sides[1]?afTeams(sides[1]):Promise.resolve(null)]);
  if(!A0.length)return {err:tx(`Não achei o time “${esc(sides[0])}”.`,`Could not find team “${esc(sides[0])}”.`)};
  if(B0&&!B0.length)return {err:tx(`Não achei o time “${esc(sides[1])}”.`,`Could not find team “${esc(sides[1])}”.`)};
- let A=A0[0],B=B0?B0[0]:null;let sc=null;try{sc=await allSched(A.id);}catch(e){}let evs=(sc&&sc.events)||[];const now=Date.now();
- if(B&&!evs.some(e=>((e.competitions&&e.competitions[0]&&e.competitions[0].competitors)||[]).some(c=>String(c.team&&c.team.id)===B.id))){try{const s2=await allSched(B.id);evs=evs.concat((s2&&s2.events)||[]);}catch(e){}}
+ let A=A0[0],B=B0?B0[0]:null;let sc=null;try{sc=await afSched(A.id);}catch(e){}let evs=(sc&&sc.events)||[];const now=Date.now();
+ if(B&&!evs.some(e=>((e.competitions&&e.competitions[0]&&e.competitions[0].competitors)||[]).some(c=>String(c.team&&c.team.id)===B.id))){try{const s2=await afSched(B.id);evs=evs.concat((s2&&s2.events)||[]);}catch(e){}}
  const tm=c=>({id:String(c.team.id),n:c.team.displayName||c.team.shortDisplayName||c.team.name,lg:'all'});
  const comp=e=>(e.competitions&&e.competitions[0]&&e.competitions[0].competitors)||[];
  let ev=null;
@@ -2583,7 +2588,7 @@ async function afMatch(A,B,st,ln,lab,half){const F=st[4];const f=half?F.m1:F.m;c
 
 let AF_RAW='';
 const afHM=d=>new Date(d).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
-async function afLiveGame(tid){let sc=null;try{sc=await allSched(tid);}catch(e){}const now=Date.now();
+async function afLiveGame(tid){let sc=null;try{sc=await afSched(tid);}catch(e){}const now=Date.now();
  const ev=((sc&&sc.events)||[]).filter(e=>{const t=+new Date(e.date);return t<=now+10*6e4&&t>now-3.3*36e5;}).sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
  const pre=d=>({note:tx(`O jogo começa ${dshort(d)} às ${afHM(d)}. Até lá, vale a análise pré-jogo:`,`Kick-off ${dshort(d)} at ${afHM(d)}. Until then, pre-game analysis:`)});
  if(!ev){const nx=await afNext(tid);return nx&&new Date(nx.date)-now<20*36e5?pre(nx.date):{note:tx('Sem jogo ao vivo agora. Segue a análise pré-jogo:','No live game now. Pre-game analysis below:')};}
