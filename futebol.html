@@ -7,9 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="StatsZone">
-<link rel="apple-touch-icon" href="icon-180.png?v=5">
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=5">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=5">
+<link rel="apple-touch-icon" href="icon-180.png?v=6">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=6">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=6">
 <meta name="theme-color" content="#000000">
 <title>StatsZone</title>
 <script id="themeboot">(function(){var m="dark";try{m=localStorage.getItem("theme")==="light"?"light":"dark";}catch(e){}document.documentElement.dataset.theme=m;if(m==="light"){var a=document.querySelector("meta[name=theme-color]");if(a)a.content="#F8FAFC";var b=document.querySelector("meta[name=apple-mobile-web-app-status-bar-style]");if(b)b.content="default";}})();</script>
@@ -665,6 +665,16 @@ html[data-theme=light] #splash .szsp .szn .z{color:#A87800}
 .stag{font:700 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);padding:8px 12px 2px;border-top:1px solid var(--line)}
 #srchbtn{width:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--s1);border-radius:6px;padding:0;color:var(--t2);cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}#srchbtn svg{width:16px;height:16px}#srchbtn.on{color:var(--acc-t);border-color:var(--acc-t)}
 </style>
+<style id="szlogo">
+/* Logo StatsZone (Comparativo): substitui o letreiro em todo o site */
+.szw{position:relative;display:inline-block!important;height:1.3em;width:7.71em;flex:none;padding:0!important;vertical-align:middle;background:url(brand/logo.svg?v=6) left center/contain no-repeat!important;transform:none}
+.szw>*{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.szw::before,.szw::after{display:none!important}
+html[data-theme=light] .szw{background-image:url(brand/logo-light.svg?v=6)!important}
+html[data-theme=light] #sztr .szw{background-image:url(brand/logo.svg?v=6)!important}
+#szlb .mk .w{font-size:0!important;height:clamp(52px,14vw,84px)!important;aspect-ratio:5.93;width:auto;max-width:100%;background:url(brand/logo.svg?v=6) left center/contain no-repeat!important;color:transparent}
+#szlb .mk .w>*{display:none!important}
+</style>
 </head>
 <body>
 <script id="szjs">(function(){
@@ -875,7 +885,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204011655';
+const BUILD='r20261204014902';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
