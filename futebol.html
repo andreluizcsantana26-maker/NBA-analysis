@@ -700,6 +700,7 @@ html[data-theme=light] #szlb .mk .w{background-image:url(brand/logo-light.svg?v=
 
 
 
+
 <style id="apcss">:root{--apnb:64px}
 /* Apostas (chat) */
 @media(max-width:1023px){.nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -997,7 +998,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204133412';
+const BUILD='r20261204133536';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -2525,8 +2526,9 @@ const APS={key:'fapc1',ph:tx('Ex.: 2 finalizações do Vini Jr','E.g. Haaland 2+
   if(!ts&&!ps)return {err:tx(`Não achei “${esc(q)}”. Tente o nome completo.`,`Could not find “${esc(q)}”. Try the full name.`)};
   if(ts>=ps&&T.length){if(T.length>1&&ts<100)return {err:`${tx('Qual time?','Which team?')}<span class="apx">${T.slice(0,5).map(t=>`<button type="button" data-aps="${esc(`${ln.canon} ${st[2].toLowerCase()}${half?' 1o tempo':''} ${afN(t.n)}`)}">${esc(t.n)}</button>`).join('')}</span>`};return afTeam(T[0],st,ln,lab,half);}
   if(half)return {err:tx('No 1º tempo eu analiso só times e jogos, não jogadores.','First-half bets are only for teams and matches.')};
-  if(P.length>1)return {err:`${tx('Qual deles?','Which one?')}<span class="apx">${P.map(o=>`<button type="button" data-aps="${esc(`${ln.canon} ${st[2].toLowerCase()} ${afN(o.n)}`)}">${esc(o.n)}</button>`).join('')}</span>`};
-  return afPlayer(P[0],st,ln,lab);}};
+  let PP=P;if(P.length>1&&sides[1]){const T2=await afTeams(sides[1]).catch(()=>[]);if(T2.length){const f=P.filter(o=>String(o.tid)===T2[0].id);if(f.length)PP=f;}}
+  if(PP.length>1)return {err:`${tx('Qual deles?','Which one?')}<span class="apx">${P.map(o=>`<button type="button" data-aps="${esc(`${ln.canon} ${st[2].toLowerCase()} ${afN(o.n)}`)}">${esc(o.n)}</button>`).join('')}</span>`};
+  return afPlayer(PP[0],st,ln,lab);}};
 const AF_VS=/\s(?:x|vs\.?|versus|contra|v|e|-|–|—|×)\s/;
 function afSides(t){return t.split(/\s(?:x|vs\.?|versus|contra|v|e|-|–|—|×)\s|\b(?:no|na|do|pelo|para o)?\s*(?:jogo|partida|confronto|duelo)\b/).map(s=>afAlias(apName(s))).filter(Boolean);}
 /* acha o jogo: dois times citados (em qualquer ordem) ou um time e o próximo/atual jogo dele */
