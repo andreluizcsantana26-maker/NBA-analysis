@@ -887,7 +887,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204020818';
+const BUILD='r20261204021125';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1472,7 +1472,7 @@ function momentumSec(){const M=momentum();if(!M)return '';const g=G;
   <div class="momc"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${tx('Pressão de ataque por minuto','Attacking pressure per minute')}"><rect x="0" y="0" width="${W}" height="${mid}" class="mzh"/><rect x="0" y="${mid}" width="${W}" height="${mid}" class="mza"/>${grid}<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" class="m0"/><line x1="${45*bw}" x2="${45*bw}" y1="0" y2="${H}" class="mht"/>${bars}${now}</svg>
   <span class="mlab t"><img src="${crest(g.h.id)}" alt="" ${imgErr}>${esc(g.h.s)}</span><span class="mlab b"><img src="${crest(g.a.id)}" alt="" ${imgErr}>${esc(g.a.s)}</span>${gl}</div>
   <div class="momx">${ax}</div>
-  <p class="note">${tx('Cada barra é um minuto: quanto mais alta, mais perigo o time criou (finalizações, chutes no alvo, escanteios e bolas paradas). Metade de cima é o time de cima; metade de baixo, o de baixo. As bolas marcam os gols.','Each bar is one minute: the taller, the more danger the team created (shots, shots on target, corners and set pieces). Top half is the top team; bottom half, the bottom team. Balls mark the goals.')}</p></div></div>`;}
+  </div></div>`;}
 
 /* ---- Visão geral ---- */
 function winBox(){const g=G;const st=g.comp.status&&g.comp.status.type||{};if(st.state&&st.state!=='pre')return '';const R=model();const mk=g.mkt;
