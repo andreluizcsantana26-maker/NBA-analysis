@@ -602,7 +602,7 @@ html[data-theme=dark] .lgs img[src*="leaguelogos/soccer/500/23."],html[data-them
 .rdc{margin-top:4px;margin-bottom:10px}.rdc button{min-width:40px;padding:0 10px}
 .rdh{margin-top:20px}
 .fchips,.chips,.days{touch-action:pan-x;overscroll-behavior-x:contain}
-</style>
+.gseg{margin-bottom:12px}</style>
 <style id="szcss">
 /* StatsZone: letreiros + transição entre esportes */
 .szw{display:inline-flex;align-items:baseline;white-space:nowrap;line-height:1;text-transform:uppercase}
@@ -887,7 +887,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204022524';
+const BUILD='r20261204022914';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1306,7 +1306,7 @@ function bugN(e,lg){const h=bug(e,lg);const d=new Date(e.date);
 
 /* =============== LOBBY DO CONFRONTO =============== */
 let G=null;
-const FILT={v:'all'};
+const FILT={v:'all',g:'all'};
 async function viewJogo(lg,id){const my=++NAV;app.innerHTML=`<div class="bar">${backBtn}</div>${spin(tx('Abrindo o confronto…','Opening the match…'))}`;
  const s=await summary(id,lg);if(my!==NAV)return;
  const comp=s.header.competitions[0];const cs=comp.competitors;const H=cs.find(c=>c.homeAway==='home'),A=cs.find(c=>c.homeAway==='away');learnTeam(H.team);learnTeam(A.team);
@@ -1351,6 +1351,7 @@ function renderTab(){const el=document.getElementById('tab');if(!el||!G)return;c
  h={geral:tabGeral,stats:tabStatsMatch,medias:tabMedias,escal:tabEscal,jogadores:tabJogadores,h2h:tabConf}[g.tab]();
  el.innerHTML=h;bindTab(el);}
 function bindTab(el){el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{FILT.v=b.dataset.f;renderTab();});
+ el.querySelectorAll('[data-fg]').forEach(b=>b.onclick=()=>{FILT.g=b.dataset.fg;const y=window.scrollY;renderTab();window.scrollTo(0,y);});
  el.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{G.ps=b.dataset.ps;renderTab();});
  el.querySelectorAll('[data-hf]').forEach(b=>b.onclick=()=>{G.hf=b.dataset.hf;renderTab();});
  el.querySelectorAll('[data-l5]').forEach(b=>b.onclick=()=>{L5.v=b.dataset.l5;const y=window.scrollY;renderTab();window.scrollTo(0,y);});
@@ -1565,7 +1566,9 @@ function tabStats(){const g=G;const H=cut(g.hh),A=cut(g.ah);const n1=v=>v.sh1!=n
   ${hitRow(tx('Ambos marcam','Both teams score'),H,A,v=>v.gf>0&&v.ga>0)}
   ${hitRow(tx('Gol no 2º tempo','Goal in 2nd half'),H,A,v=>v.hf==null?null:(v.gf+v.ga)-(v.hf+v.ha)>=1)}</div></div>`;
  h+=`<div class="sec">${secT(tx('Quando saem os gols','When goals happen'),tx('por faixa de minutos','by minute band'))}<div class="clks">${clock(g.h,H)}${clock(g.a,A)}</div></div>`;
- h+=`<div class="sec">${secT(tx('Jogo a jogo','Game by game'))}<div class="gtbs">${gameTable(g.h,H)}${gameTable(g.a,A)}</div></div>`;
+ const segG=`<div class="seg gseg">${[['all',tx('Todos','All')],['home',tx('Só em casa','Home only')],['away',tx('Só fora','Away only')]].map(([k,n])=>`<button data-fg="${k}" aria-pressed="${FILT.g===k}" class="${FILT.g===k?'on':''}">${n}</button>`).join('')}</div>`;
+ const HG=cut(g.hh,FILT.g),AG=cut(g.ah,FILT.g),gEmpty=T=>`<div class="card pad empty"><b>${esc(T.s)}</b><p>${tx('Sem jogos nesse recorte.','No games for this filter.')}</p></div>`;
+ h+=`<div class="sec">${secT(tx('Jogo a jogo','Game by game'))}${segG}<div class="gtbs">${HG.length?gameTable(g.h,HG):gEmpty(g.h)}${AG.length?gameTable(g.a,AG):gEmpty(g.a)}</div></div>`;
  return h;}
 
 /* ---- Jogadores ---- */
