@@ -527,6 +527,7 @@ html[data-theme=light] .top.tcol .jn{-webkit-text-stroke-color:color-mix(in srgb
 
 
 
+
 <style id="apcss">:root{--apnb:76px}
 /* Apostas (chat) */
 @media(max-width:1023px){.nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -812,6 +813,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   <a href="#/jogadores" data-k="jogadores"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Jogadores</a>
   <a href="#/tabela" data-k="tabela"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Tabela</a>
   <a href="#/favoritos" data-k="favoritos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>Favoritos</a>
+ 
  
  
  
@@ -2191,7 +2193,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='favoritos')viewFavoritos();
   else if(p==='apostas')viewApostas();
   else{loading();viewHoje();}}
-const BUILD='r20261204133139';
+const BUILD='r20261204133258';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
