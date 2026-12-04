@@ -898,7 +898,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204024215';
+const BUILD='r20261204024559';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1288,7 +1288,7 @@ document.addEventListener('keydown',ev=>{if(ev.key!=='Enter'&&ev.key!==' ')retur
 function favRow(e,lg){let h=bug(e,lg);const st=e.competitions[0].status&&e.competitions[0].status.type||{};
  if(st.state!=='pre')h=h.replace(/<span class="ft([^"]*)">/,m=>`${m}<small class="fth">${hm(e.date)}</small>`);return h;}
 async function viewFav(){const my=++NAV;const o=favAll();const ids=Object.keys(o);
- const head=`<header class="top"><a class="szhome" href="./?lobby"><span class="szw szf"><span>Stats</span><span class="z">Z<i></i>ne</span></span></a><h1 class="fvt">${tx('Favoritos','Favourites')}</h1><p class="sub">${tx('Toque na estrela de qualquer jogo para guardar aqui.','Tap the star on any match to keep it here.')}</p></header>`;
+ const head=`<header class="top"><a class="szhome" href="./?lobby"><span class="szw szf"><span>Stats</span><span class="z">Z<i></i>ne</span></span></a><h1 class="fvt">${tx('Favoritos','Favourites')}</h1></header>`;
  if(!ids.length){app.innerHTML=head+`<div class="sec"><div class="card pad empty"><b>${tx('Nenhum jogo favoritado','No favourite matches yet')}</b><p>${tx('Na lista de jogos, toque na estrela ao lado do jogo.','In the match list, tap the star next to a match.')}</p></div></div>`;return;}
  const draw=()=>{const L=ids.map(id=>o[id]).filter(Boolean).sort((a,b)=>new Date(a.e.date)-new Date(b.e.date));const now=Date.now();
   const up=L.filter(x=>new Date(x.e.date)>=now-3*36e5),past=L.filter(x=>new Date(x.e.date)<now-3*36e5).reverse();
