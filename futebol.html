@@ -953,7 +953,7 @@ function lobby(){
    '<a class="cd f" href="futebol.html" data-sz="f">'+ARTF+FBALL+(last==='f'?'<span class="last">'+T('Último acesso','Last visited')+'</span>':'')+'<div class="tx"><small>'+T('Ligas da Europa','European leagues')+'</small><h2>'+T('Fute<span>bol</span>','Foot<span>ball</span>')+'</h2><div class="lg">Premier · La Liga · Serie A · Bundesliga · Ligue 1 · Champions</div><div class="ft"><span class="lv" id="szcf"></span><span class="go">'+arrow+'</span></div></div></a>'+
    '<a class="cd n" href="./" data-sz="n">'+ARTN+BBALL+(last==='n'?'<span class="last">'+T('Último acesso','Last visited')+'</span>':'')+'<div class="tx"><small>NBA</small><h2>'+T('Basque<span>te</span>','Basket<span>ball</span>')+'</h2><div class="lg">'+T('Jogos, jogadores, rankings e confrontos','Games, players, rankings and matchups')+'</div><div class="ft"><span class="lv" id="szcn"></span><span class="go">'+arrow+'</span></div></div></a>'+
   '</div>'+
-  '<div class="fo"><span>'+T('Dados ESPN · atualiza ao vivo','ESPN data · live updates')+'</span></div>'+
+  '<div class="fo"><span>'+T('Atualiza ao vivo','Live updates')+'</span></div>'+
  '</div>';
  document.body.appendChild(lb);
  lb.addEventListener('click',function(ev){var a=ev.target.closest('[data-sz]');if(!a)return;ev.preventDefault();ev.stopPropagation();var k=a.dataset.sz;try{localStorage.setItem('szlast',k);sessionStorage.setItem('szlb','1');}catch(e){}
@@ -998,7 +998,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204141621';
+const BUILD='r20261204141944';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1030,7 +1030,7 @@ const LG=[
  {k:'fra.coupe_de_france',n:'Copa da França',s:'Coupe de France',logo:182,cup:1},
  {k:'bra.copa_do_brazil',n:'Copa do Brasil',s:'Copa do Brasil',logo:0,cup:1}];
 const LGL=LG.filter(l=>!l.cup&&!l.eu&&!l.st);
-/* logo real da competição vem do placar da ESPN quando disponível */
+/* logo real da competição vem do placar da API quando disponível */
 const LGI=(()=>{try{return JSON.parse(localStorage.getItem('flg1')||'{}')||{};}catch(e){return {};}})();
 function learnLg(k,j){const u=j&&j.leagues&&j.leagues[0]&&j.leagues[0].logos&&j.leagues[0].logos[0]&&j.leagues[0].logos[0].href;if(u&&LGI[k]!==u){LGI[k]=u;try{localStorage.setItem('flg1',JSON.stringify(LGI));}catch(e){}}}
 const OTHER={'eng.2':'Championship','eng.3':'League One','esp.2':'LaLiga 2','ita.2':'Serie B','ger.2':'2. Bundesliga','eng.fa':'FA Cup','eng.league_cup':'Copa da Liga','esp.copa_del_rey':'Copa del Rey','ita.coppa_italia':'Coppa Italia','ger.dfb_pokal':'DFB-Pokal','uefa.europa':'Europa League','uefa.europa.conf':'Conference League','fra.1':'Ligue 1','esp.super_cup':'Supercopa','ita.super_cup':'Supercoppa','ger.super_cup':'Supercup','eng.charity':'Community Shield','uefa.super_cup':'Supercopa UEFA','fifa.cwc':'Mundial de Clubes','fifa.intercontinental_cup':'Intercontinental'};
@@ -1139,7 +1139,7 @@ function pv(r,tid){const s=r.h.id===String(tid)?'h':r.a.id===String(tid)?'a':nul
   sh:st.sh,shA:so.sh,sot:st.sot,sotA:so.sot,cor:st.cor,corA:so.cor,pos:st.pos,pa:st.pa,apa:st.apa,tk:st.tk,int:st.int,yc:st.yc,fc:st.fc,
   sh1:r.h1?r.h1[s].sh:null,sh1A:r.h1?r.h1[o].sh:null,sot1:r.h1?r.h1[s].sot:null,cor1:r.h1?r.h1[s].cor:null,cor1A:r.h1?r.h1[o].cor:null,gb,gbA};}
 /* últimos N jogos oficiais de um time (todas as competições, sem amistosos) */
-/* calendário do time em todas as competições. A ESPN às vezes devolve vazio sem ?season= (ex.: times brasileiros) */
+/* calendário do time em todas as competições. A API às vezes devolve vazio sem ?season= (ex.: times brasileiros) */
 const ASC=new Map();
 function allSched(tid){if(ASC.has(tid))return ASC.get(tid);const p=(async()=>{
  const sc=await J(B+'all/teams/'+tid+'/schedule').catch(()=>null);
@@ -1211,12 +1211,12 @@ function lineupPitch(sides){ // sides:[{side:'h'|'a',pl:[{id,ps,fp,n,j}],fm,href
  const wm=sides.map(S=>S.crest?`<image href="${S.crest}" x="22" y="${S.side==='h'?68:15}" width="24" height="24" opacity=".13" onerror="this.remove()"/>`:'').join('');
  const cv=sides.map(S=>S.col?`--c${S.side}:${S.col};`:'').join('');
  return `<div class="lp" style="${cv}"><svg viewBox="0 -8.5 68 122" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="-8.5" width="68" height="122" fill="#196238"/>${pitchLines(true)}${wm}</svg>${t}</div>`;}
-/* foto: ESPN primeiro; se não houver, foto livre da Wikipédia (Wikimedia Commons) */
+/* foto: API primeiro; se não houver, foto livre da Wikipédia (Wikimedia Commons) */
 const WPK='wph4';let WP={};try{WP=JSON.parse(localStorage.getItem(WPK)||'{}')||{};}catch(e){WP={};}
 const nrm=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const WPQ=new Map();
-/* foto pela Wikipedia quando a ESPN não tem. Para não pegar um homônimo (ex.: Pedro do Flamengo x Pedro ex-Barcelona),
-   confere o ano de nascimento e a nacionalidade do jogador informados pela ESPN e inclui o clube na busca */
+/* foto pela Wikipedia quando a API não tem. Para não pegar um homônimo (ex.: Pedro do Flamengo x Pedro ex-Barcelona),
+   confere o ano de nascimento e a nacionalidade do jogador informados pela API e inclui o clube na busca */
 const DEMO={Brazil:'brazilian',Argentina:'argentin',Uruguay:'uruguayan',Paraguay:'paraguayan',Chile:'chilean',Colombia:'colombian',Ecuador:'ecuadorian',Peru:'peruvian',Venezuela:'venezuelan',Bolivia:'bolivian',Mexico:'mexican','United States':'american',Spain:'spanish',Portugal:'portuguese',France:'french',Germany:'german',Italy:'italian',England:'english',Scotland:'scottish',Wales:'welsh',Ireland:'irish',Netherlands:'dutch',Belgium:'belgian',Croatia:'croatian',Serbia:'serbian',Switzerland:'swiss',Austria:'austrian',Denmark:'danish',Norway:'norwegian',Sweden:'swedish',Poland:'polish',Ukraine:'ukrainian',Turkey:'turkish',Greece:'greek',Morocco:'moroccan',Senegal:'senegalese',Nigeria:'nigerian',Ghana:'ghanaian',Cameroon:'cameroonian','Ivory Coast':'ivorian',Algeria:'algerian',Egypt:'egyptian',Japan:'japanese','South Korea':'south korean',Canada:'canadian'};
 const AIQ=new Map();
 function athInfo(pid){if(!pid)return Promise.resolve(null);if(AIQ.has(pid))return AIQ.get(pid);
@@ -1284,7 +1284,7 @@ function phFbG(im){const pid=pidOf(im);im.removeAttribute('onerror');im.onerror=
 const backBtn=`<button class="back" onclick="goBack()" aria-label="${tx('Voltar','Back')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>`;
 function goBack(){if(history.length>1)history.back();else location.hash='#/';}
 const spin=t=>`<div class="spin"><i></i><span>${esc(t||tx('Carregando…','Loading…'))}</span></div>`;
-function errBox(e,retry){return `<div class="sec"><div class="card pad empty"><b>${tx('Os dados da ESPN não chegaram','ESPN data did not arrive')}</b><p>${tx('Confira a conexão e tente de novo.','Check your connection and try again.')}</p><p class="muted">${esc(e&&e.message||e||'')}</p><button class="btn" onclick="${retry||'route()'}">${tx('Tentar de novo','Try again')}</button></div></div>`;}
+function errBox(e,retry){return `<div class="sec"><div class="card pad empty"><b>${tx('Os dados não chegaram','Data did not arrive')}</b><p>${tx('Confira a conexão e tente de novo.','Check your connection and try again.')}</p><p class="muted">${esc(e&&e.message||e||'')}</p><button class="btn" onclick="${retry||'route()'}">${tx('Tentar de novo','Try again')}</button></div></div>`;}
 const secT=(t,small)=>`<h2 class="st">${t}${small?`<small>${small}</small>`:''}</h2>`;
 const resL=r=>r==='W'?tx('V','W'):r==='L'?tx('D','L'):tx('E','D');
 const formStrip=views=>`<span class="form">${views.map(v=>`<i class="${v.res}" title="${esc(v.opp.n)} ${v.gf}-${v.ga}">${resL(v.res)}</i>`).join('')}</span>`;
@@ -1307,7 +1307,7 @@ const dots=arr=>`<span class="dots">${arr.map(b=>`<i class="${b==null?'':b?'y':'
 const posN=p=>p==='SUB'?tx('Reserva','Sub'):p||'';
 const nameS=t=>t.shortDisplayName||t.displayName||t.name||'';
 
-/* ---------- técnico (Wikidata; a ESPN não informa o técnico atual) ---------- */
+/* ---------- técnico (Wikidata; a API não informa o técnico atual) ---------- */
 const COK='fco1';let CO={};try{CO=JSON.parse(localStorage.getItem(COK)||'{}')||{};}catch(e){CO={};}
 const COQ=new Map();
 function coachOf(name){return clubInfo(name).then(c=>(c&&c.coach)||null).catch(()=>null);}
@@ -1414,7 +1414,7 @@ async function viewFav(){const my=++NAV;const o=favAll();const ids=Object.keys(o
   return `<div class="sec" data-fcs="${esc(k)}"><div class="fvhd"><a href="${href}">${img}<b>${esc(m.n||'')}</b></a>${favStar(k,m)}</div>${body}</div>`;};
  const draw=()=>{if(my!==NAV)return;app.innerHTML=head+gamesHtml()+ck.map(blockHtml).join('');};
  draw();
- /* campeonato: 3 dias para trás e 7 para frente; time: agenda da ESPN */
+ /* campeonato: 3 dias para trás e 7 para frente; time: agenda da API */
  ck.forEach(async k=>{const m=C[k];let up=[],past=[];
   try{if(m.type==='tm'){const [fx,rs]=await Promise.all([J(B+'all/teams/'+m.id+'/schedule?fixture=true').catch(()=>null),J(B+'all/teams/'+m.id+'/schedule').catch(()=>null)]);
     const all=[].concat((fx&&fx.events)||[],(rs&&rs.events)||[]).filter(e=>!isFriendly(e)).map(normEv);const seen=new Set();
@@ -1611,7 +1611,7 @@ function model(){const g=G;if(g.md!==undefined)return g.md;if(!g.hh||!g.ah){retu
  R.ht05=R.ht==null?null:1-Math.exp(-R.ht);R.ht15=R.ht==null?null:1-Math.exp(-R.ht)*(1+R.ht);
  g.md=R;return R;}
 
-/* momento do jogo: pressão de ataque minuto a minuto, pelo lance a lance da ESPN */
+/* momento do jogo: pressão de ataque minuto a minuto, pelo lance a lance da API */
 function momentum(){const g=G;const cm=g.s.commentary||[];const st=g.comp.status&&g.comp.status.type||{};if(st.state==='pre'||cm.length<10)return null;
  const hn=g.H.team.displayName,an=g.A.team.displayName;const N=96;const raw=new Array(N+1).fill(0);const goals=[];let mx=1,maxMin=0;
  for(const c of cm){const pl=c.play;if(!pl)continue;const per=(pl.period&&pl.period.number)||1;if(per>2)continue;
@@ -1626,7 +1626,7 @@ function momentum(){const g=G;const cm=g.s.commentary||[];const st=g.comp.status
  const live=st.state==='in';const clk=live?minOf(g.comp.status.displayClock).m:90;const end=Math.max(maxMin,Math.min(90,live?clk:90));
  const v=new Array(N+1).fill(0);for(let m=1;m<=end;m++){let s=0,ws=0;for(let k=-3;k<=3;k++){const x=m+k;if(x<1||x>end)continue;const w=Math.exp(-(k*k)/4.5);s+=raw[x]*w;ws+=w;}v[m]=s/ws*2.2;}
  mx=Math.max(1.2,...v.map(Math.abs));return {v,end,goals,mx,live};}
-function momentumSec(){const M=momentum();const g=G;if(!M){const st=g.comp.status&&g.comp.status.type||{};if(st.state==='pre')return '';return `<div class="sec">${secT(tx('Momento do jogo','Match momentum'),st.state==='in'?tx('ao vivo','live'):'')}<div class="card pad"><p class="muted na">${tx('A ESPN não envia o lance a lance deste campeonato, então o gráfico não pode ser montado. Ele aparece nas ligas principais (Brasileirão, Premier League, La Liga…).','ESPN does not send play-by-play for this competition, so the chart cannot be built. It shows up in the main leagues.')}</p></div></div>`;}
+function momentumSec(){const M=momentum();const g=G;if(!M){const st=g.comp.status&&g.comp.status.type||{};if(st.state==='pre')return '';return `<div class="sec">${secT(tx('Momento do jogo','Match momentum'),st.state==='in'?tx('ao vivo','live'):'')}<div class="card pad"><p class="muted na">${tx('Este campeonato não tem o lance a lance, então o gráfico não pode ser montado. Ele aparece nas ligas principais (Brasileirão, Premier League, La Liga…).','This competition has no play-by-play, so the chart cannot be built. It shows up in the main leagues.')}</p></div></div>`;}
  const W=360,H=156,mid=H/2,bw=W/90;let bars='';let ph=0,pa=0,lh=0,la=0;
  for(let m=1;m<=M.end;m++){const val=M.v[m];if(!val)continue;if(val>0){ph+=val;if(m>M.end-10)lh+=val;}else{pa-=val;if(m>M.end-10)la-=val;}
   const h=Math.min(1,Math.abs(val)/M.mx)*(mid-8);const x=(m-1)*bw;
@@ -1687,10 +1687,10 @@ function lineupSec(){const g=G;const XH=teamXI('h'),XA=teamXI('a');let h='';
   h+=`</div>`;
   const bench=[[g.h,XH],[g.a,XA]].filter(([T,X])=>X&&X.off&&X.bench&&X.bench.length);
   if(bench.length)h+=`<div class="sec">${secT(tx('Banco','Bench'))}<div class="benches">${bench.map(([T,X])=>`<div class="card pad bench"><div class="fmt" style="--tm:${tc(T.id)}"><img src="${crest(T.id)}" alt=""><b>${esc(T.s)}</b></div>${X.bench.map(p=>`<a href="#/jogador/${g.lg}/${T.id}/${p.id}"><i>${esc(p.j||'')}</i>${esc(p.n)}<small>${esc(p.ps)}</small></a>`).join('')}</div>`).join('')}</div></div>`;}
- else h+=`<div class="sec">${secT(tx('Escalações','Line-ups'))}<div class="card pad empty"><b>${tx('Sem escalação ainda','No line-up yet')}</b><p>${tx('A ESPN não tem a formação recente destes times.','ESPN has no recent line-up for these teams.')}</p></div></div>`;
+ else h+=`<div class="sec">${secT(tx('Escalações','Line-ups'))}<div class="card pad empty"><b>${tx('Sem escalação ainda','No line-up yet')}</b><p>${tx('Ainda não há formação recente destes times.','No recent line-up for these teams yet.')}</p></div></div>`;
  return h;}
 function absSec(){const g=G;const ab=[...absences('h').map(x=>Object.assign(x,{T:g.h})),...absences('a').map(x=>Object.assign(x,{T:g.a}))];
- return `<div class="sec">${secT(tx('Desfalques','Absentees'))}<div class="card pad">${ab.length?absList(ab):`<p class="muted" style="margin:0">${tx('Nenhum desfalque identificado nos últimos jogos.','No absentees spotted in recent games.')}</p>`}<p class="note">${tx('A ESPN não publica lesionados no futebol. Aqui entram expulsos na última partida (suspensos) e titulares frequentes que ficaram fora da última lista. Suspensão por amarelos não aparece.','ESPN publishes no injury list for football. Listed: sent off last game (suspended) and regular starters missing from the last squad. Yellow-card bans are not shown.')}</p></div></div>`;}
+ return `<div class="sec">${secT(tx('Desfalques','Absentees'))}<div class="card pad">${ab.length?absList(ab):`<p class="muted" style="margin:0">${tx('Nenhum desfalque identificado nos últimos jogos.','No absentees spotted in recent games.')}</p>`}<p class="note">${tx('Não há lista oficial de lesionados no futebol. Aqui entram expulsos na última partida (suspensos) e titulares frequentes que ficaram fora da última lista. Suspensão por amarelos não aparece.','There is no official injury list for football. Listed: sent off last game (suspended) and regular starters missing from the last squad. Yellow-card bans are not shown.')}</p></div></div>`;}
 
 /* ---- Estatísticas ---- */
 function gameTable(T,vs){if(!vs.length)return '';
@@ -1759,7 +1759,7 @@ function tabJogadores(){const g=G;const side=g.ps||'h';const T=side==='h'?g.h:g.
 </div></div>`;
  h+=`<div class="sec" id="season">${seasonSec(T,vs)}</div>`;
  return h;}
-/* temporada no campeonato (passes, desarmes…), pela API "core" da ESPN */
+/* temporada no campeonato (passes, desarmes…), pela API "core" da API */
 const SS=new Map();
 async function seasonYear(lg){const st=await J(B+lg+'/statistics').catch(()=>null);return (st&&st.season&&st.season.year)||null;}
 async function athSeason(lg,yr,pid){const k=lg+yr+pid;if(SS.has(k))return SS.get(k);
@@ -1780,7 +1780,7 @@ function seasonSec(T,vs){const g=G;const key=g.lg+'|'+T.id;
  const head=secT(tx('Temporada no campeonato','Season in the league'),esc(lgOf(g.lg).s));
  if(!g.ssn[key])return head+spin(tx('Buscando passes e desarmes…','Fetching passes and tackles…'));
  const v=g.ssn[key];const ok=v.rows&&v.rows.filter(r=>SM.some(([,,f])=>f(r.o)!=null));
- if(!ok||!ok.length)return head+`<div class="card pad"><p class="muted" style="margin:0">${tx('A ESPN não publica passes e desarmes por jogador nesta competição.','ESPN does not publish per-player passes and tackles for this competition.')}</p></div>`;
+ if(!ok||!ok.length)return head+`<div class="card pad"><p class="muted" style="margin:0">${tx('Sem passes e desarmes por jogador nesta competição.','No per-player passes and tackles for this competition.')}</p></div>`;
  const sk=g.sk||'pa';const val=(r,m)=>{const x=m[2](r.o);if(x==null||isNaN(x))return null;return m[3]?x:x/(r.o.appearances||r.o.gamesPlayed);};
  const sm=SM.find(m=>m[0]===sk)||SM[0];ok.sort((a,b)=>(val(b,sm)||-1)-(val(a,sm)||-1));
  return head+`<div class="card pad"><div class="stb"><div class="sth"><span>${tx('Jogador','Player')}</span>${SM.map(m=>`<button data-sk="${m[0]}" class="${m[0]===sk?'on':''}" aria-pressed="${m[0]===sk}">${m[1]()}</button>`).join('')}</div>
@@ -1831,7 +1831,7 @@ const NA=()=>`<p class="muted na">${tx('Dados indisponíveis','Data unavailable'
 function infoSec(){const g=G;const gi=g.s.gameInfo||{};const v=gi.venue;const att=gi.attendance;const ref=(gi.officials||[]).find(o=>/referee/i.test((o.position&&(o.position.displayName||o.position.name))||'')&&!/assist|var|fourth|video/i.test((o.position&&(o.position.displayName||o.position.name))||''))||(gi.officials||[])[0];
  const rows=[[tx('Competição','Competition'),lgOf(g.lg).n],[tx('Data','Date'),`${dlong(g.comp.date)} · ${hm(g.comp.date)}`],v?[tx('Estádio','Stadium'),`${v.fullName||''}${v.address&&v.address.city?' · '+v.address.city:''}`]:null,ref?[tx('Árbitro','Referee'),ref.displayName||ref.fullName||'']:null,att?[tx('Público','Attendance'),(+att).toLocaleString(LOC)]:null].filter(Boolean);
  return `<div class="sec">${secT(tx('Informações','Match info'))}<dl class="info">${rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div>`;}
-/* linha do tempo pelos lances-chave da ESPN */
+/* linha do tempo pelos lances-chave da API */
 function timeline(){const g=G;const ke=g.s.keyEvents||[];const hid=String(g.H.team.id);const out=[];
  const nm=p=>p&&p.athlete?(p.athlete.displayName||p.athlete.shortName||''):'';
  for(const k of ke){const ty=((k.type&&(k.type.text||k.type.type))||'').toLowerCase();const per=(k.period&&k.period.number)||1;const mm=minOf(k.clock&&k.clock.displayValue);const P=k.participants||[];
@@ -1932,7 +1932,7 @@ async function homeLg(tid,lg){if(lg&&LG.some(l=>l.k===lg&&!l.cup&&!l.eu&&!l.st&&
  if(dom)return dom;const any=evs.map(e=>e.league&&e.league.slug).find(s=>s&&!/friendly|cup|copa|coppa|pokal|coupe|uefa|fa$/.test(s));
  return any||(lg&&lg!=='all'?lg:'eng.1');}
 
-/* ---------- classificação com zonas (cores e legendas vêm da ESPN) ---------- */
+/* ---------- classificação com zonas (cores e legendas vêm da API) ---------- */
 function stdTable(tb,lg,hi){if(!tb||!tb.length)return `<div class="card pad">${NA()}</div>`;
  const grps=[...new Set(tb.map(r=>r.grp||''))];
  const one=rs=>`<div class="card stt"><div class="sr sh"><em>#</em><span></span><b>${tx('Time','Team')}</b><i>J</i><i>${tx('V','W')}</i><i>${tx('E','D')}</i><i>${tx('D','L')}</i><i>SG</i><strong>Pts</strong></div>${rs.map(r=>`<a class="sr${hi===r.id?' hi':''}" href="#/time/${lg}/${r.id}"${r.nt&&r.nt.c?` style="--z:${esc(r.nt.c)}"`:''}><em>${r.rk||''}</em><img src="${crest(r.id)}" alt="" loading="lazy" ${imgErr}><b>${esc(r.s)}</b><i>${r.j}</i><i>${r.w}</i><i>${r.d}</i><i>${r.l}</i><i>${r.gd>0?'+':''}${r.gd}</i><strong>${r.p}</strong></a>`).join('')}</div>`;
@@ -1964,19 +1964,19 @@ function ligaBind(el,lg,S,k){
  el.querySelectorAll('select[data-fl]').forEach(s=>s.onchange=()=>{S[s.dataset.fl]=s.value;re();});
  el.querySelectorAll('.rkc .mr').forEach(b=>b.onclick=()=>{const c=b.parentNode;c.classList.toggle('all');b.textContent=c.classList.contains('all')?tx('Mostrar menos','Show less'):tx('Ver top 20','See top 20');});}
 async function ligaTabela(lg,S){S.tb=S.tb||await standings(lg).catch(()=>[]);
- return `<div class="sec">${secT(tx('Classificação','Table'),S.tb.length?tx('zonas conforme a ESPN','zones as listed by ESPN'):'')}${stdTable(S.tb,lg)}</div>`;}
+ return `<div class="sec">${secT(tx('Classificação','Table'),S.tb.length?'':'')}${stdTable(S.tb,lg)}</div>`;}
 /* jogos da temporada inteira, agrupados por rodada (ligas) ou por data (copas e torneios europeus) */
 async function seasonEvents(lg,S){if(!isLeague(lg))return cupGroups(lg,S);if(S.ev)return S.ev;
  const j=await J(B+lg+'/scoreboard');learnLg(lg,j);const l0=(j.leagues&&j.leagues[0])||{};
  const sd=l0.calendarStartDate||(l0.season&&l0.season.startDate),ed=l0.calendarEndDate||(l0.season&&l0.season.endDate);
  let evs=(j.events||[]).slice();
- /* temporada inteira em blocos de um mês (a ESPN limita o tamanho de cada resposta) */
+ /* temporada inteira em blocos de um mês (a API limita o tamanho de cada resposta) */
  const now=new Date();let a=sd?new Date(sd):null,b=ed?new Date(ed):null;
  if(!a||isNaN(a)||!b||isNaN(b)||b-a>400*864e5||b<a){a=new Date(now.getFullYear(),now.getMonth()-6,1);b=new Date(now.getFullYear(),now.getMonth()+7,0);}
  const parts=[];for(let d=new Date(a.getFullYear(),a.getMonth(),1);d<=b;d=new Date(d.getFullYear(),d.getMonth()+1,1)){const e1=new Date(d.getFullYear(),d.getMonth()+1,0);parts.push({k:ymd(d).slice(0,6),r:ymd(d<a?a:d)+'-'+ymd(e1>b?b:e1)});}
  const got=await pool(parts,p=>J(B+lg+'/scoreboard?limit=300&dates='+p.r).catch(()=>null),4);
  const okM=new Set();got.forEach((r,i)=>{if(r&&r.events&&r.events.length){okM.add(parts[i].k);evs=evs.concat(r.events);}});
- /* mês que não veio pelo intervalo: busca dia a dia pelas datas de jogo do calendário da ESPN */
+ /* mês que não veio pelo intervalo: busca dia a dia pelas datas de jogo do calendário da API */
  const cal=(l0.calendar||[]).map(c=>typeof c==='string'?c:(c&&(c.startDate||c.value))||'').filter(Boolean).map(c=>String(c).slice(0,10).replace(/-/g,''));
  const days=[...new Set(cal)].filter(d=>!okM.has(d.slice(0,6)));
  if(days.length){const g2=await pool(days,d=>J(B+lg+'/scoreboard?dates='+d).catch(()=>null),6);g2.forEach(r=>{if(r&&r.events)evs=evs.concat(r.events);});}
@@ -2015,7 +2015,7 @@ function phName(slug,short){if(!PH_PT[slug]&&slug){const k=koSplit(slug);if(k&&k
  const en=String(slug||'').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())||tx('Outros jogos','Other games');
  return LANG==='en'?en:pt?pt[short?1:0]:en;}
 const seasonLb=(y,split)=>split?`${y}/${String(y+1).slice(2)}`:String(y);
-/* todos os jogos de uma temporada de copa: a ESPN aceita o ano inteiro (dates=AAAA), não aceita intervalo */
+/* todos os jogos de uma temporada de copa: a API aceita o ano inteiro (dates=AAAA), não aceita intervalo */
 async function cupSeason(lg,S,yr){S.cs=S.cs||{};
  const fr=!!S.fresh;const j=await J(B+lg+'/scoreboard',fr);learnLg(lg,j);const l0=(j.leagues&&j.leagues[0])||{};const s=l0.season||{};
  const Y=+s.year||new Date().getFullYear();const sy=s.startDate?new Date(s.startDate).getUTCFullYear():Y,ey=s.endDate?new Date(s.endDate).getUTCFullYear():Y;
@@ -2043,7 +2043,7 @@ function legOf(evs){const v=evs.map(e=>{const l=e.competitions[0].leg;return l&&
 function koRounds(C,ties){let pre='round-of-16';const qi=C.order.indexOf('quarterfinals');
  if(qi>0&&!(ties['round-of-16']&&ties['round-of-16'].length))pre=C.order[qi-1];
  return [pre,'quarterfinals','semifinals','final'];}
-/* time provisório da ESPN para vaga ainda não definida ("TBD Home", "TBD Away") */
+/* time provisório da API para vaga ainda não definida ("TBD Home", "TBD Away") */
 const isTBD=tm=>!tm||/^tbd\b|^winner|^vencedor/i.test(String(tm.displayName||tm.abbreviation||tm.name||''));
 function tiesOf(evs){const T={},nT={};
  evs.forEach(e=>{const k=e.season&&e.season.slug;if(!k)return;const c=e.competitions[0];const cs=c.competitors||[];if(cs.length<2)return;
@@ -2150,7 +2150,7 @@ async function ligaJog(lg,S){if(S.st===undefined)S.st=await J(B+lg+'/statistics'
   const nm=CATN[c.name]?tx(...CATN[c.name]):esc(c.displayName||c.name);
   const body=r2.length?`<ol class="rkl">${r2.slice(0,20).map((r,i)=>`<li class="${i>=5?'more':''}"><a href="#/jogador/${lg}/${r.tid||0}/${r.id}" style="--tm:${tc(r.tid)}"><em>${i+1}</em><img class="ph" src="${headshot(r.id)}" alt="" loading="lazy" data-n="${esc(r.n)}" ${phErr}><span><b>${esc(r.n)}</b><small><img class="mc" src="${crest(r.tid)}" alt="" ${imgErr}>${esc(r.tn)}${r.m?` · ${r.m} ${tx('jogos','games')}`:''}</small></span><strong>${S.pg==='pj'?ppg(r.v,r.m):r.v}</strong></a></li>`).join('')}</ol>`:NA();
   h+=`<section class="rkc"><h2 class="st">${nm}<small>${S.pg==='pj'?tx('por jogo','per game'):tx('total','total')}</small></h2><div class="card pad">${body}${r2.length>5?`<button class="lnk mr">${tx('Ver top 20','See top 20')}</button>`:''}</div></section>`;});
- return h+`</div><div class="sec"><p class="note">${tx('Os líderes de cada categoria, conforme a ESPN. Os filtros e o “por jogo” recortam essa lista.','Each category’s leaders, as listed by ESPN. Filters and “per game” work on that list.')}</p></div>`;}
+ return h+`</div><div class="sec"><p class="note">${tx('Os líderes de cada categoria. Os filtros e o “por jogo” recortam essa lista.','Each category’s leaders. Filters and “per game” work on that list.')}</p></div>`;}
 
 /* =============== PÁGINA DO TIME =============== */
 const TT={geral:1,jogos:1,tabela:1,elenco:1,stats:1};
@@ -2178,7 +2178,7 @@ function timeBind(el,D){
  if(D.cur==='geral')keyPlayers(D);
  if(D.cur==='jogos')prevGames(D);
  if(D.cur==='elenco')loadSquad(D);}
-/* ---------- dados do clube: estádio pela ESPN; técnico e capacidade pela Wikidata ---------- */
+/* ---------- dados do clube: estádio pela API; técnico e capacidade pela Wikidata ---------- */
 const NAd=()=>`<span class="muted">${tx('Dados indisponíveis','Data unavailable')}</span>`;
 function clubFill(D){const {L,tid,T,my}=D;const set=(id,h)=>{const e=document.getElementById(id);if(e&&D.my===NAV&&D.cur==='geral')e.innerHTML=h;};
  const vn=(D.team.venue||(D.team.franchise||{}).venue||{});
@@ -2290,10 +2290,10 @@ function timeGeral(D){const {T,L,views,row,team,tid}=D;const v10=views.slice(0,1
  if(D.next[0]){const e=D.next[0];h+=`<div class="sec">${secT(tx('Próximo jogo','Next game'))}<div class="bugs card">${bugN(e,(e.league&&e.league.slug)||'all')}</div></div>`;}
  h+=`<div class="sec" id="tkey">${secT(tx('Principais jogadores','Key players'),String(new Date().getFullYear()))}${spin(tx('Lendo os jogos do ano…','Reading this year’s games…'))}</div>`;
  const gSave=G;G={hh:views,ah:[],lg:L,h:T,a:T,s:{}};const ab=absences('h').map(x=>Object.assign(x,{T}));G=gSave;
- h+=`<div class="sec">${secT(tx('Desfalques','Absentees'))}<div class="card pad">${ab.length?absList(ab,L):`<p class="muted" style="margin:0">${tx('Nenhum desfalque identificado.','No absentees spotted.')}</p>`}<p class="note">${tx('Deduzidos dos últimos jogos (a ESPN não publica lesionados).','Inferred from recent games (ESPN publishes no injuries).')}</p></div></div>`;
+ h+=`<div class="sec">${secT(tx('Desfalques','Absentees'))}<div class="card pad">${ab.length?absList(ab,L):`<p class="muted" style="margin:0">${tx('Nenhum desfalque identificado.','No absentees spotted.')}</p>`}<p class="note">${tx('Deduzidos dos últimos jogos.','Inferred from recent games.')}</p></div></div>`;
  return h;}
 function timeJogos(D){const {views,next,tid}=D;
- const nx=next.length?`<div class="card glist g3">${next.map(e=>nextRow(e,tid)).join('')}</div>`:`<div class="card pad">${tx('<p class="muted na">Nenhum jogo marcado no calendário da ESPN.</p>','<p class="muted na">No games scheduled on ESPN’s calendar.</p>')}</div>`;
+ const nx=next.length?`<div class="card glist g3">${next.map(e=>nextRow(e,tid)).join('')}</div>`:`<div class="card pad">${tx('<p class="muted na">Nenhum jogo marcado no calendário.</p>','<p class="muted na">No games scheduled.</p>')}</div>`;
  return `<div class="sec">${secT(tx('Próximos jogos','Next games'),next.length?`${next.length}`:'')}${nx}</div><div class="sec">${secT(tx('Jogos anteriores','Previous games'),`<span id="tprevn"></span>`)}<div id="tprev">${spin(tx('Lendo 3 anos de jogos…','Reading 3 years of games…'))}</div></div>`;}
 function timeTabela(D){return `<div class="sec">${secT(tx('Classificação','Table'),esc(lgOf(D.L).n))}${stdTable(D.tbl,D.L,D.tid)}</div>`;}
 function timeElenco(D){return `<div class="sec" id="squad">${secT(tx('Elenco','Squad'))}${spin()}</div>`;}
@@ -2305,7 +2305,7 @@ function loadSquad(D){const {L,tid,views,my}=D;
   const gk=a=>{const p=(a.position&&a.position.abbreviation)||'';const r2=roleOf(p);return r2==='gk'?0:r2==='df'?1:r2==='md'?2:3;};
   const gl=[tx('Goleiros','Goalkeepers'),tx('Defensores','Defenders'),tx('Meio-campistas','Midfielders'),tx('Atacantes','Forwards')];
   const grp=[[],[],[],[]];ath.forEach(a=>grp[gk(a)].push(a));grp.forEach(g=>g.sort((a,b)=>(+a.jersey||99)-(+b.jersey||99)));
-  el.innerHTML=secT(tx('Elenco','Squad'),`${ath.length} ${tx('jogadores','players')}`)+`<div class="card pad">${grp.map((g2,i)=>g2.length?`<p class="grp">${gl[i]} <small>${g2.length}</small></p><div class="sq">${g2.map(a=>`<a href="#/jogador/${L}/${tid}/${a.id}"><img src="${headshot(a.id)}" alt="" loading="lazy" data-n="${esc(a.displayName)}" ${phErr}><span><b>${esc(a.displayName)}</b><small>${a.jersey?'#'+esc(a.jersey)+' · ':''}${a.position&&a.position.displayName?esc(a.position.displayName)+' · ':''}${a.age?a.age+' '+tx('anos','y'):''}${a.citizenship?' · '+esc(a.citizenship):''}</small></span></a>`).join('')}</div>`:'').join('')}${out>0?`<p class="note">${out} ${tx('nomes do cadastro da ESPN não foram relacionados nos últimos 20 jogos (base, emprestados) e ficaram de fora.','names on ESPN’s roster were not in a squad in the last 20 games (youth, loans) and are hidden.')}</p>`:''}</div>`;})
+  el.innerHTML=secT(tx('Elenco','Squad'),`${ath.length} ${tx('jogadores','players')}`)+`<div class="card pad">${grp.map((g2,i)=>g2.length?`<p class="grp">${gl[i]} <small>${g2.length}</small></p><div class="sq">${g2.map(a=>`<a href="#/jogador/${L}/${tid}/${a.id}"><img src="${headshot(a.id)}" alt="" loading="lazy" data-n="${esc(a.displayName)}" ${phErr}><span><b>${esc(a.displayName)}</b><small>${a.jersey?'#'+esc(a.jersey)+' · ':''}${a.position&&a.position.displayName?esc(a.position.displayName)+' · ':''}${a.age?a.age+' '+tx('anos','y'):''}${a.citizenship?' · '+esc(a.citizenship):''}</small></span></a>`).join('')}</div>`:'').join('')}${out>0?`<p class="note">${out} ${tx('nomes do cadastro do clube não foram relacionados nos últimos 20 jogos (base, emprestados) e ficaram de fora.','names on the club roster were not in a squad in the last 20 games (youth, loans) and are hidden.')}</p>`:''}</div>`;})
  .catch(()=>{const el=document.getElementById('squad');if(el)el.innerHTML=secT(tx('Elenco','Squad'))+`<div class="card pad">${NA()}</div>`;});}
 function timeStats(D){const {views,T}=D;
  const lgs=[...new Set(views.map(v=>v.lg).filter(Boolean))];if(TF.c&&!lgs.includes(TF.c))TF.c='';
@@ -2331,7 +2331,7 @@ async function athleteTeam(pid,lg){/* jogador aberto pela pesquisa, sem time con
  const P=PIX()[pid];return P?P[1]:null;}
 async function viewJogador(lg,tid,pid){const my=++NAV;app.innerHTML=`<div class="bar">${backBtn}</div>${spin(tx('Lendo os jogos do jogador…','Reading the player’s games…'))}`;
  if(!tid||tid==='0'){tid=await athleteTeam(pid,lg);if(my!==NAV)return;
-  if(!tid){app.innerHTML=`<div class="bar">${backBtn}</div><div class="sec"><div class="card pad empty"><b>${tx('Dados indisponíveis','Data unavailable')}</b><p>${tx('A ESPN não informou o clube deste jogador. Abra-o pela página do time.','ESPN did not list this player’s club. Open him from the team page.')}</p></div></div>`;return;}
+  if(!tid){app.innerHTML=`<div class="bar">${backBtn}</div><div class="sec"><div class="card pad empty"><b>${tx('Dados indisponíveis','Data unavailable')}</b><p>${tx('O clube deste jogador não foi informado. Abra-o pela página do time.','This player’s club is not listed. Open him from the team page.')}</p></div></div>`;return;}
   etSet(`jogador/${lg||'all'}/${tid}/${pid}`);}
  const L=await homeLg(tid,lg);if(my!==NAV)return;
  const [views,ro,sc]=await Promise.all([hist(tid,new Date(),20),J(B+L+'/teams/'+tid+'/roster').catch(()=>null),allSched(tid).catch(()=>null)]);if(my!==NAV)return;
@@ -2370,7 +2370,7 @@ function playerBody(p,R,views,pid,vsel){if(!R.length)return `<div class="sec"><d
   <div class="adr"><span>${tx('Fora do alvo/jogo','Off target/game')}</span><b>${f1(a(H,r=>Math.max(0,r.sh-r.sot)))}</b><b>${f1(a(A,r=>Math.max(0,r.sh-r.sot)))}</b></div>
   <div class="adr"><span>${tx('Gols','Goals')}</span><b>${sum(H,r=>r.g)}</b><b>${sum(A,r=>r.g)}</b></div><div class="adr"><span>${tx('Assistências','Assists')}</span><b>${sum(H,r=>r.as)}</b><b>${sum(A,r=>r.as)}</b></div>${role==='gk'?`<div class="adr"><span>${tx('Defesas/jogo','Saves/game')}</span><b>${f1(a(H,r=>r.sv))}</b><b>${f1(a(A,r=>r.sv))}</b></div>`:''}</div></div>`;
  const ids=new Set(R.map(r=>r.v.id));const shots=[];views.forEach(v=>{if(!ids.has(v.id))return;(v.r.sx||[]).forEach(s=>{if(s.p===String(pid)&&s.t===v.s)shots.push(s);});});
- if(role!=='gk')h+=`<div class="sec">${secT(tx('Mapa de finalizações','Shot map'),`${shots.length} ${tx('chutes','shots')}`)}<div class="card pad smap">${shots.length?shotMap(shots):`<p class="muted" style="margin:0">${tx('Nenhum chute com posição registrada nesses jogos.','No shots with a recorded position in these games.')}</p>`}<p class="note">${tx('Onde ele finalizou, pelo lance a lance da ESPN. A ESPN não publica mapa de calor de toques no futebol.','Where he shot from, per ESPN play-by-play. ESPN publishes no touch heat map for football.')}</p></div></div>`;
+ if(role!=='gk')h+=`<div class="sec">${secT(tx('Mapa de finalizações','Shot map'),`${shots.length} ${tx('chutes','shots')}`)}<div class="card pad smap">${shots.length?shotMap(shots):`<p class="muted" style="margin:0">${tx('Nenhum chute com posição registrada nesses jogos.','No shots with a recorded position in these games.')}</p>`}<p class="note">${tx('Onde ele finalizou, pelo lance a lance.','Where he shot from, per play-by-play.')}</p></div></div>`;
  h+=`<div class="sec">${secT(tx('Frequência','How often'),`${R.length} ${tx('jogos','games')}`)}<div class="freq"><div><b>${hitN('sh',1)}</b><span>${tx('1+ finalização','1+ shot')}</span></div><div><b>${hitN('sh',2)}</b><span>${tx('2+ finalizações','2+ shots')}</span></div><div><b>${hitN('sh',3)}</b><span>${tx('3+ finalizações','3+ shots')}</span></div><div><b>${hitN('sot',1)}</b><span>${tx('1+ no alvo','1+ on target')}</span></div><div><b>${hitN('sot',2)}</b><span>${tx('2+ no alvo','2+ on target')}</span></div><div><b>${hitN('g',1)}</b><span>${tx('Marcou','Scored')}</span></div></div></div>`;
  h+=`<div class="sec">${secT(tx('Histórico de jogos','Game log'))}<div class="card pad"><div class="gbg">${R.map(r=>`<a href="#/jogo/${r.v.lg||'all'}/${r.v.id}"><span class="d">${dshort(r.v.d)}</span><span class="o"><img src="${crest(r.v.opp.id)}" alt="" ${imgErr}><em>${esc(r.v.opp.n)}</em><small>${[`<span class="gc">${esc(lgName(r.v.lg))}</span>`,r.home?tx('casa','home'):tx('fora','away'),`${r.v.gf}–${r.v.ga}`,r.s?tx('titular','started'):tx('entrou','sub'),r.mi!=null?`${r.mi}'`:'',r.sv?`${r.sv} ${tx('defesas','saves')}`:'',r.g?`${r.g} ${tx('gol','goal')}${r.g>1?'s':''}`:'',r.as?`${r.as} ${tx('assist.','ast')}`:'',r.yc?tx('amarelo','yellow'):'',r.rc?tx('vermelho','red'):''].filter(Boolean).map((x,i,A)=>`<span class="nw">${x}${i<A.length-1?' ·':''}</span>`).join(' ')}</small></span><span class="bw"><span class="gdots" aria-label="${r.g||0} ${tx('gols','goals')}">${SBALL.repeat(Math.min(r.g||0,5))}</span><span class="bars"><i style="width:${r.sh/mx*100}%"></i><u style="width:${r.sot/mx*100}%"></u></span></span><b>${r.sh}<small>/${r.sot}</small></b></a>`).join('')}</div><p class="note">${tx('Número: finalizações / no alvo. Barra clara: finalizações; cheia: no alvo. Cada bola ⚽ é um gol.','Number: shots / on target. Light bar: shots; solid: on target. Each ball ⚽ is a goal.')}</p></div></div>`;
  return h;}
@@ -2417,13 +2417,13 @@ async function viewBusca(){const my=++NAV;
  x.onclick=()=>{inp.value='';draw();inp.focus();};
  out.addEventListener('click',e=>{const a=e.target.closest('[data-sr]');if(a)saveRecent(a.dataset.sr);});
  draw();setTimeout(()=>{try{inp.focus({preventScroll:true});}catch(e){}},60);}
-/* busca da ESPN para jogadores ainda fora do índice local (sem garantia de resposta) */
+/* busca da API para jogadores ainda fora do índice local (sem garantia de resposta) */
 async function remoteSearch(q,my2,cur,out,have){if(q.length<3)return;await new Promise(r=>setTimeout(r,300));if(cur()!==my2)return;
  let j=null;try{j=await J('https://site.web.api.espn.com/apis/search/v2?limit=10&query='+encodeURIComponent(q));}catch(e){return;}
  if(cur()!==my2)return;const res=[];
  ((j&&j.results)||[]).forEach(g=>(g.contents||[]).forEach(c=>{const uid=String(c.uid||'');if(!/s:600/.test(uid))return;const m=uid.match(/~a:(\d+)/);if(!m||have.has(m[1])||res.some(r=>r.id===m[1]))return;res.push({id:m[1],n:c.displayName||'',sub:c.subtitle||c.description||''});}));
  if(!res.length)return;const box=document.createElement('div');box.className='sec';
- box.innerHTML=`${secT(tx('Mais jogadores','More players'),'ESPN')}<div class="card lgs">${res.slice(0,8).map(o=>`<a href="#/jogador/all/0/${o.id}" data-sr="p|all/0/${o.id}|${esc(o.n)}"><img class="ph" src="${headshot(o.id)}" alt="" loading="lazy" data-n="${esc(o.n)}" ${phErr}><span><b>${esc(o.n)}</b><small>${esc(o.sub)}</small></span></a>`).join('')}</div>`;
+ box.innerHTML=`${secT(tx('Mais jogadores','More players'))}<div class="card lgs">${res.slice(0,8).map(o=>`<a href="#/jogador/all/0/${o.id}" data-sr="p|all/0/${o.id}|${esc(o.n)}"><img class="ph" src="${headshot(o.id)}" alt="" loading="lazy" data-n="${esc(o.n)}" ${phErr}><span><b>${esc(o.n)}</b><small>${esc(o.sub)}</small></span></a>`).join('')}</div>`;
  const empty=out.querySelector('.empty');if(empty)empty.closest('.sec').remove();out.appendChild(box);}
 const RSK='fsr1';
 function saveRecent(s){try{let a=JSON.parse(localStorage.getItem(RSK)||'[]');a=[s].concat(a.filter(x=>x!==s)).slice(0,8);localStorage.setItem(RSK,JSON.stringify(a));}catch(e){}}
@@ -2491,7 +2491,7 @@ async function afPlayers(q){const pl=new Map();Object.entries(PIX()).forEach(([i
   const rs=R.map(o=>[o,afScore(o.n,q)||5]).sort((a,b)=>b[1]-a[1]);if(rs.length&&(!sc.length||rs[0][1]>sc[0][1]))sc=rs.slice(0,1).concat(sc);}catch(e){}}
  if(!sc.length)return [];const top=sc[0][1];return sc.filter(x=>x[1]===top).slice(0,5).map(x=>Object.assign({s:top},x[0]));}
 const AFX=new Map();
-/* calendário completo: jogos já feitos + próximos (a ESPN só manda os próximos com ?fixture=true) */
+/* calendário completo: jogos já feitos + próximos (a API só manda os próximos com ?fixture=true) */
 function afSched(tid){tid=String(tid);const c=AFX.get(tid);if(c&&Date.now()-c.t<5*6e4)return c.p;const p=(async()=>{const [a,f]=await Promise.all([allSched(tid).catch(()=>null),J(B+'all/teams/'+tid+'/schedule?fixture=true').catch(()=>null)]);
  const ev=[];const seen=new Set();[...((f&&f.events)||[]),...((a&&a.events)||[])].forEach(e=>{if(e&&e.id&&!seen.has(e.id)){seen.add(e.id);ev.push(e);}});return Object.assign({},a||{},{events:ev});})();AFX.set(tid,{t:Date.now(),p});return p;}
 async function afNext(tid){try{const sc=await afSched(tid);const now=Date.now();const ev=(sc.events||[]).filter(e=>{const c=e.competitions&&e.competitions[0];return c&&!(c.status&&c.status.type&&c.status.type.completed)&&new Date(e.date)>now-3*36e5;}).sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
@@ -2552,7 +2552,7 @@ async function afNoMarket(raw){const sides=afSides(raw);if(!sides.length)return 
  const ops=[['ambas marcam '+g,tx('Ambas marcam','Both score')],['mais de 2.5 gols '+g,tx('Mais de 2,5 gols','Over 2.5 goals')],['mais de 9.5 escanteios '+g,tx('Mais de 9,5 escanteios','Over 9.5 corners')],['vitoria '+afN(T[0].n),tx(`Vitória do ${esc(T[0].n)}`,`${esc(T[0].n)} to win`)]];
  return {err:`${tx(`Qual mercado para ${esc(g.replace(/^jogo do /,''))}?`,`Which market for ${esc(g)}?`)}<span class="apx">${ops.map(o=>`<button type="button" data-aps="${esc(o[0])}">${o[1]}</button>`).join('')}</span>`};}
 async function afPlayer(o,st,ln,lab){let tid=o.tid;if(!tid||tid==='0')tid=await athleteTeam(o.id,o.lg);
- if(!tid)return {err:tx(`A ESPN não informou o clube de ${esc(o.n)}.`,`ESPN did not list ${esc(o.n)}’s club.`)};
+ if(!tid)return {err:tx(`O clube de ${esc(o.n)} não foi informado.`,`${esc(o.n)}’s club is not listed.`)};
  const [S,nx]=await Promise.all([afSeason(tid),afNext(tid)]);const p=playersOf(S.views).find(x=>x.id===String(o.id));
  if(!p||!p.rows.length)return {err:tx(`${esc(o.n)} não entrou em campo nos últimos jogos do time.`,`${esc(o.n)} has not played in the team’s recent games.`)};
  const rows=p.rows.map(r=>({v:+st[4].p(r)||0,home:r.home,mi:r.mi,s:r.s,t:dshort(r.v.d),oid:r.v.opp.id}));
@@ -2569,7 +2569,7 @@ async function afTeam(T,st,ln,lab,half){const F=st[4];const f=half?F.t1:F.t;cons
  const rows=S.views.map(v=>({v:f(v),home:v.home,t:dshort(v.d),oid:v.opp.id})).filter(r=>r.v!=null&&!isNaN(r.v));
  if(!rows.length)return {err:tx(`Sem dados de ${esc(name0Of(st))} nos jogos de ${esc(T.n)}.`,`No ${esc(name0Of(st))} data in ${esc(T.n)}’s games.`)};
  const M=apModel(rows,ln.test,nx?nx.home:null);M.sLab=S.lab;const why=[];
- if(rows.length<S.views.length)why.push(['n',tx(`A ESPN tem esse dado em ${rows.length} dos ${S.views.length} jogos.`,`ESPN has this stat for ${rows.length} of ${S.views.length} games.`)]);
+ if(rows.length<S.views.length)why.push(['n',tx(`Esse dado existe em ${rows.length} dos ${S.views.length} jogos.`,`This stat exists for ${rows.length} of ${S.views.length} games.`)]);
  if(M.S.m>0&&M.L5.n>=4&&st[0]!=='w'&&st[0]!=='btts'){const d=(M.L5.m-M.S.m)/M.S.m;if(Math.abs(d)>=.2)why.push([((d>0)===(ln.dir==='o'))?'up':'dn',tx(`${d>0?'Subiu':'Caiu'}: ${apNum(M.L5.m)} por jogo nos últimos 5, contra ${apNum(M.S.m)} no geral.`,`${d>0?'Up':'Down'}: ${apNum(M.L5.m)} per game in last 5 vs ${apNum(M.S.m)} overall.`)]);}
  if(nx){const vs=rows.filter(r=>String(r.oid)===nx.oid);if(vs.length)why.push(['n',tx(`Contra ${esc(nx.opp)}: bateu ${vs.filter(r=>ln.test(r.v)).length} de ${vs.length}.`,`Vs ${esc(nx.opp)}: hit ${vs.filter(r=>ln.test(r.v)).length} of ${vs.length}.`)]);}
  const head=`<div class="aphd2"><img class="aphcr" src="${crest(T.id)}" alt="" ${imgErr}><div><a href="#/time/${esc(T.lg)}/${esc(T.id)}"><b>${esc(T.n)}</b></a><small>${T.lg&&T.lg!=='all'?esc(lgOf(T.lg).n||''):''}${afNx(nx)}</small></div></div>`;
@@ -2597,7 +2597,7 @@ async function afLiveGame(tid){let sc=null;try{sc=await afSched(tid);}catch(e){}
  if(!ev){const nx=await afNext(tid);return nx&&new Date(nx.date)-now<20*36e5?pre(nx.date):{note:tx('Sem jogo ao vivo agora. Segue a análise pré-jogo:','No live game now. Pre-game analysis below:')};}
  const lg=(ev.league&&ev.league.slug)||'all';let s=null;try{s=await J(B+lg+'/summary?event='+ev.id,true);}catch(e){s=await J(B+'all/summary?event='+ev.id,true);}
  const hs=(s.header.competitions[0].status)||{};const ty=hs.type||{};const state=ty.state;if(state==='pre')return pre(ev.date);
- const r=compact(s,ev.id,lg);if(!r)return {note:tx('A ESPN ainda não mandou os dados do jogo.','ESPN has not sent the match data yet.')};
+ const r=compact(s,ev.id,lg);if(!r)return {note:tx('Os dados do jogo ainda não chegaram.','Match data has not arrived yet.')};
  const m=minOf(hs.displayClock).m;const per=hs.period||1;const ht=/half/i.test(ty.description||'')||ty.name==='STATUS_HALFTIME';
  const rem=state==='post'?0:ht?48:per<=1?Math.max(0,45-m)+50:Math.max(1.5,94-m);const played=state==='post'?95:ht?47:Math.min(94,per>=2?m+2:m);
  const status=`${state==='post'?'':(ht?tx('Intervalo','Halftime'):esc(hs.displayClock||m+"'"))+' · '}${esc(r.h.ab||r.h.n)} ${r.h.s} x ${r.a.s} ${esc(r.a.ab||r.a.n)}`;
@@ -2619,7 +2619,7 @@ async function afLiveTeam(T,S,st,ln,lab,head){const G=await afLiveGame(T.id);if(
   const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:'o',curTxt:`${v.gf}–${v.ga}`,curSub:'',needTxt:v.gf>v.ga?'✓':String(v.ga-v.gf+1),proj:v.gf+l1,projSub:tx('gols do time','team goals'),why,raw:AF_RAW});return {p:pr,label:`${T.n} · ${lab} (${tx('ao vivo','live')})`,html};}
  if(st[0]==='btts'){const l1=mean(x=>x.gf)/95*G.rem,l2=mean(x=>x.ga)/95*G.rem;pr=(v.gf>0?1:1-Math.exp(-l1))*(v.ga>0?1:1-Math.exp(-l2));if(G.fin)pr=v.gf>0&&v.ga>0?1:0;
   const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:'o',curTxt:`${v.gf}–${v.ga}`,curSub:'',needTxt:v.gf>0&&v.ga>0?'✓':String((v.gf>0?0:1)+(v.ga>0?0:1)),proj:v.gf+v.ga+l1+l2,projSub:tx('gols no jogo','match goals'),why:[],raw:AF_RAW});return {p:pr,label:`${T.n} · ${lab} (${tx('ao vivo','live')})`,html};}
- const f=st[4].t;cur=f(v);if(cur==null)return {note:tx('A ESPN ainda não tem essa estatística no jogo.','ESPN has no live data for this stat yet.')};
+ const f=st[4].t;cur=f(v);if(cur==null)return {note:tx('Essa estatística ainda não saiu neste jogo.','No live data for this stat yet.')};
  lam=G.fin?0:afPace(mean(f)/95,cur,G)*G.rem;pr=G.fin?(ln.test(cur)?1:0):apLiveP(cur,lam,ln.test,ln.dir,false);
  const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:ln.dir,curTxt:String(cur),curSub:'',needTxt:apNeedTxt(cur,ln.test,ln.dir),proj:cur+lam,projSub:G.fin?'':tx(`~${Math.round(G.rem)} min de jogo`,`~${Math.round(G.rem)} min left`),why,raw:AF_RAW});
  return {p:pr,label:`${T.n} · ${lab} (${tx('ao vivo','live')})`,html};}
@@ -2628,7 +2628,7 @@ async function afLiveMatch(A,B,SA,SB,ma,mb,st,ln,lab,head){const G=await afLiveG
  const v=pv(r,A.id);const gm=(S,f)=>{const a=S.views.map(f).filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:0;};let pr,lam=0,cur;
  if(st[0]==='btts'){const l1=(gm(SA,x=>x.gf)+gm(SB,x=>x.ga))/2/95*G.rem,l2=(gm(SB,x=>x.gf)+gm(SA,x=>x.ga))/2/95*G.rem;pr=G.fin?(v.gf>0&&v.ga>0?1:0):(v.gf>0?1:1-Math.exp(-l1))*(v.ga>0?1:1-Math.exp(-l2));
   const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:'o',curTxt:`${v.gf}–${v.ga}`,curSub:'',needTxt:v.gf>0&&v.ga>0?'✓':String((v.gf>0?0:1)+(v.ga>0?0:1)),proj:v.gf+v.ga+l1+l2,projSub:tx('gols no jogo','match goals'),why:[],raw:AF_RAW});return {p:pr,label:`${A.n} x ${B.n} · ${lab} (${tx('ao vivo','live')})`,html};}
- const f=st[4].m;cur=f(v);if(cur==null)return {note:tx('A ESPN ainda não tem essa estatística no jogo.','ESPN has no live data for this stat yet.')};
+ const f=st[4].m;cur=f(v);if(cur==null)return {note:tx('Essa estatística ainda não saiu neste jogo.','No live data for this stat yet.')};
  lam=G.fin?0:afPace((gm(SA,f)+gm(SB,f))/2/95,cur,G)*G.rem;pr=G.fin?(ln.test(cur)?1:0):apLiveP(cur,lam,ln.test,ln.dir,false);
  const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:ln.dir,curTxt:String(cur),curSub:'',needTxt:apNeedTxt(cur,ln.test,ln.dir),proj:cur+lam,projSub:G.fin?'':tx(`~${Math.round(G.rem)} min de jogo`,`~${Math.round(G.rem)} min left`),why:[],raw:AF_RAW});
  return {p:pr,label:`${A.n} x ${B.n} · ${lab} (${tx('ao vivo','live')})`,html};}
@@ -2699,7 +2699,7 @@ let AP_BUSY=false;
 async function apSend(text){const s=apState();s.m.push({w:'u',h:esc(text)+(apIsLive()?' <small class="aplt">LIVE</small>':'')});apStore(s);apDraw();
  const w=document.getElementById('apw');const ty=document.createElement('div');ty.className='apm b apty';ty.innerHTML=`<span></span><span></span><span></span><em>${tx('Lendo os jogos…','Reading the games…')}</em>`;if(w)w.appendChild(ty);apBottom();
  AP_BUSY=true;let html='';
- try{html=await apAnswer(text,s);}catch(e){console.error(e);html=`<p>${tx('Os dados da ESPN não chegaram agora. Tente de novo em alguns segundos.','ESPN data did not arrive. Try again in a few seconds.')}</p>`;}
+ try{html=await apAnswer(text,s);}catch(e){console.error(e);html=`<p>${tx('Os dados não chegaram agora. Tente de novo em alguns segundos.','Data did not arrive. Try again in a few seconds.')}</p>`;}
  AP_BUSY=false;s.m.push({w:'b',h:html});apStore(s);if(document.getElementById('apw')){apDraw();apBottom();}}
 async function apAnswer(text,s){const t=apNorm(text);const od=apOdd(t);const rest=od?od.rest:t;
  const hasBet=/[a-z]{3,}/.test(rest.replace(/\b(odd|odds|deu|pagou|valeu|vale|pena|a|casa|bet|e|foi|ficou|essa|isso|na|de|da|o|que)\b/g,''));
