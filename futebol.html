@@ -699,6 +699,7 @@ html[data-theme=light] #szlb .mk .w{background-image:url(brand/logo-light.svg?v=
 
 
 
+
 <style id="apcss">:root{--apnb:64px}
 /* Apostas (chat) */
 @media(max-width:1023px){.nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -996,7 +997,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204133258';
+const BUILD='r20261204133412';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -2527,7 +2528,7 @@ const APS={key:'fapc1',ph:tx('Ex.: 2 finalizações do Vini Jr','E.g. Haaland 2+
   if(P.length>1)return {err:`${tx('Qual deles?','Which one?')}<span class="apx">${P.map(o=>`<button type="button" data-aps="${esc(`${ln.canon} ${st[2].toLowerCase()} ${afN(o.n)}`)}">${esc(o.n)}</button>`).join('')}</span>`};
   return afPlayer(P[0],st,ln,lab);}};
 const AF_VS=/\s(?:x|vs\.?|versus|contra|v|e|-|–|—|×)\s/;
-function afSides(t){return t.split(AF_VS).map(s=>afAlias(apName(s))).filter(Boolean);}
+function afSides(t){return t.split(/\s(?:x|vs\.?|versus|contra|v|e|-|–|—|×)\s|\b(?:no|na|do|pelo|para o)?\s*(?:jogo|partida|confronto|duelo)\b/).map(s=>afAlias(apName(s))).filter(Boolean);}
 /* acha o jogo: dois times citados (em qualquer ordem) ou um time e o próximo/atual jogo dele */
 async function afGame(sides){const [A0,B0]=await Promise.all([afTeams(sides[0]),sides[1]?afTeams(sides[1]):Promise.resolve(null)]);
  if(!A0.length)return {err:tx(`Não achei o time “${esc(sides[0])}”.`,`Could not find team “${esc(sides[0])}”.`)};
