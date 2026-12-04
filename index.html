@@ -7,9 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="StatsZone">
-<link rel="apple-touch-icon" href="icon-180.png?v=5">
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=5">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=5">
+<link rel="apple-touch-icon" href="icon-180.png?v=6">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=6">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=6">
 <meta name="theme-color" content="#0A0C0F">
 <title>StatsZone</title>
 <script id="themeboot">(function(){var m="dark";try{m=localStorage.getItem("theme")==="light"?"light":"dark";}catch(e){}document.documentElement.dataset.theme=m;if(m==="light"){var a=document.querySelector("meta[name=theme-color]");if(a)a.content="#FFFFFF";var b=document.querySelector("meta[name=apple-mobile-web-app-status-bar-style]");if(b)b.content="default";}})();</script>
@@ -421,6 +421,16 @@ html[data-theme=light] #sztr .szf::before{border-color:#C8F23D}
 html[data-theme=light] #splash .szsp .szn .z{color:#A87800}
 .szhome{display:flex;width:max-content;font-size:17px;margin-bottom:5px}
 @media(min-width:1024px){.szhome{display:none}}
+</style>
+<style id="szlogo">
+/* Logo StatsZone (Comparativo): substitui o letreiro em todo o site */
+.szw{position:relative;display:inline-block!important;height:1.3em;width:7.71em;flex:none;padding:0!important;vertical-align:middle;background:url(brand/logo.svg?v=6) left center/contain no-repeat!important;transform:none}
+.szw>*{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.szw::before,.szw::after{display:none!important}
+html[data-theme=light] .szw{background-image:url(brand/logo-light.svg?v=6)!important}
+html[data-theme=light] #sztr .szw{background-image:url(brand/logo.svg?v=6)!important}
+#szlb .mk .w{font-size:0!important;height:clamp(52px,14vw,84px)!important;aspect-ratio:5.93;width:auto;max-width:100%;background:url(brand/logo.svg?v=6) left center/contain no-repeat!important;color:transparent}
+#szlb .mk .w>*{display:none!important}
 </style>
 <style id="uipass">
 /* Revisão de design (ui-ux-pro-max): foco visível, toque 44px, barra de controles com vidro, feedback de toque */
@@ -1833,7 +1843,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261204011655';
+const BUILD='r20261204014902';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;
