@@ -526,6 +526,7 @@ html[data-theme=light] .top.tcol .jn{-webkit-text-stroke-color:color-mix(in srgb
 
 
 
+
 <style id="apcss">:root{--apnb:76px}
 /* Apostas (chat) */
 @media(max-width:1023px){.nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -811,6 +812,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   <a href="#/jogadores" data-k="jogadores"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Jogadores</a>
   <a href="#/tabela" data-k="tabela"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Tabela</a>
   <a href="#/favoritos" data-k="favoritos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>Favoritos</a>
+ 
  
  
  
@@ -2095,8 +2097,8 @@ function apOdd(t){const K='(?:odds?|cotacao|cota|cotada)',SEP='(?:\\s*(?:de|e|fo
   return {o:v,rest:t.replace(m[0],' ').replace(/\b(odds?|cotacao)\b/g,' ').replace(/\s+/g,' ').trim()};}
  return null;}
 /* várias apostas na mesma mensagem viram múltipla */
-function apSplit(t){let parts=t.split(/\s*(?:[;\n]|,(?!\d)|\bmais uma\b)\s*/).map(x=>x.trim()).filter(Boolean);
- const out=[];parts.forEach(p=>{const sub=p.split(/\s+e\s+(?=(?:mais de |menos de |over |under |o |u )?\d)/);sub.forEach(s=>s.trim()&&out.push(s.trim()));});return out;}
+function apSplit(t){t=t.replace(/\b(pontos?|pts|rebotes?|reb|assistencias?|ast)\s+e\s+(?=(rebotes?|reb|assist\w*|ast)\b)/g,'$1 + ');
+ return t.split(/\s*(?:[;\n]|,(?!\d)|\s+e\s+|\s+mais\s+(?=(?:o |a )?(?:gol|ambas|vitoria))|\bmais uma\b|\balem de\b)\s*/).map(x=>x.trim()).filter(Boolean);}
 /* linha: número + direção. Inteiro "5 assistências" = 5 ou mais; "mais de 4.5" = 5 ou mais; "menos de 8" = até 7 */
 function apLine(t,def){const under=/\b(menos de|abaixo de|under|no maximo|ate|max)\b/.test(t)||/\bu\s*\d/.test(t);const atMost=/\b(no maximo|ate|max)\b/.test(t);
  const m=t.match(/(\d+(?:\.\d+)?)\s*\+?/);let num=m?parseFloat(m[1]):def;let rest=m?t.replace(m[0],' '):t;
@@ -2106,7 +2108,7 @@ function apLine(t,def){const under=/\b(menos de|abaixo de|under|no maximo|ate|ma
  const lab=dir==='o'?(half?tx(`Mais de ${apNum(num)}`,`Over ${apNum(num)}`):`${num}+`):(atMost?tx(`No máximo ${num}`,`At most ${num}`):tx(`Menos de ${half?apNum(num):num}`,`Under ${half?apNum(num):num}`));
  const canon=dir==='o'?(half?`mais de ${num}`:`${num}`):(atMost?`no maximo ${num}`:`menos de ${num}`);
  return {num,dir,test,lab,canon,rest};}
-const AP_FILL=new Set('odd odds cotacao casa bet do da de dos das di du o a os as e pro pra para no na nos nas em um uma que ele ela faz fazer fara vai vou apostar aposta apostando jogo jogos hoje amanha linha ou x vs contra pelo menos minimo maximo mais acima abaixo the of for to get will at least more than less by with sera sera? sera bom boa vale valeu acha voce analisa analise ver quero tem no ao pelo pela seu sua dele dela time partida na nesse neste proximo proxima'.split(' '));
+const AP_FILL=new Set('vez vezes deu pagou paga pagando odd odds cotacao casa bet do da de dos das di du o a os as e pro pra para no na nos nas em um uma que ele ela faz fazer fara vai vou apostar aposta apostando jogo jogos hoje amanha linha ou x vs contra pelo menos minimo maximo mais acima abaixo the of for to get will at least more than less by with sera sera? sera bom boa vale valeu acha voce analisa analise ver quero tem no ao pelo pela seu sua dele dela time partida na nesse neste proximo proxima'.split(' '));
 function apName(t){return t.replace(/[^a-z0-9 .\-]/g,' ').split(/\s+/).filter(w=>w&&!AP_FILL.has(w)&&!/^[\d.+\-]+$/.test(w)).join(' ').trim();}
 /* chance estimada: temporada 35%, últimos 10 30%, últimos 5 20%, casa/fora do próximo jogo 15%; puxada um pouco para 50% com poucos jogos */
 function apModel(rows,test,home){const hit=a=>a.filter(r=>test(r.v)).length;const R=(a)=>({h:hit(a),n:a.length,p:a.length?hit(a)/a.length:null,m:a.length?a.reduce((s,r)=>s+r.v,0)/a.length:null});
@@ -2154,11 +2156,11 @@ async function apSend(text){const s=apState();s.m.push({w:'u',h:esc(text)+(apIsL
  AP_BUSY=false;s.m.push({w:'b',h:html});apStore(s);if(document.getElementById('apw')){apDraw();apBottom();}}
 async function apAnswer(text,s){const t=apNorm(text);const od=apOdd(t);const rest=od?od.rest:t;
  const hasBet=/[a-z]{3,}/.test(rest.replace(/\b(odd|odds|deu|pagou|valeu|vale|pena|a|casa|bet|e|foi|ficou|essa|isso|na|de|da|o|que)\b/g,''));
- if(hasBet){const pieces=[];let carry='';apSplit(rest).forEach(p=>{if(!APS.mk(p)){if(pieces.length)pieces[pieces.length-1]+=' '+p;else carry+=' '+p;}else{pieces.push((carry+' '+p).trim());carry='';}});if(carry.trim())pieces.push(carry.trim());const res=[];for(const p of pieces)res.push(await APS.leg(p).catch(e=>({err:tx('Não consegui ler os jogos agora. Tente de novo.','Could not read the games now. Try again.')})));
+ if(hasBet){const pieces=[];let carry='';apSplit(rest).forEach(p=>{if(!APS.mk(p)){if(pieces.length)pieces[pieces.length-1]+=' e '+p;else carry+=p+' e ';}else{pieces.push((carry+p).trim());carry='';}});if(carry.trim())pieces.push(carry.replace(/ e $/,'').trim());const res=[];for(const p of pieces)res.push(await APS.leg(p).catch(e=>({err:tx('Não consegui ler os jogos agora. Tente de novo.','Could not read the games now. Try again.')})));
   const ok=res.filter(r=>r.p!=null);let h=res.map(r=>r.html||`<p>${r.err}</p>`).join('');
   if(ok.length>1){h+=apCombo(ok);s.c={p:ok.reduce((a,l)=>a*l.p,1),label:tx(`Múltipla de ${ok.length}`,`${ok.length}-leg parlay`)};}
   else if(ok.length===1)s.c={p:ok[0].p,label:ok[0].label};
-  if(od&&s.c)h+=apOddCard(s.c,od.o);else if(ok.length)h+=`<p class="aph2">${tx('Já tem a odd? Me mande, ex.: <b>odd 1.85</b>.','Got the odds? Send them, e.g. <b>odds 1.85</b>.')}</p>`;
+  if(od&&res.length>1&&ok.length<res.length)h+=`<p class="aph2">${tx(`Entendi ${ok.length} de ${res.length} seleções. Ajuste a que faltou para eu avaliar a odd ${apNum(od.o,2)} da múltipla.`,`Understood ${ok.length} of ${res.length} legs. Fix the missing one so I can rate the ${apNum(od.o,2)} parlay odds.`)}</p>`;else if(od&&s.c)h+=apOddCard(s.c,od.o);else if(ok.length)h+=`<p class="aph2">${tx('Já tem a odd? Me mande, ex.: <b>odd 1.85</b>.','Got the odds? Send them, e.g. <b>odds 1.85</b>.')}</p>`;
   return h;}
  if(od){if(!s.c)return `<p>${tx('Primeiro me diga a aposta, depois a odd.','Tell me the bet first, then the odds.')}</p>`;return apOddCard(s.c,od.o);}
  return `<p>${tx('Não entendi. Escreva a linha, a estatística e o nome, por exemplo:','I did not get it. Write the line, the stat and the name, for example:')}</p><div class="apx">${APS.ex.map(e=>`<button type="button" data-aps="${esc(e)}">${esc(e)}</button>`).join('')}</div>`;}
@@ -2189,7 +2191,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='favoritos')viewFavoritos();
   else if(p==='apostas')viewApostas();
   else{loading();viewHoje();}}
-const BUILD='r20261204132551';
+const BUILD='r20261204133139';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
 let lastGame=null;

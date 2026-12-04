@@ -697,6 +697,7 @@ html[data-theme=light] #szlb .mk .w{background-image:url(brand/logo-light.svg?v=
 
 
 
+
 <style id="apcss">:root{--apnb:64px}
 /* Apostas (chat) */
 @media(max-width:1023px){.nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -994,7 +995,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204132551';
+const BUILD='r20261204133139';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -2461,18 +2462,19 @@ const AF_ST=[
  ['yc',/\b(cartoes amarelos|cartao amarelo|cartoes|cartao|amarelos?|yellow cards?|cards?)\b/,'Cartões','Cards',{p:r=>r.yc+(r.rc||0),t:v=>v.yc,m:v=>v.yc==null||ycA(v)==null?null:v.yc+ycA(v)},1],
  ['sot',/\b((chutes?|finalizacoes|finalizacao|remates?) (certos? )?(no|ao|a) (alvo|gol)|no alvo|shots? on target|sot)\b/,'Chutes no alvo','Shots on target',{p:r=>r.sot,t:v=>v.sot,m:v=>v.sot==null||v.sotA==null?null:v.sot+v.sotA}],
  ['ga',/\b(gol ou assistencia|gol ou assist|participacao em gol|goal or assist)\b/,'Gol ou assistência','Goal or assist',{p:r=>r.g+r.as},1],
- ['sh',/\b(finalizacoes|finalizacao|finalizar|chutes?|shots?|remates?)\b/,'Finalizações','Shots',{p:r=>r.sh,t:v=>v.sh,m:v=>v.sh==null||v.shA==null?null:v.sh+v.shA}],
+ ['sh',/\b(finaliza\w*|chut\w*|shots?|remates?)\b/,'Finalizações','Shots',{p:r=>r.sh,t:v=>v.sh,m:v=>v.sh==null||v.shA==null?null:v.sh+v.shA}],
  ['as',/\b(assistencias?|assist\w*|assists?)\b/,'Assistências','Assists',{p:r=>r.as},1],
  ['sv',/\b(defesas?|saves?)\b/,'Defesas','Saves',{p:r=>r.sv}],
  ['fa',/\b(faltas? sofridas?|sofrer faltas?|sofre faltas?|fouls? (won|drawn|suffered))\b/,'Faltas sofridas','Fouls won',{p:r=>r.fa}],
  ['fc',/\b(faltas?( cometidas?)?|fouls?)\b/,'Faltas cometidas','Fouls',{p:r=>r.fc,t:v=>v.fc}],
  ['g',/\b(gols?|goals?|marcar|marca|marque|anytime|balancar a rede)\b/,'Gols','Goals',{p:r=>r.g,t:v=>v.gf,m:v=>v.gf+v.ga,t1:v=>v.hf,m1:v=>v.hf==null||v.ha==null?null:v.hf+v.ha},1]];
 const AF_HALF=/\b(1 ?o? tempo|primeiro tempo|1 ?t|ht|first half)\b/;
-const AF_AL={'vini jr':'vinicius junior','vini':'vinicius junior','vinicius jr':'vinicius junior',cr7:'cristiano ronaldo',gabigol:'gabriel barbosa',arrasca:'giorgian de arrascaeta',fla:'flamengo',mengao:'flamengo',timao:'corinthians',verdao:'palmeiras',galo:'atletico mineiro',barca:'barcelona',real:'real madrid',city:'manchester city',united:'manchester united','man utd':'manchester united','man city':'manchester city',psg:'paris saint germain',spurs:'tottenham',atleti:'atletico madrid',bayern:'bayern munich',juve:'juventus',peixe:'santos',vasco:'vasco da gama',bota:'botafogo',fogao:'botafogo',inter:'internacional',colorado:'internacional',lfc:'liverpool'};
+const AF_AL={'bayern de munique':'bayern munich','bayern munique':'bayern munich','inter de milao':'internazionale','inter milao':'internazionale','atletico de madrid':'atletico madrid','borussia':'borussia dortmund','manchester united':'manchester united','psv':'psv eindhoven','vini jr':'vinicius junior','vini':'vinicius junior','vinicius jr':'vinicius junior',cr7:'cristiano ronaldo',gabigol:'gabriel barbosa',arrasca:'giorgian de arrascaeta',fla:'flamengo',mengao:'flamengo',timao:'corinthians',verdao:'palmeiras',galo:'atletico mineiro',barca:'barcelona',real:'real madrid',city:'manchester city',united:'manchester united','man utd':'manchester united','man city':'manchester city',psg:'paris saint germain',spurs:'tottenham',atleti:'atletico madrid',bayern:'bayern munich',juve:'juventus',peixe:'santos',vasco:'vasco da gama',bota:'botafogo',fogao:'botafogo',inter:'internacional',colorado:'internacional',lfc:'liverpool'};
 const afN=s=>apNorm(s).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-function afScore(name,q){const n=afN(name);if(!n)return 0;if(n===q)return 100;const nt=n.split(' '),qt=q.split(' ').filter(Boolean);if(!qt.length)return 0;let s=0;
- for(const w of qt){let b=0;for(const x of nt){if(x===w)b=Math.max(b,10);else if(w.length>=3&&x.startsWith(w))b=Math.max(b,6);else if(w.length>=4&&x.includes(w))b=Math.max(b,3);}if(!b)return 0;s+=b;}
- if(n.startsWith(q))s+=2;return s;}
+const AF_TOK={munique:'munich',munchen:'munich',milao:'milan',turim:'torino',londres:'london',colonia:'koln',lisboa:'lisbon',dortmundo:'dortmund',napoles:'napoli',roma:'roma',sevilha:'sevilla',valencia:'valencia',marselha:'marseille',monaco:'monaco',porto:'porto',benfica:'benfica',leverkusen:'leverkusen'};
+function afScore(name,q){const n=afN(name);if(!n)return 0;if(n===q)return 100;const nt=n.split(' '),qt=q.split(' ').filter(Boolean).map(w=>AF_TOK[w]||w);if(!qt.length)return 0;let s=0,hit=0;
+ for(const w of qt){let b=0;for(const x of nt){if(x===w)b=Math.max(b,10);else if(w.length>=3&&x.startsWith(w))b=Math.max(b,6);else if(w.length>=4&&x.includes(w))b=Math.max(b,3);else if(w.length>=5&&x.length>=5&&x.slice(0,5)===w.slice(0,5))b=Math.max(b,4);}if(b){hit++;s+=b;}else s-=2;}
+ if(!hit||s<=0)return 0;if(qt.join(' ')===n)return 100;if(n.startsWith(q))s+=2;return s;}
 function afAlias(q){if(AF_AL[q])return AF_AL[q];return q;}
 async function afTeams(q){const TM=await teamIndex().catch(()=>[]);let sc=TM.map(t=>[t,Math.max(afScore(t[1],q),afScore(t[2],q))]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
  if(!sc.length||sc[0][1]<10){try{const j=await J('https://site.web.api.espn.com/apis/search/v2?limit=10&query='+encodeURIComponent(q));const R=[];((j&&j.results)||[]).forEach(g=>(g.contents||[]).forEach(c=>{const uid=String(c.uid||'');const m=uid.match(/^s:600~t:(\d+)/);if(!m||R.some(r=>r[0][0]===m[1]))return;R.push([[m[1],c.displayName||'',c.displayName||'','all'],afScore(c.displayName,q)||5]);}));
@@ -2507,7 +2509,8 @@ const APS={key:'fapc1',ph:tx('Ex.: 2 finalizações do Vini Jr','E.g. Haaland 2+
   const name0=st[LANG==='en'?3:2];const lab=(st[5]&&ln.num===1&&ln.dir==='o'&&['btts','w','g','yc','as','ga'].includes(st[0])?(st[0]==='g'?tx('Marcar gol','To score'):st[0]==='yc'?tx('Levar cartão','To be booked'):name0):`${ln.lab} ${name0.toLowerCase()}`)+(half?tx(' no 1º tempo',' in the 1st half'):'');
   const sides=afSides(ln.rest);
   if(!sides.length)return {err:tx('De qual jogador, time ou jogo?','Which player, team or match?')};
-  if(sides.length>=2||(F.m&&!F.p&&(st[0]==='btts'||gameWord))||(F.m&&gameWord)){
+  let pFirst=false;if(F.p&&(sides.length>=2||gameWord)){const [T1,P1]=await Promise.all([afTeams(sides[0]),afPlayers(sides[0])]);pFirst=P1.length&&P1[0].s>=10&&(!T1.length||P1[0].s>T1[0].s);}
+  if(!pFirst&&(sides.length>=2||(F.m&&!F.p&&(st[0]==='btts'||gameWord))||(F.m&&gameWord))){
    if(!F.m)return {err:tx(`“${esc(name0)}” eu analiso por jogador ou por time, não para o jogo todo.`,`I check “${esc(name0)}” per player or team, not for the whole match.`)};
    const G=await afGame(sides);if(G.err)return G;return afMatch(G.A,G.B,st,ln,lab,half);}
   const q=sides[0];const tOnly=!F.p,pOnly=!F.t;
@@ -2518,7 +2521,7 @@ const APS={key:'fapc1',ph:tx('Ex.: 2 finalizações do Vini Jr','E.g. Haaland 2+
   if(half)return {err:tx('No 1º tempo eu analiso só times e jogos, não jogadores.','First-half bets are only for teams and matches.')};
   if(P.length>1)return {err:`${tx('Qual deles?','Which one?')}<span class="apx">${P.map(o=>`<button type="button" data-aps="${esc(`${ln.canon} ${st[2].toLowerCase()} ${afN(o.n)}`)}">${esc(o.n)}</button>`).join('')}</span>`};
   return afPlayer(P[0],st,ln,lab);}};
-const AF_VS=/\s(?:x|vs\.?|versus|contra|v|-|–|—|×)\s/;
+const AF_VS=/\s(?:x|vs\.?|versus|contra|v|e|-|–|—|×)\s/;
 function afSides(t){return t.split(AF_VS).map(s=>afAlias(apName(s))).filter(Boolean);}
 /* acha o jogo: dois times citados (em qualquer ordem) ou um time e o próximo/atual jogo dele */
 async function afGame(sides){const [A0,B0]=await Promise.all([afTeams(sides[0]),sides[1]?afTeams(sides[1]):Promise.resolve(null)]);
@@ -2529,7 +2532,7 @@ async function afGame(sides){const [A0,B0]=await Promise.all([afTeams(sides[0]),
  const tm=c=>({id:String(c.team.id),n:c.team.displayName||c.team.shortDisplayName||c.team.name,lg:'all'});
  const comp=e=>(e.competitions&&e.competitions[0]&&e.competitions[0].competitors)||[];
  let ev=null;
- if(B){const w=evs.filter(e=>comp(e).some(c=>String(c.team&&c.team.id)===B.id));ev=w.filter(e=>+new Date(e.date)>now-3.5*36e5).sort((a,b)=>new Date(a.date)-new Date(b.date))[0]||w.sort((a,b)=>new Date(b.date)-new Date(a.date))[0]||null;}
+ if(B){const w=evs.filter(e=>comp(e).some(c=>String(c.team&&c.team.id)===B.id)&&comp(e).some(c=>String(c.team&&c.team.id)===A.id));ev=w.filter(e=>+new Date(e.date)>now-3.5*36e5).sort((a,b)=>new Date(a.date)-new Date(b.date))[0]||w.sort((a,b)=>new Date(b.date)-new Date(a.date))[0]||null;}
  else{ev=evs.filter(e=>+new Date(e.date)>now-3.5*36e5).sort((a,b)=>new Date(a.date)-new Date(b.date))[0]||null;
   if(!ev)return {err:tx(`Não achei o próximo jogo do ${esc(A.n)}. Escreva os dois times, ex.: ${esc(A.n)} x Rival.`,`Could not find ${esc(A.n)}’s next game. Write both teams.`)};
   const op=comp(ev).find(c=>String(c.team&&c.team.id)!==A.id);if(!op)return {err:tx('Não achei o adversário.','Could not find the opponent.')};B=tm(op);}
@@ -2633,8 +2636,8 @@ function apOdd(t){const K='(?:odds?|cotacao|cota|cotada)',SEP='(?:\\s*(?:de|e|fo
   return {o:v,rest:t.replace(m[0],' ').replace(/\b(odds?|cotacao)\b/g,' ').replace(/\s+/g,' ').trim()};}
  return null;}
 /* várias apostas na mesma mensagem viram múltipla */
-function apSplit(t){let parts=t.split(/\s*(?:[;\n]|,(?!\d)|\bmais uma\b)\s*/).map(x=>x.trim()).filter(Boolean);
- const out=[];parts.forEach(p=>{const sub=p.split(/\s+e\s+(?=(?:mais de |menos de |over |under |o |u )?\d)/);sub.forEach(s=>s.trim()&&out.push(s.trim()));});return out;}
+function apSplit(t){t=t.replace(/\b(pontos?|pts|rebotes?|reb|assistencias?|ast)\s+e\s+(?=(rebotes?|reb|assist\w*|ast)\b)/g,'$1 + ');
+ return t.split(/\s*(?:[;\n]|,(?!\d)|\s+e\s+|\s+mais\s+(?=(?:o |a )?(?:gol|ambas|vitoria))|\bmais uma\b|\balem de\b)\s*/).map(x=>x.trim()).filter(Boolean);}
 /* linha: número + direção. Inteiro "5 assistências" = 5 ou mais; "mais de 4.5" = 5 ou mais; "menos de 8" = até 7 */
 function apLine(t,def){const under=/\b(menos de|abaixo de|under|no maximo|ate|max)\b/.test(t)||/\bu\s*\d/.test(t);const atMost=/\b(no maximo|ate|max)\b/.test(t);
  const m=t.match(/(\d+(?:\.\d+)?)\s*\+?/);let num=m?parseFloat(m[1]):def;let rest=m?t.replace(m[0],' '):t;
@@ -2644,7 +2647,7 @@ function apLine(t,def){const under=/\b(menos de|abaixo de|under|no maximo|ate|ma
  const lab=dir==='o'?(half?tx(`Mais de ${apNum(num)}`,`Over ${apNum(num)}`):`${num}+`):(atMost?tx(`No máximo ${num}`,`At most ${num}`):tx(`Menos de ${half?apNum(num):num}`,`Under ${half?apNum(num):num}`));
  const canon=dir==='o'?(half?`mais de ${num}`:`${num}`):(atMost?`no maximo ${num}`:`menos de ${num}`);
  return {num,dir,test,lab,canon,rest};}
-const AP_FILL=new Set('odd odds cotacao casa bet do da de dos das di du o a os as e pro pra para no na nos nas em um uma que ele ela faz fazer fara vai vou apostar aposta apostando jogo jogos hoje amanha linha ou x vs contra pelo menos minimo maximo mais acima abaixo the of for to get will at least more than less by with sera sera? sera bom boa vale valeu acha voce analisa analise ver quero tem no ao pelo pela seu sua dele dela time partida na nesse neste proximo proxima'.split(' '));
+const AP_FILL=new Set('vez vezes deu pagou paga pagando odd odds cotacao casa bet do da de dos das di du o a os as e pro pra para no na nos nas em um uma que ele ela faz fazer fara vai vou apostar aposta apostando jogo jogos hoje amanha linha ou x vs contra pelo menos minimo maximo mais acima abaixo the of for to get will at least more than less by with sera sera? sera bom boa vale valeu acha voce analisa analise ver quero tem no ao pelo pela seu sua dele dela time partida na nesse neste proximo proxima'.split(' '));
 function apName(t){return t.replace(/[^a-z0-9 .\-]/g,' ').split(/\s+/).filter(w=>w&&!AP_FILL.has(w)&&!/^[\d.+\-]+$/.test(w)).join(' ').trim();}
 /* chance estimada: temporada 35%, últimos 10 30%, últimos 5 20%, casa/fora do próximo jogo 15%; puxada um pouco para 50% com poucos jogos */
 function apModel(rows,test,home){const hit=a=>a.filter(r=>test(r.v)).length;const R=(a)=>({h:hit(a),n:a.length,p:a.length?hit(a)/a.length:null,m:a.length?a.reduce((s,r)=>s+r.v,0)/a.length:null});
@@ -2692,11 +2695,11 @@ async function apSend(text){const s=apState();s.m.push({w:'u',h:esc(text)+(apIsL
  AP_BUSY=false;s.m.push({w:'b',h:html});apStore(s);if(document.getElementById('apw')){apDraw();apBottom();}}
 async function apAnswer(text,s){const t=apNorm(text);const od=apOdd(t);const rest=od?od.rest:t;
  const hasBet=/[a-z]{3,}/.test(rest.replace(/\b(odd|odds|deu|pagou|valeu|vale|pena|a|casa|bet|e|foi|ficou|essa|isso|na|de|da|o|que)\b/g,''));
- if(hasBet){const pieces=[];let carry='';apSplit(rest).forEach(p=>{if(!APS.mk(p)){if(pieces.length)pieces[pieces.length-1]+=' '+p;else carry+=' '+p;}else{pieces.push((carry+' '+p).trim());carry='';}});if(carry.trim())pieces.push(carry.trim());const res=[];for(const p of pieces)res.push(await APS.leg(p).catch(e=>({err:tx('Não consegui ler os jogos agora. Tente de novo.','Could not read the games now. Try again.')})));
+ if(hasBet){const pieces=[];let carry='';apSplit(rest).forEach(p=>{if(!APS.mk(p)){if(pieces.length)pieces[pieces.length-1]+=' e '+p;else carry+=p+' e ';}else{pieces.push((carry+p).trim());carry='';}});if(carry.trim())pieces.push(carry.replace(/ e $/,'').trim());const res=[];for(const p of pieces)res.push(await APS.leg(p).catch(e=>({err:tx('Não consegui ler os jogos agora. Tente de novo.','Could not read the games now. Try again.')})));
   const ok=res.filter(r=>r.p!=null);let h=res.map(r=>r.html||`<p>${r.err}</p>`).join('');
   if(ok.length>1){h+=apCombo(ok);s.c={p:ok.reduce((a,l)=>a*l.p,1),label:tx(`Múltipla de ${ok.length}`,`${ok.length}-leg parlay`)};}
   else if(ok.length===1)s.c={p:ok[0].p,label:ok[0].label};
-  if(od&&s.c)h+=apOddCard(s.c,od.o);else if(ok.length)h+=`<p class="aph2">${tx('Já tem a odd? Me mande, ex.: <b>odd 1.85</b>.','Got the odds? Send them, e.g. <b>odds 1.85</b>.')}</p>`;
+  if(od&&res.length>1&&ok.length<res.length)h+=`<p class="aph2">${tx(`Entendi ${ok.length} de ${res.length} seleções. Ajuste a que faltou para eu avaliar a odd ${apNum(od.o,2)} da múltipla.`,`Understood ${ok.length} of ${res.length} legs. Fix the missing one so I can rate the ${apNum(od.o,2)} parlay odds.`)}</p>`;else if(od&&s.c)h+=apOddCard(s.c,od.o);else if(ok.length)h+=`<p class="aph2">${tx('Já tem a odd? Me mande, ex.: <b>odd 1.85</b>.','Got the odds? Send them, e.g. <b>odds 1.85</b>.')}</p>`;
   return h;}
  if(od){if(!s.c)return `<p>${tx('Primeiro me diga a aposta, depois a odd.','Tell me the bet first, then the odds.')}</p>`;return apOddCard(s.c,od.o);}
  return `<p>${tx('Não entendi. Escreva a linha, a estatística e o nome, por exemplo:','I did not get it. Write the line, the stat and the name, for example:')}</p><div class="apx">${APS.ex.map(e=>`<button type="button" data-aps="${esc(e)}">${esc(e)}</button>`).join('')}</div>`;}
