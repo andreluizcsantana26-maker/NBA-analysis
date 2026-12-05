@@ -10,11 +10,12 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=6">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=6">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=6">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#000000">
 <title>StatsZone</title>
 <script id="themeboot">(function(){var m="dark";try{m=localStorage.getItem("theme")==="light"?"light":"dark";}catch(e){}document.documentElement.dataset.theme=m;if(m==="light"){var a=document.querySelector("meta[name=theme-color]");if(a)a.content="#F8FAFC";var b=document.querySelector("meta[name=apple-mobile-web-app-status-bar-style]");if(b)b.content="default";}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
 /* StatsZone Futebol · "Painel de analista": relatório de dados, cor só nos dados */
 :root{--bg:#000000;--s1:#121212;--s2:#1A1A1A;--s3:#2A2A2A;--line:#262626;--t1:#F5F5F5;--t2:#C9C9C9;--t3:#A3A3A3;
@@ -529,7 +530,7 @@ html[data-theme=dark] .lgs img[src*="leaguelogos/soccer/500/23."],html[data-them
 #themebtn{width:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--s1);border-radius:6px;color:var(--t2)}
 #lobbybtn{border-radius:6px!important}
 #themebtn svg{width:16px;height:16px}#themebtn .sun{display:none}html[data-theme=light] #themebtn .sun{display:block}html[data-theme=light] #themebtn .moon{display:none}
-@media(max-width:1023px){body:has(#app[data-v="jogo"]) #topctl,body:has(#app[data-v="jogador"]) #topctl,body:has(#app[data-v="time"]) #topctl{display:none}}
+@media(max-width:1023px){body:has(#app[data-v="jogo"]) #topctl,body:has(#app[data-v="jogador"]) #topctl,body:has(#app[data-v="time"]) #topctl{display:none}.top:not(:has(.szhome)){padding-right:204px}.top .szhome{max-width:calc(100% - 196px)}}
 @media(max-width:360px){.hs b{font-size:38px}.ht img{width:50px;height:50px}.pth,.ptr{grid-template-columns:minmax(0,1fr) 36px 40px 64px}.cmp{grid-template-columns:46px minmax(0,1fr) 46px}.hit,.hits-h{grid-template-columns:minmax(0,1fr) 80px 80px}.dots i{width:6px}}
 @media(min-width:700px) and (max-width:1023px){#app,.nav{max-width:760px}.forms,.clks,.benches{grid-template-columns:1fr 1fr}}
 @media(min-width:1024px){
@@ -692,302 +693,19 @@ html[data-theme=light] #sztr .szw{background-image:url(brand/logo.svg?v=6)!impor
 #szlb .mk .w>*{display:none!important}
 html[data-theme=light] #szlb .mk .w{background-image:url(brand/logo-light.svg?v=6)!important}
 </style>
-
-
-
-
-
-
-
-
-
-
-<style id="apcss">:root{--apnb:64px}
-/* Apostas (chat) */
-@media(max-width:1023px){.nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.aphd h1{margin:0}
-.apsub{margin:6px 0 0;color:var(--t3);font-size:13.5px}
-.apclr{margin-left:6px;padding:0;border:0;background:none;color:var(--acc-t);font:600 13.5px/1 var(--f-b);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.apclr[hidden]{display:none}
-.apw{display:flex;flex-direction:column;gap:10px;padding:14px 16px 6px;min-height:calc(100dvh - 260px)}
-.apm{max-width:86%;padding:10px 13px;border-radius:18px;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere;animation:apin .25s ease-out both}
-.apm p{margin:0 0 6px}.apm p:last-child{margin-bottom:0}
-.apm.u{align-self:flex-end;background:var(--acc);color:var(--on-acc);border-bottom-right-radius:6px;font-weight:600}
-.apm.b{align-self:stretch;max-width:100%;background:var(--s1);border:1px solid var(--line);border-bottom-left-radius:6px;color:var(--t1)}
-@keyframes apin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.apm{animation:none}}
-.apx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.apx button{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--s2);color:var(--t1);font:500 13.5px/1.2 var(--f-b);text-align:left;cursor:pointer}
-.apc{margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.apc:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
-.aphd2{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-width:0}
-.aphd2>div{min-width:0;flex:1}
-.aphd2 a{color:inherit;text-decoration:none}
-.aphd2 b{font-size:15px;font-weight:700;color:var(--t1)}
-.aphd2 small{display:flex;align-items:center;gap:5px;color:var(--t3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.aphd2 small img{width:14px;height:14px;object-fit:contain;flex:0 0 auto}
-.aphd2 .head,.aphimg{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:top;background:var(--s2);flex:0 0 auto}
-.aphcr{width:32px;height:32px;object-fit:contain;flex:0 0 auto}
-.apvs{display:flex;gap:2px;flex:0 0 auto}
-.apl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:15.5px;margin-bottom:8px}
-.apl span{min-width:0}
-.apv{flex:0 0 auto;font-style:normal;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
-.apv.vg{background:color-mix(in srgb,var(--up) 16%,transparent);color:var(--up)}
-.apv.vm{background:color-mix(in srgb,var(--mid) 18%,transparent);color:var(--mid)}
-.apv.vb{background:color-mix(in srgb,var(--down) 16%,transparent);color:var(--down)}
-.apt{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
-.apt>div{background:var(--s2);border-radius:10px;padding:8px 4px 7px;text-align:center;min-width:0}
-.apt b{display:block;font:700 20px/1.1 var(--f-h);font-variant-numeric:tabular-nums}
-.apt span{display:block;margin-top:3px;font-size:11.5px;line-height:1.2;color:var(--t2)}
-.apt small{display:block;font-size:11px;color:var(--t3)}
-.apbars{margin:12px 0 0}
-.apbi{position:relative;display:flex;align-items:flex-end;gap:4px;height:62px}
-.apbi span{flex:1;height:100%;display:flex;align-items:flex-end}
-.apbi u{display:block;width:100%;border-radius:4px 4px 1px 1px}
-.apbi .h u{background:var(--up)}
-.apbi .m u{background:var(--down);opacity:.55}
-.apln{position:absolute;left:-2px;right:-2px;height:0;border-top:1.5px dashed var(--t2);z-index:1;pointer-events:none}
-.apbl{display:flex;gap:4px;margin-top:3px}
-.apbl span{flex:1;min-width:0;text-align:center;line-height:1.15}
-.apbl em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--t1)}
-.apbl small{display:block;font-size:9.5px;color:var(--t3);white-space:nowrap;overflow:hidden}
-.apr{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px;font-size:13.5px;line-height:1.4;color:var(--t2)}
-.apr li{position:relative;padding-left:14px}
-.apr li::before{content:'';position:absolute;left:1px;top:.5em;width:6px;height:6px;border-radius:50%;background:var(--t3)}
-.apr li.up::before{background:var(--up)}.apr li.dn::before{background:var(--down)}
-.apf{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:13.5px;color:var(--t2)}
-.apf b{margin-left:4px;font:700 18px/1 var(--f-h);color:var(--t1);font-variant-numeric:tabular-nums}
-.apm .aps{margin:6px 0 0;font-size:13.5px;color:var(--t2)}
-.apm .aph2{margin-top:10px;color:var(--t3);font-size:13px}
-.apty{display:flex;align-items:center;gap:4px;align-self:flex-start!important;max-width:max-content!important}
-.apty span{width:7px;height:7px;border-radius:50%;background:var(--t3);animation:apdot 1s infinite}
-.apty span:nth-child(2){animation-delay:.15s}.apty span:nth-child(3){animation-delay:.3s}
-.apty em{margin-left:6px;font-style:normal;font-size:13px;color:var(--t3)}
-@keyframes apdot{0%,80%,100%{opacity:.25}40%{opacity:1}}
-.apin{position:sticky;bottom:calc(var(--apnb) + env(safe-area-inset-bottom));z-index:4;display:flex;gap:8px;padding:10px 16px 12px;background:linear-gradient(to bottom,transparent,var(--bg) 35%)}
-.apin input{flex:1;min-width:0;height:46px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--t1);font:500 16px var(--f-b);outline:none}
-.apin input:focus{border-color:var(--acc)}
-.apin button{width:46px;height:46px;flex:0 0 auto;border-radius:50%;border:0;background:var(--acc);color:var(--on-acc);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.apin svg{width:20px;height:20px}
-@media(min-width:1024px){.apin{bottom:0}.apw{min-height:calc(100dvh - 200px)}}
-.aphd{padding-right:16px!important}
-.apmode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:12px 16px 0;padding:4px;border-radius:999px;background:var(--s1);border:1px solid var(--line)}
-.apmode button{height:38px;border:0;border-radius:999px;background:none;color:var(--t2);font:600 14px/1 var(--f-b);display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
-.apmode button.on{background:var(--s3);color:var(--t1)}
-.apmode button i{width:8px;height:8px;border-radius:50%;background:var(--down)}
-.apmode button.on i{animation:aplive 1.4s infinite}
-.apmh{margin:8px 16px 0;font-size:12.5px;color:var(--t3);text-align:center}
-@keyframes aplive{0%,100%{opacity:1}50%{opacity:.3}}
-.aplv{display:flex;align-items:center;gap:7px;margin:0 0 6px!important;font-size:12.5px;font-weight:600;color:var(--t2)}
-.aplv i{width:8px;height:8px;border-radius:50%;background:var(--down);flex:0 0 auto;animation:aplive 1.4s infinite}
-.aplv i.end{background:var(--t3);animation:none}
-.apm .apnote{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:var(--s2);font-size:13px;color:var(--t2)}
-.aplt{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:rgba(0,0,0,.18);font-size:10.5px;font-weight:700;vertical-align:middle}
-.apm .apx button{min-height:34px}
-@media(max-width:1023px){body.aptyping .nav{display:none}body.aptyping .apin{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
-@media(max-width:374px){.apw{padding-left:12px;padding-right:12px}.apm{font-size:14px;padding:9px 11px}.apt{gap:4px}.apt b{font-size:17px}.apt span{font-size:10.5px}.apt small{font-size:10px}.apbl small{display:none}.apl{font-size:14.5px}.apf b{font-size:16px}.apmode{margin:10px 12px 0}}
-</style>
-<style id="apnav">@media(max-width:1023px){.nav a[data-k=apostas]{text-align:center;line-height:1.05;gap:2px!important;word-spacing:100vw}}</style>
 <style id="szlockcss">html.szlock,html.szlock body{background:#000!important}html.szlock body>*:not(#szauth){visibility:hidden!important}</style>
-<script>document.documentElement.classList.add('szlock');window.addEventListener('error',function(e){var s=e.target;if(s&&s.tagName==='SCRIPT'&&/\/auth\//.test(s.src||'')){document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.id='szauth';d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#000;color:#eee;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:16px system-ui';d.textContent='N\u00e3o foi poss\u00edvel carregar o login. Verifique a internet e abra o app de novo.';document.body.appendChild(d);});}},true);</script>
-<script src="auth/config.js?v=1" defer></script>
-<script src="auth/fb-auth.js?v=1" defer></script>
-<script src="auth/gate.js?v=1" defer></script>
+<script src="auth/config.js?v=1"></script>
+<script>
+if(window.SZ_FIREBASE&&window.SZ_FIREBASE.apiKey){
+  document.documentElement.classList.add('szlock');
+  window.addEventListener('error',function(e){var s=e.target;if(s&&s.tagName==='SCRIPT'&&/\/auth\//.test(s.src||'')){document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.id='szauth';d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#000;color:#eee;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:16px system-ui';d.textContent='N\u00e3o foi poss\u00edvel carregar o login. Verifique a internet e abra o app de novo.';document.body.appendChild(d);});}},true);
+  var loadAuth=function(){['auth/fb-auth.js?v=1','auth/gate.js?v=1'].forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.head.appendChild(s);});};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadAuth);else loadAuth();
+}
+</script>
 </head>
 <body>
-<script id="szjs">(function(){
-/* StatsZone: transição rápida ao trocar NBA <-> Futebol (toque para pular) */
-var HERE=/futebol\.html$/.test(location.pathname)?'f':'n';
-var RM=false;try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
-var EN=false;try{EN=localStorage.getItem('lang')==='en';}catch(e){}
-function wm(k){return k==='f'?'<span class="szw szf"><span>Stats</span><span class="z">Z<i></i>ne</span></span>':'<span class="szw szn"><span>Stats</span><span class="z">Z<i></i>ne</span></span>';}
-window.szWordmark=wm;
-var FB='<g id="szb"><circle r="7.5" fill="#F4F7F1" stroke="#0B1606" stroke-width="1.2"/><path fill="#0B1606" d="M0-3.4l3.2 2.3-1.2 3.8h-4l-1.2-3.8z"/><path stroke="#0B1606" stroke-width="1" d="M0-3.4V-7.3M3.2-1.1 7-2.3M2 2.7l2.4 3.3M-2 2.7-4.4 6M-3.2-1.1-7-2.3"/></g>';
-function pitch(){var s='';for(var i=0;i<11;i++)s+='<rect x="'+(i*32)+'" y="0" width="32" height="190" fill="'+(i%2?'#123222':'#0F2B1C')+'"/>';
- return '<svg viewBox="0 0 340 190" aria-hidden="true"><defs><pattern id="sznet" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0L5 5M5 0L0 5" stroke="rgba(255,255,255,.55)" stroke-width=".7"/></pattern><clipPath id="szc"><rect width="340" height="190" rx="14"/></clipPath></defs><g clip-path="url(#szc)">'+s+
- '<g fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.8"><path d="M8 10H318V180H8"/><path d="M64 10V180"/><circle cx="64" cy="95" r="34"/><rect x="244" y="45" width="74" height="100"/><rect x="292" y="72" width="26" height="46"/><path d="M244 74a24 24 0 0 0 0 42"/></g><circle cx="64" cy="95" r="2.4" fill="rgba(255,255,255,.8)"/><circle cx="268" cy="95" r="2.2" fill="rgba(255,255,255,.8)"/>'+
- '<g id="sznt" style="transform-origin:318px 95px"><rect x="318" y="78" width="16" height="34" fill="url(#sznet)" stroke="#fff" stroke-width="1.4"/></g><path d="M318 78V112" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'+
- '<circle id="szfl" cx="322" cy="95" r="4" fill="none" stroke="#C8F23D" stroke-width="3" opacity="0"/>'+
- '<ellipse id="szsh" cx="0" cy="0" rx="7" ry="3" fill="rgba(0,0,0,.35)"/><g id="szbw">'+FB+'</g></g></svg>';}
-function court(){
- return '<svg viewBox="0 0 340 190" aria-hidden="true"><defs><linearGradient id="szwd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A2340"/><stop offset="1" stop-color="#0B1022"/></linearGradient><clipPath id="szc"><rect width="340" height="190" rx="14"/></clipPath></defs><g clip-path="url(#szc)"><rect width="340" height="190" fill="url(#szwd)"/>'+
- '<rect y="160" width="340" height="30" fill="#2A1C12"/><g stroke="#3A2717" stroke-width="1">'+[40,95,150,205,260,315].map(function(x){return '<path d="M'+x+' 160v30"/>';}).join('')+'</g><path d="M0 160H340" stroke="#FFD23F" stroke-width="2"/>'+
- '<path d="M66 160v-6" stroke="#FFD23F" stroke-width="3"/><text x="66" y="150" text-anchor="middle" font-family="Oswald,Impact,sans-serif" font-weight="700" font-size="12" fill="#FFD23F">3PT</text>'+
- '<rect x="318" y="30" width="5" height="130" fill="#2B3554"/><path d="M318 52h-10" stroke="#2B3554" stroke-width="4"/>'+
- '<rect x="302" y="22" width="6" height="52" rx="1.5" fill="rgba(255,255,255,.92)"/><rect x="303.5" y="44" width="3" height="16" fill="none" stroke="#FF5A2F" stroke-width="1.2"/>'+
- '<path d="M276 66H302" stroke="#C8501F" stroke-width="3" stroke-linecap="round"/>'+
- '<g id="szball"><circle r="9" fill="#FF7A2F"/><g id="szbr" fill="none" stroke="#1A0B02" stroke-width="1.2"><circle r="9"/><path d="M-9 0H9M0-9V9M-6-6.4c3.2 3.2 3.2 9.6 0 12.8M6-6.4c-3.2 3.2-3.2 9.6 0 12.8"/></g></g>'+
- '<g id="sznet2" style="transform-origin:289px 66px"><path d="M277 67l3 22h18l3-22M281 67l4 22M285 67l3 22M289 67v22M293 67l-3 22M297 67l-4 22M278.5 74h21M279.5 81h19" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1"/></g>'+
- '<path d="M276 66H302" stroke="#FF7A2F" stroke-width="3.4" stroke-linecap="round"/>'+
- '<circle id="szfl" cx="289" cy="68" r="5" fill="none" stroke="#FFD23F" stroke-width="3" opacity="0"/></g></svg>';}
-var ov=null;
-function build(k,arrive){
- ov=document.createElement('div');ov.id='sztr';ov.className=k+(arrive?' on':'');ov.setAttribute('role','presentation');
- ov.innerHTML=(k==='f'?pitch():court())+wm(k)+'<small>'+(EN?(k==='f'?'Football':'Basketball'):(k==='f'?'Futebol':'Basquete'))+'</small>';
- document.body.appendChild(ov);return ov;}
-function flash(fl){fl.style.transformBox='fill-box';fl.style.transformOrigin='center';fl.setAttribute('opacity','1');fl.getBoundingClientRect();fl.style.transition='transform .4s ease-out,opacity .4s ease-in';fl.style.transform='scale(5)';fl.style.opacity='0';}
-function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
-function qb(a,c,b,t){return (1-t)*(1-t)*a+2*(1-t)*t*c+t*t*b;}
-function animFoot(done){
- var b=ov.querySelector('#szbw'),sh=ov.querySelector('#szsh'),nt=ov.querySelector('#sznt'),fl=ov.querySelector('#szfl');var t0=performance.now(),D=620;
- function f(now){var t=Math.min(1,(now-t0)/D),e=ease(t);
-  var x=qb(40,190,326,e),y=qb(150,30,95,e),lift=Math.sin(Math.PI*e)*14;
-  b.setAttribute('transform','translate('+x.toFixed(1)+' '+(y-lift).toFixed(1)+') rotate('+(e*720).toFixed(0)+') scale('+(1+lift/60).toFixed(3)+')');
-  sh.setAttribute('cx',x.toFixed(1));sh.setAttribute('cy',(y+6).toFixed(1));sh.setAttribute('opacity',(1-lift/20).toFixed(2));
-  if(t<1)requestAnimationFrame(f);else{nt.style.transition='transform .14s ease-out';nt.style.transform='scaleX(1.35)';setTimeout(function(){nt.style.transition='transform .3s cubic-bezier(.3,1.8,.5,1)';nt.style.transform='';},140);
-   flash(fl);done&&done();}}
- requestAnimationFrame(f);}
-function animHoop(done){
- var b=ov.querySelector('#szball'),r=ov.querySelector('#szbr'),nt=ov.querySelector('#sznet2'),fl=ov.querySelector('#szfl');var t0=performance.now(),D=600,D2=200,swish=false;
- function f(now){var el=now-t0,x,y,rot;
-  if(el<D){var t=el/D;x=qb(58,180,289,t);y=qb(140,-75,58,t);rot=-t*540;}
-  else{var u=Math.min(1,(el-D)/D2);x=289;y=58+u*44;rot=-540-u*60;if(!swish){swish=true;nt.style.transition='transform .12s ease-out';nt.style.transform='scaleY(1.25) scaleX(.9)';setTimeout(function(){nt.style.transition='transform .3s cubic-bezier(.3,1.8,.5,1)';nt.style.transform='';},120);
-    flash(fl);}
-   b.style.opacity=String(1-u*.9);}
-  b.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');r.setAttribute('transform','rotate('+rot.toFixed(0)+')');
-  if(el<D+D2)requestAnimationFrame(f);else done&&done();}
- requestAnimationFrame(f);}
-function endFrame(k){if(k==='f'){var b=ov.querySelector('#szbw');b.setAttribute('transform','translate(326 95)');ov.querySelector('#szsh').setAttribute('opacity','0');}else{ov.querySelector('#szball').style.opacity='0';}}
-function go(href,k,local){
- if(ov)return;var gone=false;
- function nav(){if(gone)return;gone=true;
-  if(local){local();var o=ov;ov=null;if(o){o.classList.add('out');setTimeout(function(){o.remove();},400);}return;}
-  try{sessionStorage.setItem('sztr',k+'|'+Date.now());}catch(e){}location.href=href;}
- if(RM){nav();return;}
- if(href){try{var l=document.createElement('link');l.rel='prefetch';l.href=href;document.head.appendChild(l);}catch(e){}}
- build(k,false);ov.addEventListener('click',nav);
- requestAnimationFrame(function(){ov.classList.add('on');});
- (k==='f'?animFoot:animHoop)();
- setTimeout(nav,1050);}
-document.addEventListener('click',function(ev){
- if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
- var a=ev.target.closest&&ev.target.closest('a[href]');if(!a||a.target==='_blank')return;
- var u;try{u=new URL(a.getAttribute('href'),location.href);}catch(e){return;}
- if(u.origin!==location.origin)return;
- var to=/futebol\.html$/.test(u.pathname)?'f':(/\/(index\.html)?$/.test(u.pathname)?'n':null);
- if(!to||to===HERE)return;
- ev.preventDefault();ev.stopPropagation();go(u.href,to);},true);
-window.addEventListener('pageshow',function(e){if(e.persisted&&ov){ov.remove();ov=null;}});
-/* chegada: mostra o quadro final e some quando a página estiver pronta */
-var flag='';try{flag=sessionStorage.getItem('sztr')||'';sessionStorage.removeItem('sztr');}catch(e){}
-var p=flag.split('|');
-var ARR=p[0]===HERE&&Date.now()-(+p[1]||0)<8000;
-if(ARR&&!RM){
- build(HERE,true);endFrame(HERE);
- var out=function(){if(!ov)return;var o=ov;ov=null;o.classList.add('out');setTimeout(function(){o.remove();},400);};
- ov.addEventListener('click',out);
- var ready=function(){var sp=document.getElementById('splash');if(sp)sp.remove();setTimeout(out,180);};
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
- setTimeout(out,2500);}
-/* ===== Lobby: escolha Futebol ou Basquete ===== */
-var LCSS='#szlb{position:fixed;inset:0;z-index:9998;overflow:auto;-webkit-overflow-scrolling:touch;background:#05070A;color:#EEF2F7;font-family:Inter,system-ui,sans-serif;transition:opacity .35s ease,transform .35s ease}'+
-'#szlb.out{opacity:0;transform:scale(1.02);pointer-events:none}'+
-'#szlb .bgw{position:fixed;inset:0;pointer-events:none;background:radial-gradient(70% 45% at 0% 100%,rgba(200,242,61,.13),transparent 70%),radial-gradient(70% 45% at 100% 0%,rgba(255,210,63,.12),transparent 70%)}'+
-'#szlb .bgw::after{content:"";position:absolute;inset:0;opacity:.5;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:18px 18px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 60%);mask-image:linear-gradient(180deg,#000,transparent 60%)}'+
-'#szlb .in{position:relative;min-height:100%;box-sizing:border-box;max-width:1040px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:18px}'+
-'#szlb .hd{display:flex;justify-content:space-between;align-items:center;font:600 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7D8796;animation:szup .5s both}'+
-'#szlb .hd{gap:12px}@media(max-width:599px){#szlb .hd span+span{display:none}}'+
-'#szlb .hd i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#3DE08F;margin-right:6px;box-shadow:0 0 0 3px rgba(61,224,143,.18);vertical-align:1px;font-style:normal}'+
-'#szlb .mk{margin-top:6px;animation:szup .6s .06s both}'+
-'#szlb .mk .w{font:700 clamp(54px,17vw,104px)/.86 Oswald,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.005em;display:flex;align-items:center;white-space:nowrap}'+
-'#szlb .mk .w em{font-style:normal;background:linear-gradient(100deg,#FFD23F 0%,#FFD23F 35%,#C8F23D 70%);-webkit-background-clip:text;background-clip:text;color:transparent;display:flex;align-items:center}'+
-'#szlb .mk .w svg{width:.74em;height:.74em;margin:0 .03em;flex:none;animation:szspin 9s linear infinite}'+
-'#szlb .mk p{margin:12px 0 0;font-size:14px;line-height:1.45;color:#9AA4B2;max-width:440px}'+
-'#szlb .mk p b{color:#EEF2F7;font-weight:600}'+
-'#szlb .cards{display:grid;grid-template-columns:1fr;gap:12px;flex:1}'+
-'@media(min-width:760px){#szlb .cards{grid-template-columns:1fr 1fr;gap:16px}#szlb .in{justify-content:center;gap:26px}}'+
-'#szlb .cd{position:relative;display:block;min-height:205px;border-radius:22px;overflow:hidden;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.08);isolation:isolate;animation:szrise .6s cubic-bezier(.2,.9,.3,1) both;transition:transform .18s ease,box-shadow .25s ease;-webkit-tap-highlight-color:transparent;cursor:pointer}'+
-'@media(min-width:760px){#szlb .cd{min-height:400px}}'+
-'#szlb .cd:active{transform:scale(.975)}'+
-'@media(hover:hover){#szlb .cd:hover{transform:translateY(-3px)}#szlb .cd.f:hover{box-shadow:0 18px 50px -18px rgba(200,242,61,.45)}#szlb .cd.n:hover{box-shadow:0 18px 50px -18px rgba(255,210,63,.45)}}'+
-'#szlb .cd.f{background:repeating-linear-gradient(90deg,#0F2B1C 0 34px,#123222 34px 68px);animation-delay:.14s}'+
-'#szlb .cd.n{background:linear-gradient(180deg,#141C36 0%,#0A0F20 72%,#2A1C12 72%,#22170F 100%);animation-delay:.22s}'+
-'#szlb .cd .art{position:absolute;inset:0;z-index:-1;width:100%;height:100%}'+
-'#szlb .cd .ball{position:absolute;right:18px;top:18px;width:74px;height:74px;filter:drop-shadow(0 12px 16px rgba(0,0,0,.45));animation:szfloat 3.2s ease-in-out infinite}'+
-'#szlb .cd.n .ball{animation-delay:-1.6s}'+
-'@media(min-width:760px){#szlb .cd .ball{width:110px;height:110px;right:28px;top:28px}}'+
-'#szlb .cd .tx{position:absolute;left:18px;right:18px;bottom:16px}'+
-'#szlb .cd small{display:block;font:600 10.5px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;opacity:.7;margin-bottom:4px}'+
-'#szlb .cd h2{margin:0;font-size:46px;line-height:.9;text-transform:uppercase}'+
-'#szlb .cd.f h2{font:800 italic 50px/.88 "Barlow Condensed",Impact,sans-serif;color:#fff}#szlb .cd.f h2 span{color:#C8F23D}'+
-'#szlb .cd.n h2{font:700 46px/.9 Oswald,Impact,sans-serif;color:#fff}#szlb .cd.n h2 span{color:#FFD23F}'+
-'@media(min-width:760px){#szlb .cd.f h2{font-size:72px}#szlb .cd.n h2{font-size:64px}#szlb .cd .tx{left:28px;right:28px;bottom:26px}}'+
-'#szlb .cd .lg{font-size:12px;color:rgba(255,255,255,.72);margin-top:8px;line-height:1.35}'+
-'#szlb .cd .ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}'+
-'#szlb .cd .lv{font:600 12px Inter,sans-serif;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);min-height:14px;opacity:0;transition:opacity .3s}'+
-'#szlb .cd .lv.ok{opacity:1}#szlb .cd .lv i{width:7px;height:7px;border-radius:50%;background:currentColor;font-style:normal}'+
-'#szlb .cd .lv.live i{background:#FF5A6E;animation:szpulse 1.2s infinite}'+
-'#szlb .cd .go{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;transition:transform .2s}'+
-'#szlb .cd.f .go{background:#C8F23D;color:#0B1606}#szlb .cd.n .go{background:#FFD23F;color:#06080F}'+
-'@media(hover:hover){#szlb .cd:hover .go{transform:translateX(3px)}}'+
-'#szlb .cd .last{position:absolute;left:18px;top:18px;font:700 10px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}'+
-'@media(min-width:760px){#szlb .cd .last{left:28px;top:28px}}'+
-'#szlb .fo{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;color:#677182;animation:szup .5s .35s both}'+
-'#szlb .fo button{font:600 11px Inter,sans-serif;letter-spacing:.06em;color:#9AA4B2;background:transparent;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:7px 11px;cursor:pointer}'+
-'html[data-theme=light] #szlb{background:#F1EEE4;color:#12161C}'+
-'html[data-theme=light] #szlb .bgw{background:radial-gradient(70% 45% at 0% 100%,rgba(120,170,0,.16),transparent 70%),radial-gradient(70% 45% at 100% 0%,rgba(230,170,0,.16),transparent 70%)}'+
-'html[data-theme=light] #szlb .bgw::after{background-image:radial-gradient(rgba(0,0,0,.08) 1px,transparent 1px)}'+
-'html[data-theme=light] #szlb .mk .w{color:#12161C}html[data-theme=light] #szlb .mk .w em{background:linear-gradient(100deg,#C99700 0%,#C99700 35%,#5E8F00 70%);-webkit-background-clip:text;background-clip:text}'+
-'html[data-theme=light] #szlb .mk p{color:#5A6270}html[data-theme=light] #szlb .mk p b{color:#12161C}html[data-theme=light] #szlb .hd,html[data-theme=light] #szlb .fo{color:#7A808A}'+
-'html[data-theme=light] #szlb .fo button{color:#4A515C;border-color:rgba(0,0,0,.15)}html[data-theme=light] #szlb .cd{border-color:transparent;box-shadow:0 14px 34px -16px rgba(0,0,0,.45)}'+
-'@keyframes szup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}'+
-'@keyframes szrise{from{opacity:0;transform:translateY(26px) scale(.98)}to{opacity:1;transform:none}}'+
-'@keyframes szfloat{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-7px) rotate(6deg)}}'+
-'@keyframes szspin{to{transform:rotate(360deg)}}@keyframes szpulse{50%{opacity:.35}}'+
-'@media(prefers-reduced-motion:reduce){#szlb *{animation:none!important}}';
-var SPLITO='<svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="szhl"><rect width="32" height="64"/></clipPath><clipPath id="szhr"><rect x="32" width="32" height="64"/></clipPath></defs><g clip-path="url(#szhl)"><circle cx="32" cy="32" r="29" fill="#FF7A2F"/><g fill="none" stroke="#1A0B02" stroke-width="3"><path d="M3 32h58M32 3v58M12 11c10 10 10 32 0 42"/></g></g><g clip-path="url(#szhr)"><circle cx="32" cy="32" r="29" fill="#F4F7F1"/><path fill="#0B1606" d="M32 21l9.5 6.9-3.6 11.2H26.1l-3.6-11.2z"/><path stroke="#0B1606" stroke-width="2.6" d="M41.5 27.9 57 22.5M37.9 39.1l9.6 13.2"/></g><circle cx="32" cy="32" r="29" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="2.4"/><path d="M32 2v60" stroke="#05070A" stroke-width="2.4"/></svg>';
-var FBALL='<svg class="ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#F4F7F1" stroke="#0B1606" stroke-width="2.4"/><path fill="#0B1606" d="M32 21l9.5 6.9-3.6 11.2H26.1l-3.6-11.2z"/><path stroke="#0B1606" stroke-width="2.4" d="M32 21V4M41.5 27.9 57 22.5M37.9 39.1l9.6 13.2M26.1 39.1l-9.6 13.2M22.5 27.9 7 22.5"/><path fill="#0B1606" d="M32 3.2l6 3.3-6 1.6-6-1.6zM58.3 21.4l1.4 7.2-4.6-3.2zM5.7 21.4l3.2 4-4.6 3.2zM46 55.2l-7.6 4 1.8-5.6zM18 55.2l5.8-1.6 1.8 5.6z"/></svg>';
-var BBALL='<svg class="ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#FF7A2F"/><circle cx="24" cy="22" r="18" fill="rgba(255,255,255,.12)"/><g fill="none" stroke="#1A0B02" stroke-width="2.6"><circle cx="32" cy="32" r="29"/><path d="M3 32h58M32 3v58M12 11c10 10 10 32 0 42M52 11c-10 10-10 32 0 42"/></g></svg>';
-var ARTF='<svg class="art" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2"><path d="M-10 18H410M-10 242H410"/><path d="M200 18V242"/><circle cx="200" cy="130" r="46"/><rect x="330" y="72" width="80" height="116"/><rect x="376" y="104" width="34" height="52"/><path d="M330 104a30 30 0 0 0 0 52"/><rect x="-10" y="72" width="80" height="116"/><path d="M70 104a30 30 0 0 1 0 52"/></g><circle cx="200" cy="130" r="3" fill="rgba(255,255,255,.3)"/><rect width="400" height="260" fill="url(#szgf)"/><defs><linearGradient id="szgf" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#07100B" stop-opacity="0"/><stop offset="1" stop-color="#07100B" stop-opacity=".92"/></linearGradient></defs></svg>';
-var ARTN='<svg class="art" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="szsp" cx=".3" cy="0" r=".9"><stop offset="0" stop-color="#FFD23F" stop-opacity=".22"/><stop offset="1" stop-color="#FFD23F" stop-opacity="0"/></radialGradient><linearGradient id="szgn" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#06080F" stop-opacity="0"/><stop offset="1" stop-color="#06080F" stop-opacity=".9"/></linearGradient></defs><rect width="400" height="260" fill="url(#szsp)"/><g fill="none" stroke="rgba(255,210,63,.22)" stroke-width="2"><path d="M60 300V210a140 140 0 0 1 280 0V300"/><rect x="140" y="150" width="120" height="150"/><circle cx="200" cy="150" r="46"/></g><rect width="400" height="260" fill="url(#szgn)"/></svg>';
-function T(p,e){return EN?e:p;}
-function ymd(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');}
-function J(u){var c=new AbortController();setTimeout(function(){c.abort();},5000);return fetch(u,{signal:c.signal}).then(function(r){if(!r.ok)throw 0;return r.json();});}
-function cnt(urls){return Promise.all(urls.map(function(u){return J(u).catch(function(){return null;});})).then(function(rs){var ok=rs.filter(Boolean);if(!ok.length)return null;var n=0,l=0;ok.forEach(function(r){(r.events||[]).forEach(function(e){n++;var st=e.status&&e.status.type&&e.status.type.state;if(st==='in')l++;});});return {n:n,l:l};});}
-function chip(el,r,word){if(!el||!r)return;var t;if(r.l){t=r.l+' '+T('ao vivo','live')+' · '+r.n+' '+T('hoje','today');el.classList.add('live');}else t=r.n?r.n+' '+(r.n>1?T('jogos','games'):T('jogo','game'))+' '+T('hoje','today'):T('Sem jogos hoje','No games today');el.innerHTML='<i></i>'+t;el.classList.add('ok');}
-var lb=null;
-function lobby(){
- if(lb)return;try{sessionStorage.setItem('szlbopen','1');}catch(e){}
- if(!document.getElementById('szlbcss')){var st=document.createElement('style');st.id='szlbcss';st.textContent=LCSS;document.head.appendChild(st);}
- var last='';try{last=localStorage.getItem('szlast')||'';}catch(e){}
- var now=new Date(),dt=now.toLocaleDateString(EN?'en-GB':'pt-BR',{weekday:'long',day:'numeric',month:'long'});
- var arrow='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
- lb=document.createElement('div');lb.id='szlb';lb.setAttribute('role','dialog');lb.setAttribute('aria-label','StatsZone');
- lb.innerHTML='<div class="bgw"></div><div class="in">'+
-  '<div class="hd"><span><i></i>'+dt+'</span><span>'+T('Análise esportiva','Sports analytics')+'</span></div>'+
-  '<div class="mk"><div class="w">Stats<em>Z'+SPLITO+'ne</em></div><p>'+T('Números, tendências e confrontos de cada jogo. <b>Escolha sua arena.</b>','Numbers, trends and matchups for every game. <b>Pick your arena.</b>')+'</p></div>'+
-  '<div class="cards">'+
-   '<a class="cd f" href="futebol.html" data-sz="f">'+ARTF+FBALL+(last==='f'?'<span class="last">'+T('Último acesso','Last visited')+'</span>':'')+'<div class="tx"><small>'+T('Ligas da Europa','European leagues')+'</small><h2>'+T('Fute<span>bol</span>','Foot<span>ball</span>')+'</h2><div class="lg">Premier · La Liga · Serie A · Bundesliga · Ligue 1 · Champions</div><div class="ft"><span class="lv" id="szcf"></span><span class="go">'+arrow+'</span></div></div></a>'+
-   '<a class="cd n" href="./" data-sz="n">'+ARTN+BBALL+(last==='n'?'<span class="last">'+T('Último acesso','Last visited')+'</span>':'')+'<div class="tx"><small>NBA</small><h2>'+T('Basque<span>te</span>','Basket<span>ball</span>')+'</h2><div class="lg">'+T('Jogos, jogadores, rankings e confrontos','Games, players, rankings and matchups')+'</div><div class="ft"><span class="lv" id="szcn"></span><span class="go">'+arrow+'</span></div></div></a>'+
-  '</div>'+
-  '<div class="fo"><span>'+T('Atualiza ao vivo','Live updates')+'</span></div>'+
- '</div>';
- document.body.appendChild(lb);
- lb.addEventListener('click',function(ev){var a=ev.target.closest('[data-sz]');if(!a)return;ev.preventDefault();ev.stopPropagation();var k=a.dataset.sz;try{localStorage.setItem('szlast',k);sessionStorage.setItem('szlb','1');}catch(e){}
-  if(k==='f')go(a.href,'f');else go(null,'n',closeLobby);});
- var d=ymd(now),S='https://site.api.espn.com/apis/site/v2/sports/';
- cnt([S+'basketball/nba/scoreboard?dates='+d]).then(function(r){chip(lb&&lb.querySelector('#szcn'),r);});
- cnt(['eng.1','esp.1','ita.1','ger.1','fra.1','uefa.champions','uefa.europa'].map(function(l){return S+'soccer/'+l+'/scoreboard?dates='+d;})).then(function(r){chip(lb&&lb.querySelector('#szcf'),r);});
- var sp=document.getElementById('splash');if(sp)sp.remove();
- document.documentElement.style.overflow='hidden';}
-function closeLobby(){if(!lb)return;try{sessionStorage.removeItem('szlbopen');}catch(e){}var o=lb;lb=null;document.documentElement.style.overflow='';o.classList.add('out');setTimeout(function(){o.remove();},380);if(location.hash&&location.hash!=='#/')location.hash='#/';}
-window.szLobby=function(){if(HERE==='n')lobby();else location.href='./?lobby';};
-/* tocar no letreiro StatsZone abre o lobby */
-document.addEventListener('click',function(ev){var w=ev.target.closest&&ev.target.closest('.szw');if(!w||w.closest('#sztr,#szlb,#splash'))return;ev.preventDefault();window.szLobby();});
-if(!document.getElementById('szcur')){var c2=document.createElement('style');c2.id='szcur';c2.textContent='#app .szw,.nav .szw{cursor:pointer}';document.head.appendChild(c2);}
-if(HERE==='n'){
- var q=/[?&]lobby\b/.test(location.search),seen=false,lopen=false;try{lopen=!!sessionStorage.getItem('szlbopen');}catch(e){}try{seen=!!sessionStorage.getItem('szlb');}catch(e){}
- if(q){try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}}
- if(q||(lopen&&!ARR)||(!ARR&&!seen&&(!location.hash||location.hash==='#/'))){
-  var lbStart=function(){lobby();};if(document.body)lbStart();else document.addEventListener('DOMContentLoaded',lbStart);
-  document.addEventListener('DOMContentLoaded',function(){var sp=document.getElementById('splash');if(sp&&lb)sp.remove();});}
-}
-if(!document.getElementById('szlbb')){var c3=document.createElement('style');c3.id='szlbb';c3.textContent='#lobbybtn{width:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--s1);border-radius:6px;padding:0;color:var(--t2);cursor:pointer;-webkit-tap-highlight-color:transparent}#lobbybtn svg{width:16px;height:16px}';document.head.appendChild(c3);}
-function addLobbyBtn(){var w=document.getElementById('topctl');if(!w||document.getElementById('lobbybtn'))return;var b=document.createElement('button');b.id='lobbybtn';b.type='button';b.title=EN?'Lobby':'Voltar ao lobby';b.setAttribute('aria-label',b.title);
- b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>';
- b.onclick=function(){window.szLobby();};w.insertBefore(b,w.firstChild);}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addLobbyBtn);else addLobbyBtn();
-})();</script>
+<script id="szjs" src="shared/lobby.js?v=1"></script>
 <div id="app"></div>
 <nav class="nav" id="nav">
  <div class="brand"><span class="szw szf"><span>Stats</span><span class="z">Z<i></i>ne</span></span></div>
@@ -1004,7 +722,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261204234305';
+const BUILD='r20261205013200';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1079,7 +797,7 @@ const onCol=h=>{const l=lum(h);return l!=null&&l>.42?'#0E1512':'#FFFFFF';};
  t.innerHTML='<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
  t.onclick=()=>{const m=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=m;try{localStorage.setItem('theme',m);}catch(e){}const a=document.querySelector('meta[name=theme-color]');if(a)a.content=m==='light'?'#F8FAFC':'#000000';};
  w.appendChild(l);w.appendChild(t);document.body.appendChild(w);
- if(LANG==='en'){const map={Jogos:'Games',Rankings:'Rankings',Pesquisa:'Search',Apostas:'Comparisons',Comparativos:'Comparisons','cacique dotado':'Comparisons'};document.querySelectorAll('.nav span').forEach(s=>{if(map[s.textContent])s.textContent=map[s.textContent];});}})();
+ if(LANG==='en'){const map={Jogos:'Games',Rankings:'Rankings',Pesquisa:'Search'};document.querySelectorAll('.nav span').forEach(s=>{if(map[s.textContent])s.textContent=map[s.textContent];});}})();
 /* ---------- alerta de gol: som + aviso quando sai gol em qualquer jogo ao vivo ---------- */
 (function(){
  let on=true;try{on=localStorage.getItem('golsom')!=='0';}catch(e){}
@@ -2526,309 +2244,6 @@ async function viewRank(lg){const my=++NAV;if(lg&&LG.some(l=>l.k===lg))rkLg=lg;l
  const el=app.querySelector('#rk');el.innerHTML=h;}
 
 /* =============== ROTAS =============== */
-/* @@AP-INI@@ */
-/* ---------- Apostas · futebol ---------- */
-const ycA=v=>{const o=v.r&&v.r.st&&v.r.st[v.o];return o&&o.yc!=null?+o.yc:null;};
-const AF_ST=[
- ['btts',/\b((ambas?|ambos)( as| os)? (equipes |times )?(marcam|marca|marcar)|btts|both teams (to )?score)\b/,'Ambas marcam','Both teams score',{t:v=>v.gf>0&&v.ga>0?1:0,m:v=>v.gf>0&&v.ga>0?1:0},1],
- ['w',/\b(vitoria|vence|vencer|ganha|ganhar|win|wins|to win)\b/,'Vitória','Win',{t:v=>v.res==='W'?1:0},1],
- ['cor',/\b(escanteios?|cantos?|corners?)\b/,'Escanteios','Corners',{t:v=>v.cor,m:v=>v.cor==null||v.corA==null?null:v.cor+v.corA,t1:v=>v.cor1,m1:v=>v.cor1==null||v.cor1A==null?null:v.cor1+v.cor1A}],
- ['yc',/\b(cartoes amarelos|cartao amarelo|cartoes|cartao|amarelos?|yellow cards?|cards?)\b/,'Cartões','Cards',{p:r=>r.yc+(r.rc||0),t:v=>v.yc,m:v=>v.yc==null||ycA(v)==null?null:v.yc+ycA(v)},1],
- ['sot',/\b((chutes?|finalizacoes|finalizacao|remates?) (certos? )?(no|ao|a) (alvo|gol)|no alvo|shots? on target|sot)\b/,'Chutes no alvo','Shots on target',{p:r=>r.sot,t:v=>v.sot,m:v=>v.sot==null||v.sotA==null?null:v.sot+v.sotA}],
- ['ga',/\b(gol ou assistencia|gol ou assist|participacao em gol|goal or assist)\b/,'Gol ou assistência','Goal or assist',{p:r=>r.g+r.as},1],
- ['sh',/\b(finaliza\w*|chut\w*|shots?|remates?)\b/,'Finalizações','Shots',{p:r=>r.sh,t:v=>v.sh,m:v=>v.sh==null||v.shA==null?null:v.sh+v.shA}],
- ['as',/\b(assistencias?|assist\w*|assists?)\b/,'Assistências','Assists',{p:r=>r.as},1],
- ['sv',/\b(defesas?|saves?)\b/,'Defesas','Saves',{p:r=>r.sv}],
- ['fa',/\b(faltas? sofridas?|sofrer faltas?|sofre faltas?|fouls? (won|drawn|suffered))\b/,'Faltas sofridas','Fouls won',{p:r=>r.fa}],
- ['fc',/\b(faltas?( cometidas?)?|fouls?)\b/,'Faltas cometidas','Fouls',{p:r=>r.fc,t:v=>v.fc}],
- ['g',/\b(gols?|goals?|marcar|marca|marque|anytime|balancar a rede)\b/,'Gols','Goals',{p:r=>r.g,t:v=>v.gf,m:v=>v.gf+v.ga,t1:v=>v.hf,m1:v=>v.hf==null||v.ha==null?null:v.hf+v.ha},1]];
-const AF_HALF=/\b(1 ?o? tempo|primeiro tempo|1 ?t|ht|first half)\b/;
-const AF_AL={'bayern de munique':'bayern munich','bayern munique':'bayern munich','inter de milao':'internazionale','inter milao':'internazionale','atletico de madrid':'atletico madrid','borussia':'borussia dortmund','manchester united':'manchester united','psv':'psv eindhoven','vini jr':'vinicius junior','vini':'vinicius junior','vinicius jr':'vinicius junior',cr7:'cristiano ronaldo',gabigol:'gabriel barbosa',arrasca:'giorgian de arrascaeta',fla:'flamengo',mengao:'flamengo',timao:'corinthians',verdao:'palmeiras',galo:'atletico mineiro',barca:'barcelona',real:'real madrid',city:'manchester city',united:'manchester united','man utd':'manchester united','man city':'manchester city',psg:'paris saint germain',spurs:'tottenham',atleti:'atletico madrid',bayern:'bayern munich',juve:'juventus',peixe:'santos',vasco:'vasco da gama',bota:'botafogo',fogao:'botafogo',inter:'internacional',colorado:'internacional',lfc:'liverpool'};
-const afN=s=>apNorm(s).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-const AF_TOK={munique:'munich',munchen:'munich',milao:'milan',turim:'torino',londres:'london',colonia:'koln',lisboa:'lisbon',dortmundo:'dortmund',napoles:'napoli',roma:'roma',sevilha:'sevilla',valencia:'valencia',marselha:'marseille',monaco:'monaco',porto:'porto',benfica:'benfica',leverkusen:'leverkusen'};
-function afLev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[b.length];}
-function afScore(name,q){const n=afN(name);if(!n)return 0;if(n===q)return 100;{const nc=n.replace(/[\s.\-]/g,''),qc=q.replace(/[\s.\-]/g,'');if(qc.length>=5){if(nc===qc)return 90;const d=afLev(nc,qc);if(d<=(qc.length>=8?2:1))return 60-d*10;}}const nt=n.split(' '),qt=q.split(' ').filter(Boolean).map(w=>AF_TOK[w]||w);if(!qt.length)return 0;let s=0,hit=0;
- for(const w of qt){let b=0;for(const x of nt){if(x===w)b=Math.max(b,10);else if(w.length>=3&&x.startsWith(w))b=Math.max(b,6);else if(w.length>=4&&x.includes(w))b=Math.max(b,3);else if(w.length>=5&&x.length>=5&&x.slice(0,5)===w.slice(0,5))b=Math.max(b,4);}if(b){hit++;s+=b;}else s-=2;}
- if(!hit||s<=0)return 0;if(qt.join(' ')===n)return 100;if(n.startsWith(q))s+=2;return s;}
-function afAlias(q){if(AF_AL[q])return AF_AL[q];return q;}
-async function afTeams(q){const TM=await teamIndex().catch(()=>[]);let sc=TM.map(t=>[t,Math.max(afScore(t[1],q),afScore(t[2],q))]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
- if(!sc.length||sc[0][1]<10){try{const j=await J('https://site.web.api.espn.com/apis/search/v2?limit=10&query='+encodeURIComponent(q));const R=[];((j&&j.results)||[]).forEach(g=>(g.contents||[]).forEach(c=>{const uid=String(c.uid||'');const m=uid.match(/^s:600~t:(\d+)/);if(!m||R.some(r=>r[0][0]===m[1]))return;R.push([[m[1],c.displayName||'',c.displayName||'','all'],afScore(c.displayName,q)||5]);}));
-  if(R.length){R.sort((a,b)=>b[1]-a[1]);if(!sc.length||R[0][1]>sc[0][1])sc=[R[0]].concat(sc.filter(x=>x[1]<R[0][1]));}}catch(e){}}
- if(!sc.length)return [];const top=sc[0][1];const seen=new Set();return sc.filter(x=>x[1]===top&&!seen.has(x[0][0])&&seen.add(x[0][0])).map(x=>({id:String(x[0][0]),n:x[0][1],lg:x[0][3],s:top}));}
-async function afPlayers(q){const pl=new Map();Object.entries(PIX()).forEach(([id,v])=>pl.set(id,{id,n:v[0],tid:v[1],lg:v[2]}));
- Object.values(FX).forEach(r=>(r.pl||[]).forEach(o=>{if(!pl.has(o.id))pl.set(o.id,{id:o.id,n:o.n,tid:r[o.t]&&r[o.t].id,lg:r.lg});}));
- let sc=[...pl.values()].map(o=>[o,afScore(o.n,q)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
- if(!sc.length||sc[0][1]<10){try{const j=await J('https://site.web.api.espn.com/apis/search/v2?limit=10&query='+encodeURIComponent(q));const R=[];
-  ((j&&j.results)||[]).forEach(g=>(g.contents||[]).forEach(c=>{const uid=String(c.uid||'');if(!/s:600/.test(uid))return;const m=uid.match(/~a:(\d+)/);if(!m||R.some(r=>r.id===m[1]))return;R.push({id:m[1],n:c.displayName||'',tid:null,lg:'all'});}));
-  const rs=R.map(o=>[o,afScore(o.n,q)||5]).sort((a,b)=>b[1]-a[1]);if(rs.length&&(!sc.length||rs[0][1]>sc[0][1]))sc=rs.slice(0,1).concat(sc);}catch(e){}}
- if(!sc.length)return [];const top=sc[0][1];return sc.filter(x=>x[1]===top).slice(0,5).map(x=>Object.assign({s:top},x[0]));}
-const AFX=new Map();
-/* calendário completo: jogos já feitos + próximos (a API só manda os próximos com ?fixture=true) */
-function afSched(tid){tid=String(tid);const c=AFX.get(tid);if(c&&Date.now()-c.t<5*6e4)return c.p;const p=(async()=>{const [a,f]=await Promise.all([allSched(tid).catch(()=>null),J(B+'all/teams/'+tid+'/schedule?fixture=true').catch(()=>null)]);
- const ev=[];const seen=new Set();[...((f&&f.events)||[]),...((a&&a.events)||[])].forEach(e=>{if(e&&e.id&&!seen.has(e.id)){seen.add(e.id);ev.push(e);}});return Object.assign({},a||{},{events:ev});})();AFX.set(tid,{t:Date.now(),p});return p;}
-async function afNext(tid){try{const sc=await afSched(tid);const now=Date.now();const ev=(sc.events||[]).filter(e=>{const c=e.competitions&&e.competitions[0];return c&&!(c.status&&c.status.type&&c.status.type.completed)&&new Date(e.date)>now-3*36e5;}).sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
- if(!ev)return null;const cs=ev.competitions[0].competitors||[];const me=cs.find(x=>String(x.team&&x.team.id)===String(tid)),op=cs.find(x=>String(x.team&&x.team.id)!==String(tid));if(!me||!op)return null;return {home:me.homeAway==='home',opp:op.team.shortDisplayName||op.team.displayName,oid:String(op.team.id),date:ev.date};}catch(e){return null;}}
-async function afSeason(tid){const [views,sc]=await Promise.all([hist(tid,new Date(),30),allSched(tid).catch(()=>null)]);
- const ds=((sc&&sc.events)||[]).map(e=>+new Date(e.date)).filter(x=>!isNaN(x));const st=ds.length?Math.min(...ds):0;
- const cur=views.filter(v=>+new Date(v.d)>=st);return cur.length>=8?{views:cur,lab:tx('Temporada','Season')}:{views,lab:tx(`Últimos ${views.length}`,`Last ${views.length}`)};}
-const afNx=nx=>nx?` · ${tx('próximo','next')}: ${nx.home?tx('em casa','home'):tx('fora','away')} ${tx('contra','vs')} ${esc(nx.opp)} ${dshort(nx.date)}`:'';
-const APS={key:'fapc1',ph:tx('Ex.: 2 finalizações do Vini Jr','E.g. Haaland 2+ shots'),
- ex:[tx('Haaland marcar','Haaland to score'),tx('2 chutes no alvo do Vini Jr','Vini Jr 2+ shots on target'),tx('Mais de 9.5 escanteios Arsenal x Chelsea','Over 9.5 corners Arsenal v Chelsea'),tx('Ambas marcam Flamengo x Palmeiras','Both teams score Flamengo v Palmeiras')],
- nav(){setNav('apostas');},
- async liveEx(){const j=await J(B+'all/scoreboard',true).catch(()=>null);const ev=((j&&j.events)||[]).filter(e=>e.status&&e.status.type&&e.status.type.state==='in').slice(0,2);const out=[];
-  for(const e of ev){const cs=(e.competitions&&e.competitions[0]&&e.competitions[0].competitors)||[];const h=cs.find(c=>c.homeAway==='home'),a=cs.find(c=>c.homeAway==='away');if(!h||!a)continue;
-   const n=c=>afN(c.team.shortDisplayName||c.team.displayName||'');const g=(+h.score||0)+(+a.score||0);
-   out.push(`${tx('mais de','over')} ${g+1}.5 ${tx('gols','goals')} ${n(h)} x ${n(a)} odd 1.90`,`${tx('vitoria','win')} ${n(h)} odd 2.10`);}
-  return out.slice(0,4);},
- mk(t){return AF_ST.some(x=>x[1].test(t));},
- head(){return `<header class="top aphd"><h1>${tx('cacique dotado','Comparisons')}</h1><p class="sub">${tx('Sua aposta contra os jogos do jogador ou do time','Your bet vs the player’s or team’s games')} <button type="button" id="apclr" class="apclr" hidden>${tx('Limpar conversa','Clear chat')}</button></p></header>`;},
- async leg(raw){AF_RAW=raw;let half=false;if(AF_HALF.test(raw)){half=true;raw=raw.replace(AF_HALF,' ');}
-  const gameWord=/\b(jogo|partida|confronto|duelo|game|match)\b/.test(raw);
-  const st=AF_ST.find(s=>s[1].test(raw));
-  if(!st)return afNoMarket(raw);
-  const F=st[4];let ln=apLine(raw.replace(st[1],' '),st[5]);
-  if(st[0]==='btts'||st[0]==='w'){const r2=raw.replace(st[1],' ').replace(/(mais de|menos de|over|under)?\s*\d+(\.\d+)?\s*\+?/g,' ');ln=apLine(r2,1);}
-  if(ln.num==null)return {err:tx(`Qual a linha? Ex.: <b>2 ${st[2].toLowerCase()}</b> e o nome.`,`What line? E.g. <b>2 ${st[3].toLowerCase()}</b> plus the name.`)};
-  if(half&&!F.t1)return {err:tx('No 1º tempo eu analiso só gols e escanteios.','For the first half I only cover goals and corners.')};
-  const name0=st[LANG==='en'?3:2];const lab=(st[5]&&ln.num===1&&ln.dir==='o'&&['btts','w','g','yc','as','ga'].includes(st[0])?(st[0]==='g'?tx('Marcar gol','To score'):st[0]==='yc'?tx('Levar cartão','To be booked'):name0):`${ln.lab} ${name0.toLowerCase()}`)+(half?tx(' no 1º tempo',' in the 1st half'):'');
-  const sides=afSides(ln.rest);
-  if(!sides.length)return {err:tx('De qual jogador, time ou jogo?','Which player, team or match?')};
-  let pFirst=false;if(F.p&&(sides.length>=2||gameWord)){const [T1,P1]=await Promise.all([afTeams(sides[0]),afPlayers(sides[0])]);pFirst=P1.length&&P1[0].s>=10&&(!T1.length||P1[0].s>T1[0].s);}
-  if(!pFirst&&(sides.length>=2||(F.m&&!F.p&&(st[0]==='btts'||gameWord))||(F.m&&gameWord))){
-   if(!F.m)return {err:tx(`“${esc(name0)}” eu analiso por jogador ou por time, não para o jogo todo.`,`I check “${esc(name0)}” per player or team, not for the whole match.`)};
-   const G=await afGame(sides);if(G.err)return G;return afMatch(G.A,G.B,st,ln,lab,half);}
-  const q=sides[0];const tOnly=!F.p,pOnly=!F.t;
-  const [T,P]=await Promise.all([pOnly?[]:afTeams(q),tOnly?[]:afPlayers(q)]);
-  const ts=T.length?T[0].s:0,ps=P.length?P[0].s:0;
-  if(!ts&&!ps)return {err:tx(`Não achei “${esc(q)}”. Tente o nome completo.`,`Could not find “${esc(q)}”. Try the full name.`)};
-  if(ts>=ps&&T.length){if(T.length>1&&ts<100)return {err:`${tx('Qual time?','Which team?')}<span class="apx">${T.slice(0,5).map(t=>`<button type="button" data-aps="${esc(`${ln.canon} ${st[2].toLowerCase()}${half?' 1o tempo':''} ${afN(t.n)}`)}">${esc(t.n)}</button>`).join('')}</span>`};return afTeam(T[0],st,ln,lab,half);}
-  if(half)return {err:tx('No 1º tempo eu analiso só times e jogos, não jogadores.','First-half bets are only for teams and matches.')};
-  let PP=P;if(P.length>1&&sides[1]){const T2=await afTeams(sides[1]).catch(()=>[]);if(T2.length){const f=P.filter(o=>String(o.tid)===T2[0].id);if(f.length)PP=f;}}
-  if(PP.length>1)return {err:`${tx('Qual deles?','Which one?')}<span class="apx">${P.map(o=>`<button type="button" data-aps="${esc(`${ln.canon} ${st[2].toLowerCase()} ${afN(o.n)}`)}">${esc(o.n)}</button>`).join('')}</span>`};
-  return afPlayer(PP[0],st,ln,lab);}};
-const AF_VS=/\s(?:x|vs\.?|versus|contra|v|e|-|–|—|×)\s/;
-function afSides(t){return t.split(/\s(?:x|vs\.?|versus|contra|v|e|-|–|—|×)\s|\b(?:no|na|do|pelo|para o)?\s*(?:jogo|partida|confronto|duelo)\b/).map(s=>afAlias(apName(s))).filter(Boolean);}
-/* acha o jogo: dois times citados (em qualquer ordem) ou um time e o próximo/atual jogo dele */
-async function afGame(sides){const [A0,B0]=await Promise.all([afTeams(sides[0]),sides[1]?afTeams(sides[1]):Promise.resolve(null)]);
- if(!A0.length)return {err:tx(`Não achei o time “${esc(sides[0])}”.`,`Could not find team “${esc(sides[0])}”.`)};
- if(B0&&!B0.length)return {err:tx(`Não achei o time “${esc(sides[1])}”.`,`Could not find team “${esc(sides[1])}”.`)};
- let A=A0[0],B=B0?B0[0]:null;let sc=null;try{sc=await afSched(A.id);}catch(e){}let evs=(sc&&sc.events)||[];const now=Date.now();
- if(B&&!evs.some(e=>((e.competitions&&e.competitions[0]&&e.competitions[0].competitors)||[]).some(c=>String(c.team&&c.team.id)===B.id))){try{const s2=await afSched(B.id);evs=evs.concat((s2&&s2.events)||[]);}catch(e){}}
- const tm=c=>({id:String(c.team.id),n:c.team.displayName||c.team.shortDisplayName||c.team.name,lg:'all'});
- const comp=e=>(e.competitions&&e.competitions[0]&&e.competitions[0].competitors)||[];
- let ev=null;
- if(B){const w=evs.filter(e=>comp(e).some(c=>String(c.team&&c.team.id)===B.id)&&comp(e).some(c=>String(c.team&&c.team.id)===A.id));ev=w.filter(e=>+new Date(e.date)>now-3.5*36e5).sort((a,b)=>new Date(a.date)-new Date(b.date))[0]||w.sort((a,b)=>new Date(b.date)-new Date(a.date))[0]||null;}
- else{ev=evs.filter(e=>+new Date(e.date)>now-3.5*36e5).sort((a,b)=>new Date(a.date)-new Date(b.date))[0]||null;
-  if(!ev)return {err:tx(`Não achei o próximo jogo do ${esc(A.n)}. Escreva os dois times, ex.: ${esc(A.n)} x Rival.`,`Could not find ${esc(A.n)}’s next game. Write both teams.`)};
-  const op=comp(ev).find(c=>String(c.team&&c.team.id)!==A.id);if(!op)return {err:tx('Não achei o adversário.','Could not find the opponent.')};B=tm(op);}
- if(ev){const h=comp(ev).find(c=>c.homeAway==='home');if(h&&String(h.team.id)===B.id){const t=A;A=B;B=t;}}
- return {A,B};}
-async function afNoMarket(raw){const sides=afSides(raw);if(!sides.length)return {err:tx('Não entendi. Diga o mercado e o jogo, ex.: <b>ambas marcam Bayern x Paderborn</b>.','I did not get it. Say the market and the match.')};
- const T=await afTeams(sides[0]).catch(()=>[]);if(!T.length)return {err:tx(`Em “${esc(raw)}” não achei o mercado nem o time. Ex.: <b>ambas marcam Bayern x Paderborn</b>, <b>2 chutes no alvo do Vini Jr</b>.`,`In “${esc(raw)}” I found no market or team.`)};
- let g;if(sides[1]){const T2=await afTeams(sides[1]).catch(()=>[]);g=T2.length?`${afN(T[0].n)} x ${afN(T2[0].n)}`:`jogo do ${afN(T[0].n)}`;}else g=`jogo do ${afN(T[0].n)}`;
- const ops=[['ambas marcam '+g,tx('Ambas marcam','Both score')],['mais de 2.5 gols '+g,tx('Mais de 2,5 gols','Over 2.5 goals')],['mais de 9.5 escanteios '+g,tx('Mais de 9,5 escanteios','Over 9.5 corners')],['vitoria '+afN(T[0].n),tx(`Vitória do ${esc(T[0].n)}`,`${esc(T[0].n)} to win`)]];
- return {err:`${tx(`Qual mercado para ${esc(g.replace(/^jogo do /,''))}?`,`Which market for ${esc(g)}?`)}<span class="apx">${ops.map(o=>`<button type="button" data-aps="${esc(o[0])}">${o[1]}</button>`).join('')}</span>`};}
-async function afPlayer(o,st,ln,lab){let tid=o.tid;if(!tid||tid==='0')tid=await athleteTeam(o.id,o.lg);
- if(!tid)return {err:tx(`O clube de ${esc(o.n)} não foi informado.`,`${esc(o.n)}’s club is not listed.`)};
- const [S,nx]=await Promise.all([afSeason(tid),afNext(tid)]);const p=playersOf(S.views).find(x=>x.id===String(o.id));
- if(!p||!p.rows.length)return {err:tx(`${esc(o.n)} não entrou em campo nos últimos jogos do time.`,`${esc(o.n)} has not played in the team’s recent games.`)};
- const rows=p.rows.map(r=>({v:+st[4].p(r)||0,home:r.home,mi:r.mi,s:r.s,t:dshort(r.v.d),oid:r.v.opp.id}));
- const M=apModel(rows,ln.test,nx?nx.home:null);M.sLab=S.lab;const why=[];
- why.push(['n',tx(`Jogou ${rows.length} dos ${S.views.length} jogos do time (${p.st} como titular).`,`Played ${rows.length} of the team’s ${S.views.length} games (${p.st} starts).`)]);
- const st5=rows.slice(0,5).filter(r=>r.s).length;if(rows.length>=5&&st5<=2)why.push(['dn',tx(`Saiu do banco em ${5-st5} dos últimos 5. Menos minutos, menos chance.`,`Came off the bench in ${5-st5} of the last 5. Fewer minutes, lower chance.`)]);
- if(M.S.m>0&&M.L5.n>=4){const d=(M.L5.m-M.S.m)/M.S.m;const gd=o=>((o>0)===(ln.dir==='o'))?'up':'dn';if(d>=.2)why.push([gd(1),tx(`Em alta: ${apNum(M.L5.m)} por jogo nos últimos 5, contra ${apNum(M.S.m)} no geral.`,`Trending up: ${apNum(M.L5.m)} per game in last 5 vs ${apNum(M.S.m)} overall.`)]);else if(d<=-.2)why.push([gd(-1),tx(`Em queda: ${apNum(M.L5.m)} por jogo nos últimos 5, contra ${apNum(M.S.m)} no geral.`,`Trending down: ${apNum(M.L5.m)} per game in last 5 vs ${apNum(M.S.m)} overall.`)]);}
- if(nx){const vs=rows.filter(r=>String(r.oid)===nx.oid);if(vs.length)why.push(['n',tx(`Contra ${esc(nx.opp)}: bateu ${vs.filter(r=>ln.test(r.v)).length} de ${vs.length}.`,`Vs ${esc(nx.opp)}: hit ${vs.filter(r=>ln.test(r.v)).length} of ${vs.length}.`)]);}
- const head=`<div class="aphd2"><img class="aphimg" src="${headshot(o.id)}" alt="" data-n="${esc(o.n)}" ${phErr}><div><a href="#/jogador/${esc(o.lg||'all')}/${esc(tid)}/${esc(o.id)}"><b>${esc(o.n)}</b></a><small><img class="mc" src="${crest(tid)}" alt="" ${imgErr}>${afNx(nx)||''}</small></div></div>`;
- let note='';if(apIsLive()){const L=await afLivePlayer(o,tid,p,st,ln,lab,head);if(L.html)return L;note=L.note;}
- const html=(note?apNote(note):'')+apCard({head,label:lab,M,rows,test:ln.test,line:ln.dir==='o'&&ln.num%1===0?ln.num-.5:ln.num,why,vlab:nx?(nx.home?tx('Em casa','At home'):tx('Fora','Away')):''});
- return {p:M.p,label:`${o.n} · ${lab}`,html};}
-async function afTeam(T,st,ln,lab,half){const F=st[4];const f=half?F.t1:F.t;const [S,nx]=await Promise.all([afSeason(T.id),afNext(T.id)]);
- const rows=S.views.map(v=>({v:f(v),home:v.home,t:dshort(v.d),oid:v.opp.id})).filter(r=>r.v!=null&&!isNaN(r.v));
- if(!rows.length)return {err:tx(`Sem dados de ${esc(name0Of(st))} nos jogos de ${esc(T.n)}.`,`No ${esc(name0Of(st))} data in ${esc(T.n)}’s games.`)};
- const M=apModel(rows,ln.test,nx?nx.home:null);M.sLab=S.lab;const why=[];
- if(rows.length<S.views.length)why.push(['n',tx(`Esse dado existe em ${rows.length} dos ${S.views.length} jogos.`,`This stat exists for ${rows.length} of ${S.views.length} games.`)]);
- if(M.S.m>0&&M.L5.n>=4&&st[0]!=='w'&&st[0]!=='btts'){const d=(M.L5.m-M.S.m)/M.S.m;if(Math.abs(d)>=.2)why.push([((d>0)===(ln.dir==='o'))?'up':'dn',tx(`${d>0?'Subiu':'Caiu'}: ${apNum(M.L5.m)} por jogo nos últimos 5, contra ${apNum(M.S.m)} no geral.`,`${d>0?'Up':'Down'}: ${apNum(M.L5.m)} per game in last 5 vs ${apNum(M.S.m)} overall.`)]);}
- if(nx){const vs=rows.filter(r=>String(r.oid)===nx.oid);if(vs.length)why.push(['n',tx(`Contra ${esc(nx.opp)}: bateu ${vs.filter(r=>ln.test(r.v)).length} de ${vs.length}.`,`Vs ${esc(nx.opp)}: hit ${vs.filter(r=>ln.test(r.v)).length} of ${vs.length}.`)]);}
- const head=`<div class="aphd2"><img class="aphcr" src="${crest(T.id)}" alt="" ${imgErr}><div><a href="#/time/${esc(T.lg)}/${esc(T.id)}"><b>${esc(T.n)}</b></a><small>${T.lg&&T.lg!=='all'?esc(lgOf(T.lg).n||''):''}${afNx(nx)}</small></div></div>`;
- const yesNo=st[5]&&['w','btts'].includes(st[0]);
- let note='';if(apIsLive()){if(half)note=tx('No ao vivo eu analiso o jogo todo, não só o 1º tempo.','Live mode covers the full match only.');else{const L=await afLiveTeam(T,S,st,ln,lab,head);if(L.html)return L;note=L.note;}}
- const html=(note?apNote(note):'')+apCard({head,label:lab,M,rows,test:ln.test,yn:yesNo,line:yesNo?null:(ln.dir==='o'&&ln.num%1===0?ln.num-.5:ln.num),why,vlab:nx?(nx.home?tx('Em casa','At home'):tx('Fora','Away')):''});
- return {p:M.p,label:`${T.n} · ${lab}`,html};}
-const name0Of=st=>st[LANG==='en'?3:2].toLowerCase();
-async function afMatch(A,B,st,ln,lab,half){const F=st[4];const f=half?F.m1:F.m;const [SA,SB]=await Promise.all([afSeason(A.id),afSeason(B.id)]);
- const mk=(S,home)=>S.views.map(v=>({v:f(v),home:v.home,t:dshort(v.d)})).filter(r=>r.v!=null&&!isNaN(r.v));
- const ra=mk(SA),rb=mk(SB);if(!ra.length||!rb.length)return {err:tx(`Sem dados de ${esc(name0Of(st))} nos jogos desses times.`,`No ${esc(name0Of(st))} data for these teams.`)};
- const ma=apModel(ra,ln.test,true),mb=apModel(rb,ln.test,false);const M=apAvgModels([ma,mb]);M.sLab=tx('Temporada','Season');
- const r10=m=>`${m.L10.h}/${m.L10.n}`;const why=[['n',tx(`Jogos do ${esc(A.n)}: bateu ${r10(ma)} nos últimos 10 (média ${apNum(ma.L10.m)}).`,`${esc(A.n)} games: hit ${r10(ma)} in last 10 (avg ${apNum(ma.L10.m)}).`)],['n',tx(`Jogos do ${esc(B.n)}: bateu ${r10(mb)} nos últimos 10 (média ${apNum(mb.L10.m)}).`,`${esc(B.n)} games: hit ${r10(mb)} in last 10 (avg ${apNum(mb.L10.m)}).`)]];
- if(ma.V&&ma.V.n>=3&&mb.V&&mb.V.n>=3)why.push(['n',tx(`${esc(A.n)} em casa: ${ma.V.h}/${ma.V.n} · ${esc(B.n)} fora: ${mb.V.h}/${mb.V.n}.`,`${esc(A.n)} at home: ${ma.V.h}/${ma.V.n} · ${esc(B.n)} away: ${mb.V.h}/${mb.V.n}.`)]);
- const head=`<div class="aphd2"><span class="apvs"><img class="aphcr" src="${crest(A.id)}" alt="" ${imgErr}><img class="aphcr" src="${crest(B.id)}" alt="" ${imgErr}></span><div><b>${esc(A.n)} x ${esc(B.n)}</b><small>${tx('Soma dos dois times, nos jogos de cada um','Match totals, from each team’s games')}</small></div></div>`;
- let note='';if(apIsLive()){if(half)note=tx('No ao vivo eu analiso o jogo todo, não só o 1º tempo.','Live mode covers the full match only.');else{const L=await afLiveMatch(A,B,SA,SB,ma,mb,st,ln,lab,head);if(L.html)return L;note=L.note;}}
- const html=(note?apNote(note):'')+apCard({head,label:lab,M,rows:[],test:ln.test,line:null,why,yn:st[0]==='btts'});
- return {p:M.p,label:`${A.n} x ${B.n} · ${lab}`,html};}
-
-let AF_RAW='';
-const afHM=d=>new Date(d).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
-async function afLiveGame(tid){let sc=null;try{sc=await afSched(tid);}catch(e){}const now=Date.now();
- const cand=((sc&&sc.events)||[]).filter(e=>{const t=+new Date(e.date);return t<=now+10*6e4&&t>now-12*36e5;}).sort((a,b)=>new Date(b.date)-new Date(a.date));const isIn=e=>{const st=(e.status||(e.competitions&&e.competitions[0]&&e.competitions[0].status)||{}).type||{};return st.state==='in';};const ev=cand.find(isIn)||cand[0];
- const pre=d=>({note:tx(`O jogo começa ${dshort(d)} às ${afHM(d)}. Até lá, vale a análise pré-jogo:`,`Kick-off ${dshort(d)} at ${afHM(d)}. Until then, pre-game analysis:`)});
- if(!ev){const nx=await afNext(tid);return nx&&new Date(nx.date)-now<20*36e5?pre(nx.date):{note:tx('Sem jogo ao vivo agora. Segue a análise pré-jogo:','No live game now. Pre-game analysis below:')};}
- const lg=(ev.league&&ev.league.slug)||'all';let s=null;try{s=await J(B+lg+'/summary?event='+ev.id,true);}catch(e){s=await J(B+'all/summary?event='+ev.id,true);}
- const hs=(s.header.competitions[0].status)||{};const ty=hs.type||{};const state=ty.state;if(state==='pre')return pre(ev.date);
- const r=compact(s,ev.id,lg);if(!r)return {note:tx('Os dados do jogo ainda não chegaram.','Match data has not arrived yet.')};
- const m=minOf(hs.displayClock).m;const per=hs.period||1;const ht=ty.name==='STATUS_HALFTIME'||/^half[ -]?time$/i.test(ty.description||'');
- const rem=state==='post'?0:ht?48:per<=1?Math.max(0,45-m)+50:Math.max(1.5,94-m);const played=state==='post'?95:ht?47:Math.min(94,per>=2?m+2:m);
- const status=`${state==='post'?'':(ht?tx('Intervalo','Halftime'):esc(hs.displayClock||m+"'"))+' · '}${esc(r.h.ab||r.h.n)} ${r.h.s} x ${r.a.s} ${esc(r.a.ab||r.a.n)}`;
- return {r,state,rem,played,status,fin:state==='post'};}
-function afPace(rate,cur,G){if(G.played<10)return rate;const lw=Math.min(.55,.15+G.played/160);return (1-lw)*rate+lw*(cur/G.played);}
-/* contexto do jogo em curso: chutes, no alvo, escanteios, posse, expulsões e pressão dos últimos 15 min */
-function afXg(t){if(!t)return 0;const sh=+t.sh||0,sot=+t.sot||0,cor=+t.cor||0;return sot*.2+Math.max(0,sh-sot)*.04+cor*.02;}
-function afHas(G){const S=G.r.st||{};return !!(S.h&&S.a&&S.h.sh!=null&&S.a.sh!=null);}
-function afRecent(G){const r=G.r;if(!r.sx||!r.sx.length||G.played<20)return null;const m0=G.played-15;const o={h:{x:0,n:0},a:{x:0,n:0}};
- for(const q of r.sx){if(q.m<=m0)continue;const w=q.k==='g'?.3:q.k==='on'?.2:.04;o[q.t].x+=w;o[q.t].n++;}return o;}
-/* fator de pressão recente de um lado (0,8 a 1,25) */
-function afRec(G,s){const R=afRecent(G);if(!R||!afHas(G))return 1;const live=afXg(G.r.st[s])/Math.max(1,G.played);const rec=R[s].x/15;
- return Math.max(.8,Math.min(1.25,1+.5*(rec/Math.max(.006,live)-1)));}
-function afRed(G,s){const S=G.r.st||{};const o=s==='h'?'a':'h';const a=+(S[s]&&S[s].rc)||0,b=+(S[o]&&S[o].rc)||0;return Math.pow(.75,a)*Math.pow(1.2,b);}
-/* gols por minuto que faltam para um lado: média pré-jogo (gols por 95') misturada com o ataque do jogo em curso */
-function afRate(G,s,pre95){const pre=(pre95||0)/95;let b=pre;if(afHas(G)&&G.played>=10){const lw=Math.min(.5,G.played/120);b=(1-lw)*pre+lw*afXg(G.r.st[s])/G.played;}return b*afRec(G,s)*afRed(G,s);}
-function afWhy(G){const r=G.r,S=r.st||{},w=[];if(G.fin)return w;
- w.push(['n',tx(`Faltam ~${Math.round(G.rem)} min de jogo (com acréscimos).`,`~${Math.round(G.rem)} min left (incl. added time).`)]);
- if(afHas(G)){const h=S.h,a=S.a;const ps=h.pos!=null&&a.pos!=null?tx(` · posse ${Math.round(h.pos)}% x ${Math.round(a.pos)}%`,` · possession ${Math.round(h.pos)}%-${Math.round(a.pos)}%`):'';
-  w.push(['n',tx(`Jogo até agora (${esc(r.h.ab||r.h.n)} x ${esc(r.a.ab||r.a.n)}): chutes ${h.sh} x ${a.sh}, no alvo ${h.sot} x ${a.sot}, escanteios ${h.cor} x ${a.cor}${ps}.`,`So far (${esc(r.h.ab||r.h.n)} v ${esc(r.a.ab||r.a.n)}): shots ${h.sh}-${a.sh}, on target ${h.sot}-${a.sot}, corners ${h.cor}-${a.cor}${ps}.`)]);}
- const R=afRecent(G);if(R){const d=R.h.x-R.a.x;const nm=x=>esc(r[x].ab||r[x].n);
-  if(Math.abs(d)>=.15)w.push([d>0?'up':'dn',tx(`Pressão nos últimos 15 min: ${nm(d>0?'h':'a')} (${R[d>0?'h':'a'].n} finalizações x ${R[d>0?'a':'h'].n}).`,`Pressure in the last 15 min: ${nm(d>0?'h':'a')} (${R[d>0?'h':'a'].n} shots v ${R[d>0?'a':'h'].n}).`)]);
-  else w.push(['n',tx(`Últimos 15 min equilibrados (${R.h.n} x ${R.a.n} finalizações).`,`Last 15 min even (${R.h.n}-${R.a.n} shots).`)]);}
- for(const x of ['h','a']){const n=+(S[x]&&S[x].rc)||0;if(n)w.push(['dn',tx(`${esc(r[x].n)} com ${n>1?n+' a menos':'um a menos'} (expulsão).`,`${esc(r[x].n)} down to ${11-n} (red card).`)]);}
- return w;}
-async function afLivePlayer(o,tid,p,st,ln,lab,head){const G=await afLiveGame(tid);if(G.note)return G;const r=G.r;const side=r.h.id===String(tid)?'h':'a';const pid=String(o.id);
- const x=r.pl.find(q=>q.id===pid);const why=[];let k=1,on=true,cur=0;
- const R=p.rows.filter(q=>q.mi);const rate=sum(R,q=>+st[4].p(q)||0)/Math.max(1,sum(R,q=>q.mi));const avgMi=R.length?sum(R,q=>q.mi)/R.length:60;
- if(x){cur=+st[4].p(x)||0;if(x.s&&r.sb[pid]!=null){on=false;why.push(['dn',tx(`Já saiu de campo (aos ${r.sb[pid]}').`,`Already subbed off (${r.sb[pid]}').`)]);}else if(!x.s){why.push(['n',tx(`Entrou aos ${r.sb[pid]}'.`,`Came on at ${r.sb[pid]}'.`)]);}else k=Math.min(1,avgMi/85);}
- else if((r.sq[side]||[]).includes(pid)){k=.3;why.push(['dn',tx('Está no banco.','On the bench.')]);}
- else{on=false;why.push(['dn',tx('Não está relacionado para o jogo.','Not in the squad.')]);}
- if(on&&/^(sh|sot|g|ga|as)$/.test(st[0]))k*=afRec(G,side)*afRed(G,side);why.push(...afWhy(G));
- const lam=on&&!G.fin?afPace(rate,cur,G)*G.rem*k:0;const pr=G.fin||!on?(ln.test(cur)?1:0):apLiveP(cur,lam,ln.test,ln.dir,false);
- const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:ln.dir,curTxt:String(cur),curSub:'',needTxt:apNeedTxt(cur,ln.test,ln.dir),proj:cur+lam,projSub:G.fin?'':tx(`~${Math.round(G.rem)} min de jogo`,`~${Math.round(G.rem)} min left`),why,raw:AF_RAW});
- return {p:pr,label:`${o.n} · ${lab} (${tx('ao vivo','live')})`,html};}
-function afWinP(gf,ga,l1,l2){let p=0;for(let a=0;a<=10;a++)for(let b=0;b<=10;b++)if(gf+a>ga+b)p+=apPoisPMF(l1,a)*apPoisPMF(l2,b);return p;}
-async function afLiveTeam(T,S,st,ln,lab,head){const G=await afLiveGame(T.id);if(G.note)return G;const v=pv(G.r,T.id);if(!v)return {note:''};const sd=G.r.h.id===String(T.id)?'h':'a',od=sd==='h'?'a':'h';
- const vs=S.views;const mean=f=>{const a=vs.map(f).filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:0;};const why=[];let pr,cur,lam=0;
- if(st[0]==='w'){const l1=afRate(G,sd,mean(x=>x.gf))*G.rem,l2=afRate(G,od,mean(x=>x.ga))*G.rem;cur=v.gf;pr=G.fin?(v.gf>v.ga?1:0):afWinP(v.gf,v.ga,l1,l2);lam=l1;why.push(['n',tx(`Placar agora: ${v.gf} x ${v.ga}.`,`Score now: ${v.gf}-${v.ga}.`)],...afWhy(G));
-  const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:'o',curTxt:`${v.gf}–${v.ga}`,curSub:'',needTxt:v.gf>v.ga?'✓':String(v.ga-v.gf+1),proj:v.gf+l1,projSub:tx('gols do time','team goals'),why,raw:AF_RAW});return {p:pr,label:`${T.n} · ${lab} (${tx('ao vivo','live')})`,html};}
- if(st[0]==='btts'){const l1=afRate(G,sd,mean(x=>x.gf))*G.rem,l2=afRate(G,od,mean(x=>x.ga))*G.rem;pr=(v.gf>0?1:1-Math.exp(-l1))*(v.ga>0?1:1-Math.exp(-l2));if(G.fin)pr=v.gf>0&&v.ga>0?1:0;
-  const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:'o',curTxt:`${v.gf}–${v.ga}`,curSub:'',needTxt:v.gf>0&&v.ga>0?'✓':String((v.gf>0?0:1)+(v.ga>0?0:1)),proj:v.gf+v.ga+l1+l2,projSub:tx('gols no jogo','match goals'),why:afWhy(G),raw:AF_RAW});return {p:pr,label:`${T.n} · ${lab} (${tx('ao vivo','live')})`,html};}
- const f=st[4].t;cur=f(v);if(cur==null)return {note:tx('Essa estatística ainda não saiu neste jogo.','No live data for this stat yet.')};
- lam=G.fin?0:st[0]==='g'?afRate(G,sd,mean(f))*G.rem:afPace(mean(f)/95,cur,G)*G.rem*(/^(sh|sot|cor)$/.test(st[0])?afRec(G,sd)*afRed(G,sd):1);why.push(...afWhy(G));pr=G.fin?(ln.test(cur)?1:0):apLiveP(cur,lam,ln.test,ln.dir,false);
- const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:ln.dir,curTxt:String(cur),curSub:'',needTxt:apNeedTxt(cur,ln.test,ln.dir),proj:cur+lam,projSub:G.fin?'':tx(`~${Math.round(G.rem)} min de jogo`,`~${Math.round(G.rem)} min left`),why,raw:AF_RAW});
- return {p:pr,label:`${T.n} · ${lab} (${tx('ao vivo','live')})`,html};}
-async function afLiveMatch(A,B,SA,SB,ma,mb,st,ln,lab,head){const G=await afLiveGame(A.id);if(G.note)return G;const r=G.r;
- if(![r.h.id,r.a.id].includes(String(B.id)))return {note:tx(`${esc(A.n)} não está jogando contra ${esc(B.n)} agora. Segue a análise pré-jogo:`,`${esc(A.n)} is not playing ${esc(B.n)} now. Pre-game analysis below:`)};
- const v=pv(r,A.id);const gm=(S,f)=>{const a=S.views.map(f).filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:0;};let pr,lam=0,cur;
- const sa=r.h.id===String(A.id)?'h':'a',sb=sa==='h'?'a':'h';const why=afWhy(G);
- if(st[0]==='btts'){const l1=afRate(G,sa,(gm(SA,x=>x.gf)+gm(SB,x=>x.ga))/2)*G.rem,l2=afRate(G,sb,(gm(SB,x=>x.gf)+gm(SA,x=>x.ga))/2)*G.rem;pr=G.fin?(v.gf>0&&v.ga>0?1:0):(v.gf>0?1:1-Math.exp(-l1))*(v.ga>0?1:1-Math.exp(-l2));
-  const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:'o',curTxt:`${v.gf}–${v.ga}`,curSub:'',needTxt:v.gf>0&&v.ga>0?'✓':String((v.gf>0?0:1)+(v.ga>0?0:1)),proj:v.gf+v.ga+l1+l2,projSub:tx('gols no jogo','match goals'),why,raw:AF_RAW});return {p:pr,label:`${A.n} x ${B.n} · ${lab} (${tx('ao vivo','live')})`,html};}
- const f=st[4].m;cur=f(v);if(cur==null)return {note:tx('Essa estatística ainda não saiu neste jogo.','No live data for this stat yet.')};
- lam=G.fin?0:st[0]==='g'?(afRate(G,sa,(gm(SA,x=>x.gf)+gm(SB,x=>x.ga))/2)+afRate(G,sb,(gm(SB,x=>x.gf)+gm(SA,x=>x.ga))/2))*G.rem:afPace((gm(SA,f)+gm(SB,f))/2/95,cur,G)*G.rem*(/^(sh|sot|cor)$/.test(st[0])?(afRec(G,'h')+afRec(G,'a'))/2:1);pr=G.fin?(ln.test(cur)?1:0):apLiveP(cur,lam,ln.test,ln.dir,false);
- const html=apLiveCard({head,label:lab,status:G.status,p:pr,final:G.fin,dir:ln.dir,curTxt:String(cur),curSub:'',needTxt:apNeedTxt(cur,ln.test,ln.dir),proj:cur+lam,projSub:G.fin?'':tx(`~${Math.round(G.rem)} min de jogo`,`~${Math.round(G.rem)} min left`),why,raw:AF_RAW});
- return {p:pr,label:`${A.n} x ${B.n} · ${lab} (${tx('ao vivo','live')})`,html};}
-/* ================= Analisador de apostas (chat) · núcleo comum NBA/futebol ================= */
-/* Depende de: APS (definido por cada esporte: key, title, sub, ex[], leg(text) async), tx, esc, app, setNav */
-const apNum=(v,d)=>{if(v==null||isNaN(v))return '–';const s=(+v).toFixed(d==null?1:d);return LANG==='en'?s:s.replace('.',',');};
-function apNorm(s){return String(s||'').replace(/[º°]/g,'o').replace(/ª/g,'a').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)(?=[a-z])(?!pm\b|pts?\b)/g,'$1 ').replace(/[“”"']/g,' ').replace(/\s+/g,' ').trim();}
-/* odd informada pelo usuário: "odd 1.85", "deu 2,10", "@1.9", "+150", ou só o número */
-function apOdd(t){const K='(?:odds?|cotacao|cota|cotada)',SEP='(?:\\s*(?:de|e|foi|ficou|a|da|na|em|no|esta|ta|com|casa|bet|:|=|-|–|—|@))*\\s*';
- const tries=[new RegExp('\\b'+K+SEP+'([+-]\\d{3,})\\b'),new RegExp('\\b'+K+SEP+'(\\d+(?:\\.\\d+)?)'),/@\s*(\d+(?:\.\d+)?)/,/(\d+(?:\.\d+)?)\s*(?:de |na |a )?odds?\b/,/\b(?:deu|pagou|paga|pagando|pagava)\s*(?:a |de |em )?(\d+(?:\.\d+)?)/,/^(?:a casa |a bet |a odd )?(?:ta|esta|foi|ficou|saiu)?\s*(?:a |em |de )?([+-]?\d+(?:\.\d+)?)\s*[?!.]*$/,/(?:^|\s)(\d\.\d\d)(?=\s|$|[?!.,])/];
- for(const re of tries){const m=t.match(re);if(!m)continue;const raw=m[1];let v=parseFloat(raw);if(isNaN(v))continue;
-  if(/^[+-]/.test(raw)&&Math.abs(v)>=100)v=v>0?1+v/100:1+100/Math.abs(v);if(!(v>1.005&&v<200))continue;
-  return {o:v,rest:t.replace(m[0],' ').replace(/\b(odds?|cotacao)\b/g,' ').replace(/\s+/g,' ').trim()};}
- return null;}
-/* várias apostas na mesma mensagem viram múltipla */
-function apSplit(t){t=t.replace(/\b(pontos?|pts|rebotes?|reb|assistencias?|ast)\s+e\s+(?=(rebotes?|reb|assist\w*|ast)\b)/g,'$1 + ');
- return t.split(/\s*(?:[;\n]|,(?!\d)|\s+e\s+|\s+mais\s+(?=(?:o |a )?(?:gol|ambas|vitoria))|\bmais uma\b|\balem de\b)\s*/).map(x=>x.trim()).filter(Boolean);}
-/* linha: número + direção. Inteiro "5 assistências" = 5 ou mais; "mais de 4.5" = 5 ou mais; "menos de 8" = até 7 */
-function apLine(t,def){const under=/\b(menos de|abaixo de|under|no maximo|ate|max)\b/.test(t)||/\bu\s*\d/.test(t);const atMost=/\b(no maximo|ate|max)\b/.test(t);
- const m=t.match(/(\d+(?:\.\d+)?)\s*\+?/);let num=m?parseFloat(m[1]):def;let rest=m?t.replace(m[0],' '):t;
- rest=rest.replace(/\b(mais de|menos de|acima de|abaixo de|over|under|no maximo|pelo menos|no minimo|ate|max|min|o|u)\b/g,' ');
- if(num==null||isNaN(num))return {num:null,rest};const half=num%1!==0;const dir=under?'u':'o';
- const test=dir==='o'?(half?v=>v>num:v=>v>=num):(atMost?v=>v<=num:(half?v=>v<num:v=>v<num));
- const lab=dir==='o'?(half?tx(`Mais de ${apNum(num)}`,`Over ${apNum(num)}`):`${num}+`):(atMost?tx(`No máximo ${num}`,`At most ${num}`):tx(`Menos de ${half?apNum(num):num}`,`Under ${half?apNum(num):num}`));
- const canon=dir==='o'?(half?`mais de ${num}`:`${num}`):(atMost?`no maximo ${num}`:`menos de ${num}`);
- return {num,dir,test,lab,canon,rest};}
-const AP_FILL=new Set('vez vezes deu pagou paga pagando odd odds cotacao casa bet do da de dos das di du o a os as e pro pra para no na nos nas em um uma que ele ela faz fazer fara vai vou apostar aposta apostando jogo jogos hoje amanha linha ou x vs contra pelo menos minimo maximo mais acima abaixo the of for to get will at least more than less by with sera sera? sera bom boa vale valeu acha voce analisa analise ver quero tem no ao pelo pela seu sua dele dela time partida na nesse neste proximo proxima agora vivo live aovivo momento atual atualmente pre prelive prejogo analisar analisa analisem avalie avalia avaliar me diz diga por favor pf pfv ai ja'.split(' '));
-function apName(t){return t.replace(/[^a-z0-9 .\-]/g,' ').split(/\s+/).filter(w=>w&&!AP_FILL.has(w)&&!/^[\d.+\-]+$/.test(w)).join(' ').trim();}
-/* chance estimada: temporada 35%, últimos 10 30%, últimos 5 20%, casa/fora do próximo jogo 15%; puxada um pouco para 50% com poucos jogos */
-function apModel(rows,test,home){const hit=a=>a.filter(r=>test(r.v)).length;const R=(a)=>({h:hit(a),n:a.length,p:a.length?hit(a)/a.length:null,m:a.length?a.reduce((s,r)=>s+r.v,0)/a.length:null});
- const S=R(rows),L10=R(rows.slice(0,10)),L5=R(rows.slice(0,5));const V=home==null?null:R(rows.filter(r=>r.home===home));
- const parts=[[S,.35],[L10,.30],[L5,.20]];if(V&&V.n>=4)parts.push([V,.15]);let w=0,p=0;parts.forEach(([x,k])=>{if(x.p!=null){p+=x.p*k;w+=k;}});
- p=w?p/w:.5;const n=S.n;p=(p*n+.5*3)/(n+3);p=Math.min(.97,Math.max(.03,p));return {p,S,L10,L5,V};}
-function apAvgModels(ms){const avgR=f=>{const v=ms.map(f).filter(x=>x&&x.p!=null);if(!v.length)return {h:0,n:0,p:null,m:null};return {h:v.reduce((s,x)=>s+x.h,0),n:v.reduce((s,x)=>s+x.n,0),p:v.reduce((s,x)=>s+x.p,0)/v.length,m:v.reduce((s,x)=>s+x.m,0)/v.length};};
- return {p:ms.reduce((s,m)=>s+m.p,0)/ms.length,S:avgR(m=>m.S),L10:avgR(m=>m.L10),L5:avgR(m=>m.L5),V:null};}
-function apVerd(p){return p>=.62?['vg',tx('Boa aposta','Good bet')]:p>=.45?['vm',tx('Neutra','Neutral')]:['vb',tx('Difícil','Tough')];}
-function apSay(p){return p>=.62?tx('Bate com frequência e a fase ajuda.','Hits often and recent form helps.'):p>=.45?tx('Bate em pouco mais da metade dos jogos. Depende da odd.','Hits in about half the games. Depends on the odds.'):tx('Chega nessa linha poucas vezes. Só vale com odd alta.','Rarely reaches this line. Only worth it at a high price.');}
-const apPc=p=>p==null?'–':Math.round(p*100)+'%';
-const apCol=p=>p==null?'var(--t3)':p>=.62?'var(--up)':p>=.45?'var(--mid)':'var(--down)';
-function apTiles(M,vlab,yn){const t=(x,l)=>`<div><b style="color:${apCol(x.p)}">${x.n?x.h+'/'+x.n:'–'}</b><span>${l}</span><small>${x.m!=null&&!yn?tx('média ','avg ')+apNum(x.m):''}</small></div>`;
- return `<div class="apt">${t(M.S,M.sLab||tx('Temporada','Season'))}${t(M.L10,tx('Últimos 10','Last 10'))}${t(M.L5,tx('Últimos 5','Last 5'))}${M.V&&M.V.n>=3?t(M.V,vlab):''}</div>`;}
-/* barras dos últimos 10 (mais antigo à esquerda), verde quando bateu */
-function apBars(rows,test,line){const r=rows.slice(0,10).reverse();if(!r.length)return '';const mx=Math.max(1,line||0,...r.map(x=>x.v))*1.1;
- return `<div class="apbars" aria-hidden="true"><div class="apbi">${line!=null?`<i class="apln" style="bottom:${(line/mx*100).toFixed(1)}%"></i>`:''}${r.map(x=>`<span class="${test(x.v)?'h':'m'}"><u style="height:${Math.max(3,x.v/mx*100).toFixed(1)}%"></u></span>`).join('')}</div><div class="apbl">${r.map(x=>`<span><em>${Number.isInteger(x.v)?x.v:apNum(x.v)}</em><small>${esc(x.t||'')}</small></span>`).join('')}</div></div>`;}
-function apCard(o){const [vk,vl]=apVerd(o.M.p);
- return `<div class="apc">${o.head}<div class="apl"><span>${esc(o.label)}</span><em class="apv ${vk}">${vl}</em></div>${apTiles(o.M,o.vlab,o.yn)}${o.yn?'':apBars(o.rows,o.test,o.line)}${o.why&&o.why.length?`<ul class="apr">${o.why.slice(0,6).map(w=>`<li class="${w[0]}">${w[1]}</li>`).join('')}</ul>`:''}<div class="apf"><span>${tx('Chance estimada','Estimated chance')} <b style="color:${apCol(o.M.p)}">${apPc(o.M.p)}</b></span><span>${tx('Odd justa','Fair odds')} <b>${apNum(1/o.M.p,2)}</b></span></div><p class="aps">${apSay(o.M.p)}</p></div>`;}
-function apCombo(legs){const p=legs.reduce((s,l)=>s*l.p,1);const [vk,vl]=apVerd(p);
- return `<div class="apc"><div class="apl"><span>${tx('Múltipla','Parlay')} · ${legs.length} ${tx('seleções','legs')}</span><em class="apv ${vk}">${vl}</em></div><ul class="apr">${legs.map(l=>`<li class="n">${esc(l.label)} <b style="color:${apCol(l.p)}">${apPc(l.p)}</b></li>`).join('')}</ul><div class="apf"><span>${tx('Chance de bater tudo','Chance all hit')} <b style="color:${apCol(p)}">${apPc(p)}</b></span><span>${tx('Odd justa','Fair odds')} <b>${apNum(1/p,2)}</b></span></div><p class="aps">${tx('Conta cada seleção como independente. Quanto mais seleções, menor a chance.','Treats each leg as independent. More legs, lower chance.')}</p></div>`;}
-function apOddCard(ctx,odd){if(ctx.p>=.999||ctx.p<=.001)return `<p class="aph2">${ctx.p>=.999?tx('Essa aposta já bateu, então não tem mais odd para avaliar.','This bet has already won, so there are no odds left to rate.'):tx('Essa aposta já perdeu, então não tem mais odd para avaliar.','This bet has already lost, so there are no odds left to rate.')}</p>`;const p=Math.min(.995,Math.max(.005,ctx.p)),imp=1/odd,ev=p*odd-1;
- const v=ev>=.08?['vg',tx('Vale a pena','Worth it'),tx('A odd paga mais do que o risco que você corre. Tem valor.','The price pays more than the risk. There is value.')]:ev>=0?['vm',tx('Valor pequeno','Small edge'),tx('A odd está perto do preço justo. Vale pouco.','The price is close to fair. Thin value.')]:ev>-.08?['vm',tx('Sem valor','No value'),tx('A odd paga um pouco menos do que deveria.','The price pays a bit less than it should.')]:['vb',tx('Não vale','Not worth it'),tx('A odd está baixa demais para o risco.','The price is too low for the risk.')];
- const minOdd=1.05/p;const pr=Math.round(ev*100);
- return `<div class="apc"><div class="apl"><span>${esc(ctx.label)} · ${tx('odd','odds')} ${apNum(odd,2)}</span><em class="apv ${v[0]}">${v[1]}</em></div><div class="apt"><div><b>${apPc(imp)}</b><span>${tx('Chance que a odd paga','Chance the odds imply')}</span></div><div><b style="color:${apCol(p)}">${apPc(p)}</b><span>${tx('Nossa estimativa','Our estimate')}</span></div><div><b style="color:${pr>=0?'var(--up)':'var(--down)'}">${pr>=0?'+':'−'}R$ ${Math.abs(pr)}</b><span>${tx('Lucro esperado a cada R$ 100','Expected profit per R$ 100')}</span></div></div><p class="aps">${v[2]} ${tx(`Odd justa ${apNum(1/p,2)}; acima de ${apNum(minOdd,2)} já compensa.`,`Fair odds ${apNum(1/p,2)}; above ${apNum(minOdd,2)} it pays off.`)}</p></div>`;}
-/* ---- tela ---- */
-function apState(){let s=null;try{s=JSON.parse(localStorage.getItem(APS.key)||'null');}catch(e){}return s&&s.m?s:{m:[],c:null};}
-function apStore(s){try{s.m=s.m.slice(-40);localStorage.setItem(APS.key,JSON.stringify(s));}catch(e){}}
-const AP_SEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
-let AP_LEX=null;
-function apWelcome(){if(apIsLive()){const ex=AP_LEX&&AP_LEX.length?AP_LEX:APS.ex;return `<div class="apm b"><p>${tx('No <b>Live</b> eu analiso o jogo que está rolando agora: placar, minuto e o tempo que falta, chutes, no alvo, escanteios, posse, expulsões e a pressão dos últimos 15 min, junto com a média pré-jogo dos dois times.','In <b>Live</b> I analyze the game in progress: score, minute and time left, shots, on target, corners, possession, red cards and the last 15 min of pressure, together with both teams’ pre-game averages.')}</p><p>${tx('Mande a aposta e a odd juntas (ex.: <b>mais de 2.5 gols Flamengo x Palmeiras odd 1.90</b>). Eu digo a chance agora e se a odd vale a pena.','Send the bet and the odds together (e.g. <b>over 2.5 goals Arsenal v Chelsea odds 1.90</b>). I give the chance now and whether the odds are worth it.')}</p>${AP_LEX&&AP_LEX.length?`<p class="apmh">${tx('Exemplos com jogos ao vivo agora:','Examples from games live now:')}</p>`:''}<div class="apx">${ex.map(e=>`<button type="button" data-aps="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>`;}
-  return `<div class="apm b"><p>${tx('Me diga a aposta que você está pensando. Eu olho todos os jogos da temporada, os últimos 10 e os últimos 5 e digo se é boa, neutra ou difícil.','Tell me the bet you have in mind. I check the whole season, the last 10 and the last 5 games and tell you if it is good, neutral or tough.')}</p><p>${tx('Depois me mande a odd da casa (ex.: <b>odd 1.85</b>) e eu digo se vale a pena.','Then send me the bookmaker odds (e.g. <b>odds 1.85</b>) and I tell you if it is worth it.')}</p><div class="apx">${APS.ex.map(e=>`<button type="button" data-aps="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>`;}
-function apDraw(){const w=document.getElementById('apw');if(!w)return;const s=apState();const c=document.getElementById('apclr');if(c)c.hidden=!s.m.length;w.innerHTML=apWelcome()+s.m.map(x=>`<div class="apm ${x.w}">${x.h}</div>`).join('');}
-function apBottom(){requestAnimationFrame(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'}));}
-function viewApostas(){APS.nav();
- const lv=apIsLive();app.innerHTML=`${APS.head()}<div class="apmode" role="tablist"><button type="button" role="tab" data-apm="0" aria-selected="${!lv}" class="${lv?'':'on'}">${tx('Pré-live','Pre-game')}</button><button type="button" role="tab" data-apm="1" aria-selected="${lv}" class="${lv?'on':''}"><i></i>Live</button></div><p class="apmh">${lv?tx('Usa o que já aconteceu no jogo, o tempo que falta e o placar.','Uses what has happened so far, time left and the score.'):tx('Usa a temporada, os últimos 10 e os últimos 5 jogos.','Uses the season, last 10 and last 5 games.')}</p><div class="apw" id="apw"></div><form class="apin" id="apin" autocomplete="off"><input id="apq" type="text" enterkeyhint="send" autocorrect="off" spellcheck="false" placeholder="${esc(APS.ph)}" aria-label="${tx('Sua aposta','Your bet')}"><button type="submit" aria-label="${tx('Enviar','Send')}">${AP_SEND}</button></form>`;
- app.querySelectorAll('[data-apm]').forEach(b=>b.onclick=()=>{apSetLive(b.dataset.apm==='1');viewApostas();});apDraw();if(lv&&APS.liveEx&&!AP_LEX)APS.liveEx().then(x=>{AP_LEX=x||[];if(AP_LEX.length&&apIsLive())apDraw();}).catch(()=>{});const f=document.getElementById('apin'),q=document.getElementById('apq');
- q.onfocus=()=>document.body.classList.add('aptyping');q.onblur=()=>setTimeout(()=>document.body.classList.remove('aptyping'),150);f.onsubmit=e=>{e.preventDefault();const v=q.value.trim();if(!v||AP_BUSY)return;q.value='';apSend(v);};
- document.getElementById('apw').addEventListener('click',e=>{const b=e.target.closest('[data-aps]');if(b&&!AP_BUSY)apSend(b.dataset.aps);});
- const clr=document.getElementById('apclr');if(clr)clr.onclick=()=>{apStore({m:[],c:null});apDraw();};
- if(apState().m.length)setTimeout(()=>window.scrollTo(0,document.documentElement.scrollHeight),30);}
-let AP_BUSY=false;
-async function apSend(text){const s=apState();s.m.push({w:'u',h:esc(text)+(apIsLive()?' <small class="aplt">LIVE</small>':'')});apStore(s);apDraw();
- const w=document.getElementById('apw');const ty=document.createElement('div');ty.className='apm b apty';ty.innerHTML=`<span></span><span></span><span></span><em>${tx('Lendo os jogos…','Reading the games…')}</em>`;if(w)w.appendChild(ty);apBottom();
- AP_BUSY=true;let html='';
- try{html=await apAnswer(text,s);}catch(e){console.error(e);html=`<p>${tx('Os dados não chegaram agora. Tente de novo em alguns segundos.','Data did not arrive. Try again in a few seconds.')}</p>`;}
- AP_BUSY=false;s.m.push({w:'b',h:html});apStore(s);if(document.getElementById('apw')){apDraw();apBottom();}}
-async function apAnswer(text,s){const t=apNorm(text);const od=apOdd(t);const rest=od?od.rest:t;
- const hasBet=/[a-z]{3,}/.test(rest.replace(/\b(odd|odds|deu|pagou|valeu|vale|pena|a|casa|bet|e|foi|ficou|essa|isso|na|de|da|o|que)\b/g,''));
- if(hasBet){const pieces=[];let carry='';apSplit(rest).forEach(p=>{if(!APS.mk(p)){if(pieces.length)pieces[pieces.length-1]+=' e '+p;else carry+=p+' e ';}else{pieces.push((carry+p).trim());carry='';}});if(carry.trim())pieces.push(carry.replace(/ e $/,'').trim());const res=[];for(const p of pieces)res.push(await APS.leg(p).catch(e=>({err:tx('Não consegui ler os jogos agora. Tente de novo.','Could not read the games now. Try again.')})));
-  const ok=res.filter(r=>r.p!=null);let h=res.map(r=>r.html||`<p>${r.err}</p>`).join('');
-  if(ok.length>1){h+=apCombo(ok);s.c={p:ok.reduce((a,l)=>a*l.p,1),label:tx(`Múltipla de ${ok.length}`,`${ok.length}-leg parlay`)};}
-  else if(ok.length===1)s.c={p:ok[0].p,label:ok[0].label};
-  else s.c=null;
-  if(od&&res.length>1&&ok.length<res.length)h+=`<p class="aph2">${tx(`Entendi ${ok.length} de ${res.length} seleções. Ajuste a que faltou para eu avaliar a odd ${apNum(od.o,2)} da múltipla.`,`Understood ${ok.length} of ${res.length} legs. Fix the missing one so I can rate the ${apNum(od.o,2)} parlay odds.`)}</p>`;else if(od&&ok.length&&s.c)h+=apOddCard(s.c,od.o);else if(od&&!ok.length)h+=`<p class="aph2">${tx(`Não avaliei a odd ${apNum(od.o,2)} porque não entendi a aposta. Ajuste o pedido e mande a odd junto.`,`I did not rate the ${apNum(od.o,2)} odds because I did not get the bet. Fix it and send the odds again.`)}</p>`;else if(ok.length)h+=`<p class="aph2">${tx('Já tem a odd? Me mande, ex.: <b>odd 1.85</b>.','Got the odds? Send them, e.g. <b>odds 1.85</b>.')}</p>`;
-  return h;}
- if(od){if(!s.c)return `<p>${tx('Primeiro me diga a aposta, depois a odd.','Tell me the bet first, then the odds.')}</p>`;return apOddCard(s.c,od.o);}
- return `<p>${tx('Não entendi. Escreva a linha, a estatística e o nome, por exemplo:','I did not get it. Write the line, the stat and the name, for example:')}</p><div class="apx">${APS.ex.map(e=>`<button type="button" data-aps="${esc(e)}">${esc(e)}</button>`).join('')}</div>`;}
-/* ---- modo ao vivo ---- */
-function apIsLive(){try{return localStorage.getItem('aplive')==='1';}catch(e){return false;}}
-function apSetLive(v){try{localStorage.setItem('aplive',v?'1':'0');}catch(e){}}
-function apPoisGE(l,k){if(k<=0)return 1;if(!(l>0))return 0;let p=Math.exp(-l),c=p;for(let i=1;i<k;i++){p*=l/i;c+=p;}return Math.max(0,1-c);}
-function apPoisPMF(l,k){let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p;}
-function apPhi(z){const t=1/(1+.3275911*Math.abs(z));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-z*z/2);return z>=0?(1+y)/2:(1-y)/2;}
-/* chance de fazer pelo menos k a mais. Pontos vêm de 2 em 2 / 3 em 3, então usa normal com variância maior */
-function apGE(lam,k,wide){if(k<=0)return 1;if(!(lam>0))return 0;if(wide)return 1-apPhi((k-.5-lam)/Math.sqrt(2.3*lam));return apPoisGE(lam,k);}
-function apLiveP(cur,lam,test,dir,wide){if(dir==='o'){if(test(cur))return 1;let need=1;while(need<300&&!test(cur+need))need++;return apGE(lam,need,wide);}
- if(!test(cur))return 0;let mx=0;while(mx<300&&test(cur+mx+1))mx++;return 1-apGE(lam,mx+1,wide);}
-function apLiveCard(o){const p=o.p;const done=p>=1||p<=0;const [vk,vl]=done?(p>=1?['vg',o.final?tx('Bateu','Hit'):tx('Já bateu','Already hit')]:['vb',o.final?tx('Não bateu','Missed'):tx('Já perdeu','Already lost')]):apVerd(p);
- const t=(b,l,s,c)=>`<div><b${c?` style="color:${c}"`:''}>${b}</b><span>${l}</span>${s?`<small>${s}</small>`:''}</div>`;
- return `<div class="apc">${o.head}<p class="aplv"><i class="${o.final?'end':''}"></i>${o.final?tx('Encerrado','Final'):tx('Ao vivo','Live')} · ${o.status}</p><div class="apl"><span>${esc(o.label)}</span><em class="apv ${vk}">${vl}</em></div><div class="apt">${t(o.curTxt,tx('Agora','Now'),o.curSub)}${t(o.needTxt,o.dir==='o'?tx('Falta','Needed'):tx('Margem','Room'),'')}${t(apNum(o.proj),tx('Projeção final','Projected'),o.projSub||'')}</div>${o.why&&o.why.length?`<ul class="apr">${o.why.slice(0,6).map(w=>`<li class="${w[0]}">${w[1]}</li>`).join('')}</ul>`:''}<div class="apf"><span>${tx('Chance agora','Chance now')} <b style="color:${apCol(p)}">${apPc(p)}</b></span><span>${tx('Odd justa','Fair odds')} <b>${p>0?apNum(1/p,2):'–'}</b></span></div>${o.final?'':`<div class="apx"><button type="button" data-aps="${esc(o.raw)}">↻ ${tx('Atualizar','Refresh')}</button></div>`}</div>`;}
-function apNeedTxt(cur,test,dir){if(dir==='o'){if(test(cur))return '✓';let n=1;while(n<300&&!test(cur+n))n++;return '+'+n;}if(!test(cur))return '✗';let mx=0;while(mx<300&&test(cur+mx+1))mx++;return String(mx);}
-const apNote=t=>`<p class="apnote">${t}</p>`;
-/* @@AP-FIM@@ */
 function route(){clearTimeout(timer);app.classList.remove('vt');void app.offsetWidth;app.classList.add('vt');const hs=location.hash.replace(/^#\/?/,'');const p=hs.split('/');const v=p[0]||'jogos';app.dataset.v=v;setNav(v==='rankings'?'rankings':v==='busca'?'busca':v==='favoritos'?'favoritos':'jogos');window.scrollTo(0,0);
  const run=f=>Promise.resolve().then(f).catch(e=>{console.error(e);app.innerHTML=`<div class="bar">${backBtn}</div>`+errBox(e);});
  if(v==='jogo'&&p[2])run(()=>viewJogo(p[1],p[2]));
@@ -2842,6 +2257,7 @@ function route(){clearTimeout(timer);app.classList.remove('vt');void app.offsetW
  else if(v==='apostas'){location.replace('#/');return;}
  else run(()=>viewJogos());}
 window.addEventListener('hashchange',route);
+if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rlf')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rlf',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 if(BUILD!=='r0'){checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});}
 route();
