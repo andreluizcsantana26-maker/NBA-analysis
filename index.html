@@ -694,6 +694,35 @@ const ddmm=iso=>new Date(iso).toLocaleDateString(LOC,{day:'2-digit',month:'2-dig
 function statusPt(st){const t=st.type;if(t.state==='post')return 'Encerrado';if(t.state==='in'){const p=st.period>4?'Prorrogação':st.period+'º quarto';return t.description==='Halftime'?'Intervalo':(t.name==='STATUS_END_PERIOD'?'Fim do '+st.period+'º quarto':p+' · '+st.displayClock);}return null;}
 const app=document.getElementById('app');
 let timer=null;
+/* ---------- Atualização sem piscar ----------
+   a tela nova é montada numa cópia escondida e trocada de uma vez só:
+   reaproveita as fotos já carregadas, mantém a rolagem (vertical e lateral) e pula as animações de entrada */
+function quietBox(ref){document.querySelectorAll('[data-qb]').forEach(x=>{if(x.dataset.qb===ref.id||!x.isConnected)x.remove();});
+ const sh=document.createElement(ref.tagName);sh.className=ref.className;sh.dataset.qb=ref.id||'1';sh.setAttribute('aria-hidden','true');
+ sh.style.cssText=`position:absolute;left:-99999px;top:0;width:${ref.clientWidth||360}px;visibility:hidden;pointer-events:none`;
+ ref.parentNode.insertBefore(sh,ref);/* antes do original: getElementById acha a cópia enquanto ela é montada */
+ return sh;}
+function quietSwap(old,sh,keep){
+ if(!old.isConnected){sh.remove();return;}
+ const sy=window.scrollY;
+ const path=e=>{const p=[];while(e&&e!==old){p.unshift(Array.prototype.indexOf.call(e.parentNode.children,e));e=e.parentNode;}return p;};
+ const at=p=>{let e=sh;for(const i of p){e=e&&e.children[i];}return e;};
+ const sc=[];old.querySelectorAll('*').forEach(e=>{if(e.scrollLeft>0||e.scrollTop>0)sc.push([path(e),e.scrollLeft,e.scrollTop]);});
+ const tg=sc.map(([p,l,t])=>[at(p),l,t]);
+ const olds=new Set(old.querySelectorAll('img'));
+ /* partes que continuam iguais (ex.: destaques já analisados) */
+ (keep||[]).forEach(q=>{const o=old.querySelector(q),n=sh.querySelector(q);if(o&&n){tg.forEach(x=>{if(x[0]===n)x[0]=o;});n.replaceWith(o);}});
+ /* foto com o mesmo endereço: usa o <img> que já está na tela (sem recarregar nem piscar) */
+ const pool={};olds.forEach(i=>{if(i.complete&&i.naturalWidth&&old.contains(i))(pool[i.src]||(pool[i.src]=[])).push(i);});
+ sh.querySelectorAll('img').forEach(n=>{if(olds.has(n))return;const L=pool[n.src];if(!L||!L.length)return;const o=L.shift();
+  for(const a of [...o.attributes])if(!n.hasAttribute(a.name))o.removeAttribute(a.name);
+  for(const a of [...n.attributes])if(o.getAttribute(a.name)!==a.value)o.setAttribute(a.name,a.value);
+  n.replaceWith(o);});
+ const kids=[...sh.childNodes];old.textContent='';kids.forEach(k=>old.appendChild(k));sh.remove();
+ tg.forEach(([e,l,t])=>{if(e&&old.contains(e)){e.scrollLeft=l;e.scrollTop=t;}});
+ try{(document.getAnimations?document.getAnimations():[]).forEach(a=>{const ef=a.effect,t=ef&&ef.target;if(!t||!old.contains(t))return;if(ef.getComputedTiming().iterations===Infinity)return;a.finish();});}catch(e){}
+ if(Math.abs(window.scrollY-sy)>1)window.scrollTo(0,sy);}
+function quietHTML(el,html){const sh=quietBox(el);sh.innerHTML=html;quietSwap(el,sh);}
 function setNav(k){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===k));}
 function loading(){app.innerHTML='<div class="spin" role="status" aria-label="Carregando"></div>';}
 function fail(e){app.innerHTML=`<div class="empty">Não consegui carregar os dados agora (${esc(e.message)}).<br>Verifique a internet e toque para tentar de novo.<br><br><button class="chip" onclick="route()">Tentar de novo</button></div>`;}
@@ -744,10 +773,11 @@ async function viewHoje(silent){
   if(pre.length)html+=`<div class="sec"><div class="sec-t"><h2>${dayOffset===0?'Mais tarde':'Jogos'}</h2></div><div class="boards">${pre.map(row).join('')}</div></div>`;
   if(post.length)html+=`<div class="sec"><div class="sec-t"><h2>Encerrados</h2></div><div class="boards">${post.map(row).join('')}</div></div>`;
   html+=`<p class="foot">Atualiza sozinho a cada 10 s nos jogos ao vivo.</p>`;
-  document.getElementById('hj').innerHTML=html;
-  if(silent)window.scrollTo(0,sy);
+  const hj=document.getElementById('hj');if(!hj)return;const hadPicks=!!(silent&&hj.querySelector('#picks'));
+  if(silent){const sh=quietBox(hj);sh.innerHTML=html;quietSwap(hj,sh,['#pmode','#picks','#prail','#pickft']);}
+  else hj.innerHTML=html;
   if(live.length&&dayOffset===0){clearTimeout(timer);timer=setTimeout(()=>{if(location.hash===''||location.hash==='#/'){cache.delete(`${ESPN}/scoreboard?dates=${ymd(base)}`);viewHoje(true);}},10000);}
-  if(pre.length||live.length)buildPicks([...live,...pre]);
+  if((pre.length||live.length)&&!hadPicks)buildPicks([...live,...pre]);
 }
 /* barra de rolagem com bola de basquete nos destaques */
 const BALL_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#E8742A" stroke="#7A3510" stroke-width="1"/><g fill="none" stroke="#2A1408" stroke-width="1.2"><path d="M12 1v22M1 12h22"/><path d="M4.2 4.2c3.2 3.6 3.2 12 0 15.6M19.8 4.2c-3.2 3.6-3.2 12 0 15.6"/></g><circle cx="8" cy="7" r="2.2" fill="#fff" opacity=".22"/></svg>';
@@ -993,23 +1023,25 @@ async function buildPicks(evs){
 
 /* ---------- Tela: Jogo ---------- */
 function goBack(){if(history.length>1)history.back();else location.hash='#/';}
-let gameTab='resumo',boxTeam=0,boxMode='jogo',boxSort={k:'pts',d:-1};
+let gameTab='resumo',boxTeam=0,boxMode='jogo',boxSort={k:'pts',d:-1},jogoSeq=0;
 async function viewJogo(id,silent){
-  setNav('hoje');
+  setNav('hoje');const seq=++jogoSeq;if(!silent)document.querySelectorAll('[data-qb]').forEach(x=>x.remove());
   if(silent&&document.querySelector('#fcc .pcard')){clearTimeout(timer);timer=setTimeout(()=>{if(location.hash==='#/jogo/'+id){cache.delete(`${ESPN}/summary?event=${id}`);viewJogo(id,true);}},5000);return;}
   let s;try{s=await get(`${ESPN}/summary?event=${id}`,8000);}catch(e){return silent?null:fail(e);}
-  const sy=silent?window.scrollY:0,bxEl=silent?document.querySelector('.bxw'):null,bxLeft=bxEl?bxEl.scrollLeft:0;
+  if(seq!==jogoSeq)return;
+  /* atualização automática: monta numa cópia escondida e troca de uma vez (sem piscar) */
+  const R=silent?quietBox(app):app;
   const comp=s.header.competitions[0];const H=comp.competitors.find(c=>c.homeAway==='home'),A=comp.competitors.find(c=>c.homeAway==='away');
   const st=comp.status;const state=st.type.state;
   const rec=(t,type)=>((t.record||[]).find(r=>r.type===type)||{}).summary||((t.record||[]).find(r=>r.type===type)||{}).displayValue||'';
   const stTxt=state==='pre'?ddmm(comp.date)+' · '+hhmm(comp.date):statusPt(st);
   const teamHead=(t,side)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">${logo(t.team.abbreviation,'lg')}<span style="font-size:14px;font-weight:600">${esc(t.team.shortDisplayName||t.team.displayName)}</span><span class="muted" style="font-size:11px">${esc(rec(t,'total'))} · ${side==='home'?'casa '+esc(rec(t,'home')):'fora '+esc(rec(t,'road'))}</span></div>`;
   const tabs=[['resumo','Resumo'],['escalacao','Escalação'],['jogadores','Jogadores'],['equipes','Equipes'],['confronto','Confronto']];
-  app.innerHTML=`<div class="top"><div style="display:flex;justify-content:space-between;align-items:center"><a class="back" href="#/" onclick="event.preventDefault();goBack()" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span class="${state==='in'?'live':'muted'}" style="font-size:12px">${esc(stTxt)}</span><span style="width:44px"></span></div>
+  R.innerHTML=`<div class="top"><div style="display:flex;justify-content:space-between;align-items:center"><a class="back" href="#/" onclick="event.preventDefault();goBack()" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><span class="${state==='in'?'live':'muted'}" style="font-size:12px">${esc(stTxt)}</span><span style="width:44px"></span></div>
   <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:4px 0 12px">${teamHead(H,'home')}<div style="text-align:center"><div class="disp" style="font-size:42px">${state==='pre'?'<span class="muted" style="font-size:22px">vs</span>':esc(H.score)+'<span style="color:#3A4150"> : </span><span style="color:var(--t2)">'+esc(A.score)+'</span>'}</div><div class="muted" style="font-size:11px">${esc((s.gameInfo&&s.gameInfo.venue&&s.gameInfo.venue.fullName)||'')}</div></div>${teamHead(A,'away')}</div>
   <div class="ttabs">${tabs.map(t=>`<button class="${gameTab===t[0]?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div></div><div id="gbody"></div>`;
-  app.querySelectorAll('.ttabs button').forEach(b=>b.onclick=()=>{gameTab=b.dataset.t;viewJogo(id);});
-  const body=document.getElementById('gbody');
+  R.querySelectorAll('.ttabs button').forEach(b=>b.onclick=()=>{gameTab=b.dataset.t;viewJogo(id);});
+  const body=R.querySelector('#gbody');
   try{
     if(gameTab==='resumo')body.innerHTML=resumoHtml(s,H,A,state);
     else if(gameTab==='jogadores')await jogadoresTab(body,s,H,A,state,id);
@@ -1017,7 +1049,7 @@ async function viewJogo(id,silent){
     else if(gameTab==='escalacao')await escalacaoTab(body,s,H,A,state);
     else await confrontoTab(body,s,H,A);
   }catch(e){body.innerHTML=`<div class="empty">Não consegui carregar esta parte (${esc(e.message)}).</div>`;}
-  if(silent){window.scrollTo(0,sy);const bx2=document.querySelector('.bxw');if(bx2&&bxLeft)bx2.scrollLeft=bxLeft;}
+  if(silent){if(seq===jogoSeq&&location.hash==='#/jogo/'+id)quietSwap(app,R);else{R.remove();return;}}
   if(state==='in'){clearTimeout(timer);timer=setTimeout(()=>{if(location.hash==='#/jogo/'+id){cache.delete(`${ESPN}/summary?event=${id}`);viewJogo(id,true);}},10000);}
 }
 function momentum(s,H){
@@ -1802,7 +1834,7 @@ async function viewFavoritos(){
 }
 
 /* ---------- Rotas ---------- */
-function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.replace(/^#\/?/,'');const[p,id]=h.split('/');app.dataset.v=p||'hoje';
+function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forEach(x=>x.remove());window.scrollTo(0,0);const h=location.hash.replace(/^#\/?/,'');const[p,id]=h.split('/');app.dataset.v=p||'hoje';
   if(p==='jogo'&&id){loading();gameTab=gameTab||'resumo';viewJogo(id);}
   else if(p==='jogador'&&id){loading();viewJogador(id);}
   else if(p==='time'&&id){loading();viewTime(id);}
