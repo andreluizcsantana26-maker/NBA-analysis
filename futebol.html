@@ -641,6 +641,20 @@ html[data-theme=light] .fav svg{stroke:#D4A106}html[data-theme=light] .fav.on sv
 .fvhd{display:flex;align-items:center;gap:10px;margin-bottom:4px}.fvhd a{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:inherit}.fvhd img{width:28px;height:28px;object-fit:contain}.fvhd b{font:700 19px/1.2 var(--f-b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fvhd .fvh{width:40px;height:40px}
 .fvday{margin:12px 0 6px;font:600 14px var(--f-b);color:var(--t2)}.fvsub{margin:14px 0 0;font:700 12px var(--f-b);color:var(--t3);text-transform:uppercase;letter-spacing:.06em}
 @media(max-width:430px){.nav a[data-k=apostas]{font-size:10.5px!important;letter-spacing:-.03em!important}}
+.glc{padding:4px 14px 6px;margin-bottom:12px}
+.glh{display:flex;align-items:center;gap:12px;padding:12px 0 8px}.glh img{width:34px;height:34px;object-fit:contain;flex:none;background:#fff;border-radius:9px;padding:4px}.glh span{display:flex;flex-direction:column;min-width:0}.glh b{font:600 15px/1.25 var(--f-b)}.glh small{font-size:12.5px;color:var(--t2)}
+.glr{display:grid;grid-template-columns:50px minmax(0,1fr) 46px;gap:10px;align-items:center;padding:10px 0;color:inherit;text-decoration:none}
+.glr+.glr{border-top:1px solid var(--line)}
+.glr .gd{font:500 13px/1.25 var(--f-c);color:var(--t2);font-variant-numeric:tabular-nums}.glr .gd small{display:block;color:var(--t3);font:400 12px var(--f-b)}
+.glr .gtm{display:flex;flex-direction:column;gap:6px;min-width:0}
+.glr .gt{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;color:var(--t2)}.glr .gt.me{color:var(--t1,inherit);font-weight:600}
+.glr .gt img{width:20px;height:20px;object-fit:contain;flex:none}.glr .gt em{font-style:normal;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.glr .gt>b{flex:none;min-width:14px;text-align:right;font:600 16px/1 var(--f-c);font-variant-numeric:tabular-nums}
+.glr .gi{display:flex;align-items:center;gap:3px;flex:none}.glr .gi svg{width:16px;height:16px;display:block}.glr .gi .ga{display:inline-flex;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px var(--line)}.glr .gi .cd{width:10px;height:14px;border-radius:2px;display:inline-block}.glr .gi .cd.y{background:#F5C518}.glr .gi .cd.r{background:#E5484D}
+.glr .grt{display:flex;flex-direction:column;align-items:center;gap:4px}.glr .grt b{display:inline-block;min-width:42px;text-align:center;padding:5px 0;border-radius:6px;font:700 15px/1 var(--f-b);color:#fff;font-variant-numeric:tabular-nums}
+.glr .grt b.r9{background:#2F6FED}.glr .grt b.r8{background:#138A4B}.glr .grt b.r7{background:#22A45D}.glr .grt b.r6{background:#A3B11A}.glr .grt b.r5{background:#E08A1E}.glr .grt b.r4{background:#D83C3C}.glr .grt b.nr{background:var(--s2);color:var(--t3)}
+.glr .grt small{font-size:11.5px;color:var(--t3);font-variant-numeric:tabular-nums}
+.glr:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
 </style>
 <style id="szcss">
 /* StatsZone: letreiros + transição entre esportes */
@@ -745,7 +759,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261206182545';
+const BUILD='r20261206182816';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1711,7 +1725,7 @@ function openGameSheet(i){const D=JGL;if(!D||!D.rows[i])return;const r=D.rows[i]
  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
  el.querySelectorAll('[data-x]').forEach(b=>b.onclick=closeSheet);el.querySelector('.go').addEventListener('click',()=>{el.remove();});
  const na=`<p class="muted">${tx('Estatísticas deste jogo indisponíveis.','Stats for this game are not available.')}</p>`;
- matchPSu(v.lg,v.id,(v.me&&v.me.id)||D.tid,D.pid,false).then(S=>{const m=el.querySelector('#mps');if(m)m.innerHTML=Object.keys(S).length?matchPSHtml(S,D.role,rateS(S,D.role,+v.gf,+v.ga)):na;}).catch(()=>{const m=el.querySelector('#mps');if(m)m.innerHTML=na;});}
+ matchPSu(v.lg,v.id,(v.me&&v.me.id)||D.tid,D.pid,false).then(S=>{const m=el.querySelector('#mps');if(m)m.innerHTML=Object.keys(S).length?matchPSHtml(S,D.role,rateRow(r,D.role)||rateS(S,D.role,+v.gf,+v.ga)):na;}).catch(()=>{const m=el.querySelector('#mps');if(m)m.innerHTML=na;});}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-gs]');if(!a)return;e.preventDefault();openGameSheet(+a.dataset.gs);});
 function matchPSHtml(S,role,lv){const n=v=>String(Math.round(v));const pc=v=>Math.round(v*100)+'%';const d2=v=>v.toFixed(2).replace('.',LANG==='en'?'.':',');
  const row=(l,v,hl)=>`<div class="mr${hl?' hl':''}"><span>${l}</span><b>${v}</b></div>`;const grp=(t,rs)=>{rs=rs.filter(Boolean);return rs.length?`<div class="mg"><h4>${t}</h4>${rs.join('')}</div>`:'';};
@@ -2289,6 +2303,19 @@ function bioRows(a,club,ps,jer){
  if(/^r/i.test(foot))foot=tx('Direito','Right');else if(/^l/i.test(foot))foot=tx('Esquerdo','Left');else if(/^b/i.test(foot))foot=tx('Ambos','Both');
  const flag=a.flag&&a.flag.href?`<img class="flag" src="${esc(a.flag.href)}" alt="" ${imgErr}>`:'';
  return [[tx('Nacionalidade','Nationality'),a.citizenship?flag+esc(a.citizenship):''],[tx('Idade','Age'),age?`${age} ${tx('anos','years')}`:''],[tx('Nascimento','Born'),esc(dob)],[tx('Posição','Position'),esc(ps)],[tx('Pé preferido','Preferred foot'),esc(foot)],[tx('Altura','Height'),esc(ht)],[tx('Clube','Club'),esc(club.displayName||'')],[tx('Número','Number'),jer?'#'+esc(jer):'']];}
+/* histórico do jogador: jogos agrupados por campeonato, os dois times com placar e a nota */
+function rateRow(r,role){const v=r.v;return rateS({minutes:r.mi==null?(r.s?90:1):r.mi,appearances:1,totalGoals:r.g||0,goalAssists:r.as||0,shotsOnTarget:r.sot||0,totalShots:r.sh||0,foulsSuffered:r.fa||0,foulsCommitted:r.fc||0,offsides:r.of||0,yellowCards:r.yc||0,redCards:r.rc||0,saves:r.sv||0,goalsConceded:role==='gk'?+v.ga||0:0,subIns:r.s?0:1},role,+v.gf,+v.ga);}
+function gameLogHtml(R,role){const grp=[];R.forEach((r,i)=>{const k=r.v.lg||'';const last=grp[grp.length-1];if(last&&last.k===k)last.rows.push([r,i]);else grp.push({k,rows:[[r,i]]});});
+ const tl=(t,me,sc,ic)=>`<span class="gt${me?' me':''}"><img src="${crest(t.id)}" alt="" ${imgErr}><em>${esc(t.n)}</em>${ic||''}<b>${sc}</b></span>`;
+ return grp.map(G=>{const L=lgOf(G.k);const lo=lgLogo(L);
+  return `<div class="card glc"><div class="glh">${lo?`<img src="${lo}" alt="" ${imgErr}>`:''}<span><b>${esc(lgName(G.k))}</b>${LGC[G.k]?`<small>${esc(LGC[G.k])}</small>`:''}</span></div>${G.rows.map(([r,i])=>{const v=r.v;
+   const me={id:(v.me&&v.me.id)||'',n:(v.me&&v.me.n)||''},op={id:v.opp.id,n:v.opp.n};
+   let ic='';if(r.rc)ic+='<i class="cd r" title="'+tx('Vermelho','Red card')+'"></i>';else if(r.yc)ic+='<i class="cd y" title="'+tx('Amarelo','Yellow card')+'"></i>';
+   if(r.as)ic+=`<i class="ga">${LVI.a}</i>`.repeat(Math.min(r.as,3));if(r.g)ic+=`<i class="gg">${SBALL}</i>`.repeat(Math.min(r.g,4));
+   ic=ic?`<span class="gi">${ic}</span>`:'';
+   const H=r.home?[me,v.gf,1]:[op,v.ga,0],A=r.home?[op,v.ga,0]:[me,v.gf,1];
+   const rt=rateRow(r,role);const aria=[dshort(v.d),`${H[0].n} ${H[1]}–${A[1]} ${A[0].n}`,r.g?r.g+' '+tx('gol(s)','goal(s)'):'',r.as?r.as+' '+tx('assistência(s)','assist(s)'):'',rt?tx('nota ','rating ')+rt.rt.toFixed(1):''].filter(Boolean).join(', ');
+   return `<a href="#/jogo/${v.lg||'all'}/${v.id}" data-gs="${i}" class="glr" aria-label="${esc(aria)}"><span class="gd">${esc(dshort(v.d))}<small>${r.mi!=null?r.mi+"'":(r.s?tx('titular','started'):tx('entrou','sub'))}</small></span><span class="gtm">${tl(H[0],H[2],H[1],H[2]?ic:'')}${tl(A[0],A[2],A[1],A[2]?ic:'')}</span><span class="grt">${rt?`<b class="${lvCls(rt.rt)}">${rt.rt.toFixed(1).replace('.',LANG==='en'?'.':',')}</b>`:'<b class="nr">–</b>'}<small>${r.sh}/${r.sot}</small></span></a>`;}).join('')}</div>`;}).join('');}
 function playerBody(p,R,views,pid,vsel){if(!R.length)return `<div class="sec"><div class="card pad">${NA()}</div></div>`;
  const H=R.filter(r=>r.home),A=R.filter(r=>!r.home);const a=(rs,f)=>rs.length?sum(rs,f)/rs.length:null;
  const mx=Math.max(3,...R.map(r=>r.sh));const hitN=(k,n)=>`${R.filter(r=>r[k]>=n).length}/${R.length}`;
@@ -2302,7 +2329,7 @@ function playerBody(p,R,views,pid,vsel){if(!R.length)return `<div class="sec"><d
  const ids=new Set(R.map(r=>r.v.id));const shots=[];views.forEach(v=>{if(!ids.has(v.id))return;(v.r.sx||[]).forEach(s=>{if(s.p===String(pid)&&s.t===v.s)shots.push(s);});});
  if(role!=='gk')h+=`<div class="sec">${secT(tx('Mapa de finalizações','Shot map'),`${shots.length} ${tx('chutes','shots')}`)}<div class="card pad smap">${shots.length?shotMap(shots):`<p class="muted" style="margin:0">${tx('Nenhum chute com posição registrada nesses jogos.','No shots with a recorded position in these games.')}</p>`}<p class="note">${tx('Onde ele finalizou, pelo lance a lance.','Where he shot from, per play-by-play.')}</p></div></div>`;
  h+=`<div class="sec">${secT(tx('Frequência','How often'),`${R.length} ${tx('jogos','games')}`)}<div class="freq"><div><b>${hitN('sh',1)}</b><span>${tx('1+ finalização','1+ shot')}</span></div><div><b>${hitN('sh',2)}</b><span>${tx('2+ finalizações','2+ shots')}</span></div><div><b>${hitN('sh',3)}</b><span>${tx('3+ finalizações','3+ shots')}</span></div><div><b>${hitN('sot',1)}</b><span>${tx('1+ no alvo','1+ on target')}</span></div><div><b>${hitN('sot',2)}</b><span>${tx('2+ no alvo','2+ on target')}</span></div><div><b>${hitN('g',1)}</b><span>${tx('Marcou','Scored')}</span></div></div></div>`;
- h+=`<div class="sec">${secT(tx('Histórico de jogos','Game log'))}<div class="card pad"><div class="gbg">${(JGL={tid:String((location.hash.split('/')[3])||''),pid:String(pid),n:p.n,role,rows:R},'')}${R.map((r,i)=>`<a href="#/jogo/${r.v.lg||'all'}/${r.v.id}" data-gs="${i}"><span class="d">${dshort(r.v.d)}</span><span class="o"><img src="${crest(r.v.opp.id)}" alt="" ${imgErr}><em>${esc(r.v.opp.n)}</em><small>${[`<span class="gc">${esc(lgName(r.v.lg))}</span>`,r.home?tx('casa','home'):tx('fora','away'),`${r.v.gf}–${r.v.ga}`,r.s?tx('titular','started'):tx('entrou','sub'),r.mi!=null?`${r.mi}'`:'',r.sv?`${r.sv} ${tx('defesas','saves')}`:'',r.g?`${r.g} ${tx('gol','goal')}${r.g>1?'s':''}`:'',r.as?`${r.as} ${tx('assist.','ast')}`:'',r.yc?tx('amarelo','yellow'):'',r.rc?tx('vermelho','red'):''].filter(Boolean).map((x,i,A)=>`<span class="nw">${x}${i<A.length-1?' ·':''}</span>`).join(' ')}</small></span><span class="bw"><span class="gdots" aria-label="${r.g||0} ${tx('gols','goals')}">${SBALL.repeat(Math.min(r.g||0,5))}</span><span class="bars"><i style="width:${r.sh/mx*100}%"></i><u style="width:${r.sot/mx*100}%"></u></span></span><b>${r.sh}<small>/${r.sot}</small></b></a>`).join('')}</div><p class="note">${tx('Número: finalizações / no alvo. Barra clara: finalizações; cheia: no alvo. Cada bola ⚽ é um gol.','Number: shots / on target. Light bar: shots; solid: on target. Each ball ⚽ is a goal.')}</p></div></div>`;
+ h+=`<div class="sec">${secT(tx('Histórico de jogos','Game log'))}${(JGL={tid:String((location.hash.split('/')[3])||''),pid:String(pid),n:p.n,role,rows:R},'')}${gameLogHtml(R,role)}<p class="note">${tx('Toque num jogo para ver as estatísticas dele naquela partida. Ao lado da nota: finalizações / no alvo.','Tap a game to see his stats in that match. Next to the rating: shots / on target.')}</p></div>`;
  return h;}
 
 /* =============== PESQUISA =============== */
