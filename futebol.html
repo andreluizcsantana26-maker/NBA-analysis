@@ -727,7 +727,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261206174300';
+const BUILD='r20261206174635';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -948,7 +948,7 @@ async function hist(tid,before,n,lg){n=n||10;if(lg==='all')lg=null;let evs=[];le
  try{const sc=await allSched(tid);evs=sc.events||[];yr=(sc.requestedSeason&&sc.requestedSeason.year)||(sc.season&&sc.season.year)||null;}catch(e){}
  const ok=e=>{const c=e.competitions&&e.competitions[0];return c&&c.status&&c.status.type&&c.status.type.completed&&!/friendly/i.test((e.league&&e.league.slug)||'')&&(!lg||((e.league&&e.league.slug)||'')===lg)&&new Date(e.date)<before;};
  let ev=evs.filter(ok);
- if(ev.length<n&&yr){try{const sc2=await J(B+'all/teams/'+tid+'/schedule?season='+(yr-1));ev=ev.concat((sc2.events||[]).filter(ok));}catch(e){}}
+ if(yr){for(let k=1;k<=(lg?4:1)&&ev.length<n;k++){try{const sc2=await J(B+'all/teams/'+tid+'/schedule?season='+(yr-k));ev=ev.concat((sc2.events||[]).filter(ok));}catch(e){}}}
  const seen=new Set();ev=ev.filter(e=>!seen.has(e.id)&&seen.add(e.id));
  ev.sort((a,b)=>new Date(b.date)-new Date(a.date));ev=ev.slice(0,n);
  const recs=await pool(ev,e=>getMatch(e.id,e.league&&e.league.slug),6);
