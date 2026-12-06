@@ -745,7 +745,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261206182459';
+const BUILD='r20261206182545';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1663,7 +1663,7 @@ function seasonSec(T,vs){const g=G;const key=g.lg+'|'+T.id;
 function side2views(T){const g=G;return T.id===g.h.id?g.hh:g.ah;}
 
 /* ---- campo: só número e nome; toque abre o cartão do jogador ---- */
-const LVI={g:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#111" stroke-width="1.5"/><path fill="#111" d="M12 7.2l4.2 3-1.6 4.9H9.4L7.8 10.2z"/></svg>',a:'<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="15" fill="#111">A</text></svg>',s:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#E5484D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7 4v14M3.5 14.5 7 18l3.5-3.5"/><path fill="none" stroke="#30A46C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M17 20V6M13.5 9.5 17 6l3.5 3.5"/></svg>'};
+const LVI={g:SBALL,a:'<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="15" fill="#111">A</text></svg>',s:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#E5484D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7 4v14M3.5 14.5 7 18l3.5-3.5"/><path fill="none" stroke="#30A46C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M17 20V6M13.5 9.5 17 6l3.5 3.5"/></svg>'};
 function lvBadges(o){if(!o)return '';let h='';
  if(o.r)h+='<em class="lb cd r" title="Vermelho"></em>';else if(o.y)h+='<em class="lb cd y" title="Amarelo"></em>';
  if(o.out||o.inn)h+=`<em class="lb sb">${LVI.s}</em>`;
