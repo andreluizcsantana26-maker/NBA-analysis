@@ -727,7 +727,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261206174125';
+const BUILD='r20261206174300';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -944,9 +944,9 @@ function allSched(tid){const c0=ASC.get(tid);if(c0&&Date.now()-c0.t<3e5)return c
  const cands=[...new Set([yr,new Date().getFullYear(),yr+1])];
  for(const y of cands){const s2=await J(B+'all/teams/'+tid+'/schedule?season='+y).catch(()=>null);if(fresh(s2))return withRecent(tid,Object.assign({},s2,{requestedSeason:{year:y}}));}
  return withRecent(tid,Object.assign({events:[]},sc||{},{requestedSeason:{year:yr}}));})();ASC.set(tid,{t:Date.now(),p});p.catch(()=>ASC.delete(tid));return p;}
-async function hist(tid,before,n){n=n||10;let evs=[];let yr=null;
+async function hist(tid,before,n,lg){n=n||10;if(lg==='all')lg=null;let evs=[];let yr=null;
  try{const sc=await allSched(tid);evs=sc.events||[];yr=(sc.requestedSeason&&sc.requestedSeason.year)||(sc.season&&sc.season.year)||null;}catch(e){}
- const ok=e=>{const c=e.competitions&&e.competitions[0];return c&&c.status&&c.status.type&&c.status.type.completed&&!/friendly/i.test((e.league&&e.league.slug)||'')&&new Date(e.date)<before;};
+ const ok=e=>{const c=e.competitions&&e.competitions[0];return c&&c.status&&c.status.type&&c.status.type.completed&&!/friendly/i.test((e.league&&e.league.slug)||'')&&(!lg||((e.league&&e.league.slug)||'')===lg)&&new Date(e.date)<before;};
  let ev=evs.filter(ok);
  if(ev.length<n&&yr){try{const sc2=await J(B+'all/teams/'+tid+'/schedule?season='+(yr-1));ev=ev.concat((sc2.events||[]).filter(ok));}catch(e){}}
  const seen=new Set();ev=ev.filter(e=>!seen.has(e.id)&&seen.add(e.id));
@@ -1320,6 +1320,8 @@ async function viewJogo(lg,id){const my=++NAV;app.innerHTML=`<div class="bar">${
  render();
  const g=G,before=new Date(comp.date);
  Promise.all([hist(g.h.id,before,20),hist(g.a.id,before,20)]).then(([hh,ah])=>{g.hh=hh;g.ah=ah;if(G===g)renderTab();}).catch(e=>{g.hh=[];g.ah=[];g.err=e;if(G===g)renderTab();});
+ // médias: só os jogos do mesmo campeonato da partida
+ Promise.all([hist(g.h.id,before,20,lg),hist(g.a.id,before,20,lg)]).then(([hh,ah])=>{g.hhL=hh;g.ahL=ah;if(G===g&&g.tab==='medias')renderTab();}).catch(()=>{g.hhL=g.hh||[];g.ahL=g.ah||[];if(G===g&&g.tab==='medias')renderTab();});
  standings(lg).then(t=>{g.tbl=t;if(G===g){heroFill();}}).catch(()=>{g.tbl=[];});
  coachOf(g.h.n).then(c=>{g.ch=c;if(G===g&&g.tab==='escal')renderTab();});coachOf(g.a.n).then(c=>{g.ca=c;if(G===g&&g.tab==='escal')renderTab();});
  const st=comp.status&&comp.status.type||{};const ko=new Date(comp.date)-Date.now();const conf=(s.rosters||[]).filter(r=>r.roster&&r.roster.some(p=>p.starter)).length===2;
@@ -1543,7 +1545,7 @@ function gameTable(T,vs){if(!vs.length)return '';
 function tabStats(){const g=G;const H=cut(g.hh),A=cut(g.ah);const n1=v=>v.sh1!=null;
  if(!H.length&&!A.length)return `<div class="sec">${segF()}<div class="card pad empty"><b>${tx('Sem jogos nesse recorte','No games for this filter')}</b></div></div>`;
  const H1=H.filter(n1),A1=A.filter(n1);
- const base=`<p class="note">${esc(g.h.s)}: ${H.length} ${tx('jogos','games')} · ${esc(g.a.s)}: ${A.length} ${tx('jogos','games')}${FILT.v==='home'?tx(' (só como mandante)',' (home only)'):FILT.v==='away'?tx(' (só como visitante)',' (away only)'):''}</p>`;
+ const base=`<p class="note">${esc(g.h.s)}: ${H.length} ${tx('jogos','games')} · ${esc(g.a.s)}: ${A.length} ${tx('jogos','games')}${FILT.v==='home'?tx(' (só como mandante)',' (home only)'):FILT.v==='away'?tx(' (só como visitante)',' (away only)'):''}${MEDL?` · ${tx('só','only')} ${esc(MEDL)}`:''}</p>`;
  let h=`<div class="sec stick">${segF()}${base}</div>`;
  h+=`<div class="sec">${secT(tx('Chutes e escanteios','Shots and corners'),tx('média por jogo','per game'))}<div class="card pad">${cmpHead(g.h,g.a)}
   ${cmp(tx('Chutes no jogo','Shots, full game'),avg(H,v=>v.sh),avg(A,v=>v.sh))}
@@ -1724,7 +1726,11 @@ function tabStatsMatch(){const g=G;const st=g.comp.status&&g.comp.status.type||{
  if(st.state==='pre')h+=`<div class="sec">${secT(tx('Estatísticas da partida','Match stats'))}<div class="card pad"><p class="muted na">${tx('Dados indisponíveis: o jogo ainda não começou. As médias dos times estão na aba Médias.','Data unavailable: the match has not started. Team averages are in the Averages tab.')}</p></div></div>`;
  else{const ms=matchStats();h+=`<div class="sec">${secT(tx('Estatísticas da partida','Match stats'),st.state==='in'?tx('ao vivo','live'):'')}<div class="card pad">${ms||NA()}</div></div>`;}
  h+=recentCols();return h;}
-function tabMedias(){return keyTiles()+tabStats();}
+let MEDL=null;
+function tabMedias(){const g=G;if(!g.hhL)return spin(tx('Lendo os últimos jogos do campeonato…','Reading recent games in this competition…'));
+ if(!g.lg||g.lg==='all')return keyTiles()+tabStats();
+ const sv=[g.hh,g.ah,g.md];g.hh=g.hhL;g.ah=g.ahL;g.md=g.mdL;MEDL=lgOf(g.lg).n||'';
+ try{return keyTiles()+tabStats();}finally{g.mdL=g.md;g.hh=sv[0];g.ah=sv[1];g.md=sv[2];MEDL=null;}}
 function tabEscal(){const g=G;return lineupSec()+`<div class="sec">${secT(tx('Técnicos','Managers'))}<div class="coaches">${g.ch===undefined?`<div class="coach sk"></div>`:coachCell(g.ch,g.h.s)}${g.ca===undefined?`<div class="coach sk"></div>`:coachCell(g.ca,g.a.s)}</div></div>`+absSec();}
 /* confrontos: momento das equipes (últimos 5) + H2H */
 const L5={v:'all'};
