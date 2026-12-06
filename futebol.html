@@ -760,7 +760,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261206194000';
+const BUILD='r20261206195500';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -2448,6 +2448,6 @@ async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now()
 if(BUILD!=='r0'){checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});}
 route();
 </script>
-<script src="shared/notify.js?v=1"></script>
+<script src="shared/notify.js?v=2"></script>
 </body>
 </html>
