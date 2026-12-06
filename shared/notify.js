@@ -123,7 +123,7 @@ try{
 
 /* CSS do botão sino e toasts */
 var css=document.createElement('style');
-css.textContent='#notifbtn{width:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--s1);border-radius:6px;padding:0;color:var(--t2);cursor:pointer;-webkit-tap-highlight-color:transparent}'+
+css.textContent='#notifbtn{width:32px;height:32px;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--s1);border-radius:8px;padding:0;color:var(--t2);cursor:pointer;-webkit-tap-highlight-color:transparent}@media(max-width:390px){#notifbtn{width:30px;height:30px}}'+
 '#notifbtn.on{color:var(--acc-t);border-color:var(--acc-t)}'+
 '#notifbtn svg{width:16px;height:16px}'+
 '#sztoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;gap:8px;width:min(92vw,380px);pointer-events:none}'+
