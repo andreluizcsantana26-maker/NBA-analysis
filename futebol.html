@@ -727,7 +727,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261206174753';
+const BUILD='r20261206174949';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1321,7 +1321,7 @@ async function viewJogo(lg,id){const my=++NAV;app.innerHTML=`<div class="bar">${
  const g=G,before=new Date(comp.date);
  Promise.all([hist(g.h.id,before,20),hist(g.a.id,before,20)]).then(([hh,ah])=>{g.hh=hh;g.ah=ah;if(G===g)renderTab();}).catch(e=>{g.hh=[];g.ah=[];g.err=e;if(G===g)renderTab();});
  // médias: só os jogos do mesmo campeonato da partida
- Promise.all([hist(g.h.id,before,20,lg),hist(g.a.id,before,20,lg)]).then(([hh,ah])=>{g.hhL=hh;g.ahL=ah;if(G===g&&g.tab==='medias')renderTab();}).catch(()=>{g.hhL=g.hh||[];g.ahL=g.ah||[];if(G===g&&g.tab==='medias')renderTab();});
+ Promise.all([hist(g.h.id,before,20,lg),hist(g.a.id,before,20,lg)]).then(([hh,ah])=>{g.hhL=hh;g.ahL=ah;if(G===g&&(g.tab==='medias'||g.tab==='h2h'))renderTab();}).catch(()=>{g.hhL=g.hh||[];g.ahL=g.ah||[];if(G===g&&(g.tab==='medias'||g.tab==='h2h'))renderTab();});
  standings(lg).then(t=>{g.tbl=t;if(G===g){heroFill();}}).catch(()=>{g.tbl=[];});
  coachOf(g.h.n).then(c=>{g.ch=c;if(G===g&&g.tab==='escal')renderTab();});coachOf(g.a.n).then(c=>{g.ca=c;if(G===g&&g.tab==='escal')renderTab();});
  const st=comp.status&&comp.status.type||{};const ko=new Date(comp.date)-Date.now();const conf=(s.rosters||[]).filter(r=>r.roster&&r.roster.some(p=>p.starter)).length===2;
@@ -1738,15 +1738,15 @@ function last5Card(T,views,lg,f){const v=(f==='home'?views.filter(x=>x.home):f==
  if(!v.length)return `<div class="fcard"><div class="fh"><img src="${crest(T.id)}" alt="">${esc(T.s)}</div>${NA()}</div>`;
  return `<div class="fcard" style="--tm:${tc(T.id)}"><a class="fh" href="#/time/${lg}/${T.id}"><img src="${crest(T.id)}" alt="">${esc(T.s)}<small>${rec(v)}</small></a>${formStrip(v)}
  <div class="lastg">${v.map(x=>`<a href="#/jogo/${x.lg||'all'}/${x.id}"><span>${x.home?tx('vs','vs'):'@'}</span><img src="${crest(x.opp.id)}" alt="" ${imgErr}><span class="o">${esc(x.opp.n)}<small>${dshort(x.d)} · ${esc(lgOf(x.lg).s)}</small></span><b class="${x.res}">${x.gf}-${x.ga}</b></a>`).join('')}</div></div>`;}
-function tabConf(){const g=G;const f=L5.v;
+function tabConf(){const g=G;const f=L5.v;const OL=g.lg&&g.lg!=='all';const LN=OL?(lgOf(g.lg).n||''):'';
  const seg=`<div class="seg">${[['all',tx('Geral','All')],['home',tx('Em casa','Home')],['away',tx('Fora','Away')]].map(([k,n])=>`<button data-l5="${k}" aria-pressed="${f===k}" class="${f===k?'on':''}">${n}</button>`).join('')}</div>`;
  const note=f==='home'?tx('Últimos 5 de cada time como mandante.','Each team’s last 5 home games.'):f==='away'?tx('Últimos 5 de cada time como visitante.','Each team’s last 5 away games.'):tx(`Neste jogo ${g.h.s} é mandante e ${g.a.s} é visitante.`,`Here ${g.h.s} is at home and ${g.a.s} away.`);
- return `<div class="sec">${secT(tx('Momento das equipes','Current form'),tx('últimos 5 jogos','last 5 games'))}${seg}<p class="note">${esc(note)}</p><div class="forms" style="margin-top:8px">${last5Card(g.h,g.hh||[],g.lg,f)}${last5Card(g.a,g.ah||[],g.lg,f)}</div></div>`+tabH2H();}
+ return `<div class="sec">${secT(tx('Momento das equipes','Current form'),OL?tx('últimos 5 jogos · só ','last 5 games · only ')+esc(LN)+tx(' nesta temporada',' this season'):tx('últimos 5 jogos','last 5 games'))}${seg}<p class="note">${esc(note)}</p><div class="forms" style="margin-top:8px">${OL?(g.hhL?last5Card(g.h,g.hhL,g.lg,f)+last5Card(g.a,g.ahL,g.lg,f):spin()):last5Card(g.h,g.hh||[],g.lg,f)+last5Card(g.a,g.ah||[],g.lg,f)}</div></div>`+tabH2H();}
 
 /* ---- Confronto direto ---- */
 async function loadH2H(){const g=G;if(g.h2h)return g.h2h;const hid=g.h.id,aid=g.a.id;const before=new Date(g.comp.date);const out=new Map();
  const sv=x=>+((x.score&&x.score.value!=null)?x.score.value:(x.score&&x.score.displayValue!=null?x.score.displayValue:x.score));
- const add=sc=>{for(const e of (sc&&sc.events)||[]){const c=e.competitions&&e.competitions[0];if(!c||!c.status||!c.status.type||!c.status.type.completed)continue;if(new Date(e.date)>=before)continue;const slug=(e.league&&e.league.slug)||'';if(/friendly/i.test(slug))continue;const cs=c.competitors||[];if(!cs.some(x=>String(x.team.id)===aid))continue;const H=cs.find(x=>x.homeAway==='home'),A=cs.find(x=>x.homeAway==='away');if(!H||!A)continue;const hs=sv(H),as=sv(A);if(isNaN(hs)||isNaN(as))continue;
+ const add=sc=>{for(const e of (sc&&sc.events)||[]){const c=e.competitions&&e.competitions[0];if(!c||!c.status||!c.status.type||!c.status.type.completed)continue;if(new Date(e.date)>=before)continue;const slug=(e.league&&e.league.slug)||'';if(/friendly/i.test(slug))continue;if(g.lg&&g.lg!=='all'&&slug!==g.lg)continue;const cs=c.competitors||[];if(!cs.some(x=>String(x.team.id)===aid))continue;const H=cs.find(x=>x.homeAway==='home'),A=cs.find(x=>x.homeAway==='away');if(!H||!A)continue;const hs=sv(H),as=sv(A);if(isNaN(hs)||isNaN(as))continue;
    out.set(e.id,{id:e.id,d:e.date,lg:slug,hid:String(H.team.id),aid:String(A.team.id),hn:nameS(H.team),an:nameS(A.team),hs,as});}};
  const sc0=await allSched(hid).catch(()=>null);add(sc0);
  const yr=(sc0&&((sc0.requestedSeason&&sc0.requestedSeason.year)||(sc0.season&&sc0.season.year)))||new Date().getFullYear();
@@ -1755,11 +1755,11 @@ async function loadH2H(){const g=G;if(g.h2h)return g.h2h;const hid=g.h.id,aid=g.
 function tabH2H(){const g=G;
  if(!g.h2h){loadH2H().then(()=>{if(G===g&&g.tab==='h2h')renderTab();}).catch(()=>{g.h2h=[];if(G===g&&g.tab==='h2h')renderTab();});return spin(tx('Buscando os últimos 10 confrontos…','Fetching the last 10 meetings…'));}
  const f=g.hf||'all';let L=g.h2h;if(f==='h')L=L.filter(x=>x.hid===g.h.id);
- if(!g.h2h.length)return `<div class="sec"><div class="card pad empty"><b>${tx('Sem confrontos recentes','No recent meetings')}</b><p>${tx('Os dois times não se enfrentaram nas últimas 7 temporadas.','The teams have not met in the last 7 seasons.')}</p></div></div>`;
+ if(!g.h2h.length)return `<div class="sec"><div class="card pad empty"><b>${tx('Sem confrontos recentes','No recent meetings')}</b><p>${(g.lg&&g.lg!=='all'?tx('Os dois times não se enfrentaram neste campeonato nas últimas 7 temporadas.','The teams have not met in this competition in the last 7 seasons.'):tx('Os dois times não se enfrentaram nas últimas 7 temporadas.','The teams have not met in the last 7 seasons.'))}</p></div></div>`;
  const wh=L.filter(x=>(x.hid===g.h.id?x.hs>x.as:x.as>x.hs)).length,wa=L.filter(x=>(x.hid===g.a.id?x.hs>x.as:x.as>x.hs)).length,d=L.length-wh-wa;
  const tg=avg(L,x=>x.hs+x.as);const o25=L.filter(x=>x.hs+x.as>2).length,bt=L.filter(x=>x.hs>0&&x.as>0).length;
  return `<div class="sec stick"><div class="seg"><button data-hf="all" class="${f==='all'?'on':''}">${tx('Todos','All')}</button><button data-hf="h" class="${f==='h'?'on':''}">${tx('Na casa do','At')} ${esc(g.h.s)}</button></div></div>
- <div class="sec">${secT(tx('Confrontos diretos','Head-to-head'),`${L.length} ${tx('jogos','games')}`)}<div class="h2s" style="--th:${tc(g.h.id)};--ta:${taOf(g.h.id,g.a.id)}"><div><b>${wh}</b><span>${esc(g.h.s)}</span></div><div><b>${d}</b><span>${tx('Empates','Draws')}</span></div><div><b>${wa}</b><span>${esc(g.a.s)}</span></div></div>
+ <div class="sec">${secT(tx('Confrontos diretos','Head-to-head'),`${g.lg&&g.lg!=='all'?esc(lgOf(g.lg).n||'')+' · ':''}${L.length} ${tx('jogos','games')}`)}<div class="h2s" style="--th:${tc(g.h.id)};--ta:${taOf(g.h.id,g.a.id)}"><div><b>${wh}</b><span>${esc(g.h.s)}</span></div><div><b>${d}</b><span>${tx('Empates','Draws')}</span></div><div><b>${wa}</b><span>${esc(g.a.s)}</span></div></div>
  <div class="h2b"><span>${tx('Média de gols','Avg goals')} <b>${f1(tg)}</b></span><span>${tx('Mais de 2,5','Over 2.5')} <b>${o25}/${L.length}</b></span><span>${tx('Ambos marcam','BTTS')} <b>${bt}/${L.length}</b></span></div>
  <div class="card glist">${L.map(x=>`<a href="#/jogo/${x.lg||'all'}/${x.id}"><span class="gd">${new Date(x.d).toLocaleDateString(LOC,{day:'2-digit',month:'2-digit',year:'2-digit'})}<small>${esc(lgOf(x.lg).s)}</small></span><span class="gt r ${x.hs>x.as?'w':''}">${esc(x.hn)}<img src="${crest(x.hid)}" alt="" ${imgErr}></span><b class="gs">${x.hs}–${x.as}</b><span class="gt ${x.as>x.hs?'w':''}"><img src="${crest(x.aid)}" alt="" ${imgErr}>${esc(x.an)}</span></a>`).join('')}</div></div>`;}
 
