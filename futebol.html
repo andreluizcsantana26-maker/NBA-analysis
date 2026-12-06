@@ -427,7 +427,7 @@ html[data-theme=light] .l5 i:not(.z){color:#fff}html[data-theme=light] .l5 i[sty
 .lq .pq .lb,.bench .lb{position:absolute;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.45);font-style:normal}
 .lq .pq .lb svg,.bench .lb svg{width:12px;height:12px}
 .lq .pq .lb b,.bench .lb b{position:absolute;right:-5px;top:-5px;min-width:11px;height:11px;border-radius:6px;background:#111;color:#fff;font:700 8px/11px var(--f-b);text-align:center;padding:0 2px}
-.lq .pq .lb.gl{right:-13px;top:-7px}.lq .pq .lb.as{right:-13px;bottom:-7px}.lq .pq .lb.gl+.lb.as{right:-13px;bottom:-7px}
+.lq .pq .lb.gl{right:-13px;top:-7px}.lq .pq .lb.gl,.bench .lb.gl{background:none;box-shadow:none}.lq .pq .lb.gl svg,.bench .lb.gl svg{width:15px;height:15px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.lq .pq .lb.as{right:-13px;bottom:-7px}.lq .pq .lb.gl+.lb.as{right:-13px;bottom:-7px}
 .lq .pq .lb.sb{left:-13px;bottom:-7px}
 .lq .pq .lb.cd,.bench .lb.cd{left:-3px;top:-6px;width:9px;height:12px;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .lb.cd.y{background:#F5C518!important}.lb.cd.r{background:#E5484D!important}
@@ -650,7 +650,7 @@ html[data-theme=light] .fav svg{stroke:#D4A106}html[data-theme=light] .fav.on sv
 .glr .gt{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;color:var(--t2)}.glr .gt.me{color:var(--t1,inherit);font-weight:600}
 .glr .gt img{width:20px;height:20px;object-fit:contain;flex:none}.glr .gt em{font-style:normal;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .glr .gt>b{flex:none;min-width:14px;text-align:right;font:600 16px/1 var(--f-c);font-variant-numeric:tabular-nums}
-.glr .gi{display:flex;align-items:center;gap:3px;flex:none}.glr .gi svg{width:16px;height:16px;display:block}.glr .gi .ga{display:inline-flex;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px var(--line)}.glr .gi .cd{width:10px;height:14px;border-radius:2px;display:inline-block}.glr .gi .cd.y{background:#F5C518}.glr .gi .cd.r{background:#E5484D}
+.glr .gi{display:flex;align-items:center;gap:3px;flex:none}.glr .gi svg{width:16px;height:16px;display:block}.glr .gi .ga{display:inline-flex;width:18px;height:18px;border-radius:50%;background:#fff;align-items:center;justify-content:center}.glr .gi .ga svg{width:14px;height:14px}.glr .gi .cd{width:10px;height:14px;border-radius:2px;display:inline-block}.glr .gi .cd.y{background:#F5C518}.glr .gi .cd.r{background:#E5484D}
 .glr .grt{display:flex;flex-direction:column;align-items:center;gap:4px}.glr .grt b{display:inline-block;min-width:42px;text-align:center;padding:5px 0;border-radius:6px;font:700 15px/1 var(--f-b);color:#fff;font-variant-numeric:tabular-nums}
 .glr .grt b.r9{background:#2F6FED}.glr .grt b.r8{background:#138A4B}.glr .grt b.r7{background:#22A45D}.glr .grt b.r6{background:#A3B11A}.glr .grt b.r5{background:#E08A1E}.glr .grt b.r4{background:#D83C3C}.glr .grt b.nr{background:var(--s2);color:var(--t3)}
 .glr .grt small{font-size:11.5px;color:var(--t3);font-variant-numeric:tabular-nums}
@@ -759,7 +759,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261206182816';
+const BUILD='r20261206183131';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1677,7 +1677,7 @@ function seasonSec(T,vs){const g=G;const key=g.lg+'|'+T.id;
 function side2views(T){const g=G;return T.id===g.h.id?g.hh:g.ah;}
 
 /* ---- campo: só número e nome; toque abre o cartão do jogador ---- */
-const LVI={g:SBALL,a:'<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="15" fill="#111">A</text></svg>',s:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#E5484D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7 4v14M3.5 14.5 7 18l3.5-3.5"/><path fill="none" stroke="#30A46C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M17 20V6M13.5 9.5 17 6l3.5 3.5"/></svg>'};
+const LVI={g:SBALL,a:'<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-14 12 12)"><path fill="#111" d="M2.5 14.2C2.5 12.6 4 11.8 6 11.4l4.5-1c1.1-.3 1.9-1.2 2.5-2.1l1-1.5c.4-.6 1.1-.8 1.8-.6l3.8 1.1c1 .3 1.7 1.2 1.7 2.3v5c0 .8-.7 1.4-1.5 1.4H4.2c-.9 0-1.7-.8-1.7-1.8z"/><path fill="#111" d="M4.3 15.6h1.8v2.6H4.3zM8 15.6h1.8v2.6H8zM15.3 15.6h1.8v2.6h-1.8zM18.9 15.6h1.8v2.6h-1.8z"/><path fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" d="M13.6 9.2l1.4 1M12.2 10.3l1.3 1M10.7 11.1l1.1 1M3.6 14.3h16.8"/></g></svg>',s:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#E5484D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7 4v14M3.5 14.5 7 18l3.5-3.5"/><path fill="none" stroke="#30A46C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M17 20V6M13.5 9.5 17 6l3.5 3.5"/></svg>'};
 function lvBadges(o){if(!o)return '';let h='';
  if(o.r)h+='<em class="lb cd r" title="Vermelho"></em>';else if(o.y)h+='<em class="lb cd y" title="Amarelo"></em>';
  if(o.out||o.inn)h+=`<em class="lb sb">${LVI.s}</em>`;
