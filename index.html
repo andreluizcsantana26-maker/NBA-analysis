@@ -111,6 +111,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .phint i{font-style:normal;display:inline-block;animation:nudge 1.2s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateX(0);opacity:.5}50%{transform:translateX(4px);opacity:1}}
 @media(min-width:700px){.prail{padding:12px 24px 2px}}
+#bfx{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .25s;contain:strict}#bfx.on{opacity:1}
+#bfx .bb{position:absolute;left:0;top:0;width:22px;height:22px;transform-origin:50% 100%;will-change:transform;z-index:1}#bfx .bb span{display:block;width:22px;height:22px}#bfx .bb svg{width:22px;height:22px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+#bfx .bsh{position:absolute;left:0;top:0;width:22px;height:5px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(1.5px);will-change:transform}
+#bfx .hp{position:absolute;bottom:22px;width:44px;height:54px;z-index:2;transform:translateY(160%);transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}#bfx .hp.up{transform:none}#bfx .hp svg{width:44px;height:54px;display:block}
+#bfx .hp .net{transform-origin:18px 22px}#bfx .hp.sw .net{animation:swish .5s ease-out}@keyframes swish{30%{transform:scaleY(1.25) scaleX(.9)}60%{transform:scaleY(.92)}}
+#bfx .hp b{position:absolute;left:4px;top:-6px;font:700 15px/1 var(--f-n,inherit);color:var(--acc-t);opacity:0}#bfx .hp.sw b{animation:pts2 1s ease-out}@keyframes pts2{0%{opacity:0;transform:translateY(6px)}25%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+@media(max-width:1023px){#bfx{display:none}}
+
 .spark{display:flex;align-items:flex-end;gap:2px;height:30px}
 .spark i{display:block;width:5px;border-radius:1px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 16px 0;scrollbar-width:none}
@@ -772,9 +780,59 @@ function pickRail(box){
   box.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);box.addEventListener('dragstart',e=>e.preventDefault());
   trk.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();sT=toS(e);tick();});
   const up=()=>{drag=false;box.classList.remove('dragging');};trk.addEventListener('pointerup',up);trk.addEventListener('pointercancel',up);
-  box.addEventListener('wheel',e=>{if(M<4||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const base=sT!=null?sT:(pos=box.scrollLeft);const nx=Math.min(M,Math.max(0,base+e.deltaY*(e.deltaMode===1?32:1)));if(nx===base)return;e.preventDefault();sT=nx;tick();},{passive:false});
+  /* rodinha vertical rola a página; só Shift+rodinha vira rolagem lateral (trackpad de lado já é nativo) */
+  box.addEventListener('wheel',e=>{if(M<4||!e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const base=sT!=null?sT:(pos=box.scrollLeft);const nx=Math.min(M,Math.max(0,base+e.deltaY*(e.deltaMode===1?32:1)));if(nx===base)return;e.preventDefault();sT=nx;tick();},{passive:false});
   ars.forEach(b=>b.onclick=()=>{if(sT==null)pos=box.scrollLeft;sT=Math.min(M,Math.max(0,(sT!=null?sT:box.scrollLeft)+CW*+b.dataset.d));tick();});
-  measure();cur=M?box.scrollLeft/M*W:0;paint(cur);side();setTimeout(()=>{measure();tick();},450);
+  measure();cur=M?box.scrollLeft/M*W:0;paint(cur);side();setTimeout(()=>{measure();tick();ballFx();BFX&&BFX.go();},450);
+}
+/* ---------- Bola que desce com a página (só PC, ≥1024px, na margem direita) e cai na cesta no fim ---------- */
+const HOOP_SVG='<svg viewBox="0 0 44 54" aria-hidden="true"><rect x="37" y="0" width="5" height="34" rx="1.5" fill="var(--s3)" stroke="var(--line)"/><path d="M33 22h4" stroke="var(--t3)" stroke-width="2"/><g class="net" fill="none" stroke="var(--t2)" stroke-width="1" opacity=".75"><path d="M4 22l5 24M11 23l3 23M18 23.5v22.5M25 23l-3 23M32 22l-5 24M6 30h24M8.5 38h19M10 45h16"/></g><ellipse cx="18" cy="22" rx="15" ry="3.4" fill="none" stroke="var(--acc)" stroke-width="2.4"/></svg>';
+let BFX=null;
+function ballFx(){
+  if(BFX)return;let rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}if(rm)return;
+  const L=document.createElement('div');L.id='bfx';L.setAttribute('aria-hidden','true');
+  L.innerHTML=`<i class="bsh"></i><div class="bb"><span>${BALL_SVG}</span></div><div class="hp">${HOOP_SVG}<b>+2</b></div>`;
+  document.body.appendChild(L);
+  const bb=L.querySelector('.bb'),sp=bb.firstChild,sh=L.querySelector('.bsh'),hp=L.querySelector('.hp');
+  const R=11,G=2600,E=.58;
+  let on=false,st='off',y=0,vy=0,rot=0,sq=0,fy=0,cx=0,ly=scrollY,raf=0,last=0,t0=0,a=null,shown=-1,hpOn=-1;
+  const env=()=>{const rail=document.getElementById('prail'),app=document.getElementById('app');
+    if(!rail||rail.hidden||!app||innerWidth<1024)return null;
+    const ar=app.getBoundingClientRect(),cw=document.documentElement.clientWidth,right=ar.right-48,free=cw-right;if(free<40)return null;
+    const s0=rail.getBoundingClientRect().bottom+scrollY,mx=document.documentElement.scrollHeight-innerHeight;if(mx-s0<300)return null;
+    return{cx:(right+cw)/2,s0,mx,p:Math.min(1,Math.max(0,(scrollY-s0)/(mx-s0)))};};
+  const vis=v=>{if(v!==shown){shown=v;L.classList.toggle('on',!!v);}};
+  const hoop=v=>{if(v!==hpOn){hpOn=v;hp.classList.toggle('up',!!v);}};
+  const frame=t=>{raf=0;const dt=Math.min(.05,(t-(last||t))/1000);last=t;const e=env();let more=false;
+    if(!e){vis(0);hoop(0);st='off';last=0;return;}
+    cx=e.cx;const H=innerHeight,tf=110+(H-200-110)*e.p;fy=fy?fy+(tf-fy)*(1-Math.exp(-dt*9)):tf;
+    hp.style.left=(cx-22).toFixed(1)+'px';
+    const active=scrollY>e.s0;hoop(active&&e.p>.78);
+    if(st==='off'){if(active){st='play';y=H*.35;vy=0;vis(1);}else{vis(0);last=0;return;}}
+    if(st==='play'){if(!active){st='off';vis(0);last=0;return;}
+      vy-=G*dt;y+=vy*dt;if(y<=0){y=0;if(vy<-160){sq=Math.min(1,-vy/900);vy=-vy*E;}else vy=0;}
+      sq*=Math.exp(-dt*14);if(sq<.01)sq=0;
+      if(e.mx-scrollY<6&&hpOn){const hr=hp.getBoundingClientRect();st='shot';t0=t;a={x0:cx,y0:fy-R-y,x1:hr.left+18,y1:hr.top+22-R*.4,r0:rot};}
+      more=y>0||vy!==0||sq>0||Math.abs(tf-fy)>.5;
+      const bx=cx,by=fy-R-y,s=1-.24*sq,w=1+.16*sq;
+      bb.style.transform=`translate3d(${(bx-R).toFixed(1)}px,${(by-R).toFixed(1)}px,0) scale(${w.toFixed(3)},${s.toFixed(3)})`;
+      sp.style.transform=`rotate(${rot.toFixed(3)}rad)`;bb.style.opacity=1;
+      const k=Math.max(.25,1-y/260);sh.style.transform=`translate3d(${(bx-R).toFixed(1)}px,${(fy-3).toFixed(1)}px,0) scale(${k.toFixed(3)})`;sh.style.opacity=(.5*k).toFixed(2);}
+    if(st==='shot'||st==='drop'){const hr=hp.getBoundingClientRect();a.x1=hr.left+18;a.y1=hr.top+22-R*.4;
+      if(st==='shot'){const u=Math.min(1,(t-t0)/620),top=Math.min(a.y0,a.y1)-90;
+        const x=a.x0+(a.x1-a.x0)*u,yy=(1-u)*(1-u)*a.y0+2*(1-u)*u*top+u*u*a.y1;
+        bb.style.transform=`translate3d(${(x-R).toFixed(1)}px,${(yy-R).toFixed(1)}px,0)`;sp.style.transform=`rotate(${(a.r0-u*7).toFixed(3)}rad)`;sh.style.opacity=(.5*(1-u)).toFixed(2);
+        if(u>=1){st='drop';t0=t;hp.classList.remove('sw');void hp.offsetWidth;hp.classList.add('sw');}}
+      else{const u=Math.min(1,(t-t0)/380);bb.style.transform=`translate3d(${(a.x1-R).toFixed(1)}px,${(a.y1-R+u*34).toFixed(1)}px,0) scale(${(1-u*.15).toFixed(3)})`;bb.style.opacity=(1-u).toFixed(2);
+        if(u>=1)st='done';}
+      more=st!=='done';}
+    if(st==='done'&&e.mx-scrollY>140){st='play';y=H*.3;vy=0;hp.classList.remove('sw');}
+    if(more||st==='play'&&(y>0||vy))raf=requestAnimationFrame(frame);else last=0;};
+  const go=()=>{if(!raf)raf=requestAnimationFrame(frame);};
+  addEventListener('scroll',()=>{const dy=scrollY-ly;ly=scrollY;rot+=dy/R*.35;
+    if(st==='play'&&y<3&&Math.abs(dy)>0){const h=Math.min(150,26+Math.abs(dy)*2.2);vy=Math.max(vy,Math.sqrt(2*G*h));}go();},{passive:true});
+  addEventListener('resize',go);addEventListener('hashchange',()=>setTimeout(go,60));
+  BFX={go};go();
 }
 /* ---------- Confronto: defesa por posição, ritmo e duelo direto ----------
    A API não publica "defesa por posição". O app monta isso sozinho: lê o box score dos últimos 8 jogos
@@ -1754,7 +1812,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='favoritos')viewFavoritos();
   else if(p==='apostas'){location.replace('#/');return;}
   else{loading();viewHoje();}}
-const BUILD='r20261206200500';
+const BUILD='r20261206233906';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
