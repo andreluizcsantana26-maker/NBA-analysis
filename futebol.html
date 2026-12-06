@@ -727,7 +727,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261206172505';
+const BUILD='r20261206172847';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1341,7 +1341,7 @@ function tabsUI(nav,pick){if(!nav)return;const ind=document.createElement('i');i
 function heroFill(){const g=G;if(!g.tbl||!g.tbl.length)return;[['h',g.h.id],['a',g.a.id]].forEach(([k,id])=>{const r=g.tbl.find(x=>x.id===id);const el=document.getElementById('pos'+k);if(r&&el)el.textContent=`${r.rk}º · ${r.p} pts`;});}
 /* aba Classificação/Chaveamento dentro do jogo */
 function tabTabela(){const g=G;setTimeout(async()=>{let h,S=null;
- try{if(g.tk==='chave'){S=LT[g.lg]||(LT[g.lg]={pg:'tot',tm:'',ps:'',rd:null});if(g.ph&&g.ph.tr&&!S.trSet){S.tr=g.ph.tr;S.trSet=1;}S.cur='chave';h=await ligaChave(g.lg,S);}
+ try{if(g.tk==='chave'){S=g.chS||(g.chS={pg:'tot',tm:'',ps:'',rd:null,noYr:1});if(g.ph&&g.ph.tr&&!S.trSet){S.tr=g.ph.tr;S.trSet=1;}S.cur='chave';h=await ligaChave(g.lg,S);}
   else{const tb=g.tbl&&g.tbl.length?g.tbl:await standings(g.lg).catch(()=>[]);const L=await liveTable(g.lg,tb).catch(()=>({tb,n:0}));h=`<div class="sec">${lvNote(L.n)}${stdTable(L.tb,g.lg,[g.h.id,g.a.id])}</div>`;}}
  catch(e){console.error(e);h=errBox(e);}
  g.tabH=h;const el=document.getElementById('tab');if(!el||G!==g||g.tab!=='tabela')return;const y=window.scrollY;el.innerHTML=h;window.scrollTo(0,y);if(S)ligaBind(el,g.lg,S,'chave');},0);
@@ -1862,7 +1862,7 @@ async function cupSeason(lg,S,yr){S.cs=S.cs||{};
  let evs=y===Y?(j.events||[]).slice():[];got.forEach(r=>{if(r&&r.events)evs=evs.concat(r.events);});
  const seen=new Set();evs=evs.filter(e=>e&&e.competitions&&e.competitions[0]&&!(e.season&&e.season.year&&+e.season.year!==y)&&!seen.has(e.id)&&seen.add(e.id)).sort((a,b)=>new Date(a.date)-new Date(b.date));
  return S.cs[y]={evs,Y,y,split:ey>sy,order};}
-function yrChips(E,S){if(!E.Y)return '';const ys=[E.Y,E.Y-1];return `<div class="fchips yrc">${ys.map(y=>`<button data-yr="${y}" class="${y===E.y?'on':''}" aria-pressed="${y===E.y}">${tx('Temporada','Season')} ${seasonLb(y,E.split)}</button>`).join('')}</div>`;}
+function yrChips(E,S){if(!E.Y||S.noYr)return '';const ys=[E.Y,E.Y-1];return `<div class="fchips yrc">${ys.map(y=>`<button data-yr="${y}" class="${y===E.y?'on':''}" aria-pressed="${y===E.y}">${tx('Temporada','Season')} ${seasonLb(y,E.split)}</button>`).join('')}</div>`;}
 /* aba Jogos das copas: um grupo por fase; fase de liga/grupos dividida em rodadas */
 async function cupGroups(lg,S){const C=await cupSeason(lg,S,S.yr);if(C.groups)return C;
  const byPh={},first={};C.evs.forEach(e=>{const k=(e.season&&e.season.slug)||'';(byPh[k]=byPh[k]||[]).push(e);if(!(k in first))first[k]=+new Date(e.date);});
