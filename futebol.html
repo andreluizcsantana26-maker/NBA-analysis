@@ -727,7 +727,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261206173100';
+const BUILD='r20261206173602';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1303,11 +1303,15 @@ function matchPhase(g){const note=String((g.comp&&g.comp.altGameNote)||'');const
 let RDC={};try{RDC=JSON.parse(localStorage.getItem('szrd')||'{}')||{};}catch(e){}
 function matchRound(g){if(g.rdP)return;const id=String(g.id);if(RDC[id]){g.rd=RDC[id];return;}
  const S=LT[g.lg]||(LT[g.lg]={pg:'tot',tm:'',ps:'',rd:null});
+ const put=lb=>{if(!lb||G!==g)return;g.rd=lb;const el=document.getElementById('mhph');if(el){el.textContent=lb;el.hidden=false;}};
+ // conta rápida pelo calendário dos dois times (já carregado para o histórico); a conta completa do campeonato confirma depois
+ if(isLeague(g.lg)){const t0=new Date(g.comp.date);Promise.all([g.h.id,g.a.id].map(t=>allSched(t).catch(()=>null))).then(ss=>{if(g.rd)return;
+  const n=ss.map(sc=>((sc&&sc.events)||[]).filter(e=>e.league&&e.league.slug===g.lg&&String(e.id)!==id&&new Date(e.date)<t0).length);if(n.every(x=>!x))return;put(tx('Rodada','Round')+' '+(Math.max(...n)+1));});}
  g.rdP=seasonEvents(g.lg,S).then(E=>{const gs=(E&&E.groups)||[];
   // guarda a rodada de todos os jogos do campeonato: a próxima partida abre na hora
   gs.forEach(x=>{if(/Rodada|Round|Matchday/i.test(x.lb||''))(x.ev||[]).forEach(e=>{RDC[String(e.id)]=x.lb;});});
   const ks=Object.keys(RDC);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(k=>delete RDC[k]);try{localStorage.setItem('szrd',JSON.stringify(RDC));}catch(e){}
-  const lb=RDC[id];if(!lb)return;g.rd=lb;const el=document.getElementById('mhph');if(el&&G===g){el.textContent=lb;el.hidden=false;}}).catch(()=>{});}
+  const lb=RDC[id];if(lb)put(lb);}).catch(()=>{});}
 async function viewJogo(lg,id){const my=++NAV;app.innerHTML=`<div class="bar">${backBtn}</div>${spin(tx('Abrindo o confronto…','Opening the match…'))}`;
  const s=await summary(id,lg);if(my!==NAV)return;
  const comp=s.header.competitions[0];const cs=comp.competitors;const H=cs.find(c=>c.homeAway==='home'),A=cs.find(c=>c.homeAway==='away');learnTeam(H.team);learnTeam(A.team);
