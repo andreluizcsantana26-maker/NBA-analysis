@@ -161,8 +161,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pch{display:flex;align-items:center;gap:10px;padding-right:18px}.pch .head{width:44px;height:44px}.pch b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pch .muted{display:flex;align-items:center;gap:4px;font-size:11px}
 .pcs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.pcs span{background:var(--s1);border-radius:6px;padding:6px 4px;text-align:center}.pcs b{display:block;font-family:var(--f-n);font-size:16px;color:var(--t1)}.pcs small{font-size:9px;color:var(--t3);font-weight:700;letter-spacing:.06em}
 .pcgo{display:block;margin-top:10px;text-align:center;background:var(--acc);color:var(--on-acc);font-family:var(--f-h);text-transform:uppercase;letter-spacing:.05em;font-size:13px;padding:9px;border-radius:6px;text-decoration:none}.pcx{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--t3);font-size:20px;line-height:1;cursor:pointer}
-#topctl{display:flex;gap:6px;align-items:stretch;position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:30}#langbtn{display:flex;gap:2px;border:1px solid var(--line);background:var(--s1);border-radius:6px;padding:3px;font-family:var(--f-h);font-size:11px;letter-spacing:.06em;color:var(--t3);cursor:pointer}#themebtn{width:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--s1);border-radius:6px;padding:0;color:var(--t2);cursor:pointer;-webkit-tap-highlight-color:transparent}#themebtn svg{width:16px;height:16px}#themebtn .sun{display:none}html[data-theme=light] #themebtn .sun{display:block}html[data-theme=light] #themebtn .moon{display:none}#langbtn span{padding:4px 8px;border-radius:4px}#langbtn span.on{background:var(--acc);color:var(--on-acc)}
-@media(max-width:1023px){body .hdr{padding-right:232px}}#srchbtn{width:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--s1);border-radius:6px;padding:0;color:var(--t2);cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}#srchbtn svg{width:16px;height:16px}#srchbtn.on{color:var(--acc-t);border-color:var(--acc-t)}@media(min-width:1024px){#topctl{top:auto;bottom:22px;left:28px;right:auto}}@media(max-width:1023px){body:has(#app[data-v="jogo"]) #topctl,body:has(#app[data-v="jogador"]) #topctl{display:none}}
+#topctl{display:flex;gap:5px;align-items:center;position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:8px;z-index:30}#langbtn{height:32px;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);background:var(--s1);border-radius:8px;padding:3px;font:600 12px/1 var(--f-b);letter-spacing:.02em;color:var(--t3);cursor:pointer}#themebtn{width:32px;height:32px;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--s1);border-radius:8px;padding:0;color:var(--t2);cursor:pointer;-webkit-tap-highlight-color:transparent}#themebtn svg{width:16px;height:16px}#themebtn .sun{display:none}html[data-theme=light] #themebtn .sun{display:block}html[data-theme=light] #themebtn .moon{display:none}#langbtn span{display:inline-flex;align-items:center;justify-content:center;height:24px;min-width:28px;padding:0 7px;border-radius:5px;line-height:1}#langbtn span.on{background:var(--acc);color:var(--on-acc);font-weight:700}
+@media(max-width:1023px){body .hdr{padding-right:234px}}#srchbtn{width:32px;height:32px;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--s1);border-radius:8px;padding:0;color:var(--t2);cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}#srchbtn svg{width:16px;height:16px}#srchbtn.on{color:var(--acc-t);border-color:var(--acc-t)}@media(max-width:390px){#themebtn,#srchbtn{width:30px;height:30px}#langbtn{height:30px}#langbtn span{height:22px;min-width:24px;padding:0 5px;font-size:11px}}@media(min-width:1024px){#srchbtn{display:none}#topctl{top:auto;bottom:18px;left:12px;right:auto;width:212px;padding:0;gap:6px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}#langbtn{margin-left:auto}}@media(max-width:1023px){body:has(#app[data-v="jogo"]) #topctl,body:has(#app[data-v="jogador"]) #topctl{display:none}}
 .ddrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12px}.ddrow>span:not(.muted){background:var(--s1);border:1px solid var(--line);border-radius:4px;padding:4px 8px;color:var(--t2)}.ddrow b{font-family:var(--f-n);color:var(--t1);margin-right:3px}.ddrow .hot{border-color:var(--acc)}.ddrow .hot b{color:var(--acc-t)}
 .bar2{display:flex;gap:3px;height:6px}
 .bar2>div{flex:1;background:var(--s2);border-radius:3px;display:flex}
@@ -248,14 +248,14 @@ img{max-width:100%}
   .pick{flex-basis:280px}
 }
 @media(min-width:1024px){
-  body{padding-left:240px}
+  body{padding-left:236px}
   #app{max-width:1200px;margin:0 auto;padding:12px 24px 48px}
-  .nav{left:0;top:0;bottom:0;transform:none;width:240px;max-width:none;height:auto;display:flex;flex-direction:column;gap:4px;padding:20px 14px;border-top:0;border-right:1px solid var(--line2)}
-  .nav a{flex-direction:row;justify-content:flex-start;gap:12px;height:48px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:500}
-  .nav a.on{background:var(--s2)}
+  .nav{left:0;top:0;bottom:0;transform:none;width:236px;max-width:none;height:auto;display:flex;flex-direction:column;gap:3px;padding:22px 12px;border-top:0;border-right:1px solid var(--line2)}
+  .nav a{flex-direction:row;justify-content:flex-start;gap:12px;height:44px;padding:0 12px;border-radius:8px;font-size:15px;font-weight:500}
+  .nav a.on{background:var(--s2);font-weight:600}
   .nav a.on svg{transform:none}
   .nav a.fut{margin-top:auto;margin-bottom:56px}
-  .brand{display:flex;align-items:center;gap:10px;padding:6px 10px 22px;font-family:Archivo,sans-serif;font-weight:800;font-size:19px;letter-spacing:-.02em}
+  .brand{display:flex;align-items:center;gap:10px;padding:0 10px 20px;font-family:var(--f-b);font-weight:700;font-size:25px;letter-spacing:-.02em}
   .hdr h1{font-size:34px}
   .teams-grid{grid-template-columns:repeat(10,minmax(0,1fr))}
   .chart{height:220px}
@@ -482,10 +482,11 @@ body{font-family:var(--f-b);font-feature-settings:'tnum' 1,'lnum' 1}
 .chip,.seg button,.day,.nav a,.ttabs button,.tbl th,.brand{text-transform:none;letter-spacing:0;font-family:var(--f-b)}
 .chip{font-size:13px;font-weight:600;border-radius:999px}
 .seg button{font-weight:600;font-size:13px}
-.ttabs button{font-size:14px;font-weight:600}
-@media(max-width:400px){.ttabs button{font-size:13px;letter-spacing:0}}
-.nav a{font-size:11px;font-weight:600}
-@media(max-width:400px){.nav a{font-size:10.5px;letter-spacing:0}}
+.ttabs button{height:48px;font-size:15px;font-weight:500}
+.ttabs button.on{font-weight:600}
+@media(max-width:400px){.ttabs button{font-size:14px;letter-spacing:0}}
+@media(max-width:1023px){.nav a{font-size:12px;font-weight:500}.nav a.on{font-weight:600}}
+@media(max-width:400px){.nav a{font-size:11px;letter-spacing:0}}
 .day{font-size:11px;font-weight:600;border-radius:12px}
 .day b{font-family:var(--f-h);font-size:24px;font-weight:800;line-height:1}
 .day span{display:block}.day span::first-letter{text-transform:uppercase}
@@ -535,10 +536,10 @@ if(window.SZ_FIREBASE&&window.SZ_FIREBASE.apiKey){
 </script>
 </head>
 <body>
-<script id="szjs" src="shared/lobby.js?v=3"></script>
+<script id="szjs" src="shared/lobby.js?v=4"></script>
 <div id="app"></div>
 <div id="splash" aria-hidden="true"><svg class="ball" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#FF7A2F"/><g fill="none" stroke="#1A0B02" stroke-width="2.6"><circle cx="32" cy="32" r="29"/><path d="M3 32h58M32 3v58M12 11c10 10 10 32 0 42M52 11c-10 10-10 32 0 42"/></g></svg><div class="sh"></div><div class="szsp"><span class="szw szn"><span>Stats</span><span class="z">Z<i></i>ne</span></span></div><span>carregando os jogos de hoje…</span></div>
-<nav class="nav" id="nav"><div class="brand"><span class="szw szn" style="font-size:28px"><span>Stats</span><span class="z">Z<i></i>ne</span></span></div>
+<nav class="nav" id="nav"><div class="brand"><span class="szw szn"><span>Stats</span><span class="z">Z<i></i>ne</span></span></div>
   <a href="#/" data-k="hoje"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/></svg>Jogos</a>
   <a href="#/jogadores" data-k="jogadores"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Jogadores</a>
   <a href="#/tabela" data-k="tabela"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Tabela</a>
@@ -1753,7 +1754,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='favoritos')viewFavoritos();
   else if(p==='apostas'){location.replace('#/');return;}
   else{loading();viewHoje();}}
-const BUILD='r20261206195500';
+const BUILD='r20261206200500';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
@@ -1775,6 +1776,6 @@ const m0=location.hash.match(/^#\/jogo\/(\d+)/);if(m0)lastGame=m0[1];
 })();
 route();
 </script>
-<script src="shared/notify.js?v=2"></script>
+<script src="shared/notify.js?v=3"></script>
 </body>
 </html>
