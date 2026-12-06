@@ -442,12 +442,16 @@ html[data-theme=light] .l5 i:not(.z){color:#fff}html[data-theme=light] .l5 i[sty
 #psheet{position:fixed;inset:0;z-index:60}
 #psheet .shb{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .22s}
 #psheet .shc{position:absolute;left:50%;bottom:0;width:100%;max-width:560px;transform:translate(-50%,100%);transition:transform .26s cubic-bezier(.2,.8,.2,1);background:var(--s1);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+#psheet .shc{max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
 #psheet.on .shb{opacity:1}#psheet.on .shc{transform:translate(-50%,0)}
 #psheet .grab{display:block;width:40px;height:4px;border-radius:2px;background:var(--s3);margin:0 auto 10px}
 #psheet .shh{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:12px;align-items:center;margin-bottom:12px}
 #psheet .nr{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--tm);color:#fff;font:700 16px/1 var(--f-b);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 #psheet .shh b{display:block;font:600 21px/1.15 "Fraunces",Georgia,serif;font-variation-settings:"opsz" 24;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #psheet .shh small{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--t3);margin-top:2px}#psheet .shh small img{width:16px;height:16px;object-fit:contain}
+#psheet .shs{font:600 15px/1.2 var(--f-b);margin:14px 0 8px;color:var(--t1)}#psheet .shs:first-of-type{margin-top:4px}
+#psheet .mg{margin-top:12px}#psheet .mg h4{font:600 12px/1 var(--f-b);color:var(--t3);margin:0 0 4px}
+#psheet .mr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}#psheet .mr b{font-variant-numeric:tabular-nums;font-weight:600}#psheet .mr.hl b{color:var(--acc)}
 #psheet .x{width:44px;height:44px;border-radius:8px;color:var(--t3);font-size:16px}
 #psheet .kpis.sk4{grid-template-columns:repeat(2,minmax(0,1fr))}
 #psheet .kpis.sk4 div:nth-child(-n+3){border-top:1px solid var(--line)}#psheet .kpis.sk4 div:nth-child(-n+2){border-top:0}
@@ -740,7 +744,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261206181701';
+const BUILD='r20261206181913';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1555,7 +1559,7 @@ function lineupSec(){const g=G;const XH=teamXI('h'),XA=teamXI('a');let h='';
   if(!(XH&&XH.off)||!(XA&&XA.off)){const ko=new Date(g.comp.date)-Date.now();h+=`<p class="note">${tx('Provável: titulares do último jogo oficial (pulando rodízio de copa), com suspensos trocados. A oficial entra aqui sozinha assim que os clubes divulgam, cerca de uma hora antes do jogo','Probable: the XI from the last official game (skipping cup rotation), with suspended players swapped. The official one replaces it as soon as the clubs announce it, about an hour before kick-off')}${ko>0&&ko<3*36e5?tx('; esta página confere de novo a cada minuto.','; this page checks again every minute.'):'.'}</p>`;}
   h+=`</div>`;
   const bench=[[g.h,XH],[g.a,XA]].filter(([T,X])=>X&&X.off&&X.bench&&X.bench.length);
-  if(bench.length)h+=`<div class="sec">${secT(tx('Banco','Bench'))}<div class="benches">${bench.map(([T,X])=>`<div class="card pad bench"><div class="fmt" style="--tm:${tc(T.id)}"><img src="${crest(T.id)}" alt=""><b>${esc(T.s)}</b></div>${X.bench.map(p=>`<a href="#/jogador/${g.lg}/${T.id}/${p.id}"${p.lv&&p.lv.inn?' class="in"':''}><i>${esc(p.j||'')}</i><span class="bn">${esc(p.n)}${p.lv?`<span class="bbd">${lvBadges(p.lv)}</span>`:''}</span><small>${esc(p.ps)}</small>${lvRate(p.lv)}</a>`).join('')}</div>`).join('')}</div></div>`;}
+  if(bench.length)h+=`<div class="sec">${secT(tx('Banco','Bench'))}<div class="benches">${bench.map(([T,X])=>`<div class="card pad bench"><div class="fmt" style="--tm:${tc(T.id)}"><img src="${crest(T.id)}" alt=""><b>${esc(T.s)}</b></div>${X.bench.map(p=>`<a href="#/jogador/${g.lg}/${T.id}/${p.id}"${p.lv&&p.lv.inn?' class="in"':''}${p.lv&&p.lv.rt!=null?` data-pk="${T.id===g.h.id?'h':'a'}|${esc(p.id)}"`:''}><i>${esc(p.j||'')}</i><span class="bn">${esc(p.n)}${p.lv?`<span class="bbd">${lvBadges(p.lv)}</span>`:''}</span><small>${esc(p.ps)}</small>${lvRate(p.lv)}</a>`).join('')}</div>`).join('')}</div></div>`;}
  else h+=`<div class="sec">${secT(tx('Escalações','Line-ups'))}<div class="card pad empty"><b>${tx('Sem escalação ainda','No line-up yet')}</b><p>${tx('Ainda não há formação recente destes times.','No recent line-up for these teams yet.')}</p></div></div>`;
  return h;}
 function absSec(){const g=G;const ab=[...absences('h').map(x=>Object.assign(x,{T:g.h})),...absences('a').map(x=>Object.assign(x,{T:g.a}))];
@@ -1686,21 +1690,38 @@ function roleTiles(R,role){const n=R.length||1;const a=f=>sum(R,f)/n;const T=(v,
  if(role==='md')return [T(f1(a(r=>r.sh)),tx('Finalizações/jogo','Shots/game')),T(f1(a(r=>r.sot)),tx('No alvo/jogo','On target/game')),T(String(sum(R,r=>r.as)),tx('Assistências','Assists')),T(f1(a(r=>r.fa)),tx('Faltas sofridas/jogo','Fouled/game'))];
  return [T(String(sum(R,r=>r.g)),tx('Gols','Goals')),T(f1(a(r=>r.sot)),tx('No alvo/jogo','On target/game')),T(f1(a(r=>Math.max(0,r.sh-r.sot))),tx('Fora do alvo/jogo','Off target/game')),T(f1(a(r=>r.sh)),tx('Finalizações/jogo','Shots/game'))];}
 function closeSheet(){const s=document.getElementById('psheet');if(!s)return;s.classList.remove('on');setTimeout(()=>s.remove(),220);document.querySelectorAll('.pq.sel').forEach(x=>x.classList.remove('sel'));}
+/* estatísticas do jogador NESTA partida (ao vivo ou encerrada) */
+async function matchPS(side,pid){const g=G;const T=side==='h'?g.h:g.a;const lg=(g.lg&&g.lg!=='all')?g.lg:((g.s.header&&g.s.header.league&&g.s.header.league.slug)||'all');
+ const st=(g.comp.status&&g.comp.status.type)||{};const j=await J('https://sports.core.api.espn.com/v2/sports/soccer/leagues/'+lg+'/events/'+g.id+'/competitions/'+g.id+'/competitors/'+T.id+'/roster/'+pid+'/statistics/0',st.state==='in');
+ const S={};((j&&j.splits&&j.splits.categories)||[]).forEach(c=>(c.stats||[]).forEach(x=>{S[x.name]=+x.value||0;}));return S;}
+function matchPSHtml(S,role,lv){const n=v=>String(Math.round(v));const pc=v=>Math.round(v*100)+'%';const d2=v=>v.toFixed(2).replace('.',LANG==='en'?'.':',');
+ const row=(l,v,hl)=>`<div class="mr${hl?' hl':''}"><span>${l}</span><b>${v}</b></div>`;const grp=(t,rs)=>{rs=rs.filter(Boolean);return rs.length?`<div class="mg"><h4>${t}</h4>${rs.join('')}</div>`:'';};
+ const top=`<div class="kpis sk4">${[[n(S.minutes||0)+"'",tx('Minutos','Minutes')],[lv&&lv.rt!=null?lvRate(lv):'–',tx('Nota StatsZone','StatsZone rating')],[n(S.totalGoals||0),tx('Gols','Goals')],[n(S.goalAssists||0),tx('Assistências','Assists')]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+ let h=top;
+ if(role==='gk')h+=grp(tx('Goleiro','Goalkeeping'),[row(tx('Defesas','Saves'),n(S.saves||0),1),row(tx('Gols sofridos','Goals conceded'),n(S.goalsConceded||0)),row(tx('Gols evitados','Goals prevented'),d2(S.goalsPrevented||0)),row(tx('Saídas do gol','Sweeper actions'),n(S.totalKeeperSweeper||0)),row(tx('Cruzamentos agarrados','Crosses caught'),n(S.crossesCaught||0))]);
+ h+=grp(tx('Ataque','Attack'),[row(tx('Chutes','Shots'),n(S.totalShots||0),1),row(tx('Chutes no gol','Shots on target'),n(S.shotsOnTarget||0)),S.shotsOnPost?row(tx('Na trave','Hit the post'),n(S.shotsOnPost)):'',row(tx('Gols esperados (xG)','Expected goals (xG)'),d2(S.expectedGoals||0)),row(tx('Assistências esperadas (xA)','Expected assists (xA)'),d2(S.expectedAssists||0)),S.bigChanceMissed?row(tx('Grandes chances perdidas','Big chances missed'),n(S.bigChanceMissed)):'',row(tx('Dribles certos','Successful dribbles'),`${n(S.wonContest||0)}/${n(S.totalContest||0)}`),row(tx('Toques na área','Touches in the box'),n(S.touchesInOppBox||0)),row(tx('Impedimentos','Offsides'),n(S.offsides||0))]);
+ h+=grp(tx('Passes','Passing'),[row(tx('Passes certos','Accurate passes'),`${n(S.accuratePasses||0)}/${n(S.totalPasses||0)}${S.totalPasses?` (${pc(S.passPct||0)})`:''}`,1),row(tx('Passes para finalização','Key passes'),n(S.shotAssists||0)),row(tx('Grandes chances criadas','Big chances created'),n(S.bigChanceCreated||0)),row(tx('Cruzamentos certos','Accurate crosses'),`${n(S.accurateCrosses||0)}/${n(S.totalCrosses||0)}`),row(tx('Bolas longas certas','Accurate long balls'),`${n(S.accurateLongBalls||0)}/${n(S.totalLongBalls||0)}`),row(tx('Toques na bola','Touches'),n(S.touches||0))]);
+ h+=grp(tx('Defesa','Defending'),[row(tx('Desarmes','Tackles'),`${n(S.effectiveTackles||0)}/${n(S.totalTackles||0)}`,1),row(tx('Interceptações','Interceptions'),n(S.interceptions||0)),row(tx('Cortes','Clearances'),n(S.totalClearance||0)),row(tx('Bolas recuperadas','Ball recoveries'),n(S.ballRecovery||0)),row(tx('Duelos ganhos','Duels won'),`${n(S.duelsWon||0)}/${n(S.duels||0)}`),row(tx('Bolas aéreas ganhas','Aerials won'),`${n(S.aerialsWon||0)}/${n((S.aerialsWon||0)+(S.aerialsLost||0))}`)]);
+ h+=grp(tx('Disciplina','Discipline'),[row(tx('Faltas sofridas','Fouls won'),n(S.foulsSuffered||0)),row(tx('Faltas cometidas','Fouls committed'),n(S.foulsCommitted||0)),row(tx('Cartões amarelos','Yellow cards'),n(S.yellowCards||0)),S.redCards?row(tx('Cartões vermelhos','Red cards'),n(S.redCards)):''].filter(Boolean));
+ return h;}
 function openSheet(side,pid,btn){const g=G;if(!g)return;closeSheet();if(btn)btn.classList.add('sel');
  const T=side==='h'?g.h:g.a;const views=(side==='h'?g.hh:g.ah)||[];const vs=views.slice(0,10);
  const p=playersOf(vs).find(x=>x.id===String(pid));
- const X=teamXI(side);const xp=X&&X.pl.find(q=>q.id===String(pid));const name=(p&&p.n)||(xp&&xp.n)||'';const ps=(p&&p.ps)||(xp&&xp.ps)||'';const role=roleOf(ps);
+ const X=teamXI(side);const xp=X&&(X.pl.find(q=>q.id===String(pid))||(X.bench||[]).find(q=>q.id===String(pid)));const name=(p&&p.n)||(xp&&xp.n)||'';const ps=(p&&p.ps)||(xp&&xp.ps)||'';const role=roleOf(ps);
  let body;
  if(!p||!p.rows.length)body=`<p class="muted">${tx('Sem jogos nos últimos 10 do time.','No games in the team’s last 10.')}</p>`;
  else{const R=p.rows;const mi=R.filter(r=>r.mi!=null);
   body=`<div class="kpis sk4">${roleTiles(R,role).map(t=>`<div><b>${t.v}</b><span>${t.l}</span></div>`).join('')}</div>
   <p class="shn">${R.length} ${tx('jogos','games')}${mi.length?` · ${Math.round(sum(mi,r=>r.mi)/mi.length)} ${tx('min por jogo','min per game')}`:''} · ${tx('últimos 10 do time','team’s last 10')}</p>`;}
+ const lvp=(xp&&xp.lv)||((X&&X.bench||[]).find(q=>q.id===String(pid))||{}).lv;const played=lvp&&(lvp.rt!=null);
+ if(played)body=`<h3 class="shs">${tx('Nesta partida','In this match')}</h3><div id="mps">${spin()}</div><h3 class="shs">${tx('Últimos 10 do time','Team’s last 10')}</h3>`+body;
  const el=document.createElement('div');el.id='psheet';
  el.innerHTML=`<div class="shb" data-x></div><div class="shc" role="dialog" aria-modal="true" aria-label="${esc(name)}" style="--tm:${tc(T.id)}"><i class="grab"></i>
   <div class="shh"><span class="nr">${esc((xp&&xp.j)||(p&&p.j)||'')}</span><span><b>${esc(name)}</b><small><img src="${crest(T.id)}" alt="" ${imgErr}>${esc(T.s)} · ${ROLE[role]()}</small></span><button class="x" data-x aria-label="${tx('Fechar','Close')}">✕</button></div>
   ${body}<a class="go" href="#/jogador/${g.lg}/${T.id}/${esc(pid)}">${tx('Ir para detalhes','See details')}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a></div>`;
  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
- el.querySelectorAll('[data-x]').forEach(b=>b.onclick=closeSheet);el.querySelector('.go').addEventListener('click',()=>{el.remove();});}
+ el.querySelectorAll('[data-x]').forEach(b=>b.onclick=closeSheet);el.querySelector('.go').addEventListener('click',()=>{el.remove();});
+ if(played)matchPS(side,pid).then(S=>{const m=el.querySelector('#mps');if(m)m.innerHTML=Object.keys(S).length?matchPSHtml(S,role,lvp):`<p class="muted">${tx('Estatísticas desta partida ainda indisponíveis.','Match stats not available yet.')}</p>`;}).catch(()=>{const m=el.querySelector('#mps');if(m)m.innerHTML=`<p class="muted">${tx('Estatísticas desta partida ainda indisponíveis.','Match stats not available yet.')}</p>`;});}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pk]');if(!b)return;e.preventDefault();const [s,id]=b.dataset.pk.split('|');openSheet(s,id,b);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
 window.addEventListener('hashchange',()=>{const s=document.getElementById('psheet');if(s)s.remove();});
