@@ -727,7 +727,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261206172847';
+const BUILD='r20261206173100';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1300,8 +1300,14 @@ function matchPhase(g){const note=String((g.comp&&g.comp.altGameNote)||'');const
  const ko=!!sl&&!/league-phase|group|regular-season|temporada-regular/.test(sl)&&!!(koSplit(sl)||/playoff|knockout|final|round-of|quarter|semi/.test(sl));
  let lb='';if(sl){lb=phName(sl);if(/playoff/.test(sl)&&!/playoff/i.test(lb))lb='Playoffs · '+lb;}
  return {sl,ko,lb,tr:(koSplit(sl)||{}).tr||''};}
-function matchRound(g){if(g.rdP||!isLeague(g.lg))return;const S=LT[g.lg]||(LT[g.lg]={pg:'tot',tm:'',ps:'',rd:null});
- g.rdP=seasonEvents(g.lg,S).then(E=>{const gr=((E&&E.groups)||[]).find(x=>(x.ev||[]).some(e=>String(e.id)===String(g.id)));if(!gr)return;g.rd=gr.lb;const el=document.getElementById('mhph');if(el&&G===g){el.textContent=gr.lb;el.hidden=false;}}).catch(()=>{});}
+let RDC={};try{RDC=JSON.parse(localStorage.getItem('szrd')||'{}')||{};}catch(e){}
+function matchRound(g){if(g.rdP)return;const id=String(g.id);if(RDC[id]){g.rd=RDC[id];return;}
+ const S=LT[g.lg]||(LT[g.lg]={pg:'tot',tm:'',ps:'',rd:null});
+ g.rdP=seasonEvents(g.lg,S).then(E=>{const gs=(E&&E.groups)||[];
+  // guarda a rodada de todos os jogos do campeonato: a próxima partida abre na hora
+  gs.forEach(x=>{if(/Rodada|Round|Matchday/i.test(x.lb||''))(x.ev||[]).forEach(e=>{RDC[String(e.id)]=x.lb;});});
+  const ks=Object.keys(RDC);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(k=>delete RDC[k]);try{localStorage.setItem('szrd',JSON.stringify(RDC));}catch(e){}
+  const lb=RDC[id];if(!lb)return;g.rd=lb;const el=document.getElementById('mhph');if(el&&G===g){el.textContent=lb;el.hidden=false;}}).catch(()=>{});}
 async function viewJogo(lg,id){const my=++NAV;app.innerHTML=`<div class="bar">${backBtn}</div>${spin(tx('Abrindo o confronto…','Opening the match…'))}`;
  const s=await summary(id,lg);if(my!==NAV)return;
  const comp=s.header.competitions[0];const cs=comp.competitors;const H=cs.find(c=>c.homeAway==='home'),A=cs.find(c=>c.homeAway==='away');learnTeam(H.team);learnTeam(A.team);
@@ -1322,9 +1328,9 @@ function render(){const g=G,c=g.comp,st=c.status&&c.status.type||{};const pre=st
  const team=(T,X)=>`<a class="ht" href="#/time/${g.lg}/${T.id}" style="--tm:${tc(T.id)}"><img src="${crest(T.id)}" alt=""><b>${esc(T.s)}</b><small id="pos${X}"></small></a>`;
  const mid=pre?`<span class="hs pre"><b>${hm(c.date)}</b><small>${tx('Início','Kick-off')}</small></span>`:`<span class="hs"><b>${esc(g.H.score)}<i>–</i>${esc(g.A.score)}</b><small class="${st.state==='in'?'lv':''}">${esc(st.state==='in'?(st.shortDetail||tx('Ao vivo','Live')):st.completed?tx('Encerrado','Full time'):st.shortDetail||'')}</small></span>`;
  const L=lgOf(g.lg);
- const PH=matchPhase(g);g.ph=PH;g.tk=(PH.ko&&isKO(g.lg))||(L.cup&&!/league-phase|group/.test(PH.sl))?'chave':'tabela';if(!PH.ko&&!PH.lb)matchRound(g);
+ const PH=matchPhase(g);g.ph=PH;g.tk=(PH.ko&&isKO(g.lg))||(L.cup&&!/league-phase|group/.test(PH.sl))?'chave':'tabela';if(!PH.ko)matchRound(g);
  const tabs=[['geral',tx('Visão geral','Overview')],['escal',tx('Escalações','Line-ups')],['stats',tx('Estatísticas','Stats')],['tabela',g.tk==='chave'?tx('Chaveamento','Bracket'):tx('Classificação','Table')],['medias',tx('Médias','Averages')],['jogadores',tx('Stats dos jogadores','Player stats')],['h2h',tx('Confrontos','Head-to-head')]];
- app.innerHTML=`<div class="mh" style="--th:${tc(g.h.id)};--ta:${taOf(g.h.id,g.a.id)}"><div class="bar">${backBtn}<a class="lgn" href="#/liga/${g.lg}"><img src="${lgLogo(L)}" alt="" ${imgErr}>${esc(L.n)}</a></div><div class="mhg">${team(g.h,'h')}${mid}${team(g.a,'a')}</div><p class="mhph" id="mhph"${(PH.lb||g.rd)?'':' hidden'}>${esc(PH.lb||g.rd||'')}</p><p class="mhm">${pre?esc(dlong(c.date)):esc(dlong(c.date))+' · '+hm(c.date)}${g.s.gameInfo&&g.s.gameInfo.venue?' · '+esc(g.s.gameInfo.venue.fullName||''):''}</p></div>
+ app.innerHTML=`<div class="mh" style="--th:${tc(g.h.id)};--ta:${taOf(g.h.id,g.a.id)}"><div class="bar">${backBtn}<a class="lgn" href="#/liga/${g.lg}"><img src="${lgLogo(L)}" alt="" ${imgErr}>${esc(L.n)}</a></div><div class="mhg">${team(g.h,'h')}${mid}${team(g.a,'a')}</div><p class="mhph" id="mhph"${(g.rd||PH.lb)?'':' hidden'}>${esc(g.rd||PH.lb||'')}</p><p class="mhm">${pre?esc(dlong(c.date)):esc(dlong(c.date))+' · '+hm(c.date)}${g.s.gameInfo&&g.s.gameInfo.venue?' · '+esc(g.s.gameInfo.venue.fullName||''):''}</p></div>
  <nav class="tabs" id="tabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" aria-selected="${g.tab===k}" data-t="${k}" class="${g.tab===k?'on':''}">${n}</button>`).join('')}</nav><div id="tab" style="--th:${tc(g.h.id)};--ta:${taOf(g.h.id,g.a.id)}"></div>`;
  tabsUI(document.getElementById('tabs'),k=>{g.tab=k;renderTab();});
  heroFill();renderTab();}
