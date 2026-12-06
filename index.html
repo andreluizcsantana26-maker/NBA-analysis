@@ -255,6 +255,7 @@ img{max-width:100%}
   .nav a{flex-direction:row;justify-content:flex-start;gap:12px;height:48px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:500}
   .nav a.on{background:var(--s2)}
   .nav a.on svg{transform:none}
+  .nav a.fut{margin-top:auto;margin-bottom:56px}
   .brand{display:flex;align-items:center;gap:10px;padding:6px 10px 22px;font-family:Archivo,sans-serif;font-weight:800;font-size:19px;letter-spacing:-.02em}
   .hdr h1{font-size:34px}
   .teams-grid{grid-template-columns:repeat(10,minmax(0,1fr))}
@@ -1753,7 +1754,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='favoritos')viewFavoritos();
   else if(p==='apostas'){location.replace('#/');return;}
   else{loading();viewHoje();}}
-const BUILD='r20261206192500';
+const BUILD='r20261206193200';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
