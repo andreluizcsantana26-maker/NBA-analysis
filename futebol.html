@@ -760,7 +760,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261206184636';
+const BUILD='r20261206192500';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -891,7 +891,7 @@ const onCol=h=>{const l=lum(h);return l!=null&&l>.42?'#0E1512':'#FFFFFF';};
     for(const tm of c.competitors){const k=e.id+':'+(tm.team&&tm.team.id);const s=parseInt(tm.score,10);if(isNaN(s))continue;const p=last.get(k);last.set(k,s);
      if(!first&&p!==undefined&&s>p&&(st.state==='in'||!st.completed||Date.now()-new Date(e.date)<4*36e5)){toast(e,tm,c);hit=true;}}}
    first=false;if(hit)play();}}catch(e){}
-  setTimeout(poll,30000);}
+  setTimeout(poll,10000);}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')last.clear(),first=true;});
  setTimeout(poll,1500);
 })();
@@ -1314,7 +1314,7 @@ async function viewJogos(){const my=++NAV;
  if(!h)h=`<div class="sec"><div class="card pad empty"><b>${tx('Sem jogos neste dia','No games on this day')}</b><p>${tx('Nenhuma das competições joga nesta data. Escolha outro dia.','No competition plays on this date. Pick another day.')}</p></div></div>`;
  box.innerHTML=h;const lc=app.querySelector('#livecnt');if(lc)lc.textContent=nLive?String(nLive):'';
  box.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{const k=b.dataset.col;const s=b.closest('.lgb');if(COL.has(k))COL.delete(k);else COL.add(k);saveCOL();const c=COL.has(k);s.classList.toggle('col',c);b.setAttribute('aria-expanded',!c);const ca=app.querySelector('#colall');if(ca)ca.textContent=COL.size?tx('Expandir todos','Expand all'):tx('Recolher todos','Collapse all');});
- if(live||LIVE.on){clearTimeout(timer);timer=setTimeout(()=>{if(my===NAV&&app.dataset.v==='jogos'){const y=window.scrollY;MEMO.clear();viewJogos().then(()=>window.scrollTo(0,y));}},LIVE.on?30000:45000);}}
+ if(live||LIVE.on){clearTimeout(timer);timer=setTimeout(()=>{if(my===NAV&&app.dataset.v==='jogos'){const y=window.scrollY;MEMO.clear();viewJogos().then(()=>window.scrollTo(0,y));}},LIVE.on?10000:15000);}}
 /* ---- Ligas: lista das competições ---- */
 function viewLigas(){++NAV;const grp=[[tx('Ligas nacionais','Domestic leagues'),LG.filter(l=>!l.cup&&!l.eu&&!l.st)],[tx('Estaduais','Brazilian state leagues'),LG.filter(l=>l.st)],[tx('Competições europeias','European competitions'),LG.filter(l=>l.eu||l.k==='uefa.champions')],[tx('Copas nacionais','Domestic cups'),LG.filter(l=>l.cup)]];
  const LEAGUE_PAGE=k=>`#/liga/${k}`;
@@ -1359,11 +1359,11 @@ async function viewJogo(lg,id){const my=++NAV;app.innerHTML=`<div class="bar">${
  standings(lg).then(t=>{g.tbl=t;if(G===g){heroFill();}}).catch(()=>{g.tbl=[];});
  coachOf(g.h.n).then(c=>{g.ch=c;if(G===g&&g.tab==='escal')renderTab();});coachOf(g.a.n).then(c=>{g.ca=c;if(G===g&&g.tab==='escal')renderTab();});
  const st=comp.status&&comp.status.type||{};const ko=new Date(comp.date)-Date.now();const conf=(s.rosters||[]).filter(r=>r.roster&&r.roster.some(p=>p.starter)).length===2;
- if(st.state==='in'||(st.state==='pre'&&ko<3*36e5&&!conf)){clearTimeout(timer);timer=setTimeout(()=>{if(my===NAV){MEMO.delete(B+lg+'/summary?event='+id);MEMO.delete(B+'all/summary?event='+id);refreshJogo(lg,id,my);}},st.state==='in'?40000:60000);}}
+ if(st.state==='in'||(st.state==='pre'&&ko<3*36e5&&!conf)){clearTimeout(timer);timer=setTimeout(()=>{if(my===NAV){MEMO.delete(B+lg+'/summary?event='+id);MEMO.delete(B+'all/summary?event='+id);refreshJogo(lg,id,my);}},st.state==='in'?10000:45000);}}
 /* atualiza o resumo do jogo sem recarregar a página nem perder a aba */
 async function refreshJogo(lg,id,my){const s=await J(B+(lg||'all')+'/summary?event='+id,true).catch(()=>summary(id,lg)).catch(()=>null);if(!s||my!==NAV||!G||G.id!==id)return;const g=G;g.s=s;g.comp=s.header.competitions[0];const cs=g.comp.competitors;g.H=cs.find(c=>c.homeAway==='home');g.A=cs.find(c=>c.homeAway==='away');g.mkt=marketOf((s.pickcenter&&s.pickcenter[0])||(s.odds&&s.odds[0]))||g.mkt;g.md=undefined;const y=window.scrollY;render();window.scrollTo(0,y);
  const st=g.comp.status&&g.comp.status.type||{};const ko=new Date(g.comp.date)-Date.now();const conf=(s.rosters||[]).filter(r=>r.roster&&r.roster.some(p=>p.starter)).length===2;
- if(st.state==='in'||(st.state==='pre'&&ko<3*36e5&&!conf)){clearTimeout(timer);timer=setTimeout(()=>{if(my===NAV){MEMO.delete(B+lg+'/summary?event='+id);MEMO.delete(B+'all/summary?event='+id);refreshJogo(lg,id,my);}},st.state==='in'?40000:60000);}}
+ if(st.state==='in'||(st.state==='pre'&&ko<3*36e5&&!conf)){clearTimeout(timer);timer=setTimeout(()=>{if(my===NAV){MEMO.delete(B+lg+'/summary?event='+id);MEMO.delete(B+'all/summary?event='+id);refreshJogo(lg,id,my);}},st.state==='in'?10000:45000);}}
 function render(){const g=G,c=g.comp,st=c.status&&c.status.type||{};const pre=st.state==='pre';
  const team=(T,X)=>`<a class="ht" href="#/time/${g.lg}/${T.id}" style="--tm:${tc(T.id)}"><img src="${crest(T.id)}" alt=""><b>${esc(T.s)}</b><small id="pos${X}"></small></a>`;
  const mid=pre?`<span class="hs pre"><b>${hm(c.date)}</b><small>${tx('Início','Kick-off')}</small></span>`:`<span class="hs"><b>${esc(g.H.score)}<i>–</i>${esc(g.A.score)}</b><small class="${st.state==='in'?'lv':''}">${esc(st.state==='in'?(st.shortDetail||tx('Ao vivo','Live')):st.completed?tx('Encerrado','Full time'):st.shortDetail||'')}</small></span>`;

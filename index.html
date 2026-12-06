@@ -596,7 +596,7 @@ const I18N={
 'Nenhum jogo da NBA nesta data.':'No NBA games on this date.','Sem destaques para esta data.':'No highlights for this date.','Destaques da análise':'Analysis highlights','Próximo confronto':'Next matchup','Ver análise ›':'See analysis ›','Analisando jogadores…':'Analyzing players…','Deslize':'Swipe','Voltar ao início':'Back to start',
 'Toque em um jogador para ver o gráfico jogo a jogo e a análise completa.':'Tap a player to see the game-by-game chart and the full analysis.','Toque no nome de uma coluna (PTS, REB, AST, 3PT…) para ordenar (toque de novo para inverter). Toque em um jogador para ver a análise completa.':'Tap a column name (PTS, REB, AST, 3PT…) to sort (tap again to reverse). Tap a player for the full analysis.','Números':'Stats','Média por jogo':'Per-game average','Titular':'Starter','‹ deslize para ver os jogos anteriores':'‹ swipe to see earlier games','deslize para o lado ›':'swipe sideways ›','Legenda:':'Key:','faixa amarela = titular · 3PT cestas de 3 · 2PT cestas de 2 · LL lances livres (acertados/tentados) · ROU roubos · TOC tocos · FAL faltas (6 = eliminado).':'yellow stripe = starter · 3PT threes · 2PT twos · LL free throws (made/attempted) · ROU steals · TOC blocks · FAL fouls (6 = fouled out).','Faltas':'Fouls','FALTAS':'FOULS','3PT cestas de 3 · 2PT cestas de 2 · LL lances livres (acertados/tentados) · ROU roubos · TOC tocos · FAL faltas.':'3PT threes · 2PT twos · LL free throws (made/attempted) · ROU steals · TOC blocks · FAL fouls.',
 'Toque em qualquer jogador para ver gráfico jogo a jogo, linhas, casa/fora e a análise.':'Tap any player to see the game-by-game chart, lines, home/away and the analysis.',
-'Atualiza sozinho a cada 30 s nos jogos ao vivo.':'Updates by itself every 30 s during live games.',
+'Atualiza sozinho a cada 10 s nos jogos ao vivo.':'Updates by itself every 10 s during live games.',
 'Não consegui carregar os jogos (':'Couldn’t load the games (','Não consegui carregar os dados agora (':'Couldn’t load the data right now (','Não consegui carregar esta parte (':'Couldn’t load this part (','Verifique a internet e toque para tentar de novo.':'Check your connection and tap to try again.','Tentar de novo':'Try again','↻ Repetir':'↻ Replay','Voltar':'Back','Carregando':'Loading',
 'Resumo':'Summary','Escalação':'Lineups','Equipes':'Teams','Confronto':'Matchup','Chance de vitória':'Win probability','Momento':'Momentum','Leitura do jogo':'Game read','Líderes do jogo':'Game leaders','Estatísticas do jogo':'Game stats','Aproveitamento na temporada':'Season shooting','Os números do jogo aparecem aqui quando a bola subir.':'Game numbers show up here at tip-off.','Números de cada jogador':'Each player’s numbers',
 'O jogo ainda não começou. O gráfico de momento aparece aqui assim que a bola subir. Veja as abas Equipes e Confronto para a pré-análise.':'The game hasn’t started yet. The momentum chart shows up here at tip-off. See the Teams and Matchup tabs for the pre-game analysis.',
@@ -712,16 +712,19 @@ const hcol=p=>p==null?'var(--t3)':p>=70?'var(--up)':p>=50?'var(--mid)':'var(--do
 
 /* ---------- Tela: Hoje ---------- */
 let dayOffset=0;
-async function viewHoje(){
+async function viewHoje(silent){
   setNav('hoje');
+  const sy=silent?window.scrollY:0;
   const base=new Date();base.setDate(base.getDate()+dayOffset);
   const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i-3);return d;});
   const wd=LANG==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['dom','seg','ter','qua','qui','sex','sáb'];
   const dayHtml=days.map((d,i)=>`<button class="day ${i-3===dayOffset?'on':''}" data-off="${i-3}"><span>${wd[d.getDay()]}</span><b>${d.getDate()}</b></button>`).join('');
   const titulo=dayOffset===0?'Hoje':dayOffset===-1?'Ontem':dayOffset===1?'Amanhã':base.toLocaleDateString(LOC,{weekday:'long'});
-  app.innerHTML=`<div class="hdr"><div><span class="szw szn szhome"><span>Stats</span><span class="z">Z<i></i>ne</span></span><div class="muted" style="font-size:12px">${esc(base.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'}))}</div><h1>${esc(titulo)}</h1></div></div><div class="days">${dayHtml}</div><div id="hj"><div class="spin"></div></div>`;
-  app.querySelectorAll('.day').forEach(b=>b.onclick=()=>{dayOffset=+b.dataset.off;viewHoje();});
-  let sb;try{sb=await get(`${ESPN}/scoreboard?dates=${ymd(base)}`,20000);}catch(e){document.getElementById('hj').innerHTML=`<div class="empty">Não consegui carregar os jogos (${esc(e.message)}).</div>`;return;}
+  if(!silent||!document.getElementById('hj')){
+    app.innerHTML=`<div class="hdr"><div><span class="szw szn szhome"><span>Stats</span><span class="z">Z<i></i>ne</span></span><div class="muted" style="font-size:12px">${esc(base.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'}))}</div><h1>${esc(titulo)}</h1></div></div><div class="days">${dayHtml}</div><div id="hj"><div class="spin"></div></div>`;
+    app.querySelectorAll('.day').forEach(b=>b.onclick=()=>{dayOffset=+b.dataset.off;viewHoje();});
+  }
+  let sb;try{sb=await get(`${ESPN}/scoreboard?dates=${ymd(base)}`,8000);}catch(e){if(!silent)document.getElementById('hj').innerHTML=`<div class="empty">Não consegui carregar os jogos (${esc(e.message)}).</div>`;return;}
   const evs=sb.events||[];
   if(!evs.length){document.getElementById('hj').innerHTML='<div class="empty">Nenhum jogo da NBA nesta data.</div>';return;}
   const live=evs.filter(e=>e.status.type.state==='in'),pre=evs.filter(e=>e.status.type.state==='pre'),post=evs.filter(e=>e.status.type.state==='post');
@@ -731,9 +734,10 @@ async function viewHoje(){
   if(live.length)html+=`<div class="sec"><div class="sec-t"><h2>Ao vivo</h2></div><div class="boards">${live.map(row).join('')}</div></div>`;
   if(pre.length)html+=`<div class="sec"><div class="sec-t"><h2>${dayOffset===0?'Mais tarde':'Jogos'}</h2></div><div class="boards">${pre.map(row).join('')}</div></div>`;
   if(post.length)html+=`<div class="sec"><div class="sec-t"><h2>Encerrados</h2></div><div class="boards">${post.map(row).join('')}</div></div>`;
-  html+=`<p class="foot">Atualiza sozinho a cada 30 s nos jogos ao vivo.</p>`;
+  html+=`<p class="foot">Atualiza sozinho a cada 10 s nos jogos ao vivo.</p>`;
   document.getElementById('hj').innerHTML=html;
-  if(live.length&&dayOffset===0){clearTimeout(timer);timer=setTimeout(()=>{if(location.hash===''||location.hash==='#/')viewHoje();},30000);}
+  if(silent)window.scrollTo(0,sy);
+  if(live.length&&dayOffset===0){clearTimeout(timer);timer=setTimeout(()=>{if(location.hash===''||location.hash==='#/'){cache.delete(`${ESPN}/scoreboard?dates=${ymd(base)}`);viewHoje(true);}},10000);}
   if(pre.length||live.length)buildPicks([...live,...pre]);
 }
 /* barra de rolagem com bola de basquete nos destaques */
@@ -934,7 +938,7 @@ let gameTab='resumo',boxTeam=0,boxMode='jogo',boxSort={k:'pts',d:-1};
 async function viewJogo(id,silent){
   setNav('hoje');
   if(silent&&document.querySelector('#fcc .pcard')){clearTimeout(timer);timer=setTimeout(()=>{if(location.hash==='#/jogo/'+id){cache.delete(`${ESPN}/summary?event=${id}`);viewJogo(id,true);}},5000);return;}
-  let s;try{s=await get(`${ESPN}/summary?event=${id}`,15000);}catch(e){return silent?null:fail(e);}
+  let s;try{s=await get(`${ESPN}/summary?event=${id}`,8000);}catch(e){return silent?null:fail(e);}
   const sy=silent?window.scrollY:0,bxEl=silent?document.querySelector('.bxw'):null,bxLeft=bxEl?bxEl.scrollLeft:0;
   const comp=s.header.competitions[0];const H=comp.competitors.find(c=>c.homeAway==='home'),A=comp.competitors.find(c=>c.homeAway==='away');
   const st=comp.status;const state=st.type.state;
@@ -955,7 +959,7 @@ async function viewJogo(id,silent){
     else await confrontoTab(body,s,H,A);
   }catch(e){body.innerHTML=`<div class="empty">Não consegui carregar esta parte (${esc(e.message)}).</div>`;}
   if(silent){window.scrollTo(0,sy);const bx2=document.querySelector('.bxw');if(bx2&&bxLeft)bx2.scrollLeft=bxLeft;}
-  if(state==='in'){clearTimeout(timer);timer=setTimeout(()=>{if(location.hash==='#/jogo/'+id){cache.delete(`${ESPN}/summary?event=${id}`);viewJogo(id,true);}},30000);}
+  if(state==='in'){clearTimeout(timer);timer=setTimeout(()=>{if(location.hash==='#/jogo/'+id){cache.delete(`${ESPN}/summary?event=${id}`);viewJogo(id,true);}},10000);}
 }
 function momentum(s,H){
   const plays=s.plays||[];if(!plays.length)return null;
@@ -1749,7 +1753,7 @@ function route(){clearTimeout(timer);window.scrollTo(0,0);const h=location.hash.
   else if(p==='favoritos')viewFavoritos();
   else if(p==='apostas'){location.replace('#/');return;}
   else{loading();viewHoje();}}
-const BUILD='r20261206184636';
+const BUILD='r20261206192500';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
