@@ -760,7 +760,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261206193600';
+const BUILD='r20261206194000';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -836,42 +836,6 @@ const onCol=h=>{const l=lum(h);return l!=null&&l>.42?'#0E1512':'#FFFFFF';};
  t.onclick=()=>{const m=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=m;try{localStorage.setItem('theme',m);}catch(e){}const a=document.querySelector('meta[name=theme-color]');if(a)a.content=m==='light'?'#F8FAFC':'#000000';};
  w.appendChild(l);w.appendChild(t);document.body.appendChild(w);
  if(LANG==='en'){const map={Jogos:'Games',Rankings:'Rankings',Favoritos:'Favorites',Pesquisa:'Search'};document.querySelectorAll('.nav span').forEach(s=>{if(map[s.textContent])s.textContent=map[s.textContent];});}})();
-/* ---------- alerta de gol: aviso na tela quando sai gol em qualquer jogo ao vivo ---------- */
-(function(){
- // aviso na tela
- const css=document.createElement('style');css.textContent=`#golbox{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;gap:8px;width:min(92vw,380px);pointer-events:none}
- .golt{pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card,#161B22);color:var(--fg,#fff);border:1px solid var(--pos,#22C55E);box-shadow:0 8px 24px rgba(0,0,0,.35);animation:golin .35s ease-out}
- .golt b.g{font-size:15px;color:var(--pos,#22C55E);letter-spacing:.5px}.golt .tx{display:flex;flex-direction:column;min-width:0;font-size:13px;line-height:1.3}.golt .tx span{opacity:.75;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .golt img{width:28px;height:28px;object-fit:contain;flex:none}
- @keyframes golin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
- @media (prefers-reduced-motion:reduce){.golt{animation:none}}`;document.head.appendChild(css);
- const box=document.createElement('div');box.id='golbox';box.setAttribute('aria-live','polite');document.body.appendChild(box);
- function toast(e,tm,c){const el=document.createElement('div');el.className='golt';
-  const [h,a]=[c.competitors.find(x=>x.homeAway==='home')||c.competitors[0],c.competitors.find(x=>x.homeAway==='away')||c.competitors[1]];
-  const img=document.createElement('img');img.alt='';img.src=(tm.team&&tm.team.logo)||'';img.onerror=()=>img.remove();
-  const txt=document.createElement('div');txt.className='tx';
-  const g=document.createElement('b');g.className='g';g.textContent=tx2('GOL! ','GOAL! ')+((tm.team&&tm.team.shortDisplayName)||'');
-  const sc=document.createElement('div');sc.textContent=`${h.team.shortDisplayName} ${h.score}×${a.score} ${a.team.shortDisplayName}`;
-  const det=(c.details||[]).filter(d=>d.scoringPlay).pop();const who=det&&det.athletesInvolved&&det.athletesInvolved[0]&&det.athletesInvolved[0].displayName;
-  const sub=document.createElement('span');sub.textContent=[who,det&&det.clock&&det.clock.displayValue].filter(Boolean).join(' · ');
-  txt.appendChild(g);txt.appendChild(sc);if(sub.textContent)txt.appendChild(sub);el.appendChild(img);el.appendChild(txt);
-  el.onclick=async()=>{el.remove();let lg='all';try{const r=await J(B+'all/summary?event='+e.id);lg=(r&&r.header&&r.header.league&&r.header.league.slug)||'all';}catch(x){}location.hash='#/jogo/'+lg+'/'+e.id;};
-  box.prepend(el);while(box.children.length>3)box.lastChild.remove();setTimeout(()=>el.remove(),9000);}
- function tx2(p,en){return typeof tx==='function'?tx(p,en):(EN?en:p);}
- // acompanha os placares ao vivo
- const last=new Map();let first=true;
- async function poll(){
-  try{if(document.visibilityState==='visible'&&!document.documentElement.classList.contains('szlock')){
-   const j=await J(B+'all/scoreboard',true).catch(()=>null);const evs=(j&&j.events)||[];
-   for(const e of evs){const c=e.competitions&&e.competitions[0];if(!c||!c.competitors)continue;const st=c.status&&c.status.type||{};
-    if(st.state==='pre')continue;
-    for(const tm of c.competitors){const k=e.id+':'+(tm.team&&tm.team.id);const s=parseInt(tm.score,10);if(isNaN(s))continue;const p=last.get(k);last.set(k,s);
-     if(!first&&p!==undefined&&s>p&&(st.state==='in'||!st.completed||Date.now()-new Date(e.date)<4*36e5)){toast(e,tm,c);}}}
-   first=false;}}catch(e){}
-  setTimeout(poll,10000);}
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')last.clear(),first=true;});
- setTimeout(poll,1500);
-})();
 function setNav(k){document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===k));}
 /* nome do time clicável dentro de um card que já é link */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-tm]');if(!t)return;e.preventDefault();e.stopPropagation();location.hash=`#/time/${t.dataset.lg||'all'}/${t.dataset.tm}`;},true);
@@ -2484,5 +2448,6 @@ async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now()
 if(BUILD!=='r0'){checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});}
 route();
 </script>
+<script src="shared/notify.js?v=1"></script>
 </body>
 </html>
