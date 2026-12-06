@@ -726,7 +726,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261205133003';
+const BUILD='r20261206042343';
 const app=document.getElementById('app');
 const B='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const B2='https://site.api.espn.com/apis/v2/sports/soccer/';
@@ -1953,7 +1953,8 @@ async function ligaRank(lg,S){S.tb=S.tb||await standings(lg).catch(()=>[]);const
  return h+'</div>';}
 const CATN={goalsLeaders:['Gols','Goals'],assistsLeaders:['Assistências','Assists'],shotsLeaders:['Finalizações','Shots'],shotsOnTargetLeaders:['Finalizações no alvo','Shots on target'],savesLeaders:['Defesas','Saves'],yellowCardsLeaders:['Cartões amarelos','Yellow cards'],redCardsLeaders:['Cartões vermelhos','Red cards'],foulsCommittedLeaders:['Faltas cometidas','Fouls'],tacklesLeaders:['Desarmes','Tackles'],cleanSheetsLeaders:['Jogos sem sofrer gol','Clean sheets']};
 const POSG=[['gk',()=>tx('Goleiros','Goalkeepers')],['df',()=>tx('Defensores','Defenders')],['md',()=>tx('Meio-campistas','Midfielders')],['fw',()=>tx('Atacantes','Forwards')]];
-async function ligaJog(lg,S){if(S.st===undefined)S.st=await J(B+lg+'/statistics').catch(()=>null);
+async function ligaJog(lg,S){if(S.st===undefined){S.st=await J(B+lg+'/statistics').catch(()=>null);
+  if(S.st){const f=await rankFresh(lg,S.st).catch(()=>null);if(f)S.st=Object.assign({},S.st,{stats:S.st.stats.map(c=>f[c.name]&&f[c.name].leaders.length?Object.assign({},c,{leaders:f[c.name].leaders}):c)});}}
  const cats=((S.st&&S.st.stats)||[]).filter(c=>c.leaders&&c.leaders.length);
  if(!cats.length)return `<div class="sec"><div class="card pad">${NA()}</div></div>`;
  const rowsOf=c=>c.leaders.map(x=>{const a=x.athlete||{};const t=a.team||{};learnTeam(t);const m=String(x.displayValue||'').match(/Matches:\s*(\d+)/i);
@@ -2254,17 +2255,41 @@ function recentHtml(){let a=[];try{a=JSON.parse(localStorage.getItem(RSK)||'[]')
 
 /* =============== RANKINGS =============== */
 let rkLg='eng.1';
+/* artilharia e assistências em dia: a lista oficial atrasa uma rodada; confere o histórico de cada candidato e soma os jogos ao vivo */
+async function rankFresh(lg,st){const cats=['goalsLeaders','assistsLeaders'];const P=new Map();
+ const get=(id,a,t)=>{id=String(id);if(!P.has(id))P.set(id,{id,a:{id,displayName:a&&a.displayName||''},t:t||{},g:null,as:null,m:null,gl:null});const o=P.get(id);if(t&&t.id&&!o.t.id)o.t=t;if(a&&a.displayName&&!o.a.displayName)o.a.displayName=a.displayName;return o;};
+ cats.forEach(cn=>{const c=((st&&st.stats)||[]).find(x=>x.name===cn);((c&&c.leaders)||[]).slice(0,25).forEach(x=>{const a=x.athlete||{};if(!a.id)return;const o=get(a.id,a,a.team);o.ao=o.ao||a;const sd=String(x.shortDisplayValue||'');const m=/M:\s*(\d+)/.exec(sd),g=/G:\s*(\d+)/.exec(sd),as=/A:\s*(\d+)/.exec(sd);
+  if(m)o.m=+m[1];if(g)o.g=+g[1];if(as)o.as=+as[1];if(cn==='goalsLeaders')o.g=x.value;else o.as=x.value;});});
+ // jogos dos últimos dias e ao vivo: quem marcou ou deu assistência entra na conta
+ const ds=[0,1,2].map(k=>{const d=new Date(Date.now()-k*864e5);return ''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');});
+ const sbs=await Promise.all(ds.map(d=>J(B+lg+'/scoreboard?dates='+d,d===ds[0]).catch(()=>null)));const evs=new Map();
+ sbs.forEach(j=>((j&&j.events)||[]).forEach(e=>{const t=e.competitions&&e.competitions[0]&&e.competitions[0].status&&e.competitions[0].status.type;if(t&&(t.state==='in'||t.completed))evs.set(e.id,t.state==='in');}));
+ const live=[];
+ await pool([...evs.keys()],async id=>{const sm=await J(B+lg+'/summary?event='+id,evs.get(id)).catch(()=>null);
+  ((sm&&sm.keyEvents)||[]).filter(k=>k.scoringPlay).forEach(k=>{const own=/own/i.test((k.type&&k.type.text)||'');const ps=k.participants||[];const tm=k.team&&{id:k.team.id,name:k.team.displayName};
+   if(ps[0]&&ps[0].athlete&&!own){get(ps[0].athlete.id,ps[0].athlete,tm);if(evs.get(id))live.push({ev:id,id:String(ps[0].athlete.id),k:'g'});}
+   if(ps[1]&&ps[1].athlete&&!own){get(ps[1].athlete.id,ps[1].athlete,tm);if(evs.get(id))live.push({ev:id,id:String(ps[1].athlete.id),k:'as'});}});},6);
+ // histórico de cada candidato no campeonato
+ await pool([...P.values()],async o=>{const j=await J('https://site.web.api.espn.com/apis/common/v3/sports/soccer/'+lg+'/athletes/'+o.id+'/gamelog').catch(()=>null);if(!j||!j.events||!j.names)return;
+  const gi=j.names.indexOf('totalGoals'),ai=j.names.indexOf('goalAssists');let g=0,as=0;const ids=new Set();
+  ((j.seasonTypes||[])[0]||{categories:[]}).categories.forEach(c=>(c.events||[]).forEach(e=>{ids.add(String(e.eventId));g+=+(e.stats[gi]||0);as+=+(e.stats[ai]||0);}));
+  const m=Object.keys(j.events).length;if(o.m!=null&&m<o.m)return;
+  o.gl=ids;o.m=m;o.g=Math.max(o.g||0,g);o.as=Math.max(o.as||0,as);
+  const tm=Object.values(j.events).sort((a,b)=>String(b.gameDate).localeCompare(String(a.gameDate)))[0];if(tm&&tm.team&&tm.team.id&&!o.t.id)o.t={id:tm.team.id,name:tm.team.displayName||''};},8);
+ let nLive=0;live.forEach(x=>{const o=P.get(x.id);if(!o||(o.gl&&o.gl.has(String(x.ev))))return;o[x.k]=(o[x.k]||0)+1;o.lv=1;nLive++;});
+ const mk=k=>[...P.values()].filter(o=>(o[k]||0)>0).sort((a,b)=>b[k]-a[k]||(a.m||99)-(b.m||99)).map(o=>({athlete:Object.assign({},o.ao||{},{id:o.id,displayName:o.a.displayName,team:Object.assign({},(o.ao&&o.ao.team)||{},{id:o.t.id,name:o.t.name||o.t.displayName||''})}),value:o[k],displayValue:o.m?'Matches: '+o.m:'',lv:o.lv}));
+ return {goalsLeaders:{leaders:mk('g')},assistsLeaders:{leaders:mk('as')},live:[...evs.values()].some(Boolean)};}
 async function viewRank(lg){const my=++NAV;if(lg&&LG.some(l=>l.k===lg))rkLg=lg;lg=rkLg;
  app.innerHTML=`<header class="top"><h1>Rankings</h1><p class="sub">${tx('Atualizados a cada rodada, por campeonato','Updated every round, per competition')}</p></header>${lgChips(lg,false)}<div id="rk">${spin()}</div>`;
  app.querySelectorAll('.chips .chip').forEach(b=>b.onclick=()=>{location.hash='#/rankings/'+b.dataset.l;});
  const chEl=app.querySelector('.chips'),on=chEl&&chEl.querySelector('.on');if(on)chEl.scrollLeft=Math.max(0,on.offsetLeft-chEl.clientWidth/2+on.offsetWidth/2);ballRail(chEl,app.querySelector('.br'));
  const [st,tb]=await Promise.all([J(B+lg+'/statistics').catch(()=>null),standings(lg).catch(()=>[])]);if(my!==NAV)return;
- const cat=n=>((st&&st.stats)||[]).find(s=>s.name===n);
+ let OV=null;const cat=n=>(OV&&OV[n])||((st&&st.stats)||[]).find(s=>s.name===n);
  const pl=(c,unit)=>{const L=(c&&c.leaders)||[];if(!L.length)return `<p class="muted">${tx('Sem dados ainda.','No data yet.')}</p>`;return `<ol class="rkl">${L.slice(0,20).map((x,i)=>{const a=x.athlete||{};const t=a.team||{};learnTeam(t);const m=String(x.displayValue||'').match(/Matches:\s*(\d+)/);return `<li class="${i>=5?'more':''}"><a href="#/jogador/${lg}/${t.id}/${a.id}" style="--tm:${tc(t.id)}"><em>${i+1}</em><img class="ph" src="${headshot(a.id)}" alt="" loading="lazy" data-n="${esc(a.displayName)}" ${phErr}><span><b>${esc(a.displayName)}</b><small><img class="mc" src="${crest(t.id)}" alt="" ${imgErr}>${esc(t.name||t.displayName||'')}${m?` · ${m[1]} ${tx('jogos','games')}`:''}</small></span><strong>${x.value}</strong></a></li>`;}).join('')}</ol>`;};
  const tm=(arr,f,fmt)=>`<ol class="rkl">${arr.slice(0,20).map((r,i)=>`<li class="${i>=5?'more':''}"><a href="#/time/${lg}/${r.id}" style="--tm:${tc(r.id)}"><em>${i+1}</em><img class="cr" src="${crest(r.id)}" alt="" ${imgErr}><span><b>${esc(r.s)}</b><small>${r.j} ${tx('jogos','games')} · ${(f(r)/Math.max(1,r.j)).toFixed(2).replace('.',LANG==='en'?'.':',')} ${tx('por jogo','per game')}</small></span><strong>${fmt?fmt(f(r)):f(r)}</strong></a></li>`).join('')}</ol>`;
  const by=(f,asc)=>tb.slice().sort((a,b)=>asc?f(a)-f(b)||b.p-a.p:f(b)-f(a)||b.p-a.p);
  const card=(t,sub,body)=>`<section class="rkc"><h2 class="st">${t}<small>${sub}</small></h2><div class="card pad">${body}<button class="lnk mr" onclick="this.parentNode.classList.toggle('all');this.textContent=this.parentNode.classList.contains('all')?'${tx('Mostrar menos','Show less')}':'${tx('Ver top 20','See top 20')}'">${tx('Ver top 20','See top 20')}</button></div></section>`;
- let h='<div class="rkg">';
+ const render=()=>{let h='<div class="rkg">';
  h+=card(tx('Artilharia','Top scorers'),tx('gols','goals'),pl(cat('goalsLeaders')));
  h+=card(tx('Assistências','Assists'),tx('passes para gol','assists'),pl(cat('assistsLeaders')));
  if(tb.length){h+=card(tx('Melhores ataques','Best attacks'),tx('gols marcados','goals scored'),tm(by(r=>r.gf),r=>r.gf));
@@ -2272,7 +2297,9 @@ async function viewRank(lg){const my=++NAV;if(lg&&LG.some(l=>l.k===lg))rkLg=lg;l
   h+=card(tx('Defesas mais vazadas','Leakiest defences'),tx('gols sofridos','goals conceded'),tm(by(r=>r.ga),r=>r.ga));
   h+=card(tx('Melhor saldo de gols','Best goal difference'),tx('marcados menos sofridos','scored minus conceded'),tm(by(r=>r.gd),r=>r.gd,v=>(v>0?'+':'')+v));}
  h+='</div>';
- const el=app.querySelector('#rk');el.innerHTML=h;}
+ const el=app.querySelector('#rk');if(el)el.innerHTML=h;};render();
+ const upd=()=>rankFresh(lg,st).then(o=>{if(my!==NAV||!o)return;OV=o;const y=window.scrollY;render();window.scrollTo(0,y);if(o.live){clearTimeout(timer);timer=setTimeout(()=>{if(my===NAV)upd();},60000);}}).catch(e=>console.error(e));
+ if(st)upd();}
 
 /* =============== ROTAS =============== */
 function route(){clearTimeout(timer);app.classList.remove('vt');void app.offsetWidth;app.classList.add('vt');const hs=location.hash.replace(/^#\/?/,'');const p=hs.split('/');const v=p[0]||'jogos';app.dataset.v=v;setNav(v==='rankings'?'rankings':v==='busca'?'busca':v==='favoritos'?'favoritos':'jogos');window.scrollTo(0,0);
