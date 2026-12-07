@@ -984,7 +984,12 @@ async function buildPicks(evs){
   for(const r of res){const sl=safeLine(r.vals);if(sl==null||sl<(minL[r.key]||1.5))continue;const h=a=>a.length?a.filter(v=>v>sl).length/a.length*100:null;
     r.sl=sl;r.pq0=h(r.l10)*0.5+h(r.vals)*0.3+(h(r.side)??h(r.vals))*0.2;}
   const provC=res.filter(r=>r.sl!=null).sort((a,b)=>b.pq0-a.pq0).slice(0,12);
-  const muSet=[...new Set([...top,...provC])];
+  /* difíceis: linha acima da média que ele passou em só ~3 a 6 dos últimos 10 (mais arriscado, odd maior) */
+  for(const r of res){const l=r.l10;if(l.length<8)continue;const d=[...l].sort((x,y)=>y-x);let hl=Math.max(d[3]-.5,Math.floor(r.line)+1.5);
+    const h=a=>a.length?a.filter(v=>v>hl).length/a.length*100:null;const q10=h(l);if(q10<25||q10>60)continue;
+    r.hl=hl;r.hq=q10*0.5+h(r.vals)*0.3+(h(r.side)??h(r.vals))*0.2;}
+  const difC=res.filter(r=>r.hl!=null&&r.hq>=20&&r.hq<=62).sort((a,b)=>b.hq-a.hq).slice(0,10);
+  const muSet=[...new Set([...top,...provC,...difC])];
   box.innerHTML=`<div class="muted" style="font-size:13px;padding:8px 0">${tx('Analisando adversários (defesa por posição, ritmo, duelos)…','Analyzing opponents (defense by position, pace, matchups)…')}</div>`;
   /* escalações prováveis/confirmadas dos jogos envolvidos */
   const LU={};
@@ -1000,19 +1005,19 @@ async function buildPicks(evs){
   for(const c of provC){const t=c.mu&&c.mu.tag[0];c.pq=Math.min(99,c.pq0+(t==='m-up'?3:t==='m-dn'?-10:0));}
   provC.sort((a,b)=>b.pq-a.pq);
   const provL=(()=>{const ok=provC.filter(c=>!(c.mu&&c.mu.tag[0]==='m-dn'));return (ok.length>=3?ok:provC).slice(0,8);})();
-  const card=(p0,prov)=>{const p=prov?{...p0,line:p0.sl}:p0;const max=Math.max(...p.l10,p.line);const bars=p.l10.map(v=>`<i style="height:${Math.max(2,Math.round(v/max*30))}px;background:${v>p.line?'var(--up)':'var(--down)'}"></i>`).join('');
-    const pp=Math.round(prov?p.pq:p.p);const mu=p.mu;
+  const card=(p0,prov,dif)=>{const p=prov?{...p0,line:p0.sl}:dif?{...p0,line:p0.hl}:p0;const max=Math.max(...p.l10,p.line);const bars=p.l10.map(v=>`<i style="height:${Math.max(2,Math.round(v/max*30))}px;background:${v>p.line?'var(--up)':'var(--down)'}"></i>`).join('');
+    const pp=Math.round(prov?p.pq:dif?p.hq:p.p);const mu=p.mu;const ov=prov||dif||pp>=50;
     const why=mu?mu.R.filter(r=>r.k!=='h2h'||mu.R.length<3).slice(0,2):[];
     return `<a class="card pick" href="#/jogador/${p.id}"><div style="display:flex;gap:10px;align-items:center">${img(headUrl(p.name,p.id),'head md',p.name)}<div style="min-width:0;flex:1"><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div><div class="muted" style="font-size:12px">${esc(tri(p.team))} ${p.home?'vs':'@'} ${esc(tri(p.opp))}${mu?' · '+esc(GRPN(mu.grp)):''}</div></div>${mu?muTag(mu.tag):''}</div>
-    <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="t2" style="font-size:12px">${STATS[p.key][0]}</div><div class="disp" style="font-size:22px;color:${hcol(pp)}">${prov||pp>=50?'▲':'▼'} ${f1(p.line)}</div></div><div class="spark">${bars}</div></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="t2" style="font-size:12px">${STATS[p.key][0]}</div><div class="disp" style="font-size:22px;color:${hcol(pp)}">${ov?'▲':'▼'} ${f1(p.line)}</div></div><div class="spark">${bars}</div></div>
     ${mu?`<div class="mbox">${duelHtml(mu,p.key)}${why.length?`<ul class="why">${why.map(r=>`<li class="${r.w>0?'pos':'neg'}">${esc(r.t)}</li>`).join('')}</ul>`:`<div class="muted" style="font-size:11px">${tx('Adversário dentro da média da liga para essa posição.','Opponent is league-average against this position.')}</div>`}</div>`:''}
-    ${hitRow(p,prov||pp>=50)}<div class="pmore"><span class="pm1">${tx('Ver mais','See more')} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="pm2">${tx('Ver menos','See less')}</span><span class="pgo">${tx('Ver jogador ›','View player ›')}</span></div></a>`;};
-  const mnote={prov:tx('Prováveis: linhas que ele passou em 8 ou mais dos últimos 10 jogos.','Likely: lines he cleared in 8+ of his last 10 games.'),dif:tx('Difíceis: linha = média da temporada, mais arriscado.','Tough: line = season average, riskier.')};
+    ${hitRow(p,ov)}<div class="pmore"><span class="pm1">${tx('Ver mais','See more')} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="pm2">${tx('Ver menos','See less')}</span><span class="pgo">${tx('Ver jogador ›','View player ›')}</span></div></a>`;};
+  const mnote={prov:tx('Prováveis: linhas que ele passou em 8 ou mais dos últimos 10 jogos.','Likely: lines he cleared in 8+ of his last 10 games.'),dif:tx('Difíceis: linhas acima da média que ele passou em só 3 a 6 dos últimos 10 jogos. Mais arriscado, odd maior.','Tough: lines above his average that he cleared in only 3 to 6 of his last 10 games. Riskier, bigger odds.')};
   let mode=store.get('pmode','prov');if(!provL.length)mode='dif';
   const seg=document.getElementById('pmode');
-  const show=m=>{mode=m;store.set('pmode',m);const L=m==='prov'?provL:top.slice(0,8);
+  const show=m=>{mode=m;store.set('pmode',m);const L=m==='prov'?provL:difC.slice(0,8);
     let b=document.getElementById('picks');if(b!==box||b.dataset.r){const nb=b.cloneNode(false);b.replaceWith(nb);b=nb;}b.dataset.r=1;
-    b.innerHTML=L.length?L.map(p=>card(p,m==='prov')).join(''):`<div class="muted" style="font-size:13px;padding:8px 0">${tx('Nenhuma linha provável para esta data.','No likely lines for this date.')}</div>`;
+    b.innerHTML=L.length?L.map(p=>card(p,m==='prov',m==='dif')).join(''):`<div class="muted" style="font-size:13px;padding:8px 0">${m==='dif'?tx('Nenhuma linha difícil para esta data.','No tough lines for this date.'):tx('Nenhuma linha provável para esta data.','No likely lines for this date.')}</div>`;
     if(seg){seg.hidden=false;seg.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x.dataset.pm===m);x.setAttribute('aria-pressed',x.dataset.pm===m);});}
     const ft=document.getElementById('pickft');if(ft){ft.hidden=false;ft.textContent=mnote[m]+(L.some(p=>p.mu)?' '+tx("Confronto: o que cada posição fez contra o adversário nos últimos 8 jogos (por minuto), comparado com a média da liga. Duelo = titular provável da mesma posição.","Matchup: what each position did against the opponent in its last 8 games (per minute), vs the league average. Duel = probable starter at the same position."):'');}
     b.addEventListener('click',ev=>{const c=ev.target.closest('.pick');if(!c||ev.target.closest('.pgo'))return;ev.preventDefault();const o=c.classList.toggle('open');c.setAttribute('aria-expanded',o);});
@@ -1844,7 +1849,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='favoritos')viewFavoritos();
   else if(p==='apostas'){location.replace('#/');return;}
   else{loading();viewHoje();}}
-const BUILD='r20261206235853';
+const BUILD='r20261207000410';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
