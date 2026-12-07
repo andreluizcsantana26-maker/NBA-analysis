@@ -761,7 +761,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261207002610';
+const BUILD='r20261207003410';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
@@ -2481,6 +2481,6 @@ async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now()
 if(BUILD!=='r0'){checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});}
 route();
 </script>
-<script src="shared/notify.js?v=3"></script>
+<script src="shared/notify.js?v=4"></script>
 </body>
 </html>

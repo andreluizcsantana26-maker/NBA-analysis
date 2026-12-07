@@ -28,7 +28,17 @@ function b64ToU8(base64String){
 
 function lsJson(k,def){try{return JSON.parse(localStorage.getItem(k)||'null')||def;}catch(e){return def;}}
 
+/* Sininho por jogo: localStorage 'szbell' = {"f:eng.1:123":{t:início,a:quando ligou}, "n:401…":{…}} */
+var BK='szbell';
+function bells(){var b=lsJson(BK,{}),now=Date.now(),ch=false;Object.keys(b).forEach(function(k){var v=b[k]||{};var ref=v.t||v.a||0;if(ref&&now-ref>10*36e5){delete b[k];ch=true;}});if(ch)try{localStorage.setItem(BK,JSON.stringify(b));}catch(e){}return b;}
+function bellKey(sp,lg,id){return sp==='f'?'f:'+lg+':'+id:'n:'+id;}
+function bellOnId(sp,id){var b=bells();return Object.keys(b).some(function(k){return k.charAt(0)===sp&&k.slice(k.lastIndexOf(':')+1)===String(id);});}
+function bellCount(){return Object.keys(bells()).length;}
+function wantPush(){return isOn()||bellCount()>0;}
 function collectPrefs(){
+ var b=bells(),bellFut=[],bellNba=[];
+ Object.keys(b).forEach(function(k){if(k.indexOf('f:')===0)bellFut.push(k.slice(2));else if(k.indexOf('n:')===0)bellNba.push(k.slice(2));});
+ if(!isOn())return {futGames:[],futTeams:[],nbaGames:[],nbaTeams:[],bellFut:bellFut,bellNba:bellNba};
  var f1=lsJson('szfav1',{});
  var f2=lsJson('szfav2',{});
  var ng=lsJson('nfavg',{});
@@ -50,7 +60,9 @@ function collectPrefs(){
   futGames:Object.keys(f1),
   futTeams:futTeams,
   nbaGames:Object.keys(ng),
-  nbaTeams:nbaTeams
+  nbaTeams:nbaTeams,
+  bellFut:bellFut,
+  bellNba:bellNba
  };
 }
 
@@ -107,7 +119,7 @@ async function unsubscribePushServer(){
 /* Sincroniza automaticamente quando o usuário favorita/desfavorita jogo ou time */
 var syncTimer=null;
 function scheduleSync(){
- if(!isOn()||!sysGranted())return;
+ if(!wantPush()||!sysGranted())return;
  clearTimeout(syncTimer);
  syncTimer=setTimeout(function(){syncPushServer(false);},600);
 }
@@ -115,7 +127,7 @@ try{
  var origSet=Storage.prototype.setItem;
  Storage.prototype.setItem=function(k,v){
   origSet.call(this,k,v);
-  if(this===localStorage&&(k==='szfav1'||k==='szfav2'||k==='nfavg'||k==='nfavt'||k==='lang')){
+  if(this===localStorage&&(k==='szfav1'||k==='szfav2'||k==='nfavg'||k==='nfavt'||k==='lang'||k==='szbell')){
    scheduleSync();
   }
  };
@@ -150,8 +162,8 @@ function showToast(title,body,sub,imgUrl,cls,onClick){
  box.prepend(el);while(box.children.length>3)box.lastChild.remove();
  setTimeout(function(){el.remove();},9000);
 }
-function sendSys(title,body,icon,tag,onClick){
- if(!isOn()||!sysGranted())return;
+function sendSys(title,body,icon,tag,onClick,force){
+ if(!(isOn()||force)||!sysGranted())return;
  /* Quando a aba está oculta e o Web Push já está ativo, o Service Worker entrega; evita duplicar */
  if(document.visibilityState!=='visible'&&hasPushSub)return;
  try{
@@ -210,12 +222,12 @@ function addBtn(){
    activatePushWithFeedback();
   }else{
    setOn(false);syncBtn();
-   unsubscribePushServer();
+   if(bellCount())syncPushServer(false);else unsubscribePushServer();
    showToast('StatsZone',tx('Notificações desativadas neste aparelho.','Notifications disabled on this device.'));
   }
  };
  syncBtn();w.insertBefore(btn,w.firstChild);
- if(isOn()&&sysGranted()){setTimeout(function(){syncPushServer(false);},1800);}
+ if(wantPush()&&sysGranted()){setTimeout(function(){syncPushServer(false);},1800);}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBtn);else addBtn();
 
@@ -237,6 +249,120 @@ function nbaInterest(e){
  return false;
 }
 
+/* ===== Sininho por jogo (página do jogo) ===== */
+var GE=null;
+function ge(){if(!GE)GE=import(new URL('shared/game-events.mjs?v=1',location.href).href).catch(function(){GE=null;return null;});return GE;}
+var SUMC=new Map();
+function sumUrl(sp,lg,id){return sp==='f'?'https://site.api.espn.com/apis/site/v2/sports/soccer/'+(lg||'all')+'/summary?event='+id:'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event='+id;}
+function gameSummary(sp,lg,id,maxAge){var k=sp+id,c=SUMC.get(k);if(c&&Date.now()-c.t<(maxAge||60000))return c.p;var p=fetchJson(sumUrl(sp,lg,id)).catch(function(){SUMC.delete(k);return null;});SUMC.set(k,{t:Date.now(),p:p});return p;}
+function curGame(){
+ var h=location.hash,m;
+ if(HERE==='f'){m=h.match(/^#\/jogo\/([^/]+)\/(\d+)/);return m?{sp:'f',lg:decodeURIComponent(m[1]),id:m[2]}:null;}
+ m=h.match(/^#\/jogo\/(\d+)/);return m?{sp:'n',lg:'nba',id:m[1]}:null;
+}
+var BELL_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+var bcss=document.createElement('style');
+bcss.textContent='.gbell{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;min-height:38px;margin:2px 0 10px;padding:7px 12px;border-radius:10px;border:1px dashed color-mix(in srgb,var(--acc-t) 55%,var(--line));background:color-mix(in srgb,var(--acc) 7%,transparent);color:var(--t1);font-weight:600;font-size:13px;line-height:1.25;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}'+
+'.gbell svg{width:17px;height:17px;flex:none;color:var(--acc-t)}.gbell small{display:block;font-weight:500;font-size:11px;color:var(--t3);margin-top:1px}'+
+'.gbell.on{border-style:solid;border-color:var(--acc-t);background:color-mix(in srgb,var(--acc) 14%,transparent)}.gbell.on svg{fill:var(--acc-t)}'+
+'.gbell.ring svg{animation:gbring .7s ease}@keyframes gbring{0%,100%{transform:rotate(0)}20%{transform:rotate(18deg)}40%{transform:rotate(-14deg)}60%{transform:rotate(9deg)}80%{transform:rotate(-5deg)}}'+
+'.mh .gbell{margin:10px 0 2px}@media(prefers-reduced-motion:reduce){.gbell.ring svg{animation:none}}';
+document.head.appendChild(bcss);
+var bellPost={};
+function bellLabel(on){
+ return on?'<span>'+tx('Notificações deste jogo ativadas','Alerts for this game are on')+'<small>'+tx('Toque para desligar','Tap to turn off')+'</small></span>'
+  :'<span>'+tx('Ative para receber notificações deste jogo','Turn on alerts for this game')+'<small>'+(HERE==='f'?tx('Gols e quem marcou, pênaltis, cartão vermelho, intervalo e fim','Goals and scorers, penalties, red cards, half-time and full time'):tx('30+ pontos, duplo e triplo-duplo, assistências, expulsões, quartos e final','30+ points, double/triple-doubles, assists, ejections, quarters and final'))+'</small></span>';
+}
+function paintBell(el,g){var on=bellOnId(g.sp,g.id);el.classList.toggle('on',on);el.setAttribute('aria-pressed',on?'true':'false');el.innerHTML=BELL_SVG+bellLabel(on);}
+function placeBell(){
+ var g=curGame(),app=document.getElementById('app');
+ if(!g||!app||app.dataset.v!=='jogo')return;
+ if(bellPost[g.sp+g.id])return;
+ /* também na cópia escondida da atualização sem piscar, para o sininho já vir junto na troca */
+ var roots=[app].concat(Array.prototype.slice.call(document.querySelectorAll('[data-qb]')));
+ roots.forEach(function(r){putBell(r,g);});
+ if(!bellChecked[g.sp+g.id]){bellChecked[g.sp+g.id]=1;checkPost(g);}
+}
+var bellChecked={};
+function putBell(root,g){
+ var host=HERE==='f'?root.querySelector('.mh'):root.querySelector('.top');
+ if(!host)return;
+ var el=host.querySelector('.gbell');
+ if(el&&el.dataset.id===g.id)return;
+ if(el)el.remove();
+ el=document.createElement('button');el.type='button';el.className='gbell';el.dataset.id=g.id;
+ paintBell(el,g);
+ el.onclick=function(){toggleBell(g,el);};
+ if(HERE==='f')host.appendChild(el);
+ else{var tabs=host.querySelector('.ttabs');if(tabs)host.insertBefore(el,tabs);else host.appendChild(el);}
+}
+function checkPost(g){
+ gameSummary(g.sp,g.lg,g.id).then(function(s){
+  var c=s&&s.header&&s.header.competitions&&s.header.competitions[0];
+  var st=c&&c.status&&c.status.type||{};
+  if(st.state==='post'&&!bellOnId(g.sp,g.id)){bellPost[g.sp+g.id]=1;document.querySelectorAll('.gbell').forEach(function(x){x.remove();});}
+ });
+}
+async function toggleBell(g,el){
+ try{EN=localStorage.getItem('lang')==='en';}catch(e){}
+ var b=bells(),k=bellKey(g.sp,g.lg,g.id);
+ Object.keys(b).forEach(function(x){if(x.charAt(0)===g.sp&&x.slice(x.lastIndexOf(':')+1)===g.id&&x!==k)delete b[x];});
+ if(b[k]){
+  delete b[k];try{localStorage.setItem(BK,JSON.stringify(b));}catch(e){}
+  paintBell(el,g);
+  showToast('StatsZone',tx('Notificações deste jogo desligadas.','Alerts for this game turned off.'));
+  if(sysGranted()){if(wantPush())syncPushServer(false);else unsubscribePushServer();}
+  return;
+ }
+ var s=await gameSummary(g.sp,g.lg,g.id);
+ var c=s&&s.header&&s.header.competitions&&s.header.competitions[0];
+ b[k]={t:c&&Date.parse(c.date)||0,a:Date.now()};
+ try{localStorage.setItem(BK,JSON.stringify(b));}catch(e){}
+ paintBell(el,g);el.classList.remove('ring');void el.offsetWidth;el.classList.add('ring');
+ if(!canSys()){
+  if(isIOS()&&!isStandalone())showToast(tx('Ativado com o app aberto','On while the app is open'),tx('No iPhone, para receber com o app fechado: toque em Compartilhar → Adicionar à Tela de Início, abra o StatsZone por lá e ative o sininho de novo.','On iPhone, to get alerts with the app closed: tap Share → Add to Home Screen, open StatsZone from there and turn the bell on again.'));
+  else showToast(tx('Ativado com o site aberto','On while the site is open'),tx('Este navegador não mostra notificações do sistema; os avisos aparecem aqui enquanto o site estiver aberto.','This browser has no system notifications; alerts show here while the site is open.'));
+  return;
+ }
+ if(Notification.permission==='denied'){showToast(tx('Notificações bloqueadas','Notifications blocked'),tx('Os avisos aparecem aqui com o site aberto. Para recebê-los com o app fechado, libere as notificações do site nos ajustes.','Alerts show here while the site is open. To get them with the app closed, allow notifications for this site in settings.'));return;}
+ var perm=Notification.permission;
+ if(perm==='default'){try{perm=await Notification.requestPermission();}catch(e){}}
+ if(perm!=='granted'){showToast(tx('Só com o app aberto','Only while open'),tx('Sem permissão de notificação, os avisos deste jogo aparecem só aqui dentro.','Without notification permission, alerts show only inside the app.'));return;}
+ var r=await syncPushServer(false);
+ showToast('🔔 '+tx('Pronto!','Done!'),r&&r.ok?tx('Você vai receber os avisos deste jogo mesmo com o app fechado.','You will get this game\'s alerts even with the app closed.'):tx('Avisos ativados enquanto o app estiver aberto (o servidor não respondeu agora).','Alerts on while the app is open (the server did not answer now).'));
+}
+function schedPlace(){try{placeBell();}catch(e){}}
+try{new MutationObserver(schedPlace).observe(document.body,{childList:true,subtree:true});}catch(e){}
+window.addEventListener('hashchange',schedPlace);
+document.addEventListener('DOMContentLoaded',schedPlace);
+
+/* Sem Web Push (ex.: iPhone fora da Tela de Início): o próprio site acompanha os jogos com sininho enquanto está aberto */
+var bellSeen={};
+async function pollBells(){
+ if(hasPushSub&&document.visibilityState!=='visible')return;
+ if(hasPushSub)return; /* com push ativo o servidor manda os avisos; evita duplicar */
+ var b=bells(),ks=Object.keys(b).filter(function(k){return k.charAt(0)===HERE;});
+ if(!ks.length)return;
+ var M=await ge();if(!M)return;
+ var now=Date.now();
+ for(var i=0;i<ks.length;i++){
+  var k=ks[i],v=b[k]||{};if(v.t&&v.t-now>15*6e4)continue;
+  var id=k.slice(k.lastIndexOf(':')+1),lg=HERE==='f'?k.slice(2,k.lastIndexOf(':')):'nba';
+  var s=await gameSummary(HERE,lg,id,8000);if(!s)continue;
+  var res=M.alertsFor(HERE==='f'?'fut':'nba',s);
+  var seen=bellSeen[k];
+  if(!seen){seen=bellSeen[k]={};res.keys.forEach(function(x){seen[x]=1;});continue;}
+  var fresh=res.alerts.filter(function(a){return !seen[a.key];});
+  fresh.forEach(function(a){seen[a.key]=1;});
+  M.mergeNew(fresh).forEach(function(a){
+   var m=EN?a.en:a.pt;
+   var go=(function(lg,id){return function(){location.hash=HERE==='f'?'#/jogo/'+lg+'/'+id:'#/jogo/'+id;};})(lg,id);
+   if(document.visibilityState==='visible')showToast(m.t,m.b,'',a.icon,a.goal?'gol':'',go);
+   else sendSys(m.t,m.b,a.icon,'b:'+k+':'+a.key,go,true);
+  });
+ }
+}
+
 /* Polling em tempo real (10s) enquanto o site está aberto */
 var last=new Map(),first=true;
 function fetchJson(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
@@ -247,6 +373,7 @@ async function pollFut(){
  for(var i=0;i<evs.length;i++){
   var e=evs[i],c=e.competitions&&e.competitions[0];if(!c||!c.competitors)continue;
   var st=c.status&&c.status.type||{};if(st.state==='pre')continue;
+  if(bellOnId('f',e.id))continue;
   for(var k=0;k<c.competitors.length;k++){
    var tm=c.competitors[k],key=e.id+':'+(tm.team&&tm.team.id),s=parseInt(tm.score,10);if(isNaN(s))continue;
    var p=last.get(key);last.set(key,s);
@@ -274,7 +401,7 @@ async function pollNba(){
  var j=await fetchJson('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates='+ymd).catch(function(){return null;});
  var evs=(j&&j.events)||[];
  for(var i=0;i<evs.length;i++){
-  var e=evs[i];if(!nbaInterest(e))continue;
+  var e=evs[i];if(!nbaInterest(e)||bellOnId('n',e.id))continue;
   var c=e.competitions&&e.competitions[0];if(!c||!c.competitors)continue;
   var h=c.competitors.find(function(x){return x.homeAway==='home';})||c.competitors[0];
   var a=c.competitors.find(function(x){return x.homeAway==='away';})||c.competitors[1];
@@ -303,12 +430,14 @@ async function pollNba(){
 
 async function poll(){
  try{
-  if(!document.documentElement.classList.contains('szlock')&&(document.visibilityState==='visible'||(isOn()&&sysGranted()&&!hasPushSub))){
+  if(!document.documentElement.classList.contains('szlock')&&(document.visibilityState==='visible'||(wantPush()&&sysGranted()&&!hasPushSub))){
    if(HERE==='f')await pollFut();else await pollNba();
+   await pollBells();
   }
  }catch(e){}
  setTimeout(poll,10000);
 }
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!(isOn()&&sysGranted())){last.clear();first=true;}});
+window.szBell={bells:bells,collectPrefs:collectPrefs};
 setTimeout(poll,1500);
 })();
