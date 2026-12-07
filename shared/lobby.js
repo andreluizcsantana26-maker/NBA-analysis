@@ -204,36 +204,47 @@ var GLY={f:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r=
  n:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.6"/><path d="M1.4 8h13.2M8 1.4v13.2M3.3 3.3c2.4 2.4 2.4 7 0 9.4M12.7 3.3c-2.4 2.4-2.4 7 0 9.4"/></svg>',
  u:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5h5l4 4v5l-4 4h-5l-4-4v-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>'};
 /* desenhos técnicos com as medidas oficiais (traço fino que não engrossa ao escalar) + uma camada de dado por cima */
-function pitchSVG(){var L='rgba(214,240,170,.34)',A='#C8F23D',st='';
- for(var i=0;i<10;i++)st+='<rect x="-4" y="'+(i*10.5)+'" width="76" height="10.5" fill="'+(i%2?'#0D2217':'#0A1B12')+'"/>';
- var P=[[34,98],[10,80],[25,84],[43,84],[58,80],[22,63],[34,70],[46,63],[12,40],[34,31],[56,40]];
- var E=[[0,2,.5],[0,3,.5],[2,3,.7],[1,2,.55],[3,4,.55],[2,6,.6],[3,6,.6],[1,5,.75],[4,7,.75],[5,6,.9],[6,7,.9],[5,8,.8],[7,10,.8],[5,9,.55],[7,9,.55],[8,9,.65],[10,9,.65],[1,8,.45],[4,10,.45]];
- var ed=E.map(function(e){return '<path d="M'+P[e[0]][0]+' '+P[e[0]][1]+'L'+P[e[1]][0]+' '+P[e[1]][1]+'" stroke="'+A+'" stroke-opacity="'+(e[2]*.55).toFixed(2)+'" stroke-width="'+(e[2]*2.4).toFixed(1)+'" vector-effect="non-scaling-stroke"/>';}).join('');
- var nd=P.map(function(p,i){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.1" fill="'+(i===6||i===9?A:'#0A1B12')+'" stroke="'+A+'" stroke-width="1.4" vector-effect="non-scaling-stroke"/>';}).join('');
- return '<svg class="art" viewBox="-4 -4 76 113" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+st+
-  '<g fill="none" stroke="'+L+'" stroke-width="1" vector-effect="non-scaling-stroke"><rect x="0" y="0" width="68" height="105" vector-effect="non-scaling-stroke"/><path d="M0 52.5H68" vector-effect="non-scaling-stroke"/><circle cx="34" cy="52.5" r="9.15" vector-effect="non-scaling-stroke"/>'+
-  '<rect x="13.84" y="0" width="40.32" height="16.5" vector-effect="non-scaling-stroke"/><rect x="24.84" y="0" width="18.32" height="5.5" vector-effect="non-scaling-stroke"/><rect x="13.84" y="88.5" width="40.32" height="16.5" vector-effect="non-scaling-stroke"/><rect x="24.84" y="99.5" width="18.32" height="5.5" vector-effect="non-scaling-stroke"/>'+
-  '<path d="M26.69 16.5A9.15 9.15 0 0 0 41.31 16.5M26.69 88.5A9.15 9.15 0 0 1 41.31 88.5M1 0A1 1 0 0 1 0 1M67 0A1 1 0 0 0 68 1M0 104A1 1 0 0 1 1 105M68 104A1 1 0 0 0 67 105" vector-effect="non-scaling-stroke"/>'+
-  '<rect x="30.34" y="-1.8" width="7.32" height="1.8" vector-effect="non-scaling-stroke"/><rect x="30.34" y="105" width="7.32" height="1.8" vector-effect="non-scaling-stroke"/></g>'+
-  '<g fill="'+L+'"><circle cx="34" cy="52.5" r=".6"/><circle cx="34" cy="11" r=".6"/><circle cx="34" cy="94" r=".6"/></g><g fill="none">'+ed+'</g>'+nd+'</svg>';}
-function courtSVG(){var L='rgba(255,214,170,.36)',A='#FF8A3D',pl='';
- for(var x=2.5;x<50;x+=2.5)pl+='<path d="M'+x+' 0V47" stroke="rgba(255,255,255,'+(x%5?'.025':'.04')+')" stroke-width="1" vector-effect="non-scaling-stroke"/>';
- var mk=[[25,39.6],[23.8,40.7],[26.4,38.9],[24.6,37.2],[27.8,41],[2,44.6],[48,43.9],[25,16.6],[9.5,24.4],[40.8,23.6],[20.5,31.6],[31,30.2],[25.9,40.2]];
- var ms=[[22.4,38.6],[28.6,37.9],[25.8,35.4],[2.6,41.8],[47.4,40.6],[18.8,19.8],[31.6,18.2],[13.4,30.8],[36.9,33.4],[21.6,26.4],[29.2,25.1],[6.2,35.5],[44.4,35.8]];
- var dots=mk.map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r=".95" fill="'+A+'"/>';}).join('')+ms.map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r=".85" fill="none" stroke="'+A+'" stroke-opacity=".75" stroke-width="1.1" vector-effect="non-scaling-stroke"/>';}).join('');
- return '<svg class="art" viewBox="-3 -6 56 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-3" y="-6" width="56" height="56" fill="#0B1120"/>'+pl+
-  '<g fill="none" stroke="'+L+'" stroke-width="1"><rect x="0" y="0" width="50" height="47" vector-effect="non-scaling-stroke"/><path d="M19 0A6 6 0 0 0 31 0" vector-effect="non-scaling-stroke"/><rect x="17" y="28" width="16" height="19" vector-effect="non-scaling-stroke"/>'+
-  '<path d="M19 28A6 6 0 0 1 31 28" vector-effect="non-scaling-stroke"/><path d="M19 28A6 6 0 0 0 31 28" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><path d="M21 43V41.75A4 4 0 0 1 29 41.75V43" vector-effect="non-scaling-stroke"/>'+
-  '<path d="M3 47V32.8A23.75 23.75 0 0 1 47 32.8V47" vector-effect="non-scaling-stroke"/><path d="M22 43H28M25 43V42.5" vector-effect="non-scaling-stroke"/><circle cx="25" cy="41.75" r=".75" vector-effect="non-scaling-stroke"/></g>'+dots+'</svg>';}
-function octSVG(){var L='rgba(255,180,185,.32)',R=46,r=39,pt=function(rad,k,dx,dy){var a=(22.5+45*k)*Math.PI/180;return [(50+rad*Math.cos(a)+(dx||0)).toFixed(2),(50+rad*Math.sin(a)+(dy||0)).toFixed(2)];};
+function pitchSVG(){var st='',W='rgba(246,250,244,.9)';
+ for(var i=0;i<13;i++)st+='<rect x="-4" y="'+(-4+i*8.7).toFixed(2)+'" width="76" height="8.7" fill="'+(i%2?'#2F7D33':'#3A8E3C')+'"/>';
+ return '<svg class="art" viewBox="-4 -4 76 113" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>'+
+  '<filter id="szgrs" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.6 .9" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 .08  0 0 0 0 0  0 0 0 -1.1 .62"/></filter>'+
+  '<radialGradient id="szgl" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".16"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>'+
+  '<pattern id="sznt" width=".8" height=".8" patternUnits="userSpaceOnUse"><path d="M0 0L.8 .8M.8 0L0 .8" stroke="#fff" stroke-width=".12" stroke-opacity=".7"/></pattern></defs>'+
+  st+'<rect x="-4" y="-4" width="76" height="113" filter="url(#szgrs)" opacity=".55"/>'+
+  '<g fill="none" stroke="'+W+'" stroke-width=".32"><rect x="0" y="0" width="68" height="105"/><path d="M0 52.5H68"/><circle cx="34" cy="52.5" r="9.15"/>'+
+  '<rect x="13.84" y="0" width="40.32" height="16.5"/><rect x="24.84" y="0" width="18.32" height="5.5"/><rect x="13.84" y="88.5" width="40.32" height="16.5"/><rect x="24.84" y="99.5" width="18.32" height="5.5"/>'+
+  '<path d="M26.69 16.5A9.15 9.15 0 0 0 41.31 16.5M26.69 88.5A9.15 9.15 0 0 1 41.31 88.5M1 0A1 1 0 0 1 0 1M67 0A1 1 0 0 0 68 1M0 104A1 1 0 0 1 1 105M68 104A1 1 0 0 0 67 105"/></g>'+
+  '<g fill="'+W+'"><circle cx="34" cy="52.5" r=".35"/><circle cx="34" cy="11" r=".3"/><circle cx="34" cy="94" r=".3"/></g>'+
+  '<rect x="30.34" y="-2.2" width="7.32" height="2.2" fill="url(#sznt)" stroke="#fff" stroke-width=".25"/><rect x="30.34" y="105" width="7.32" height="2.2" fill="url(#sznt)" stroke="#fff" stroke-width=".25"/>'+
+  '<rect x="-4" y="-4" width="76" height="113" fill="url(#szgl)"/></svg>';}
+function courtSVG(){var pl='',sh=['#C98A4E','#D1945A','#C4844A','#CD8F55','#C68750'],j='';
+ for(var i=0;i<56;i++){var x=-3+i*1;pl+='<rect x="'+x+'" y="-6" width="1" height="56" fill="'+sh[(i*7+3)%5]+'"/>';var y=((i*37)%41)-4;j+='<path d="M'+x+' '+y+'h1M'+x+' '+(y+23)+'h1" stroke="rgba(60,30,10,.35)" stroke-width=".08"/>';}
+ return '<svg class="art" viewBox="-3 -6 56 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>'+
+  '<filter id="szwd" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.4 .05" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .22  0 0 0 0 .11  0 0 0 0 .03  0 0 0 -1 .7"/></filter>'+
+  '<radialGradient id="szwg" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#FFF6E8" stop-opacity=".28"/><stop offset=".55" stop-color="#FFF6E8" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient></defs>'+
+  pl+j+'<rect x="-3" y="-6" width="56" height="56" filter="url(#szwd)" opacity=".5"/>'+
+  '<path d="M-3 -6H53V50H-3zM0 0V47H50V0z" fill="#16264A" fill-rule="evenodd" opacity=".93"/>'+
+  '<rect x="17" y="28" width="16" height="19" fill="#1D428A" opacity=".92"/><path d="M19 0A6 6 0 0 0 31 0z" fill="#1D428A" opacity=".92"/>'+
+  '<g fill="none" stroke="#F7F4EE" stroke-width=".22"><rect x="0" y="0" width="50" height="47"/><path d="M19 0A6 6 0 0 0 31 0M23 0A2 2 0 0 0 27 0"/><rect x="17" y="28" width="16" height="19"/>'+
+  '<path d="M19 28A6 6 0 0 1 31 28"/><path d="M19 28A6 6 0 0 0 31 28" stroke-dasharray="1.1 1.1"/><path d="M21 43V41.75A4 4 0 0 1 29 41.75V43"/>'+
+  '<path d="M3 47V32.8A23.75 23.75 0 0 1 47 32.8V47"/><path d="M17 40h-.8M17 37h-.8M17 34h-.8M17 31h-.8M33 40h.8M33 37h.8M33 34h.8M33 31h.8M0 19h3M50 19h-3"/></g>'+
+  '<rect x="22" y="42.7" width="6" height=".45" fill="#EEF3F8"/><rect x="22" y="43.15" width="6" height=".5" fill="#000" opacity=".25"/>'+
+  '<circle cx="25" cy="41.75" r=".75" fill="none" stroke="#FF6B1A" stroke-width=".28"/><circle cx="25" cy="41.75" r=".55" fill="none" stroke="#fff" stroke-width=".12" stroke-dasharray=".2 .15"/>'+
+  '<rect x="-3" y="-6" width="56" height="56" fill="url(#szwg)"/></svg>';}
+function octSVG(){var pt=function(rad,k){var a=(22.5+45*k)*Math.PI/180;return [(50+rad*Math.cos(a)).toFixed(2),(50+rad*Math.sin(a)).toFixed(2)];};
  var poly=function(rad){var s='';for(var k=0;k<8;k++){var p=pt(rad,k);s+=(k?'L':'M')+p[0]+' '+p[1];}return s+'Z';};
- var posts='';for(var k=0;k<8;k++){var p=pt(R,k);posts+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.6" fill="rgba(255,190,195,.55)"/>';}
- var rc=pt(R-4,3),bc=pt(R-4,7);
- return '<svg class="art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="szoct" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#2A0D12"/><stop offset="1" stop-color="#0E0507"/></radialGradient></defs><rect width="100" height="100" fill="url(#szoct)"/>'+
-  '<g fill="none" stroke="'+L+'" stroke-width="1"><path d="'+poly(R)+'" vector-effect="non-scaling-stroke"/><path d="'+poly(r)+'" stroke-opacity=".55" vector-effect="non-scaling-stroke"/><path d="'+poly(26)+'" stroke-opacity=".25" vector-effect="non-scaling-stroke"/><circle cx="50" cy="50" r="11" stroke-opacity=".5" vector-effect="non-scaling-stroke"/></g>'+posts+
-  '<circle cx="'+rc[0]+'" cy="'+rc[1]+'" r="3.2" fill="#E5383B"/><circle cx="'+bc[0]+'" cy="'+bc[1]+'" r="3.2" fill="#3B82F6"/>'+
-  '<path d="M'+rc[0]+' '+rc[1]+'C28 60 34 44 44 47S52 58 47 54" fill="none" stroke="#FF6B6E" stroke-width="1.6" stroke-dasharray="3 2.5" vector-effect="non-scaling-stroke"/><path d="M'+bc[0]+' '+bc[1]+'C72 40 66 56 58 52S52 44 54 47" fill="none" stroke="#7FA8FF" stroke-width="1.6" stroke-dasharray="3 2.5" vector-effect="non-scaling-stroke"/>'+
-  '<circle cx="47" cy="54" r="2.4" fill="#FF6B6E"/><circle cx="54" cy="47" r="2.4" fill="#7FA8FF"/></svg>';}
+ var posts='';for(var k=0;k<8;k++){var p=pt(46.2,k),c=k===3?'#C8102E':k===7?'#1F4FB5':'#121316';posts+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(k===3||k===7?2.6:1.9)+'" fill="'+c+'" stroke="rgba(255,255,255,.25)" stroke-width=".3"/>';}
+ return '<svg class="art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>'+
+  '<radialGradient id="szcv" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#F1F0EC"/><stop offset=".75" stop-color="#D9D7D1"/><stop offset="1" stop-color="#B9B7B1"/></radialGradient>'+
+  '<filter id="szcn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.8" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 .5"/></filter>'+
+  '<pattern id="szfc" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H2M0 0V2" stroke="#9AA0A8" stroke-width=".22"/></pattern>'+
+  '<radialGradient id="szsl" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".22"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient></defs>'+
+  '<rect width="100" height="100" fill="#0C0D10"/><path d="'+poly(49.5)+'" fill="#17191D"/>'+
+  '<path d="'+poly(47.5)+'" fill="#24272C"/><path d="'+poly(47.5)+'" fill="url(#szfc)" opacity=".55"/>'+
+  '<path d="'+poly(44.5)+'" fill="url(#szcv)"/><path d="'+poly(44.5)+'" filter="url(#szcn)" opacity=".35"/>'+
+  '<path d="'+poly(47.5)+'" fill="none" stroke="#0A0A0C" stroke-width="1.3"/><path d="'+poly(44.5)+'" fill="none" stroke="#2B2E33" stroke-width=".9"/>'+
+  '<path d="'+poly(36)+'" fill="none" stroke="rgba(0,0,0,.16)" stroke-width=".6"/><circle cx="50" cy="50" r="11" fill="none" stroke="rgba(0,0,0,.14)" stroke-width=".6"/><circle cx="50" cy="50" r="10" fill="rgba(0,0,0,.035)"/>'+
+  posts+'<rect width="100" height="100" fill="url(#szsl)"/></svg>';}
 /* competições de futebol da agenda (as mesmas da aba Jogos); BIG = as que vão primeiro no destaque */
 var FLG=[['eng.1','Premier League'],['esp.1','La Liga'],['ita.1','Serie A'],['ger.1','Bundesliga'],['fra.1','Ligue 1'],['bra.1','Brasileirão'],['por.1','Liga Portugal'],['ned.1','Eredivisie'],['tur.1','Süper Lig'],['eng.2','Championship'],['ksa.1','Saudi Pro League'],['usa.1','MLS'],
  ['bra.camp.paulista','Paulistão'],['bra.camp.carioca','Carioca'],['bra.camp.gaucho','Gauchão'],['bra.camp.mineiro','Mineiro'],['uefa.champions','Champions League'],['uefa.europa','Europa League'],['uefa.europa.conf','Conference League'],['afc.champions','AFC Elite'],

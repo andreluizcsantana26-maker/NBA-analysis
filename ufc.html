@@ -260,13 +260,13 @@ body:has(#app[data-v="luta"]) #topctl,body:has(#app[data-v="lutador"]) #topctl,b
 html[data-theme=light] .szu{color:#0F1E3D}
 </style>
 <script>
-const BUILD='r20261207195650';
+const BUILD='r20261207200032';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rlf')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rlf',v.b);}catch(e){}location.replace(location.pathname+'?v='+v.b+location.hash);}}catch(e){}}
 if(BUILD!=='r0'){checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});}
 </script>
 </head>
 <body>
-<script id="szjs" src="shared/lobby.js?v=8"></script>
+<script id="szjs" src="shared/lobby.js?v=9"></script>
 <div id="app"></div>
 <nav class="nav" id="nav">
  <div class="brand"><span class="szw szu"><span>Stats</span><span class="z">Z<i></i>ne</span></span></div>
