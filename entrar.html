@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>StatsZone · Entrar</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="StatsZone">
+<link rel="apple-touch-icon" href="/icon-180.png?v=6">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=6">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#05070A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05070A;--s1:#0D1117;--s2:#131922;--line:#222A35;--t1:#F2F4F7;--t2:#9AA4B2;--t3:#6B7584;--acc:#FF7A2F;--lime:#C8F23D;--gold:#FFD23F}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center}
+.top{width:100%;max-width:440px;padding:calc(env(safe-area-inset-top) + 26px) 22px 0}
+.lg{display:block;height:36px;width:190px;background:url(/brand/logo.svg?v=6) left center/contain no-repeat}
+/* faixa dupla: as duas arenas (futebol lima, NBA dourado) */
+.arenas{display:flex;gap:6px;margin:18px 0 0}
+.arenas span{flex:1;height:50px;border-radius:14px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:0 12px 9px;font:800 italic 21px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.01em;border:1px solid rgba(255,255,255,.06)}
+.arenas .ft{background:linear-gradient(180deg,#14261A,#0C1710)}
+.arenas .bk{background:linear-gradient(180deg,#221A10,#15100A)}
+.arenas .ft::before{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border:1.5px solid rgba(200,242,61,.22);border-radius:50%}
+.arenas .ft::after{content:"";position:absolute;right:16px;top:0;bottom:0;border-left:1.5px solid rgba(200,242,61,.18)}
+.arenas .bk::before{content:"";position:absolute;right:-26px;top:-30px;width:90px;height:80px;border:1.5px solid rgba(255,210,63,.2);border-radius:0 0 50% 50%}
+.arenas i{font-style:inherit}
+.arenas .ft i{color:var(--lime)}.arenas .bk i{color:var(--gold)}
+#szauth{width:100%;max-width:440px;padding:0 22px calc(env(safe-area-inset-bottom) + 28px);flex:1}
+.card{padding-top:20px}
+h1{font:800 italic 42px/.92 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.005em;margin:0 0 10px}
+h1 em{font-style:inherit;color:var(--acc)}
+.sub{color:var(--t2);margin:0 0 20px;font-size:14.5px}
+.sub b{color:var(--t1);font-weight:600;word-break:break-all}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 6px}
+.seg button{height:40px;border:0;border-radius:9px;background:none;color:var(--t2);font:600 14.5px Inter,sans-serif;cursor:pointer}
+.seg button.on{background:var(--s2);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
+label{display:block;font-size:13px;font-weight:600;color:#C5CCD6;margin:14px 0 6px}
+.fld{position:relative}
+input{width:100%;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--t1);padding:0 14px;font:inherit;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,122,47,.2)}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px var(--s1) inset;-webkit-text-fill-color:var(--t1);caret-color:var(--t1)}
+.fld input{padding-right:78px}
+.eye{position:absolute;right:6px;top:7px;height:36px;padding:0 12px;border:0;background:none;color:var(--t2);font:600 13px Inter,sans-serif;cursor:pointer;border-radius:8px}
+.row{display:flex;justify-content:flex-end;margin-top:4px}
+.lnk{background:none;border:0;color:var(--acc);font:600 14px Inter,sans-serif;cursor:pointer;padding:10px 0;min-height:44px}
+.btn{display:block;margin-top:18px;height:52px;border-radius:14px;border:0;background:var(--acc);color:#140700;font:700 16px Inter,sans-serif;cursor:pointer;width:100%;transition:transform .08s,opacity .15s}
+.btn:active{transform:scale(.985)}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.sec{background:var(--s1);color:var(--t1);border:1px solid var(--line);margin-top:10px}
+.eye:focus-visible,.lnk:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.alt{margin-top:18px;text-align:center;color:var(--t2);font-size:14px}
+.msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:14px;display:none}
+.msg.err{display:block;background:rgba(239,68,68,.1);color:#FCA5A5;border:1px solid rgba(239,68,68,.3)}
+.msg.ok{display:block;background:rgba(200,242,61,.08);color:#DDF58A;border:1px solid rgba(200,242,61,.25)}
+ul.rq{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+ul.rq li{font-size:12px;color:var(--t3);background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+ul.rq li.ok{color:var(--lime);border-color:rgba(200,242,61,.3)}
+.wait{padding:40px 0;color:var(--t2);font-size:15px;display:flex;align-items:center;gap:10px}
+.wait::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--acc);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.foot{margin-top:26px;font-size:12px;color:var(--t3);text-align:center}
+@media(min-width:700px){body{justify-content:center}.top{padding-top:40px}}
+@media(prefers-reduced-motion:reduce){.wait::before{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="lg" role="img" aria-label="StatsZone"></span>
+  <div class="arenas" aria-hidden="true"><span class="ft">Fute<i>bol</i></span><span class="bk">Basque<i>te</i></span></div>
+</div>
+<main id="szauth" aria-live="polite"><div class="wait" id="szwait">Carregando…</div></main>
+<script>window.SZ_GATE='login';</script>
+<script src="/auth/config.js?v=2"></script>
+<script src="/auth/fb-auth.js?v=1"></script>
+<script src="/auth/gate.js?v=2"></script>
+</body>
+</html>
