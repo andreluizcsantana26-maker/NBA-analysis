@@ -45,63 +45,69 @@ export function futAlerts(s) {
     const t = String(tid) === String(H.team.id) ? H.team : String(tid) === String(A.team.id) ? A.team : null;
     return (t && (t.logo || (t.logos && t.logos[0] && t.logos[0].href))) || '';
   };
-  const placar = (h, a) => `${hN} ${h} × ${a} ${aN}`;
+  /* estilo dos apps de futebol: o título é sempre o placar; o time que marcou fica entre colchetes */
+  const linha = (h, a, mark) => `${hN} ${mark === 'h' ? '[' + h + ']' : h} - ${mark === 'a' ? '[' + a + ']' : a} ${aN}`;
   const out = [];
   const ke = Array.isArray(s.keyEvents) ? s.keyEvents : [];
   const lgName = (s.header && s.header.league && (s.header.league.shortName || s.header.league.name)) || '';
-  const now = () => placar(num(H.score), num(A.score));
-  const result = () => {
-    const h = num(H.score), a = num(A.score);
-    return h === a ? ['Empate', 'Draw'] : [`Vitória do ${h > a ? hN : aN}`, `${h > a ? hN : aN} win`];
-  };
+  const hS = () => num(H.score), aS = () => num(A.score);
+  const card = (h, a, kind, mark, tPt, tEn) => ({ sport: 'fut', kind, mark: mark || '', lg: lgName,
+    h: { n: hN, l: logoOf(H.team.id), s: h }, a: { n: aN, l: logoOf(A.team.id), s: a }, t: { pt: tPt, en: tEn } });
+  const comLg = (t) => t + (lgName ? ' · ' + lgName : '');
   for (const k of ke) {
     const ty = String((k.type && k.type.type) || '').toLowerCase();
     const clk = (k.clock && k.clock.displayValue) || '';
     const team = k.team || {};
     const tid = String(team.id || '');
-    const tName = tid && tid === String(H.team.id) ? hN : tid && tid === String(A.team.id) ? aN : team.displayName ? tShort(team) : '';
+    const side = tid && tid === String(H.team.id) ? 'h' : tid && tid === String(A.team.id) ? 'a' : '';
+    const tName = side === 'h' ? hN : side === 'a' ? aN : team.displayName ? tShort(team) : '';
     const pl = (k.participants || []).map((p) => p.athlete && p.athlete.displayName).filter(Boolean);
     const who = pl[0] || '';
     const key = 'ke:' + k.id;
     const icon = logoOf(team.id);
-    const whoT = who ? `${who}${tName ? ' (' + tName + ')' : ''}` : tName;
+    const min = clk ? clk + ' ' : '';
     if (ty === 'kickoff') {
-      out.push({ key, icon: logoOf(H.team.id), pt: { t: `▶️ Começou: ${hN} × ${aN}`, b: lgName || 'Bola rolando' }, en: { t: `▶️ Kick-off: ${hN} vs ${aN}`, b: lgName || 'Under way' } });
+      out.push({ key, icon: logoOf(H.team.id), card: card(0, 0, 'start', '', 'Começou', 'Kick-off'),
+        pt: { t: linha(0, 0), b: comLg('▶️ Bola rolando! Começou o jogo') }, en: { t: linha(0, 0), b: comLg('▶️ Kick-off! The match is under way') } });
     } else if (k.scoringPlay || /^goal|own-goal|penalty---scored/.test(ty)) {
       const sc = goalScore(k, H, A, ke);
       const own = /own/.test(ty);
       const pen = /penalty/.test(ty);
       const ast = !own && !pen && pl[1] ? pl[1] : '';
-      const tPt = own ? `⚽ Gol contra! ${placar(sc.h, sc.a)}` : `⚽ GOL ${pen ? 'de pênalti ' : ''}do ${tName}! ${placar(sc.h, sc.a)}`;
-      const tEn = own ? `⚽ Own goal! ${placar(sc.h, sc.a)}` : `⚽ ${pen ? 'Penalty goal' : 'GOAL'} for ${tName}! ${placar(sc.h, sc.a)}`;
-      const bPt = who ? `${own ? whoT : who} marcou${clk ? ' aos ' + clk : ''}${ast ? ' · assistência de ' + ast : ''}` : clk;
-      const bEn = who ? `${own ? whoT : who} scored${clk ? ' at ' + clk : ''}${ast ? ' · assist by ' + ast : ''}` : clk;
-      out.push({ key, icon, goal: true, pt: { t: tPt, b: bPt }, en: { t: tEn, b: bEn } });
+      // gol contra: o colchete vai no time que ganhou o gol
+      const mark = own ? (side === 'h' ? 'a' : side === 'a' ? 'h' : '') : side;
+      const oPt = own ? 'Gol contra' : pen ? 'Gol de pênalti' : 'Gol';
+      const oEn = own ? 'Own goal' : pen ? 'Penalty goal' : 'Goal';
+      const bPt = `⚽ ${min}${oPt}! ${who ? who + (own ? ' (contra)' : '') : tName}${ast ? ' · assistência de ' + ast : ''}`;
+      const bEn = `⚽ ${min}${oEn}! ${who ? who + (own ? ' (o.g.)' : '') : tName}${ast ? ' · assist by ' + ast : ''}`;
+      out.push({ key, icon, goal: true, card: card(sc.h, sc.a, 'goal', mark, `${oPt}${clk ? ' · ' + clk : ''}`, `${oEn}${clk ? ' · ' + clk : ''}`),
+        pt: { t: linha(sc.h, sc.a, mark), b: bPt }, en: { t: linha(sc.h, sc.a, mark), b: bEn } });
     } else if (/penalty---(missed|saved)/.test(ty)) {
       const saved = /saved/.test(ty);
-      out.push({
-        key, icon,
-        pt: { t: `${saved ? '🧤 Pênalti defendido' : '❌ Pênalti perdido'}: ${whoT}`, b: `${clk ? clk + ' · ' : ''}${now()}` },
-        en: { t: `${saved ? '🧤 Penalty saved' : '❌ Penalty missed'}: ${whoT}`, b: `${clk ? clk + ' · ' : ''}${now()}` }
-      });
+      out.push({ key, icon, card: card(hS(), aS(), 'pen', side, saved ? 'Pênalti defendido' : 'Pênalti perdido', saved ? 'Penalty saved' : 'Penalty missed'),
+        pt: { t: linha(hS(), aS()), b: `${saved ? '🧤' : '❌'} ${min}Pênalti ${saved ? 'defendido' : 'perdido'}: ${who || tName}${who && tName ? ' (' + tName + ')' : ''}` },
+        en: { t: linha(hS(), aS()), b: `${saved ? '🧤' : '❌'} ${min}Penalty ${saved ? 'saved' : 'missed'}: ${who || tName}${who && tName ? ' (' + tName + ')' : ''}` } });
     } else if (ty === 'red-card' || /red/.test(ty)) {
       const second = /second yellow/i.test(k.text || '');
-      out.push({
-        key, icon,
-        pt: { t: `🟥 Cartão vermelho: ${whoT}`, b: `${second ? 'Segundo amarelo' : 'Vermelho direto'}${clk ? ' aos ' + clk : ''} · ${now()}` },
-        en: { t: `🟥 Red card: ${whoT}`, b: `${second ? 'Second yellow' : 'Straight red'}${clk ? ' at ' + clk : ''} · ${now()}` }
-      });
+      out.push({ key, icon, card: card(hS(), aS(), 'red', side, `Expulsão${clk ? ' · ' + clk : ''}`, `Red card${clk ? ' · ' + clk : ''}`),
+        pt: { t: linha(hS(), aS()), b: `🟥 ${min}Expulso: ${who || tName}${who && tName ? ' (' + tName + ')' : ''}${second ? ' · segundo amarelo' : ''}` },
+        en: { t: linha(hS(), aS()), b: `🟥 ${min}Sent off: ${who || tName}${who && tName ? ' (' + tName + ')' : ''}${second ? ' · second yellow' : ''}` } });
     } else if (ty === 'halftime') {
       const hm = /ends,\s+(.+?)\s+(\d+),\s+(.+?)\s+(\d+)\./.exec(k.text || '');
-      const ht = hm ? placar(+hm[2], +hm[4]) : now();
-      out.push({ key, icon: logoOf(H.team.id), pt: { t: `⏸️ Intervalo: ${ht}`, b: 'Fim do 1º tempo' + (lgName ? ' · ' + lgName : '') }, en: { t: `⏸️ Half-time: ${ht}`, b: 'End of the first half' + (lgName ? ' · ' + lgName : '') } });
+      const h = hm ? +hm[2] : hS(), a = hm ? +hm[4] : aS();
+      out.push({ key, icon: logoOf(H.team.id), card: card(h, a, 'ht', '', 'Intervalo', 'Half-time'),
+        pt: { t: linha(h, a), b: comLg('⏸️ Intervalo') }, en: { t: linha(h, a), b: comLg('⏸️ Half-time') } });
     } else if (ty === 'start-2nd-half') {
-      out.push({ key, icon: logoOf(H.team.id), pt: { t: `▶️ Começou o 2º tempo: ${now()}`, b: lgName || 'Bola rolando' }, en: { t: `▶️ Second half: ${now()}`, b: lgName || 'Under way' } });
+      out.push({ key, icon: logoOf(H.team.id), card: card(hS(), aS(), 'start', '', '2º tempo', 'Second half'),
+        pt: { t: linha(hS(), aS()), b: comLg('▶️ Começou o 2º tempo') }, en: { t: linha(hS(), aS()), b: comLg('▶️ Second half under way') } });
     }
   }
   if (state === 'post' || st.completed) {
-    const r = result();
-    out.push({ key: 'ft', icon: logoOf(H.team.id), pt: { t: `🏁 Fim de jogo: ${now()}`, b: r[0] + (lgName ? ' · ' + lgName : '') }, en: { t: `🏁 Full time: ${now()}`, b: r[1] + (lgName ? ' · ' + lgName : '') } });
+    const h = hS(), a = aS();
+    const rPt = h === a ? 'Empate' : `Vitória do ${h > a ? hN : aN}`;
+    const rEn = h === a ? 'Draw' : `${h > a ? hN : aN} win`;
+    out.push({ key: 'ft', icon: logoOf(h >= a ? H.team.id : A.team.id), card: card(h, a, 'ft', '', 'Fim de jogo', 'Full time'),
+      pt: { t: linha(h, a), b: comLg(`🏁 Fim de jogo · ${rPt}`) }, en: { t: linha(h, a), b: comLg(`🏁 Full time · ${rEn}`) } });
   }
   return { state, alerts: out, keys: out.map((a) => a.key) };
 }
@@ -123,18 +129,20 @@ export function nbaAlerts(s) {
   const clock = status.displayClock || '';
   const hs = num(H.score), as = num(A.score);
   const hAb = H.team.abbreviation || tShort(H.team), aAb = A.team.abbreviation || tShort(A.team);
-  const placar = `${aAb} ${as} × ${hs} ${hAb}`;
+  const placar = `${aAb} ${as} - ${hs} ${hAb}`;
+  const tl = (a, h) => `${aNm} ${a} - ${h} ${hNm}`;
+  const ncard = (a, h, kind, tPt, tEn) => ({ sport: 'nba', kind, mark: '', lg: 'NBA', h: { n: aNm, l: logo(A.team), s: a }, a: { n: hNm, l: logo(H.team), s: h }, t: { pt: tPt, en: tEn } });
   const qPt = (n) => (n > 4 ? `${n - 4}ª prorrogação` : `${n}º quarto`);
   const qEn = (n) => (n > 4 ? `OT${n - 4}` : `Q${n}`);
   const logo = (t) => (t && (t.logo || (t.logos && t.logos[0] && t.logos[0].href))) || '';
+  const hNm = H.team.name || tShort(H.team), aNm = A.team.name || tShort(A.team);
   const out = [];
 
-  const hNm = H.team.name || tShort(H.team), aNm = A.team.name || tShort(A.team);
   const upTo = (T, n) => (T.linescores || []).slice(0, n).reduce((t, l) => t + num(l.displayValue != null ? l.displayValue : l.value), 0);
   const quando = (st2) => (st2 === 'in' && period ? ` · ${period > 4 ? (period - 4) + 'ª prorrogação' : period + 'º quarto'}${clock ? ', ' + clock : ''}` : '');
   const whenEn = (st2) => (st2 === 'in' && period ? ` · ${qEn(period)}${clock ? ' ' + clock : ''}` : '');
   if (state === 'in' || state === 'post') {
-    out.push({ key: 'tip', icon: logo(H.team), pt: { t: `🏀 Começou: ${aAb} × ${hAb}`, b: `${aNm} × ${hNm} · NBA` }, en: { t: `🏀 Tip-off: ${aAb} @ ${hAb}`, b: `${aNm} at ${hNm}` } });
+    out.push({ key: 'tip', icon: logo(H.team), card: ncard(0, 0, 'start', 'Começou', 'Tip-off'), pt: { t: tl(0, 0), b: '🏀 Bola subiu! Começou o jogo · NBA' }, en: { t: tl(0, 0), b: '🏀 Tip-off! The game is under way · NBA' } });
   }
   const name = st.name || '';
   let ended = 0;
@@ -148,15 +156,14 @@ export function nbaAlerts(s) {
     const tEn = n === 2 ? 'Halftime' : `End of ${qEn(n)}`;
     // placar ao fim daquele quarto (pelas parciais), mesmo se o aviso sair um pouco depois
     const hq = (H.linescores || []).length >= n ? upTo(H, n) : hs, aq = (A.linescores || []).length >= n ? upTo(A, n) : as;
-    const pq = `${aAb} ${aq} × ${hq} ${hAb}`;
-    out.push({ key: 'q:' + n, icon: logo(hq >= aq ? H.team : A.team), pt: { t: `⏸️ ${tPt}: ${pq}`, b: `${aNm} × ${hNm} · NBA` }, en: { t: `⏸️ ${tEn}: ${pq}`, b: `${aNm} at ${hNm} · NBA` } });
+    out.push({ key: 'q:' + n, icon: logo(hq >= aq ? H.team : A.team), card: ncard(aq, hq, 'ht', tPt, tEn), pt: { t: tl(aq, hq), b: `⏸️ ${tPt} · NBA` }, en: { t: tl(aq, hq), b: `⏸️ ${tEn} · NBA` } });
   }
   if (state === 'in' && period >= 4 && clockSecs(clock) <= 120 && Math.abs(hs - as) <= 5 && !/END_PERIOD/.test(name)) {
-    out.push({ key: 'cl:' + period, icon: logo(H.team), pt: { t: `⏱️ Final apertado: ${placar}`, b: `Faltam ${clock} no ${qPt(period)}` }, en: { t: `⏱️ Clutch time: ${placar}`, b: `${clock} left in ${qEn(period)}` } });
+    out.push({ key: 'cl:' + period, icon: logo(H.team), card: ncard(as, hs, 'red', 'Final apertado', 'Clutch time'), pt: { t: tl(as, hs), b: `⏱️ Final apertado! Faltam ${clock} no ${qPt(period)}` }, en: { t: tl(as, hs), b: `⏱️ Clutch time! ${clock} left in ${qEn(period)}` } });
   }
   if (state === 'post' || st.completed) {
     const w = hs >= as ? hNm : aNm;
-    out.push({ key: 'ft', icon: logo(hs >= as ? H.team : A.team), pt: { t: `🏁 Fim de jogo: ${placar}`, b: `Vitória do ${w}${period > 4 ? ' na prorrogação' : ''}` }, en: { t: `🏁 Final: ${placar}`, b: `${w} win${period > 4 ? ' in OT' : ''}` } });
+    out.push({ key: 'ft', icon: logo(hs >= as ? H.team : A.team), card: ncard(as, hs, 'ft', 'Fim de jogo', 'Final'), pt: { t: tl(as, hs), b: `🏁 Fim de jogo · Vitória do ${w}${period > 4 ? ' na prorrogação' : ''}` }, en: { t: tl(as, hs), b: `🏁 Final · ${w} win${period > 4 ? ' in OT' : ''}` } });
   }
 
   // jogadores: 25/30/40/50 pontos, duplo-duplo, triplo-duplo, 10/15 assistências, expulso, 6 faltas
