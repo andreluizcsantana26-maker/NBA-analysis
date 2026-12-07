@@ -271,7 +271,7 @@ body:has(#app[data-v="luta"]) #topctl,body:has(#app[data-v="lutador"]) #topctl,b
 html[data-theme=light] .szu{color:#0F1E3D}
 </style>
 <script>
-const BUILD='r20261207202027';
+const BUILD='r20261207202520';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rlf')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rlf',v.b);}catch(e){}location.replace(location.pathname+'?v='+v.b+location.hash);}}catch(e){}}
 if(BUILD!=='r0'){checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});}
 </script>
@@ -714,10 +714,11 @@ async function viewLutador(id){setNav('busca');app.dataset.v='lutador';const my=
  const wl=SSv('wins-losses-draws')||[0,0,0],kt=SSv('tkos-tkoLosses')||[0,0],sb=SSv('submissions-submissionLosses')||[0,0];
  const sty=styPt(a.displayFightingStyle),prof=profileOf(wl[0],kt[0],sb[0]);
  const Q=n=>({tot:n[0],cnt:{}});const qW=Q(wl),qL={tot:wl[1],cnt:{}};if(wl[0]){if(kt[0])qW.cnt.kt=kt[0];if(sb[0])qW.cnt.sub=sb[0];if(wl[0]-kt[0]-sb[0]>0)qW.cnt.dec=wl[0]-kt[0]-sb[0];}if(wl[1]){if(kt[1])qL.cnt.kt=kt[1];if(sb[1])qL.cnt.sub=sb[1];if(wl[1]-kt[1]-sb[1]>0)qL.cnt.dec=wl[1]-kt[1]-sb[1];}
- const nx=ov&&ov.upcomingFight&&ov.upcomingFight.league&&(ov.upcomingFight.league.events||[])[0];
+ const nx0=ov&&ov.upcomingFight&&ov.upcomingFight.league&&(ov.upcomingFight.league.events||[])[0];const nxSt=nx0&&((nx0.fullStatus&&nx0.fullStatus.type&&nx0.fullStatus.type.state)||nx0.status);const nx=nx0&&nxSt==='pre'&&!/previous/i.test(ov.upcomingFight.displayName||'')&&new Date(nx0.date)>Date.now()-864e5&&(nx0.competitors||[]).some(x=>String(x.id)===String(id))?nx0:null;
  let h=`<div class="bar">${backBtn}</div><div class="ph2"><span class="pp"><img src="${head(id)}" alt="" ${avErr}></span><div><h1>${esc(a.displayName)}</h1><p>${a.nickname?`“${esc(a.nickname)}” · `:''}${flagImg(C)}${esc(ctyPt(C.cty))}</p><p>${esc(wcPt(a.weightClass&&a.weightClass.text))}${a.association&&a.association.name?` · ${esc(a.association.name)}`:''}</p>${sty||prof?`<p class="stl">${sty?`<span><small>${tx('Estilo','Style')}</small>${esc(sty)}</span>`:''}${prof?`<span><small>${tx('Perfil','Profile')}</small>${esc(prof)}</span>`:''}</p>`:''}</div></div>`;
  h+=`<div class="sec"><div class="kpis" id="pk"><div><b>${esc(recTxt(C.rec))||'–'}</b><span>${tx('Cartel (V-D-E)','Record (W-L-D)')}</span></div><div><b>${a.age||'–'}</b><span>${tx('Idade','Age')}</span></div><div><b>${esc(hM(a.displayHeight))||'–'}</b><span>${tx('Altura','Height')}</span></div><div><b>${esc(rCm(a.displayReach))||'–'}</b><span>${tx('Envergadura','Reach')}</span></div><div><b>${esc(LANG==='en'?(a.stance&&a.stance.text||'–'):(STANCE[a.stance&&a.stance.text]||(a.stance&&a.stance.text)||'–'))}</b><span>${tx('Base','Stance')}</span></div><div><b style="font-size:15px">${esc(sty||'–')}</b><span>${tx('Estilo','Style')}</span></div></div></div>`;
  if(nx)h+=`<div class="sec">${secT(tx('Próxima luta','Next fight'),esc(rel(nx.date)))}<div class="card evl"><a href="#/luta/${nx.id}/${nx.competitionId}"><span class="dt">${String(new Date(nx.date).getDate()).padStart(2,'0')}<small>${new Date(nx.date).toLocaleDateString(LOC,{month:'short'}).replace('.','')}</small></span><span class="en"><b>${esc(evName(nx.name))}</b><small>${esc(nx.location||'')}</small></span><span class="tg">›</span></a></div></div>`;
+ else h+=`<div class="sec">${secT(tx('Próxima luta','Next fight'))}<div class="card pad"><p class="na">${tx('Sem luta marcada.','No fight scheduled.')}</p></div></div>`;
  h+=`<div class="sec" id="pway">${secT(tx('Como vence e como perde','How they win and lose'),wl[0]+wl[1]?`${wl[0]}-${wl[1]}-${wl[2]||0}`:'')}${wl[0]+wl[1]?howCard({W:qW,L:qL,nc:0,dr:wl[2]||0},true):spin()}</div>`;
  h+=`<div class="sec" id="pavg">${secT(tx('Médias na carreira','Career averages'))}${spin()}</div><div class="sec" id="phead">${secT(tx('Golpes na cabeça','Head strikes'),tx('últimas 10 lutas','last 10 fights'))}${spin(tx('Lendo as lutas…','Reading fights…'))}</div><div class="sec" id="phist">${secT(tx('Cartel completo','Full record'))}${spin(tx('Lendo a carreira inteira…','Reading the whole career…'))}</div>`;
  app.innerHTML=h;
