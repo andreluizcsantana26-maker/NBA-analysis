@@ -536,13 +536,13 @@ html[data-theme=light] .l5 i:not(.z){color:#fff}html[data-theme=light] .l5 i[sty
 .lgs img{width:28px;height:28px;object-fit:contain}.lgs b{display:block;font-size:15px;font-weight:600}.lgs small{font-size:12.5px;color:var(--t3)}.lgs svg{width:18px;height:18px;color:var(--t3)}
 html[data-theme=dark] .lgs img[src*="leaguelogos/soccer/500/23."],html[data-theme=dark] .lgh img[src*="leaguelogos/soccer/500/23."]{filter:invert(1) hue-rotate(180deg)}
 /* navegação */
-.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;height:calc(64px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bar);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:20}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;height:calc(64px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bar);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));z-index:20}
 .nav .brand{display:none}
 .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:var(--f-b);font-size:12px;font-weight:500;color:var(--t3)}
 @media(max-width:400px){.nav a{font-size:11px}}
 .nav a svg{width:22px;height:22px}
 .nav a.on{color:var(--acc-t);font-weight:600}
-.nav a.nba svg{color:#F28C38}
+.nav a.nba svg{color:#F28C38}.nav a.ufc svg{color:#FF5A5D}
 #topctl{display:flex;align-items:center;gap:5px;position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:8px;z-index:30;padding:4px;border-radius:10px;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--line)}
 #topctl>*{position:relative}#topctl>*::after{content:"";position:absolute;inset:-6px -3px}
 #langbtn{height:32px;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);background:var(--s1);border-radius:8px;padding:3px;font:600 12px/1 var(--f-b);letter-spacing:.02em;color:var(--t3)}
@@ -561,7 +561,7 @@ html[data-theme=dark] .lgs img[src*="leaguelogos/soccer/500/23."],html[data-them
  .nav .brand{display:flex;align-items:center;padding:0 10px 20px;font-size:25px}
  .nav a{flex-direction:row;justify-content:flex-start;gap:12px;height:44px;padding:0 12px;border-radius:8px;font-size:15px;font-weight:500}
  .nav a.on{background:var(--s2);font-weight:600}
- .nav a.nba{margin-top:auto;margin-bottom:56px}
+ .nav a.nba{margin-top:auto}.nav a.ufc{margin-bottom:56px}
  #topctl{top:auto;bottom:18px;left:12px;right:auto;width:212px;padding:0;gap:6px;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
  #langbtn{margin-left:auto}
  .top{padding:28px 0 4px}.top .szhome{display:none}
@@ -754,6 +754,7 @@ if(window.SZ_FIREBASE&&window.SZ_FIREBASE.apiKey){var loadAuth=function(){['auth
  <a href="#/favoritos" data-k="favoritos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg><span>Favoritos</span></a>
  <a href="#/busca" data-k="busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Pesquisa</span></a>
  <a href="./" class="nba" data-k="nba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/></svg><span>NBA</span></a>
+ <a href="ufc.html" class="ufc" data-k="ufc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M9 14l2-4 1.5 2.5 1-1.5 1.5 3"/></svg><span>UFC</span></a>
 </nav>
 <script>
 'use strict';
@@ -762,7 +763,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261207132533';
+const BUILD='r20261207133212';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
