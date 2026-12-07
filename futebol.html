@@ -769,7 +769,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261207181057';
+const BUILD='r20261207184408';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
@@ -1196,7 +1196,7 @@ function dayStrip(){const t0=new Date();t0.setHours(12,0,0,0);let h='';
   const wd=i===0?tx('Hoje','Today'):i===1?tx('Amanhã','Tmrw'):i===-1?tx('Ontem','Yday'):d.toLocaleDateString(LOC,{weekday:'short'}).replace('.','');
   h+=`<button class="day ${k===curDate?'on':''}" aria-pressed="${k===curDate}" data-d="${k}"><span>${esc(wd)}</span><b>${d.getDate()}</b></button>`;}
  return `<div class="days" id="days">${h}</div>`;}
-function lgChips(cur,all,fn){return `<div class="chips">${all?`<button class="chip ${cur==='all'?'on':''}" aria-pressed="${cur==='all'}" data-l="all">${tx('Todos','All')}</button>`:''}${(all?LG:LGL).map(l=>`<button class="chip ${cur===l.k?'on':''}" aria-pressed="${cur===l.k}" data-l="${l.k}"><img src="${lgLogo(l)}" alt="" ${imgErr}>${esc(l.s)}</button>`).join('')}</div><div class="br" hidden></div>`;}
+function lgChips(cur,all,fn){return `<div class="chips">${all?`<button class="chip ${cur==='all'?'on':''}" aria-pressed="${cur==='all'}" data-l="all">${tx('Todos','All')}</button>`:''}${(all?LG:LGL.concat(LG.filter(l=>l.as))).map(l=>`<button class="chip ${cur===l.k?'on':''}" aria-pressed="${cur===l.k}" data-l="${l.k}"><img src="${lgLogo(l)}" alt="" ${imgErr}>${esc(l.s)}</button>`).join('')}</div><div class="br" hidden></div>`;}
 function bugStatus(c){const st=c.status&&c.status.type||{};
  if(st.state==='in')return `<span class="ft lv">${esc(c.status.displayClock&&c.status.displayClock!=="0'"?c.status.displayClock:(st.shortDetail||tx('Ao vivo','Live')))}</span>`;
  if(st.completed)return `<span class="ft">${tx('Fim','FT')}</span>`;
@@ -2443,6 +2443,8 @@ async function rankFresh(lg,st){const cats=['goalsLeaders','assistsLeaders'];con
  const sbs=await Promise.all(ds.map(d=>J(B+lg+'/scoreboard?dates='+d,d===ds[0]).catch(()=>null)));const evs=new Map();
  sbs.forEach(j=>((j&&j.events)||[]).forEach(e=>{const t=e.competitions&&e.competitions[0]&&e.competitions[0].status&&e.competitions[0].status.type;if(t&&(t.state==='in'||t.completed))evs.set(e.id,t.state==='in');}));
  const live=[];
+ /* o histórico do jogador às vezes vem de outro campeonato (ex.: Champions traz os jogos da liga nacional): só conta jogos desta competição */
+ const LN=String(((sbs.find(j=>j&&j.leagues&&j.leagues[0])||{}).leagues||[{}])[0].name||'').toLowerCase();
  await pool([...evs.keys()],async id=>{const sm=await J(B+lg+'/summary?event='+id,evs.get(id)).catch(()=>null);
   ((sm&&sm.keyEvents)||[]).filter(k=>k.scoringPlay).forEach(k=>{const own=/own/i.test((k.type&&k.type.text)||'');const ps=k.participants||[];const tm=k.team&&{id:k.team.id,name:k.team.displayName};
    if(ps[0]&&ps[0].athlete&&!own){get(ps[0].athlete.id,ps[0].athlete,tm);if(evs.get(id))live.push({ev:id,id:String(ps[0].athlete.id),k:'g'});}
@@ -2450,8 +2452,9 @@ async function rankFresh(lg,st){const cats=['goalsLeaders','assistsLeaders'];con
  // histórico de cada candidato no campeonato
  await pool([...P.values()],async o=>{const j=await J('https://site.web.api.espn.com/apis/common/v3/sports/soccer/'+lg+'/athletes/'+o.id+'/gamelog').catch(()=>null);if(!j||!j.events||!j.names)return;
   const gi=j.names.indexOf('totalGoals'),ai=j.names.indexOf('goalAssists');let g=0,as=0;const ids=new Set();
-  ((j.seasonTypes||[])[0]||{categories:[]}).categories.forEach(c=>(c.events||[]).forEach(e=>{ids.add(String(e.eventId));g+=+(e.stats[gi]||0);as+=+(e.stats[ai]||0);}));
-  const m=Object.keys(j.events).length;if(o.m!=null&&m<o.m)return;
+  const ok=id=>!LN||String((j.events[id]||{}).leagueName||'').toLowerCase()===LN;
+  ((j.seasonTypes||[])[0]||{categories:[]}).categories.forEach(c=>(c.events||[]).forEach(e=>{if(!ok(String(e.eventId)))return;ids.add(String(e.eventId));g+=+(e.stats[gi]||0);as+=+(e.stats[ai]||0);}));
+  const m=Object.keys(j.events).filter(ok).length;if(!m)return;if(o.m!=null&&m<o.m)return;
   o.gl=ids;o.m=m;o.g=Math.max(o.g||0,g);o.as=Math.max(o.as||0,as);
   const tm=Object.values(j.events).sort((a,b)=>String(b.gameDate).localeCompare(String(a.gameDate)))[0];if(tm&&tm.team&&tm.team.id&&!o.t.id)o.t={id:tm.team.id,name:tm.team.displayName||''};},8);
  let nLive=0;live.forEach(x=>{const o=P.get(x.id);if(!o||(o.gl&&o.gl.has(String(x.ev))))return;o[x.k]=(o[x.k]||0)+1;o.lv=1;nLive++;});
