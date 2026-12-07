@@ -1,5 +1,5 @@
 import { metric } from '@vercel/functions';
-import { saveSubscription, removeSubscription, sendPushToRecord } from '../lib/push-core.js';
+import { saveSubscription, removeSubscription, sendPushToRecord, runPushTick } from '../lib/push-core.js';
 
 export async function GET() {
   const publicKey = process.env.VAPID_PUBLIC_KEY || '';
@@ -23,6 +23,12 @@ export async function POST(request) {
       prefs: body.prefs || {},
       lang: body.lang
     });
+
+    // sininho novo: o servidor já registra o jogo agora (o que acontecer daqui pra frente vira aviso,
+    // mesmo que a próxima rodada automática demore)
+    if (record.prefs.bellFut.length + record.prefs.bellNba.length > 0) {
+      try { await runPushTick('save'); } catch (err) { console.error('[api/push prime]', err); }
+    }
 
     let testSent = false;
     let testError = null;
