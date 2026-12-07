@@ -13,7 +13,7 @@ import { next, rewrite } from '@vercel/functions';
 const PROJECT_ID = '';
 
 export const config = {
-  matcher: ['/', '/index.html', '/futebol.html', '/shared/:path*']
+  matcher: ['/', '/index.html', '/futebol.html', '/ufc.html', '/shared/:path*']
 };
 
 const CERTS_URL = 'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
