@@ -92,7 +92,9 @@ export function futAlerts(s) {
         en: { t: `🟥 Red card: ${whoT}`, b: `${second ? 'Second yellow' : 'Straight red'}${clk ? ' at ' + clk : ''} · ${now()}` }
       });
     } else if (ty === 'halftime') {
-      out.push({ key, icon: logoOf(H.team.id), pt: { t: `⏸️ Intervalo: ${now()}`, b: 'Fim do 1º tempo' + (lgName ? ' · ' + lgName : '') }, en: { t: `⏸️ Half-time: ${now()}`, b: 'End of the first half' + (lgName ? ' · ' + lgName : '') } });
+      const hm = /ends,\s+(.+?)\s+(\d+),\s+(.+?)\s+(\d+)\./.exec(k.text || '');
+      const ht = hm ? placar(+hm[2], +hm[4]) : now();
+      out.push({ key, icon: logoOf(H.team.id), pt: { t: `⏸️ Intervalo: ${ht}`, b: 'Fim do 1º tempo' + (lgName ? ' · ' + lgName : '') }, en: { t: `⏸️ Half-time: ${ht}`, b: 'End of the first half' + (lgName ? ' · ' + lgName : '') } });
     } else if (ty === 'start-2nd-half') {
       out.push({ key, icon: logoOf(H.team.id), pt: { t: `▶️ Começou o 2º tempo: ${now()}`, b: lgName || 'Bola rolando' }, en: { t: `▶️ Second half: ${now()}`, b: lgName || 'Under way' } });
     }
@@ -127,11 +129,12 @@ export function nbaAlerts(s) {
   const logo = (t) => (t && (t.logo || (t.logos && t.logos[0] && t.logos[0].href))) || '';
   const out = [];
 
-  const hNm = tShort(H.team), aNm = tShort(A.team);
+  const hNm = H.team.name || tShort(H.team), aNm = A.team.name || tShort(A.team);
+  const upTo = (T, n) => (T.linescores || []).slice(0, n).reduce((t, l) => t + num(l.displayValue != null ? l.displayValue : l.value), 0);
   const quando = (st2) => (st2 === 'in' && period ? ` · ${period > 4 ? (period - 4) + 'ª prorrogação' : period + 'º quarto'}${clock ? ', ' + clock : ''}` : '');
   const whenEn = (st2) => (st2 === 'in' && period ? ` · ${qEn(period)}${clock ? ' ' + clock : ''}` : '');
   if (state === 'in' || state === 'post') {
-    out.push({ key: 'tip', icon: logo(H.team), pt: { t: `🏀 Começou: ${aAb} × ${hAb}`, b: `${aNm} visita o ${hNm}` }, en: { t: `🏀 Tip-off: ${aAb} @ ${hAb}`, b: `${aNm} at ${hNm}` } });
+    out.push({ key: 'tip', icon: logo(H.team), pt: { t: `🏀 Começou: ${aAb} × ${hAb}`, b: `${aNm} × ${hNm} · NBA` }, en: { t: `🏀 Tip-off: ${aAb} @ ${hAb}`, b: `${aNm} at ${hNm}` } });
   }
   const name = st.name || '';
   let ended = 0;
@@ -143,7 +146,10 @@ export function nbaAlerts(s) {
   for (let n = 1; n <= ended; n++) {
     const tPt = n === 2 ? 'Intervalo' : n > 4 ? `Fim da ${qPt(n)}` : `Fim do ${qPt(n)}`;
     const tEn = n === 2 ? 'Halftime' : `End of ${qEn(n)}`;
-    out.push({ key: 'q:' + n, icon: logo(hs >= as ? H.team : A.team), pt: { t: `⏸️ ${tPt}: ${placar}`, b: `${aNm} × ${hNm}` }, en: { t: `⏸️ ${tEn}: ${placar}`, b: `${aNm} at ${hNm}` } });
+    // placar ao fim daquele quarto (pelas parciais), mesmo se o aviso sair um pouco depois
+    const hq = (H.linescores || []).length >= n ? upTo(H, n) : hs, aq = (A.linescores || []).length >= n ? upTo(A, n) : as;
+    const pq = `${aAb} ${aq} × ${hq} ${hAb}`;
+    out.push({ key: 'q:' + n, icon: logo(hq >= aq ? H.team : A.team), pt: { t: `⏸️ ${tPt}: ${pq}`, b: `${aNm} × ${hNm} · NBA` }, en: { t: `⏸️ ${tEn}: ${pq}`, b: `${aNm} at ${hNm} · NBA` } });
   }
   if (state === 'in' && period >= 4 && clockSecs(clock) <= 120 && Math.abs(hs - as) <= 5 && !/END_PERIOD/.test(name)) {
     out.push({ key: 'cl:' + period, icon: logo(H.team), pt: { t: `⏱️ Final apertado: ${placar}`, b: `Faltam ${clock} no ${qPt(period)}` }, en: { t: `⏱️ Clutch time: ${placar}`, b: `${clock} left in ${qEn(period)}` } });
@@ -183,6 +189,8 @@ export function nbaAlerts(s) {
       else if (tens >= 2) ms.push(['dd', 'duplo-duplo', 'double-double']);
       if (ast >= 15) ms.push(['a15', '15 assistências', '15 assists']);
       else if (ast >= 10) ms.push(['a10', '10 assistências', '10 assists']);
+      // com duplo/triplo-duplo as assistências já estão na conta: não repete no título
+      if (tens >= 2) for (const m of ms) if (/^a1/.test(m[0])) { m[1] = null; m[2] = null; }
       for (const m of ms) {
         out.push({ key: `p:${pid}:${m[0]}`, icon, group: `p:${pid}`, label: [m[1], m[2]], nm, pt: { t: '', b: `${lnPt} · ${placar}${quando(state)}` }, en: { t: '', b: `${lnEn} · ${placar}${whenEn(state)}` } });
       }
@@ -209,10 +217,11 @@ export function mergeNew(fresh) {
       out.push(g);
     }
     g.keys.push(a.key);
-    g.lp.push(a.label[0]);
-    g.le.push(a.label[1]);
+    if (a.label[0]) g.lp.push(a.label[0]);
+    if (a.label[1]) g.le.push(a.label[1]);
   }
   for (const g of byG.values()) {
+    if (!g.lp.length) { g.lp.push('10 assistências'); g.le.push('10 assists'); }
     const big = g.lp.some((l) => /triplo|50|40/.test(l));
     const e = big ? '🔥' : '⭐';
     const jn = (arr, and) => (arr.length > 1 ? arr.slice(0, -1).join(', ') + ' ' + and + ' ' + arr[arr.length - 1] : arr[0]);
