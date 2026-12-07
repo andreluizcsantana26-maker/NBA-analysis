@@ -7,6 +7,12 @@ const num = (v) => {
   const n = parseInt(v, 10);
   return Number.isFinite(n) ? n : 0;
 };
+/* escudo na versão para fundo escuro (a imagem do placar é escura) */
+const darkLogo = (t) => {
+  const ls = (t && t.logos) || [];
+  const d = ls.find((l) => Array.isArray(l.rel) && l.rel.includes('dark'));
+  return (d && d.href) || (t && (t.logo || (ls[0] && ls[0].href))) || '';
+};
 const tShort = (t) => (t && (t.shortDisplayName || t.displayName || t.abbreviation)) || '';
 
 function sides(s) {
@@ -52,7 +58,7 @@ export function futAlerts(s) {
   const lgName = (s.header && s.header.league && (s.header.league.shortName || s.header.league.name)) || '';
   const hS = () => num(H.score), aS = () => num(A.score);
   const card = (h, a, kind, mark, tPt, tEn) => ({ sport: 'fut', kind, mark: mark || '', lg: lgName,
-    h: { n: hN, l: logoOf(H.team.id), s: h }, a: { n: aN, l: logoOf(A.team.id), s: a }, t: { pt: tPt, en: tEn } });
+    h: { n: hN, l: darkLogo(H.team), s: h }, a: { n: aN, l: darkLogo(A.team), s: a }, t: { pt: tPt, en: tEn } });
   const comLg = (t) => t + (lgName ? ' · ' + lgName : '');
   for (const k of ke) {
     const ty = String((k.type && k.type.type) || '').toLowerCase();
@@ -131,7 +137,7 @@ export function nbaAlerts(s) {
   const hAb = H.team.abbreviation || tShort(H.team), aAb = A.team.abbreviation || tShort(A.team);
   const placar = `${aAb} ${as} - ${hs} ${hAb}`;
   const tl = (a, h) => `${aNm} ${a} - ${h} ${hNm}`;
-  const ncard = (a, h, kind, tPt, tEn) => ({ sport: 'nba', kind, mark: '', lg: 'NBA', h: { n: aNm, l: logo(A.team), s: a }, a: { n: hNm, l: logo(H.team), s: h }, t: { pt: tPt, en: tEn } });
+  const ncard = (a, h, kind, tPt, tEn) => ({ sport: 'nba', kind, mark: '', lg: 'NBA', h: { n: aNm, l: darkLogo(A.team), s: a }, a: { n: hNm, l: darkLogo(H.team), s: h }, t: { pt: tPt, en: tEn } });
   const qPt = (n) => (n > 4 ? `${n - 4}ª prorrogação` : `${n}º quarto`);
   const qEn = (n) => (n > 4 ? `OT${n - 4}` : `Q${n}`);
   const logo = (t) => (t && (t.logo || (t.logos && t.logos[0] && t.logos[0].href))) || '';
