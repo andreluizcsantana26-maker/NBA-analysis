@@ -118,6 +118,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bfx .hp .net{transform-origin:18px 22px}#bfx .hp.sw .net{animation:swish .5s ease-out}@keyframes swish{30%{transform:scaleY(1.25) scaleX(.9)}60%{transform:scaleY(.92)}}
 #bfx .hp b{position:absolute;left:4px;top:-6px;font:700 15px/1 var(--f-n,inherit);color:var(--acc-t);opacity:0}#bfx .hp.sw b{animation:pts2 1s ease-out}@keyframes pts2{0%{opacity:0;transform:translateY(6px)}25%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
 @media(max-width:1023px){#bfx{display:none}}
+.lvt{display:flex;align-items:center;gap:8px}.lvt i{width:8px;height:8px;border-radius:50%;background:var(--down);animation:lvp 1.6s infinite}@keyframes lvp{50%{opacity:.3}}
+.lvs{display:flex;gap:10px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none;scroll-snap-type:x mandatory}.lvs::-webkit-scrollbar{display:none}
+.lvc{flex:none;width:250px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;padding:12px;text-decoration:none;color:inherit;min-width:0}
+.lvh{display:flex;align-items:center;gap:8px;min-width:0}.lvh .head{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--s2);flex:none}
+.lvn{min-width:0;flex:1;display:flex;flex-direction:column}.lvn b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lvn span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvp{font:700 20px/1 var(--f-n,inherit);flex:none}
+.lvl{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12px;color:var(--t2)}.lvl b{color:var(--t1)}.lvl .t1{color:var(--t1)}
+.lvb{position:relative;height:5px;border-radius:3px;background:var(--s3)}.lvb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--acc)}.lvb em{position:absolute;top:-3px;width:2px;height:11px;margin-left:-1px;background:var(--t1);border-radius:1px}
+.lvw{font-size:11px;color:var(--mid)}
+@media(min-width:700px){.lvs{padding:0 24px 4px}}
+@media(min-width:1024px){.lvs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}.lvc{width:auto}}
+@media(prefers-reduced-motion:reduce){.lvt i{animation:none}}
+
 
 .spark{display:flex;align-items:flex-end;gap:2px;height:30px}
 .spark i{display:block;width:5px;border-radius:1px}
@@ -768,15 +781,17 @@ async function viewHoje(silent){
   const row=nbaRow;
   let html='';
   if(pre.length||live.length)html+=`<div class="sec"><div class="sec-t"><h2>Destaques da análise</h2><div class="seg" id="pmode" hidden><button type="button" data-pm="prov">${tx('Prováveis','Likely')}</button><button type="button" data-pm="dif">${tx('Difíceis','Tough')}</button></div></div></div><div class="picks" id="picks"><div class="muted" style="font-size:13px;padding:8px 0">Analisando jogadores…</div></div><div class="prail" id="prail" hidden></div><p class="foot" id="pickft" hidden style="text-align:left;padding:6px 16px 0">${tx("Confronto: o que cada posição fez contra o adversário nos últimos 8 jogos (por minuto), comparado com a média da liga. Duelo = titular provável da mesma posição.","Matchup: what each position did against the opponent in its last 8 games (per minute), vs the league average. Duel = probable starter at the same position.")}</p>`;
+  if(live.length&&dayOffset===0)html+=`<div id="lvpw"></div>`;
   if(live.length)html+=`<div class="sec"><div class="sec-t"><h2>Ao vivo</h2></div><div class="boards">${live.map(row).join('')}</div></div>`;
   if(pre.length)html+=`<div class="sec"><div class="sec-t"><h2>${dayOffset===0?'Mais tarde':'Jogos'}</h2></div><div class="boards">${pre.map(row).join('')}</div></div>`;
   if(post.length)html+=`<div class="sec"><div class="sec-t"><h2>Encerrados</h2></div><div class="boards">${post.map(row).join('')}</div></div>`;
   html+=`<p class="foot">Atualiza sozinho a cada 10 s nos jogos ao vivo.</p>`;
   const hj=document.getElementById('hj');if(!hj)return;const hadPicks=!!(silent&&hj.querySelector('#picks'));
-  if(silent){const sh=quietBox(hj);sh.innerHTML=html;quietSwap(hj,sh,['#pmode','#picks','#prail','#pickft']);}
+  if(silent){const sh=quietBox(hj);sh.innerHTML=html;quietSwap(hj,sh,['#pmode','#picks','#prail','#pickft','#lvpw']);}
   else hj.innerHTML=html;
   if(live.length&&dayOffset===0){clearTimeout(timer);timer=setTimeout(()=>{if(location.hash===''||location.hash==='#/'){cache.delete(`${ESPN}/scoreboard?dates=${ymd(base)}`);viewHoje(true);}},10000);}
   if((pre.length||live.length)&&!hadPicks)buildPicks([...live,...pre]);
+  if(dayOffset===0)liveTick(live,post);
 }
 /* barra de rolagem com bola de basquete nos destaques */
 const BALL_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#E8742A" stroke="#7A3510" stroke-width="1"/><g fill="none" stroke="#2A1408" stroke-width="1.2"><path d="M12 1v22M1 12h22"/><path d="M4.2 4.2c3.2 3.6 3.2 12 0 15.6M19.8 4.2c-3.2 3.6-3.2 12 0 15.6"/></g><circle cx="8" cy="7" r="2.2" fill="#fff" opacity=".22"/></svg>';
@@ -965,6 +980,55 @@ function hitRow(p,over){
     if(it.length)safe=`<div class="lad"><small>${tx(`Bateu nos últimos ${t}`,`Hit in last ${t}`)}</small><div>${it.join('')}</div></div>`;}
   return `<div class="hrow">${chips.map(([l,r])=>`<span><small>${esc(l)}</small><b style="color:${col(r)}">${r.n}/${r.t}</b></span>`).join('')}</div>${st>=4?`<div class="streak">${tx(`${st} jogos seguidos ${over?'acima':'abaixo'} da linha`,`${st} straight games ${over?'over':'under'} the line`)}</div>`:''}${safe}`;
 }
+/* ---------- Ao vivo: tira dos destaques o que já bateu e monta palpites pelo ritmo do jogo ---------- */
+let LIVEV={},DONEG=new Set(),PICKSHOW=null,PICKSIG='',LVPICK=[];
+const lvVal=(v,k)=>v?v[k]:0;
+function pickHit(p,ln){if(DONEG.has(String(p.gid)))return true;const v=LIVEV[p.id];return !!(v&&ln!=null&&lvVal(v,p.key)>ln);}
+function lvParse(s){const out=[];for(const tb of (s.boxscore&&s.boxscore.players)||[]){const st=tb.statistics&&tb.statistics[0];if(!st||!st.athletes)continue;const N=st.names||st.labels||[];const ix=k=>N.indexOf(k);
+  for(const a of st.athletes){const v=a.stats;if(!v||!v.length||!a.athlete)continue;const n=k=>+String(v[ix(k)]||'0').split('-')[0]||0;
+    out.push({id:String(a.athlete.id),name:a.athlete.displayName,team:tb.team&&tb.team.abbreviation,teamId:tb.team&&String(tb.team.id),min:n('MIN'),pts:n('PTS'),reb:n('REB'),ast:n('AST'),pf:n('PF'),st:!!a.starter});}}return out;}
+function lvChance(lam,need,k){if(need<=0)return 100;if(lam<=0)return 0;
+  if(k==='pts'){const sd=Math.sqrt(2.2*lam+1),z=(need-.5-lam)/sd;const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2);let q=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));if(z<0)q=1-q;return q*100;}
+  let c=0,t=Math.exp(-lam);for(let i=0;i<need;i++){c+=t;t*=lam/(i+1);}return (1-c)*100;}
+let lvBusy=false;
+async function liveTick(live,post){
+  post.forEach(e=>DONEG.add(String(e.id)));
+  if(lvBusy)return;lvBusy=true;
+  try{
+  const W=document.getElementById('lvpw');const games=[];
+  await Promise.all(live.map(async e=>{try{const s=await get(`${ESPN}/summary?event=${e.id}`,8000);const c=e.competitions[0];const ps=lvParse(s);
+    ps.forEach(x=>{LIVEV[x.id]=x;});games.push({e,c,ps});}catch(_){}}));
+  /* destaques: se algum palpite já bateu (ou o jogo acabou), redesenha sem ele */
+  if(PICKSHOW){const ns=hitSigAll();if(ns!==PICKSIG){PICKSIG=ns;PICKSHOW();}}
+  if(!W)return;
+  const cands=[];
+  for(const g of games){const st=g.e.status||{},per=+st.period||1,clk=String(st.displayClock||'12:00').split(':');const cm=clk.length>1?(+clk[0]||0)+(+clk[1]||0)/60:(parseFloat(clk[0])||0)/60;
+    const R=per<=4?(4-per)*12+cm:cm;if(R<1)continue;
+    const sc=g.c.competitors.map(t=>+t.score||0),mg=Math.abs(sc[0]-sc[1]);
+    const blow=per>=4&&mg>=20?.35:per>=4&&mg>=15?.7:per===3&&mg>=25?.6:1;
+    const qtx=per<=4?`${per}º q`:'Prorr.';
+    const top=g.ps.filter(x=>x.min>=5).sort((a,b)=>b.min-a.min).slice(0,14);
+    for(const x of top){const opp=g.c.competitors.find(t=>String(t.team.id)!==x.teamId);const me=g.c.competitors.find(t=>String(t.team.id)===x.teamId);
+      cands.push({x,R,blow,qtx,clock:st.displayClock,opp:opp&&opp.team.abbreviation,home:me&&me.homeAway==='home',gid:g.e.id});}}
+  await pool(cands,4,async c=>{const gl=await gamelog(c.x.id);const L=gl.filter(g=>g.min>0).slice(-10);if(L.length<4)return;c.L=L;});
+  const out=[];
+  for(const c of cands){if(!c.L)continue;const x=c.x,am=avg(c.L.map(g=>g.min));if(!am)continue;
+    let share=Math.min(1,am/48);let rem=c.R*share*c.blow;if(x.pf>=5)rem*=.55;else if(x.pf>=4&&c.R>14)rem*=.85;
+    for(const k of ['pts','reb','ast']){const sa=avg(c.L.map(g=>g[k]));const line=lineFor(sa);if(line<(k==='pts'?9.5:2.5))continue;const cur=x[k];if(cur>line)continue;
+      const rate=(cur+sa/am*8)/(x.min+8),lam=rate*rem,need=Math.floor(line)+1-cur;if(need<(k==='pts'?4:2))continue;const ch=lvChance(lam,need,k);
+      if(ch>=55&&ch<=97)out.push({...c,k,line,cur,proj:cur+lam,ch,sa});}}
+  out.sort((a,b)=>b.ch-a.ch);const seen=new Set();LVPICK=out.filter(o=>{if(seen.has(o.x.id))return false;seen.add(o.x.id);return true;}).slice(0,8);
+  const lab={pts:tx('Pontos','Points'),reb:tx('Rebotes','Rebounds'),ast:tx('Assistências','Assists')};
+  const cards=LVPICK.map(o=>{const pc=Math.min(100,o.cur/(o.line+.5)*100),pj=Math.min(100,o.proj/(o.line+.5)*100);const warn=o.x.pf>=4?`<span class="lvw">${o.x.pf} ${tx('faltas','fouls')}</span>`:o.blow<1?`<span class="lvw">${tx('jogo decidido','blowout')}</span>`:'';
+    return `<a class="card lvc" href="#/jogador/${o.x.id}"><div class="lvh">${img(headUrl(o.x.name,o.x.id),'head',o.x.name)}<div class="lvn"><b>${esc(o.x.name)}</b><span class="muted">${esc(tri(o.x.team))} ${o.home?'vs':'@'} ${esc(tri(o.opp))} · ${esc(o.qtx)} ${esc(o.clock||'')}</span></div><div class="lvp" style="color:${hcol(o.ch)}">${Math.round(o.ch)}%</div></div>
+    <div class="lvl"><span>${lab[o.k]} <b>▲ ${f1(o.line)}</b></span><span class="muted">${tx('agora','now')} <b class="t1">${o.cur}</b> · ${tx('proj.','proj.')} ${f1(o.proj)}</span></div>
+    <div class="lvb"><i style="width:${pc.toFixed(0)}%"></i><em style="left:${pj.toFixed(0)}%"></em></div>${warn}</a>`;}).join('');
+  const html=`<div class="sec"><div class="sec-t"><h2 class="lvt"><i></i>${tx('Palpites ao vivo','Live picks')}</h2></div></div>${LVPICK.length?`<div class="lvs">${cards}</div>`:`<p class="muted" style="font-size:13px;margin:0;padding:6px 16px 0">${tx('Nenhum palpite forte agora. Atualiza a cada 10 s.','No strong live pick right now. Updates every 10 s.')}</p>`}<p class="foot" style="text-align:left;padding:6px 16px 0">${tx('Projeção = o ritmo dele neste jogo (puxado pela média dos últimos 10) × os minutos que ainda deve jogar, com desconto por faltas e jogo decidido. O palpite some quando a linha bate.','Projection = his pace in this game (pulled toward his last-10 average) × the minutes he should still play, discounted for fouls and blowouts. A pick disappears once the line is hit.')}</p>`;
+  const W2=document.getElementById('lvpw');if(W2){if(W2.innerHTML)quietHTML(W2,html);else W2.innerHTML=html;}
+  }finally{lvBusy=false;}
+}
+function hitSigAll(){return PICKSIG_LIST().map(p=>(pickHit(p,p.sl)||pickHit(p,p.hl))?p.id+p.key:'').join(',')+'|'+[...DONEG].join(',');}
+let PICKSIG_LIST=()=>[];
 async function buildPicks(evs){
   const box=document.getElementById('picks');if(!box)return;
   const cands=[];
@@ -1003,7 +1067,7 @@ async function buildPicks(evs){
   top.sort((a,b)=>Math.abs(b.p-50)-Math.abs(a.p-50));
   for(const c of provC){const t=c.mu&&c.mu.tag[0];c.pq=Math.min(99,c.pq0+(t==='m-up'?3:t==='m-dn'?-10:0));}
   provC.sort((a,b)=>b.pq-a.pq);
-  const provL=(()=>{const ok=provC.filter(c=>!(c.mu&&c.mu.tag[0]==='m-dn'));return (ok.length>=3?ok:provC).slice(0,8);})();
+  const provL=(()=>{const ok=provC.filter(c=>!(c.mu&&c.mu.tag[0]==='m-dn'));return ok.length>=3?ok:provC;})();
   const card=(p0,prov,dif)=>{const p=prov?{...p0,line:p0.sl}:dif?{...p0,line:p0.hl}:p0;const max=Math.max(...p.l10,p.line);const bars=p.l10.map(v=>`<i style="height:${Math.max(2,Math.round(v/max*30))}px;background:${v>p.line?'var(--up)':'var(--down)'}"></i>`).join('');
     const pp=Math.round(prov?p.pq:dif?p.hq:p.p);const mu=p.mu;const ov=prov||dif||pp>=50;
     const why=mu?mu.R.filter(r=>r.k!=='h2h'||mu.R.length<3).slice(0,2):[];
@@ -1014,7 +1078,7 @@ async function buildPicks(evs){
   const mnote={prov:tx('Prováveis: linhas que ele passou em 8 ou mais dos últimos 10 jogos.','Likely: lines he cleared in 8+ of his last 10 games.'),dif:tx('Difíceis: linhas acima da média que ele passou em só 3 a 6 dos últimos 10 jogos. Mais arriscado, odd maior.','Tough: lines above his average that he cleared in only 3 to 6 of his last 10 games. Riskier, bigger odds.')};
   let mode=store.get('pmode','prov');if(!provL.length)mode='dif';
   const seg=document.getElementById('pmode');
-  const show=m=>{mode=m;store.set('pmode',m);const L=m==='prov'?provL:difC.slice(0,8);
+  const show=m=>{mode=m;store.set('pmode',m);const L=(m==='prov'?provL:difC).filter(p=>!pickHit(p,m==='prov'?p.sl:p.hl)).slice(0,8);
     let b=document.getElementById('picks');if(b!==box||b.dataset.r){const nb=b.cloneNode(false);b.replaceWith(nb);b=nb;}b.dataset.r=1;
     b.innerHTML=L.length?L.map(p=>card(p,m==='prov',m==='dif')).join(''):`<div class="muted" style="font-size:13px;padding:8px 0">${m==='dif'?tx('Nenhuma linha difícil para esta data.','No tough lines for this date.'):tx('Nenhuma linha provável para esta data.','No likely lines for this date.')}</div>`;
     if(seg){seg.hidden=false;seg.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x.dataset.pm===m);x.setAttribute('aria-pressed',x.dataset.pm===m);});}
@@ -1022,7 +1086,7 @@ async function buildPicks(evs){
     b.addEventListener('click',ev=>{const c=ev.target.closest('.pick');if(!c||ev.target.closest('.pgo'))return;ev.preventDefault();const o=c.classList.toggle('open');c.setAttribute('aria-expanded',o);});
     pickRail(b);};
   if(seg)seg.querySelectorAll('button').forEach(x=>x.onclick=()=>{if(x.dataset.pm!==mode)show(x.dataset.pm);});
-  show(mode);
+  show(mode);PICKSHOW=()=>{if(document.getElementById('picks'))show(mode);};PICKSIG_LIST=()=>[...provL,...difC];PICKSIG=hitSigAll();
 }
 
 /* ---------- Tela: Jogo ---------- */
@@ -1848,7 +1912,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='favoritos')viewFavoritos();
   else if(p==='apostas'){location.replace('#/');return;}
   else{loading();viewHoje();}}
-const BUILD='r20261207004922';
+const BUILD='r20261207005443';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
