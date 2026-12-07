@@ -1,0 +1,26 @@
+name: Avisos ao vivo
+# Mantém os avisos do sininho rápidos: chama o servidor a cada ~30s enquanto há jogo
+# acompanhado ao vivo (ou começando), e a cada 3 min quando não há nada.
+# Cada execução dura ~40 min; a próxima fica na fila (concurrency), então não há buraco.
+on:
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: avisos-ao-vivo
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  rodada:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Chamar o servidor em loop
+        run: |
+          end=$(( $(date +%s) + 40*60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            r=$(curl -s -m 55 -X POST https://statszone.vercel.app/api/live-tick || true)
+            echo "$(date -u +%H:%M:%S) $r"
+            if echo "$r" | grep -q '"active":[1-9]'; then sleep 25; else sleep 180; fi
+          done
