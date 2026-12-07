@@ -189,6 +189,12 @@ html[data-theme=light] #szlb .zdr{border-color:transparent;box-shadow:0 10px 22p
  #szlb .ztr{grid-template-columns:52px 16px minmax(0,1fr) auto;padding:9px 6px}
  #szlb .znow,#szlb .zsk{grid-template-columns:52px 16px minmax(0,1fr)}
 }
+#szlb .zdrs{grid-template-columns:1fr;gap:12px;margin-top:22px}
+#szlb .zdr{aspect-ratio:auto;height:clamp(150px,25vh,210px);padding:16px 18px;border-radius:18px}
+#szlb .zdr b{font-size:36px}
+#szlb .zdc{font-size:13px;margin-top:6px}
+#szlb .zbl{position:absolute;top:14px;right:14px;width:54px;height:54px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));transform:rotate(-8deg)}
+@media(min-width:760px){#szlb .zin{display:block;max-width:1040px}#szlb .zside{position:static}#szlb .zdrs{grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}#szlb .zdr{height:auto;aspect-ratio:4/5}#szlb .zdr b{font-size:44px}#szlb .zbl{width:68px;height:68px;top:18px;right:18px}#szlb .zhd h1{font-size:44px}}
 @keyframes szin{from{opacity:0}to{opacity:1}}
 @keyframes szping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--lv) 65%,transparent)}80%,100%{box-shadow:0 0 0 7px transparent}}
 @media(prefers-reduced-motion:reduce){#szlb,#szlb *{animation:none!important;transition:none!important}}
@@ -270,6 +276,10 @@ function uParse(j){var out={items:[],next:null,live:false};
   if(state==='in')out.live=true;});
  var cal=((j.leagues&&j.leagues[0]&&j.leagues[0].calendar)||[]).map(function(c){return c.startDate;}).filter(function(x){return new Date(x)>Date.now()-6*36e5;}).sort();
  out.next=cal[0]||null;return out;}
+/* detalhes dos cartões: bola de futebol, bola de basquete e luva de MMA */
+var ICF='<svg class="zbl" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="szgf1" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9CED6"/></radialGradient></defs><circle cx="32" cy="32" r="29" fill="url(#szgf1)"/><path fill="#14171C" d="M32 21.5l10 7.3-3.8 11.8H25.8L22 28.8z"/><path fill="#14171C" d="M32 3.2c4 .4 7.6 1.6 10.6 3.6L39 11.6l-7 1.6-7-1.6-3.6-4.8c3-2 6.6-3.2 10.6-3.6zM58.6 22.6c1.2 3.6 1.6 7.4 1 11.2l-5.6 2.4-4.4-5.6.4-7.4 5-2.8zM5.4 22.6l3.6-2.2 5 2.8.4 7.4-4.4 5.6-5.6-2.4c-.6-3.8-.2-7.6 1-11.2zM46.6 56.2c-3.2 2.2-7 3.6-10.8 4.2l-1.8-5.8 4.6-5.6 7 .2 3 4.4zM17.4 56.2l-2-2.6 3-4.4 7-.2 4.6 5.6-1.8 5.8c-3.8-.6-7.6-2-10.8-4.2z"/><path fill="none" stroke="#14171C" stroke-width="1.6" d="M32 21.5v-8.3M42 28.8l7.6-3M38.2 40.6l4.6 6.8M25.8 40.6l-4.6 6.8M22 28.8l-7.6-3"/><circle cx="32" cy="32" r="29" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/></svg>';
+var ICN='<svg class="zbl" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="szgb1" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#FFA25A"/><stop offset="1" stop-color="#D9561A"/></radialGradient></defs><circle cx="32" cy="32" r="29" fill="url(#szgb1)"/><g fill="none" stroke="#2A1206" stroke-width="2.4" stroke-linecap="round"><path d="M3 32h58M32 3v58"/><path d="M12.5 10.5c8.5 8 9.5 34 0 43"/><path d="M51.5 10.5c-8.5 8-9.5 34 0 43"/></g><circle cx="32" cy="32" r="29" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1.5"/></svg>';
+var ICU='<svg class="zbl" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="szgu1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F04050"/><stop offset="1" stop-color="#A3121F"/></linearGradient></defs><path d="M18 8h24c7 0 11 4 11 11v8c0 7-4 11-10 11H21c-7 0-11-4-11-11v-8C10 12 13 8 18 8z" fill="url(#szgu1)"/><path d="M22 9v8M30 8.5v8.5M38 8.5v8.5M46 10v8" stroke="#E8B48F" stroke-width="5" stroke-linecap="round"/><path d="M12 27c-5 1-6 8-1 10l6 2c3 1 5-1 5-4" fill="#C81E2E" stroke="#8E0F1A" stroke-width="1.2"/><path d="M15 38h34v16c0 2-1.5 3-3 3H18c-1.5 0-3-1-3-3z" fill="#16181D"/><path d="M13 43h38v7H13z" fill="#D7263D"/><path d="M13 43h38v7H13z" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1" stroke-dasharray="2 2"/><path d="M20 22c6 3 18 3 24 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.6" stroke-linecap="round"/></svg>';
 var lb=null,lbT=null,ST={},UI={done:false,all:false},LAST=null;
 function inS(m){return m<60?m+' min':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');}
 function tmRow(x,s,show){var lo=x.st==='post'&&s.w===false&&(s===x.a?x.b:x.a).w===true;var cls='ztm'+(s.w?' w':'')+(lo?' l':'');
@@ -347,15 +357,13 @@ function lobby(){
  lb=document.createElement('div');lb.id='szlb';lb.setAttribute('role','dialog');lb.setAttribute('aria-label','StatsZone');
  lb.innerHTML='<div class="zin">'+
   '<div class="ztb"><div class="zwm" aria-label="StatsZone">Stats<em>Z'+SPLITO+'ne</em></div><div class="zctl"><button type="button" data-a="theme" aria-label="'+T('Trocar tema claro/escuro','Toggle light/dark theme')+'">'+moon+'</button><button type="button" data-a="lang" aria-label="'+T('Mudar idioma para inglês','Switch to Portuguese')+'">'+(EN?'PT':'EN')+'</button></div></div>'+
-  '<div class="zside"><div class="zhd"><h1>'+esc(wd+(EN?', ':', ')+dd)+'</h1><p class="zpulse" aria-live="polite"></p></div>'+
-   '<div class="zsh" id="szhoth" hidden></div><div class="zhot" id="szhot" hidden></div>'+
+  '<div class="zside"><div class="zhd"><h1>'+esc(wd+(EN?', ':', ')+dd)+'</h1></div>'+
    '<nav class="zdrs" aria-label="'+T('Esportes','Sports')+'">'+
-    '<a class="zdr f" href="futebol.html" data-k="f" data-sz>'+pitchSVG()+'<b>'+T('Futebol','Football')+'</b><span class="zdc" id="szcf">…</span></a>'+
-    '<a class="zdr n" href="./" data-k="n" data-sz>'+courtSVG()+'<b>NBA</b><span class="zdc" id="szcn">…</span></a>'+
-    '<a class="zdr u" href="ufc.html" data-k="u" data-sz>'+octSVG()+'<b>UFC</b><span class="zdc" id="szcu">…</span></a>'+
+    '<a class="zdr f" href="futebol.html" data-k="f" data-sz>'+pitchSVG()+ICF+'<b>'+T('Futebol','Football')+'</b><span class="zdc" id="szcf">…</span></a>'+
+    '<a class="zdr n" href="./" data-k="n" data-sz>'+courtSVG()+ICN+'<b>NBA</b><span class="zdc" id="szcn">…</span></a>'+
+    '<a class="zdr u" href="ufc.html" data-k="u" data-sz>'+octSVG()+ICU+'<b>UFC</b><span class="zdc" id="szcu">…</span></a>'+
    '</nav></div>'+
-  '<section class="zmain" aria-label="'+T('Agenda de hoje','Today’s schedule')+'"><div class="zsh ztlh"><h2>'+T('Agenda de hoje','Today’s schedule')+'</h2><span id="szup"></span></div><div class="ztl" id="sztl"></div></section>'+
-  '<p class="zfo">'+T('Placares atualizam sozinhos enquanto a tela está aberta.','Scores update by themselves while this screen is open.')+'</p>'+
+  
  '</div>';
  document.body.appendChild(lb);
  lb.addEventListener('click',function(ev){
