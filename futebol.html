@@ -659,6 +659,7 @@ html[data-theme=light] .fav svg{stroke:#D4A106}html[data-theme=light] .fav.on sv
 .glr .grt small{font-size:11.5px;color:var(--t3);font-variant-numeric:tabular-nums}
 .glr:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
 .glr .grt b.rs{min-width:32px}.glr .grt b.rs.W{background:#22A45D}.glr .grt b.rs.D{background:#7A808A}.glr .grt b.rs.L{background:#D83C3C}.glr .gt>b small{font-size:11px;color:var(--t3);font-weight:500}
+.tlz.tlbn{justify-content:center}.tlz.tlbn span{font-weight:600}
 </style>
 <style id="szcss">
 /* StatsZone: letreiros + transição entre esportes */
@@ -761,7 +762,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261207002610';
+const BUILD='r20261207003019';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
@@ -1769,18 +1770,26 @@ function timeline(){const g=G;const ke=g.s.keyEvents||[];const hid=String(g.H.te
  const st=g.comp.status&&g.comp.status.type||{};const cur=g.comp.status&&g.comp.status.period||0;
  if(ext[1]||cur>=2||st.completed)out.push({t:'ht',m:45,x:ext[1]||0,p:1,z:1});
  if(st.completed||(cur>=2&&ext[2]))out.push({t:'ft',m:90,x:ext[2]||0,p:2,z:1});
- out.sort((a,b)=>a.p-b.p||a.m-b.m||a.x-b.x||(a.z||0)-(b.z||0));return out;}
+ out.sort((a,b)=>a.p-b.p||a.m-b.m||a.x-b.x||(a.z||0)-(b.z||0));
+ /* cartão de quem não estava em campo naquele minuto (reserva que não entrou ou já substituído) vai para "No banco" */
+ const nz=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();const S=new Set();
+ for(const ro of g.s.rosters||[])for(const q of ro.roster||[])if(q.starter&&q.athlete)S.add(nz(q.athlete.displayName));
+ if(S.size){const subs=out.filter(e=>e.t==='sub');const bf=(s2,e,eq)=>s2.p<e.p||(s2.p===e.p&&(eq?s2.m<=e.m:s2.m<e.m));
+  out.forEach(e=>{if(e.t!=='yel'&&e.t!=='red')return;const n=nz(e.a);if(!n)return;
+   const inn=S.has(n)||subs.some(s2=>nz(s2.a)===n&&bf(s2,e,true));const gone=subs.some(s2=>nz(s2.b)===n&&bf(s2,e,false));
+   if(!inn||gone)e.bench=1;});}
+ return out;}
 const TLI={goal:SBALL,yel:'<i class="cd y"></i>',red:'<i class="cd r"></i>',sub:'<svg viewBox="0 0 16 16"><path d="M5 13V4M2 7l3-3 3 3" stroke="#22C55E" stroke-width="1.8" fill="none"/><path d="M11 3v9M8 9l3 3 3-3" stroke="#EF4444" stroke-width="1.8" fill="none"/></svg>',pm:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 12l8-8" stroke="currentColor" stroke-width="1.6"/></svg>',var:'<b class="vr">VAR</b>'};
 function timelineSec(){const g=G;const st=g.comp.status&&g.comp.status.type||{};const head=secT(tx('Linha do tempo','Timeline'),st.state==='in'?tx('ao vivo','live'):'');
  if(st.state==='pre')return `<div class="sec">${head}<div class="card pad"><p class="muted na">${tx('Os lances aparecem aqui quando o jogo começar.','Events appear here once the match starts.')}</p></div></div>`;
- const ev=timeline();if(!ev.length)return `<div class="sec">${head}<div class="card pad">${st.state==='in'?`<p class="muted na">${tx('Nenhum lance ainda. Gols, cartões e substituições aparecem aqui.','No events yet. Goals, cards and subs show up here.')}</p>`:NA()}</div></div>`;
+ const ev0=timeline();const ev=ev0.filter(e=>!e.bench),bn=ev0.filter(e=>e.bench);if(!ev0.length)return `<div class="sec">${head}<div class="card pad">${st.state==='in'?`<p class="muted na">${tx('Nenhum lance ainda. Gols, cartões e substituições aparecem aqui.','No events yet. Goals, cards and subs show up here.')}</p>`:NA()}</div></div>`;
  let hs=0,as=0;
  const row=e=>{if(e.z){const lab=e.t==='ht'?tx('Intervalo','Half-time'):tx('Fim de jogo','Full time');return `<div class="tlz"><span>${lab}${e.x?` · ${tx('acréscimos','added time')} +${e.x}'`:''}</span><b>${hs} – ${as}</b></div>`;}
   if(e.t==='goal'){if(e.side==='h')hs++;else as++;}
   const body=`<span class="tlb"><b>${esc(e.a||'')}</b>${e.b?`<small>${esc(e.b)}</small>`:''}${e.t==='goal'?`<em>${hs} – ${as}</em>`:''}</span>`;
   const ic=`<span class="tli ${e.t}">${TLI[e.t]||''}</span>`;
   return `<div class="tlr ${e.side==='a'?'a':'h'} ${e.t}"><span class="tlm">${e.m}'${e.x?`<sup>+${e.x}</sup>`:''}</span>${e.side==='a'?`<span class="tlx"></span>${ic}${body}`:`${body}${ic}<span class="tlx"></span>`}</div>`;};
- return `<div class="sec">${head}<div class="card tl"><div class="tlhd"><span><img src="${crest(g.h.id)}" alt="" ${imgErr}>${esc(g.h.s)}</span><span>${esc(g.a.s)}<img src="${crest(g.a.id)}" alt="" ${imgErr}></span></div>${ev.map(row).join('')}</div></div>`;}
+ return `<div class="sec">${head}<div class="card tl"><div class="tlhd"><span><img src="${crest(g.h.id)}" alt="" ${imgErr}>${esc(g.h.s)}</span><span>${esc(g.a.s)}<img src="${crest(g.a.id)}" alt="" ${imgErr}></span></div>${ev.map(row).join('')}${bn.length?`<div class="tlz tlbn"><span>${tx('No banco','On the bench')}</span></div>${bn.map(row).join('')}`:''}</div></div>`;}
 function tabGeral(){return winBox()+momentumSec()+timelineSec()+infoSec();}
 /* estatísticas só da partida */
 function matchStats(){const g=G;const r=compact(g.s,g.id,g.lg);if(!r||!r.st||!r.st.h||!r.st.a)return '';const a=r.st.h,b=r.st.a,h1=r.h1;
