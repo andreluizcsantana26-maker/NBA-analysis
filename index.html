@@ -549,6 +549,31 @@ html[data-theme=light] .top.tcol .jn{-webkit-text-stroke-color:color-mix(in srgb
  #app{padding-top:env(safe-area-inset-top)}
  #topctl{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;padding:0;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 }
+/* chances (simulação da temporada) */
+.vwrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.vwrow::-webkit-scrollbar{display:none}
+.nst{overflow:hidden;padding:0}
+.nsx{display:grid;grid-template-columns:18px 22px minmax(0,1fr) 46px repeat(3,minmax(44px,52px));gap:6px;align-items:center;width:100%;min-height:52px;padding:6px 10px;text-align:left;border:0;border-top:1px solid var(--line2);font:inherit;color:inherit;background:none;cursor:pointer}
+.nst .nsx:first-child{border-top:0}
+.nsh{min-height:40px;font-size:11px;color:var(--t3);font-weight:600;cursor:default}
+.nsx em{font-style:normal;font-size:12px;color:var(--t3);text-align:center}
+.nsx b{min-width:0;font-weight:600;font-size:14.5px;line-height:1.2}.nsx b span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nsx b small{display:block;font-size:11.5px;font-weight:400;color:var(--t3)}
+.nsx i{font-style:normal;text-align:center;font:600 13px/1 var(--f-n);padding:7px 0;border-radius:6px}
+.nsx:not(.nsh) i:not(.ep){background:color-mix(in srgb,var(--up) var(--h,0%),transparent);color:var(--t1)}
+.nsx:not(.nsh) i[data-k=pi]{background:color-mix(in srgb,var(--mid) var(--h,0%),transparent)}
+.nsx:not(.nsh) i[data-k=ch]{background:color-mix(in srgb,var(--acc) var(--h,0%),transparent)}
+.nsx i.ep{color:var(--t2);font-size:12.5px}
+:root:not([data-theme=light]) .nsx:not(.nsh) i[data-hi]{color:#0B0E13}
+.nsh i{font:600 11px/1.2 Inter,system-ui,sans-serif;padding:0}
+.nsx[aria-expanded="true"]{background:var(--s2)}
+.nsd{padding:4px 12px 12px;background:var(--s2)}
+.nsd p{margin:8px 0 0;font-size:13px;color:var(--t2);line-height:1.5}.nsd p b{color:var(--t1)}
+.nsb{display:flex;align-items:flex-end;gap:2px;height:70px;padding-top:6px}
+.nsb span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.nsb span i{display:block;width:100%;max-width:16px;background:color-mix(in srgb,var(--t3) 55%,transparent);border-radius:2px 2px 0 0}
+.nsb span i.on{background:var(--acc)}
+.nsb span small{font-size:9px;color:var(--t3);margin-top:3px}
+@media(max-width:380px){.nsx{grid-template-columns:16px 20px minmax(0,1fr) 42px repeat(3,42px);gap:4px;padding:6px 8px}.nsx b{font-size:13.5px}}
 </style>
 <script src="auth/config.js?v=2"></script>
 <script id="szauthboot">/* login: o servidor (middleware.js) só entrega esta página com login válido; aqui só mantemos o token renovado e o botão da conta */
@@ -556,7 +581,7 @@ if(window.SZ_FIREBASE&&window.SZ_FIREBASE.apiKey){var loadAuth=function(){['auth
 </script>
 </head>
 <body>
-<script id="szjs" src="shared/lobby.js?v=5"></script>
+<script id="szjs" src="shared/lobby.js?v=7"></script>
 <div id="app"></div>
 <div id="splash" aria-hidden="true"><svg class="ball" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#FF7A2F"/><g fill="none" stroke="#1A0B02" stroke-width="2.6"><circle cx="32" cy="32" r="29"/><path d="M3 32h58M32 3v58M12 11c10 10 10 32 0 42M52 11c-10 10-10 32 0 42"/></g></svg><div class="sh"></div><div class="szsp"><span class="szw szn"><span>Stats</span><span class="z">Z<i></i>ne</span></span></div><span>carregando os jogos de hoje…</span></div>
 <nav class="nav" id="nav"><div class="brand"><span class="szw szn"><span>Stats</span><span class="z">Z<i></i>ne</span></span></div>
@@ -1676,6 +1701,7 @@ let tConf=0,tView='geral',tMode='classif',rkDir='best';const rkOpen={};
 async function viewTabela(){
   setNav('tabela');loading();
   let st;try{st=await get(ESPNS,300000);}catch(e){return fail(e);}
+  if(tView==='chances')return viewChances(st);
   const LV=await nbaLive(st).catch(()=>({}));const nLive=new Set(Object.values(LV).filter(x=>x.live).map(x=>x.ev)).size;
   const conf=st.children[tConf];const S=(en,n)=>{const x=en.stats.find(s=>s.name===n||s.type===n);return x?(x.displayValue!=null?x.displayValue:x.summary):'';};const V=(en,n)=>{const x=en.stats.find(s=>s.name===n);return x?x.value:0;};
   const adj=(r,en,scope)=>{const x=LV[String(en.team.id)];if(!x||!x.res||(scope==='casa'&&!x.home)||(scope==='fora'&&x.home))return r;const[w,l]=String(r).split('-').map(Number);if(isNaN(w)||isNaN(l))return r;return x.res==='w'?(w+1)+'-'+l:w+'-'+(l+1);};
@@ -1683,7 +1709,7 @@ async function viewTabela(){
   const ent=[...conf.standings.entries].sort((a,b)=>{const A=tot(a),B=tot(b);return (B.p-A.p)||(B.w-A.w)||(V(b,'winPercent')-V(a,'winPercent'));});
   const rec=en=>adj(tView==='casa'?S(en,'home'):tView==='fora'?S(en,'road'):S(en,'total')||(V(en,'wins')+'-'+V(en,'losses')),en,tView);
   const pc=r=>{const[w,l]=String(r).split('-').map(Number);return(w+l)?(w/(w+l)).toFixed(3).replace(/^0/,''):'–';};
-  app.innerHTML=`<div class="hdr"><h1>Classificação</h1></div><div class="sec" style="padding-top:0;display:flex;flex-direction:column;gap:10px"><div class="seg" style="display:grid;grid-template-columns:1fr 1fr;background:var(--s1);border:1px solid var(--line)">${['Leste','Oeste'].map((c,i)=>`<button class="${i===tConf?'on':''}" data-cf="${i}" style="height:40px">${c}</button>`).join('')}</div><div style="display:flex;gap:6px">${[['geral','Geral'],['casa','Em casa'],['fora','Fora de casa']].map(v=>`<button class="chip ${tView===v[0]?'on':''}" data-vw="${v[0]}">${v[1]}</button>`).join('')}</div></div>
+  app.innerHTML=`<div class="hdr"><h1>Classificação</h1></div><div class="sec" style="padding-top:0;display:flex;flex-direction:column;gap:10px"><div class="seg" style="display:grid;grid-template-columns:1fr 1fr;background:var(--s1);border:1px solid var(--line)">${['Leste','Oeste'].map((c,i)=>`<button class="${i===tConf?'on':''}" data-cf="${i}" style="height:40px">${c}</button>`).join('')}</div><div class="vwrow">${VWS.map(v=>`<button class="chip ${tView===v[0]?'on':''}" data-vw="${v[0]}">${v[1]}</button>`).join('')}</div></div>
   ${nLive?`<div class="sec" style="padding-top:8px;padding-bottom:0"><p class="lvnote"><i></i>Ao vivo: a tabela já conta ${nLive===1?'o jogo em andamento':`os ${nLive} jogos em andamento`} como se acabassem agora.</p></div>`:''}<div class="sec"><div class="card" style="padding:4px 10px"><div class="scroll"><table class="tbl"><thead><tr><th>#&nbsp; TIME</th><th>V-D</th><th>%</th><th>PF</th><th>PS</th><th>ÚLT 10</th><th>SEQ</th></tr></thead><tbody>${ent.map((en,i)=>{const r=rec(en);const sep=i===5?'2px solid var(--up)':i===9?'2px solid var(--mid)':'';const sk=S(en,'streak');return `<tr style="${sep?'border-bottom:'+sep:''}"><td style="${sep?'border-bottom:'+sep:''}"><span style="display:inline-flex;align-items:center;gap:8px"><span class="muted" style="width:16px;font-size:12px">${i+1}</span>${logo(en.team.abbreviation).replace('class="logo','style="width:22px;height:22px" class="logo')}<b>${esc(en.team.shortDisplayName||en.team.name)}</b>${lvTag(LV[String(en.team.id)])}</span></td><td style="${sep?'border-bottom:'+sep:''}"><b>${esc(r)}</b></td><td class="t2" style="${sep?'border-bottom:'+sep:''}">${pc(r)}</td><td class="t2" style="${sep?'border-bottom:'+sep:''}">${f1(V(en,'avgPointsFor'))}</td><td class="t2" style="${sep?'border-bottom:'+sep:''}">${f1(V(en,'avgPointsAgainst'))}</td><td style="${sep?'border-bottom:'+sep:''}">${esc(S(en,'lasttengames'))}</td><td style="color:${/^W/.test(sk)?'var(--up)':'var(--down)'};font-weight:700;${sep?'border-bottom:'+sep:''}">${esc(String(sk).replace('W','V').replace('L','D'))}</td></tr>`;}).join('')}</tbody></table></div>
   <div style="display:flex;flex-wrap:wrap;gap:14px;padding:10px 4px;font-size:11px" class="t2"><span>— verde: playoffs (1º–6º)</span><span>— amarelo: play-in (7º–10º)</span><span>PF/PS: pontos feitos/sofridos por jogo na temporada</span></div></div></div>`;
   app.insertAdjacentHTML('beforeend','<div class="sec" id="tbnx"><div class="spin"></div></div>');nNextDays(document.getElementById('tbnx'),3);
@@ -1691,6 +1717,66 @@ async function viewTabela(){
   app.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{tView=b.dataset.vw;viewTabela();});
   clearTimeout(tbLiveT);if(nLive){const tok=location.hash;tbLiveT=setTimeout(()=>{if(location.hash===tok&&document.visibilityState==='visible'){const y=window.scrollY;Promise.resolve(viewTabela()).then(()=>window.scrollTo(0,y));}},30000);}
 }
+/* ---------- Chances: simula o resto da temporada regular, o play-in e os playoffs ---------- */
+const VWS=[['geral','Geral'],['casa','Em casa'],['fora','Fora de casa'],['chances','Chances']];
+let NSIM=null;
+/* normal acumulada (Abramowitz-Stegun) e sorteio normal (Box-Muller) */
+const nPhi=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2);const q=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-q:q;};
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+async function nbaSim(st){
+ const T=[];(st.children||[]).forEach((c,ci)=>(c.standings.entries||[]).forEach(en=>{
+  const V=n=>{const x=en.stats.find(z=>z.name===n);return x?(+x.value||0):0;};
+  const Rc=n=>{const x=en.stats.find(z=>z.type===n||z.name===n);const m=String(x&&(x.summary||x.displayValue)||'').match(/(\d+)-(\d+)/);return m?[+m[1],+m[2]]:[0,0];};
+  const w=V('wins'),l=V('losses'),gp=w+l;const hm=Rc('home'),rd=Rc('road');
+  /* força = saldo de pontos por jogo, puxado para a média enquanto a amostra é pequena */
+  T.push({id:String(en.team.id),ab:en.team.abbreviation,n:en.team.shortDisplayName||en.team.name,c:ci,w,l,gp,
+   r:V('differential')*gp/(gp+12),sd:3/Math.sqrt(1+gp/15),hl:Math.max(0,41-hm[0]-hm[1]),rl:Math.max(0,41-rd[0]-rd[1])});}));
+ const N=T.length,SIMS=10000,HCA=2.2,SD=12.5,WM=83;
+ const seed=new Int32Array(N*16),wsum=new Float64Array(N),wh=new Int32Array(N*WM);
+ const cnt={po:new Int32Array(N),pi:new Int32Array(N),cf:new Int32Array(N),fi:new Int32Array(N),ch:new Int32Array(N)};
+ const W=new Float64Array(N),Rr=new Float64Array(N),K=new Float64Array(N);
+ const conf=[0,1].map(c=>T.map((t,i)=>i).filter(i=>T[i].c===c)).filter(x=>x.length>=10);
+ const game=(a,b,h)=>Math.random()<nPhi((Rr[a]-Rr[b]+(h===a?HCA:-HCA))/SD)?a:b;
+ const HS=[1,1,0,0,1,0,1];/* 2-2-1-1-1: quem tem o mando joga em casa os jogos 1, 2, 5 e 7 */
+ const series=(a,b)=>{let wa=0,wb=0,g=0;while(wa<4&&wb<4){if(game(a,b,HS[g++]?a:b)===a)wa++;else wb++;}return wa===4?a:b;};
+ for(let s0=0;s0<SIMS;s0+=1000){
+  for(let s1=0;s1<1000;s1++){
+   for(let i=0;i<N;i++){const t=T[i];const r=t.r+gauss()*t.sd;Rr[i]=r;let w=t.w;const ph=nPhi((r+HCA)/SD),pr=nPhi((r-HCA)/SD);
+    for(let k=0;k<t.hl;k++)if(Math.random()<ph)w++;for(let k=0;k<t.rl;k++)if(Math.random()<pr)w++;W[i]=w;K[i]=Math.random();wsum[i]+=w;wh[i*WM+Math.min(WM-1,w)]++;}
+   const champs=[];
+   for(const cf of conf){const o=cf.slice().sort((a,b)=>W[b]-W[a]||K[b]-K[a]);o.forEach((i,k)=>{if(k<16)seed[i*16+k]++;});
+    for(let k=0;k<6;k++)cnt.po[o[k]]++;for(let k=6;k<10;k++)cnt.pi[o[k]]++;
+    /* play-in: 7x8 vale a 7ª vaga; o perdedor encara o vencedor de 9x10 pela 8ª */
+    const s7=game(o[6],o[7],o[6]);const l78=s7===o[6]?o[7]:o[6];const w910=game(o[8],o[9],o[8]);const s8=game(l78,w910,l78);cnt.po[s7]++;cnt.po[s8]++;
+    const Sd=[o[0],o[1],o[2],o[3],o[4],o[5],s7,s8];const hi=(a,b)=>Sd.indexOf(a)<Sd.indexOf(b)?[a,b]:[b,a];
+    const r1=[series(Sd[0],Sd[7]),series(Sd[3],Sd[4]),series(Sd[2],Sd[5]),series(Sd[1],Sd[6])];
+    const r2=[series(...hi(r1[0],r1[1])),series(...hi(r1[3],r1[2]))];r2.forEach(i=>cnt.cf[i]++);
+    const cw=series(...hi(r2[0],r2[1]));cnt.fi[cw]++;champs.push(cw);}
+   if(champs.length===2){const [a,b]=champs;const c=(W[a]>W[b]||(W[a]===W[b]&&K[a]>K[b]))?series(a,b):series(b,a);cnt.ch[c]++;}}
+  await new Promise(r=>setTimeout(r,0));}
+ return {T,N,SIMS,seed,wsum,wh,WM,cnt};}
+async function viewChances(st){
+ const top=`<div class="hdr"><h1>Classificação</h1></div><div class="sec" style="padding-top:0;display:flex;flex-direction:column;gap:10px"><div class="seg" style="display:grid;grid-template-columns:1fr 1fr;background:var(--s1);border:1px solid var(--line)">${['Leste','Oeste'].map((c,i)=>`<button class="${i===tConf?'on':''}" data-cf="${i}" style="height:40px">${tx(c,i?'West':'East')}</button>`).join('')}</div><div class="vwrow">${VWS.map(v=>`<button class="chip ${tView===v[0]?'on':''}" data-vw="${v[0]}">${v[1]}</button>`).join('')}</div></div>`;
+ const bind=()=>{app.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{tConf=+b.dataset.cf;viewTabela();});app.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{tView=b.dataset.vw;viewTabela();});};
+ const tok=location.hash;
+ if(!NSIM||NSIM.st!==st){app.innerHTML=top+`<div class="sec"><div class="card" style="padding:28px 16px;text-align:center"><div class="spin" style="margin:0 auto 10px"></div><p class="t2" style="margin:0;font-size:14px">${tx('Simulando o resto da temporada 10.000 vezes…','Simulating the rest of the season 10,000 times…')}</p></div></div>`;bind();
+  NSIM={st,R:await nbaSim(st)};if(location.hash!==tok||tView!=='chances')return;}
+ const R=NSIM.R;const P=(k,i)=>R.cnt[k][i]/R.SIMS;
+ const pcs=p=>p<=0?'–':p<.005?'<1%':p>.995?'>99%':Math.round(p*100)+'%';
+ /* tema escuro: célula forte ganha texto escuro; a faixa do meio desce até onde o texto claro ainda se lê bem */
+ const HT={'':[.48,.57],pi:[.47,.55],ch:[.63,.73]};
+ const heat=(p,k)=>{k=k||'';const t=HT[k];let f=Math.min(.85,p);if(f>t[0]&&f<t[1])f=t[0];return `style="--h:${Math.round(f*100)}%"${k?` data-k="${k}"`:''}${f>=t[1]?' data-hi':''}`;};
+ const list=R.T.map((t,i)=>({t,i})).filter(x=>x.t.c===tConf).sort((a,b)=>R.wsum[b.i]-R.wsum[a.i]);
+ const q=(i,f)=>{let c=0;for(let k=0;k<R.WM;k++){c+=R.wh[i*R.WM+k];if(c>=f*R.SIMS)return k;}return R.WM-1;};
+ const rows=list.map(({t,i},n)=>{const ds=[];for(let k=0;k<15;k++)ds.push(R.seed[i*16+k]/R.SIMS);const mx=Math.max(...ds);const best=ds.indexOf(mx);const ew=Math.round(R.wsum[i]/R.SIMS);
+  return `<button type="button" class="nsx" data-nsx aria-expanded="false"><em>${n+1}</em>${logo(t.ab).replace('class="logo','style="width:22px;height:22px" class="logo')}<b><span>${esc(t.n)}</span><small>${t.w}-${t.l} ${tx('agora','now')}</small></b><i class="ep">${ew}-${82-ew}</i><i ${heat(P('po',i))}>${pcs(P('po',i))}</i><i ${heat(P('pi',i),'pi')}>${pcs(P('pi',i))}</i><i ${heat(P('ch',i),'ch')}>${pcs(P('ch',i))}</i></button>
+  <div class="nsd" hidden><div class="nsb">${ds.map((p,k)=>`<span><i style="height:${p>0?Math.max(3,Math.round(p/mx*100)):0}%"${k===best?' class="on"':''}></i><small>${k+1}</small></span>`).join('')}</div>
+  <p>${tx(`Posição mais provável na conferência: <b>${best+1}º</b> (${pcs(mx)}). Vitórias no fim: <b>${ew}</b>, em 8 de cada 10 simulações entre ${q(i,.1)} e ${q(i,.9)}.`,`Most likely conference seed: <b>${best+1}</b> (${pcs(mx)}). Final wins: <b>${ew}</b>, between ${q(i,.1)} and ${q(i,.9)} in 8 of 10 simulations.`)}<br>${tx(`Chega à final da conferência: <b>${pcs(P('cf',i))}</b> · Vai à final da NBA: <b>${pcs(P('fi',i))}</b>`,`Reaches the conference finals: <b>${pcs(P('cf',i))}</b> · Reaches the NBA Finals: <b>${pcs(P('fi',i))}</b>`)}</p></div>`;}).join('');
+ app.innerHTML=top+`<div class="sec"><p class="t2" style="margin:0 0 10px;font-size:13px;line-height:1.45">${tx('Simulamos 10.000 vezes o resto da temporada regular, o play-in e os playoffs. Toque num time para ver todas as posições possíveis.','We simulated the rest of the regular season, the play-in and the playoffs 10,000 times. Tap a team to see every possible seed.')}</p>
+  <div class="card nst"><div class="nsx nsh" aria-hidden="true"><em>#</em><span></span><b>${tx('Time','Team')}</b><i class="ep">${tx('V-D','W-L')}</i><i>Playoffs</i><i>Play-in</i><i>${tx('Título','Title')}</i></div>${rows}</div>
+  <p class="t2" style="font-size:12px;line-height:1.5;margin:10px 2px 0">${tx('Playoffs: chance de entrar entre os 8 de cada conferência (direto ou pelo play-in). Play-in: chance de terminar entre o 7º e o 10º. V-D: campanha média no fim.','Playoffs: chance of a top-8 spot (directly or via the play-in). Play-in: chance of finishing 7th–10th. W-L: average final record.')}<br>${tx('Estimativa StatsZone: a força de cada time vem do saldo de pontos por jogo nesta temporada (com uma margem de incerteza que diminui com mais jogos) e conta o mando de quadra. Não considera lesões, trocas nem a ordem exata dos adversários; empates na campanha são decididos no sorteio.','StatsZone estimate: each team’s strength comes from its point differential per game this season (with an uncertainty margin that shrinks as games are played) plus home court. Injuries, trades and the exact opponents are not considered; record ties are decided at random.')}</p></div>`;
+ bind();
+ app.querySelectorAll('[data-nsx]').forEach(b=>b.onclick=()=>{const d=b.nextElementSibling;if(!d)return;const o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',String(o));});}
 /* classificação ao vivo: jogo em andamento conta como se acabasse agora */
 let tbLiveT=null;const NBLB=new Map();
 async function nbaLive(st){const j=await get('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard',20000);const out={};
@@ -1913,7 +1999,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='favoritos')viewFavoritos();
   else if(p==='apostas'){location.replace('#/');return;}
   else{loading();viewHoje();}}
-const BUILD='r20261207184408';
+const BUILD='r20261207193821';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
