@@ -240,6 +240,19 @@ function futInterest(e){
  if(c&&c.competitors&&c.competitors.some(function(x){return x.team&&f2['tm:'+x.team.id];}))return true;
  return false;
 }
+/* aviso de gol na tela: só jogo, time ou campeonato que a pessoa favoritou */
+var favLgEv=new Set();
+var favLgT=0;
+async function loadFavLgEv(){if(Date.now()-favLgT<120000)return;favLgT=Date.now();var f2=lsJson('szfav2',{});var ls=Object.keys(f2).filter(function(k){return k.indexOf('lg:')===0;}).map(function(k){return k.slice(3);});
+ var out=new Set();for(var i=0;i<ls.length;i++){var j=await fetchJson('https://site.api.espn.com/apis/site/v2/sports/soccer/'+ls[i]+'/scoreboard').catch(function(){return null;});((j&&j.events)||[]).forEach(function(e){out.add(String(e.id));});}
+ favLgEv=out;}
+function futFav(e){
+ var f1=lsJson('szfav1',{});if(f1[String(e.id)])return true;
+ var f2=lsJson('szfav2',{});if(f2['jg:'+e.id])return true;
+ var c=e.competitions&&e.competitions[0];
+ if(c&&c.competitors&&c.competitors.some(function(x){return x.team&&f2['tm:'+x.team.id];}))return true;
+ return favLgEv.has(String(e.id));
+}
 function nbaInterest(e){
  var m=location.hash.match(/^#\/jogo\/(\d+)/);if(m&&m[1]===String(e.id))return true;
  var g=lsJson('nfavg',{});if(g[String(e.id)])return true;
@@ -368,6 +381,7 @@ var last=new Map(),first=true;
 function fetchJson(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
 
 async function pollFut(){
+ await loadFavLgEv().catch(function(){});
  var j=await fetchJson('https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard').catch(function(){return null;});
  var evs=(j&&j.events)||[];
  for(var i=0;i<evs.length;i++){
@@ -386,7 +400,7 @@ async function pollFut(){
     var title=tx('GOL! ','GOAL! ')+((tm.team&&tm.team.shortDisplayName)||'');
     var body=h.team.shortDisplayName+' '+h.score+'×'+a.score+' '+a.team.shortDisplayName;
     var go=function(eid){return async function(){var lg='all';try{var r=await fetchJson('https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event='+eid);lg=(r&&r.header&&r.header.league&&r.header.league.slug)||'all';}catch(x){}location.hash='#/jogo/'+lg+'/'+eid;};}(e.id);
-    if(document.visibilityState==='visible')showToast(title,body,sub,tm.team&&tm.team.logo,'gol',go);
+    if(document.visibilityState==='visible'&&futFav(e))showToast(title,body,sub,tm.team&&tm.team.logo,'gol',go);
     if(futInterest(e))sendSys(title,body+(sub?' · '+sub:''),(tm.team&&tm.team.logo)||null,'fut:'+e.id+':g:'+h.score+'-'+a.score,go);
    }
   }
