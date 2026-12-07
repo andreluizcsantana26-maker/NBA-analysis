@@ -327,6 +327,11 @@ function checkPost(g){
 }
 async function toggleBell(g,el){
  try{EN=localStorage.getItem('lang')==='en';}catch(e){}
+ /* a cópia do GitHub Pages não tem o servidor de avisos: manda para o endereço certo */
+ if(/github\.io$/.test(location.hostname)){
+  showToast(tx('Use o app do endereço novo','Use the app from the new address'),tx('Este é o endereço antigo (github.io), sem servidor de notificações. Abra statszone.vercel.app no Safari, adicione à Tela de Início e ative o sininho por lá. Toque aqui para abrir.','This is the old address (github.io), with no alert server. Open statszone.vercel.app in Safari, add it to the Home Screen and turn the bell on there. Tap here to open.'),'',null,'',function(){location.href='https://statszone.vercel.app/'+(HERE==='f'?'futebol.html':'')+location.hash;});
+  return;
+ }
  /* iPhone: o pedido de permissão tem que sair direto do toque, antes de qualquer espera */
  var permP=null;
  if(!bellOnId(g.sp,g.id)&&canSys()&&Notification.permission==='default'){try{permP=Notification.requestPermission();}catch(e){permP=null;}}
