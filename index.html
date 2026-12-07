@@ -531,6 +531,11 @@ html[data-theme=light] .top.tcol .jn{-webkit-text-stroke-color:color-mix(in srgb
 .tg span,.sub-h,.lus{font-family:var(--f-h);text-transform:none;letter-spacing:.005em;font-size:17px;font-weight:800;color:var(--t2)}
 .tg button,.rkm,.pcgo,.lupill,.mtag,.tmk span,.lad small{text-transform:none;letter-spacing:0;font-family:var(--f-b);font-weight:600}
 .tg button{font-size:12px;border-radius:999px}.mtag{font-size:11px}.tmk span{font-size:11px}.lad small{font-size:11px}
+@media(max-width:1023px){
+ /* Celular: conteúdo começa abaixo da barra de status (antes ficava por baixo dela e o iOS embaçava) e a barra de controles fica na linha do logo, rolando com a página, sem vidro */
+ #app{padding-top:env(safe-area-inset-top)}
+ #topctl{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;padding:0;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+}
 </style>
 <script src="auth/config.js?v=2"></script>
 <script id="szauthboot">/* login: o servidor (middleware.js) só entrega esta página com login válido; aqui só mantemos o token renovado e o botão da conta */
@@ -685,7 +690,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
 const hhmm=iso=>new Date(iso).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
 const ddmm=iso=>new Date(iso).toLocaleDateString(LOC,{day:'2-digit',month:'2-digit'});
-function statusPt(st){const t=st.type;if(t.state==='post')return 'Encerrado';if(t.state==='in'){const p=st.period>4?'Prorrogação':st.period+'º quarto';return t.description==='Halftime'?'Intervalo':(t.name==='STATUS_END_PERIOD'?'Fim do '+st.period+'º quarto':p+' · '+st.displayClock);}return null;}
+function statusPt(st){const t=st.type,en=LANG==='en',q=n=>en?'Q'+n:n+'º quarto';if(t.state==='post')return en?'Final':'Encerrado';if(t.state==='in'){const p=st.period>4?(en?'Overtime':'Prorrogação'):q(st.period);return t.description==='Halftime'?(en?'Halftime':'Intervalo'):(t.name==='STATUS_END_PERIOD'?(en?'End of Q'+st.period:'Fim do '+st.period+'º quarto'):p+' · '+st.displayClock);}return null;}
 const app=document.getElementById('app');
 let timer=null;
 /* ---------- Atualização sem piscar ----------
@@ -1843,7 +1848,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='favoritos')viewFavoritos();
   else if(p==='apostas'){location.replace('#/');return;}
   else{loading();viewHoje();}}
-const BUILD='r20261207001918';
+const BUILD='r20261207002610';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});

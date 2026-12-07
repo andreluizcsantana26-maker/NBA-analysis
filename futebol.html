@@ -733,6 +733,10 @@ html[data-theme=light] #sztr .szw{background-image:url(brand/logo.svg?v=6)!impor
 #szlb .mk .w{font-size:0!important;height:clamp(52px,14vw,84px)!important;aspect-ratio:5.93;width:auto;max-width:100%;background:url(brand/logo.svg?v=6) left center/contain no-repeat!important;color:transparent}
 #szlb .mk .w>*{display:none!important}
 html[data-theme=light] #szlb .mk .w{background-image:url(brand/logo-light.svg?v=6)!important}
+@media(max-width:1023px){
+ /* Celular: conteúdo abaixo da barra de status e barra de controles na linha do logo, rolando com a página, sem vidro */
+ #topctl{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;padding:0;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+}
 </style>
 <script src="auth/config.js?v=2"></script>
 <script id="szauthboot">/* login: o servidor (middleware.js) só entrega esta página com login válido; aqui só mantemos o token renovado e o botão da conta */
@@ -757,7 +761,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261207001918';
+const BUILD='r20261207002610';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
