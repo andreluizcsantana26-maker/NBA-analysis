@@ -84,7 +84,9 @@ async function syncPushServer(sendTest){
  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!sysGranted())return {ok:false};
  try{
   if(swProm)await swProm;
-  var reg=await navigator.serviceWorker.ready;
+  var reg=await Promise.race([navigator.serviceWorker.ready,new Promise(function(r){setTimeout(function(){r(null);},6000);})]);
+  if(!reg){try{reg=await navigator.serviceWorker.register('sw.js');}catch(e){reg=null;}}
+  if(!reg)return {ok:false,testError:'sw'};
   var sub=await reg.pushManager.getSubscription();
   if(!sub){
    var pub=await getVapidKey();
@@ -139,7 +141,7 @@ var css=document.createElement('style');
 css.textContent='#notifbtn{width:32px;height:32px;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--s1);border-radius:8px;padding:0;color:var(--t2);cursor:pointer;-webkit-tap-highlight-color:transparent}@media(max-width:390px){#notifbtn{width:30px;height:30px}}'+
 '#notifbtn.on{color:var(--acc-t);border-color:var(--acc-t)}'+
 '#notifbtn svg{width:16px;height:16px}'+
-'#sztoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;gap:8px;width:min(92vw,380px);pointer-events:none}'+
+'#sztoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);z-index:2147483000;display:flex;flex-direction:column;gap:8px;width:min(92vw,380px);pointer-events:none}'+
 '.szt{pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--s1,#161B22);color:var(--t1,#fff);border:1px solid var(--acc,#22C55E);box-shadow:0 8px 24px rgba(0,0,0,.35);animation:sztin .35s ease-out}'+
 '.szt.gol{border-color:var(--pos,var(--up,#22C55E))}.szt.gol b.g{color:var(--pos,var(--up,#22C55E))}'+
 '.szt b.g{font-size:14px;color:var(--acc-t);letter-spacing:.3px;display:block}'+
@@ -325,6 +327,9 @@ function checkPost(g){
 }
 async function toggleBell(g,el){
  try{EN=localStorage.getItem('lang')==='en';}catch(e){}
+ /* iPhone: o pedido de permissão tem que sair direto do toque, antes de qualquer espera */
+ var permP=null;
+ if(!bellOnId(g.sp,g.id)&&canSys()&&Notification.permission==='default'){try{permP=Notification.requestPermission();}catch(e){permP=null;}}
  var b=bells(),k=bellKey(g.sp,g.lg,g.id);
  Object.keys(b).forEach(function(x){if(x.charAt(0)===g.sp&&x.slice(x.lastIndexOf(':')+1)===g.id&&x!==k)delete b[x];});
  if(b[k]){
@@ -346,7 +351,8 @@ async function toggleBell(g,el){
  }
  if(Notification.permission==='denied'){showToast(tx('Notificações bloqueadas','Notifications blocked'),tx('Os avisos aparecem aqui com o site aberto. Para recebê-los com o app fechado, libere as notificações do site nos ajustes.','Alerts show here while the site is open. To get them with the app closed, allow notifications for this site in settings.'));return;}
  var perm=Notification.permission;
- if(perm==='default'){try{perm=await Notification.requestPermission();}catch(e){}}
+ if(permP){try{perm=await permP;}catch(e){}}
+ else if(perm==='default'){try{perm=await Notification.requestPermission();}catch(e){}}
  if(perm!=='granted'){showToast(tx('Só com o app aberto','Only while open'),tx('Sem permissão de notificação, os avisos deste jogo aparecem só aqui dentro.','Without notification permission, alerts show only inside the app.'));return;}
  /* manda uma notificação de teste na hora: confirma que o aparelho recebe */
  var r=await syncPushServer(true);
