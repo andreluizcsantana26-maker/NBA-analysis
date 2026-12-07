@@ -25,35 +25,28 @@ export async function POST(request) {
     });
 
     let testSent = false;
+    let testError = null;
     if (body.test === true) {
       const en = record.lang === 'en';
-      const hasFavs =
-        record.prefs.futGames.length +
-          record.prefs.futTeams.length +
-          record.prefs.nbaGames.length +
-          record.prefs.nbaTeams.length >
-        0;
+      const n = record.prefs.bellFut.length + record.prefs.bellNba.length;
       const res = await sendPushToRecord(record, {
-        title: en ? 'StatsZone · Alerts enabled!' : 'StatsZone · Alertas ativados!',
-        body: hasFavs
-          ? en
-            ? 'You will receive alerts for your favorited games and teams even with the app closed.'
-            : 'Você receberá alertas dos seus jogos e times favoritos mesmo com o app fechado.'
-          : en
-            ? 'Star (★) any game or team to get live alerts even with the app closed.'
-            : 'Favorite (★) qualquer jogo ou time para receber alertas mesmo com o app fechado.',
+        title: en ? '🔔 StatsZone · Alerts on' : '🔔 StatsZone · Notificações ativadas',
+        body: en
+          ? `You will get alerts for ${n === 1 ? 'this game' : 'the ' + n + ' games with the bell on'}, even with the app closed.`
+          : `Você vai receber os avisos ${n === 1 ? 'deste jogo' : 'dos ' + n + ' jogos com sininho'}, mesmo com o app fechado.`,
         icon: '/icon-192.png',
         tag: 'sz-welcome',
         url: './'
       });
       testSent = Boolean(res.ok);
+      if (!res.ok) testError = res.expired ? 'expired' : String(res.error || 'send_failed');
     }
 
     metric('push.subscription', 1, {
       action: body.test ? 'subscribe_test' : 'sync',
       outcome: 'success'
     });
-    return Response.json({ ok: true, id: record.id, testSent });
+    return Response.json({ ok: true, id: record.id, testSent, testError, bells: record.prefs.bellFut.length + record.prefs.bellNba.length });
   } catch (err) {
     console.error('[api/push POST]', err);
     metric('push.subscription', 1, { action: 'upsert', outcome: 'error' });
