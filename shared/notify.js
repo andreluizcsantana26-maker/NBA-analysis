@@ -34,11 +34,12 @@ function bells(){var b=lsJson(BK,{}),now=Date.now(),ch=false;Object.keys(b).forE
 function bellKey(sp,lg,id){return sp==='f'?'f:'+lg+':'+id:'n:'+id;}
 function bellOnId(sp,id){var b=bells();return Object.keys(b).some(function(k){return k.charAt(0)===sp&&k.slice(k.lastIndexOf(':')+1)===String(id);});}
 function bellCount(){return Object.keys(bells()).length;}
-function wantPush(){return isOn()||bellCount()>0;}
+function wantPush(){return bellCount()>0;}
 function collectPrefs(){
  var b=bells(),bellFut=[],bellNba=[];
  Object.keys(b).forEach(function(k){if(k.indexOf('f:')===0)bellFut.push(k.slice(2));else if(k.indexOf('n:')===0)bellNba.push(k.slice(2));});
- if(!isOn())return {futGames:[],futTeams:[],nbaGames:[],nbaTeams:[],bellFut:bellFut,bellNba:bellNba};
+ /* André (2026-12-07): só os jogos com sininho; favoritos e outros jogos não geram aviso */
+ return {futGames:[],futTeams:[],nbaGames:[],nbaTeams:[],bellFut:bellFut,bellNba:bellNba};
  var f1=lsJson('szfav1',{});
  var f2=lsJson('szfav2',{});
  var ng=lsJson('nfavg',{});
@@ -229,7 +230,13 @@ function addBtn(){
  syncBtn();w.insertBefore(btn,w.firstChild);
  if(wantPush()&&sysGranted()){setTimeout(function(){syncPushServer(false);},1800);}
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBtn);else addBtn();
+/* botão global do sino retirado (2026-12-07); só faz a sincronização ao abrir */
+setTimeout(async function(){
+ if(!sysGranted())return;
+ if(wantPush()){syncPushServer(false);return;}
+ /* inscrição antiga sem nenhum sininho: avisa o servidor para não mandar mais nada */
+ try{if('serviceWorker'in navigator){var reg=await navigator.serviceWorker.getRegistration();var sub=reg&&await reg.pushManager.getSubscription();if(sub)unsubscribePushServer();}}catch(e){}
+},1800);
 
 /* Helpers de favoritos e jogo atual (aba aberta) */
 function futInterest(e){
@@ -264,7 +271,7 @@ function nbaInterest(e){
 
 /* ===== Sininho por jogo (página do jogo) ===== */
 var GE=null;
-function ge(){if(!GE)GE=import(new URL('shared/game-events.mjs?v=1',location.href).href).catch(function(){GE=null;return null;});return GE;}
+function ge(){if(!GE)GE=import(new URL('shared/game-events.mjs?v=2',location.href).href).catch(function(){GE=null;return null;});return GE;}
 var SUMC=new Map();
 function sumUrl(sp,lg,id){return sp==='f'?'https://site.api.espn.com/apis/site/v2/sports/soccer/'+(lg||'all')+'/summary?event='+id:'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event='+id;}
 function gameSummary(sp,lg,id,maxAge){var k=sp+id,c=SUMC.get(k);if(c&&Date.now()-c.t<(maxAge||60000))return c.p;var p=fetchJson(sumUrl(sp,lg,id)).catch(function(){SUMC.delete(k);return null;});SUMC.set(k,{t:Date.now(),p:p});return p;}
@@ -284,7 +291,7 @@ document.head.appendChild(bcss);
 var bellPost={};
 function bellLabel(on){
  return on?'<span>'+tx('Notificações deste jogo ativadas','Alerts for this game are on')+'<small>'+tx('Toque para desligar','Tap to turn off')+'</small></span>'
-  :'<span>'+tx('Ative para receber notificações deste jogo','Turn on alerts for this game')+'<small>'+(HERE==='f'?tx('Gols e quem marcou, pênaltis, cartão vermelho, intervalo e fim','Goals and scorers, penalties, red cards, half-time and full time'):tx('30+ pontos, duplo e triplo-duplo, assistências, expulsões, quartos e final','30+ points, double/triple-doubles, assists, ejections, quarters and final'))+'</small></span>';
+  :'<span>'+tx('Receber notificações deste jogo','Get alerts for this game')+'</span>';
 }
 function paintBell(el,g){var on=bellOnId(g.sp,g.id);el.classList.toggle('on',on);el.setAttribute('aria-pressed',on?'true':'false');el.innerHTML=BELL_SVG+bellLabel(on);}
 function placeBell(){
@@ -445,7 +452,6 @@ async function pollNba(){
 async function poll(){
  try{
   if(!document.documentElement.classList.contains('szlock')&&(document.visibilityState==='visible'||(wantPush()&&sysGranted()&&!hasPushSub))){
-   if(HERE==='f')await pollFut();else await pollNba();
    await pollBells();
   }
  }catch(e){}

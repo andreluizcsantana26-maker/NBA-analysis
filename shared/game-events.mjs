@@ -164,6 +164,7 @@ export function nbaAlerts(s) {
       if (pts >= 50) ms.push(['p50', '50 pontos', '50 points']);
       else if (pts >= 40) ms.push(['p40', '40 pontos', '40 points']);
       else if (pts >= 30) ms.push(['p30', '30 pontos', '30 points']);
+      else if (pts >= 25) ms.push(['p25', '25 pontos', '25 points']);
       if (tens >= 3) ms.push(['td', 'triplo-duplo', 'triple-double']);
       else if (tens >= 2) ms.push(['dd', 'duplo-duplo', 'double-double']);
       if (ast >= 15) ms.push(['a15', '15 assistências', '15 assists']);
