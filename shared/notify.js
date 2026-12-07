@@ -279,7 +279,7 @@ bcss.textContent='.gbell{display:flex;align-items:center;justify-content:center;
 '.gbell svg{width:17px;height:17px;flex:none;color:var(--acc-t)}.gbell small{display:block;font-weight:500;font-size:11px;color:var(--t3);margin-top:1px}'+
 '.gbell.on{border-style:solid;border-color:var(--acc-t);background:color-mix(in srgb,var(--acc) 14%,transparent)}.gbell.on svg{fill:var(--acc-t)}'+
 '.gbell.ring svg{animation:gbring .7s ease}@keyframes gbring{0%,100%{transform:rotate(0)}20%{transform:rotate(18deg)}40%{transform:rotate(-14deg)}60%{transform:rotate(9deg)}80%{transform:rotate(-5deg)}}'+
-'.mh .gbell{margin:10px 0 2px}@media(prefers-reduced-motion:reduce){.gbell.ring svg{animation:none}}';
+'.mh .gbell{width:auto;margin:10px 16px 2px}@media(prefers-reduced-motion:reduce){.gbell.ring svg{animation:none}}';
 document.head.appendChild(bcss);
 var bellPost={};
 function bellLabel(on){
