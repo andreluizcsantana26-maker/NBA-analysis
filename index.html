@@ -532,15 +532,9 @@ html[data-theme=light] .top.tcol .jn{-webkit-text-stroke-color:color-mix(in srgb
 .tg button,.rkm,.pcgo,.lupill,.mtag,.tmk span,.lad small{text-transform:none;letter-spacing:0;font-family:var(--f-b);font-weight:600}
 .tg button{font-size:12px;border-radius:999px}.mtag{font-size:11px}.tmk span{font-size:11px}.lad small{font-size:11px}
 </style>
-<style id="szlockcss">html.szlock,html.szlock body{background:#000!important}html.szlock body>*:not(#szauth){visibility:hidden!important}</style>
-<script src="auth/config.js?v=1"></script>
-<script>
-if(window.SZ_FIREBASE&&window.SZ_FIREBASE.apiKey){
-  document.documentElement.classList.add('szlock');
-  window.addEventListener('error',function(e){var s=e.target;if(s&&s.tagName==='SCRIPT'&&/\/auth\//.test(s.src||'')){document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.id='szauth';d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#000;color:#eee;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:16px system-ui';d.textContent='N\u00e3o foi poss\u00edvel carregar o login. Verifique a internet e abra o app de novo.';document.body.appendChild(d);});}},true);
-  var loadAuth=function(){['auth/fb-auth.js?v=1','auth/gate.js?v=1'].forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.head.appendChild(s);});};
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadAuth);else loadAuth();
-}
+<script src="auth/config.js?v=2"></script>
+<script id="szauthboot">/* login: o servidor (middleware.js) só entrega esta página com login válido; aqui só mantemos o token renovado e o botão da conta */
+if(window.SZ_FIREBASE&&window.SZ_FIREBASE.apiKey){var loadAuth=function(){['auth/fb-auth.js?v=1','auth/gate.js?v=2'].forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.head.appendChild(s);});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadAuth);else loadAuth();}
 </script>
 </head>
 <body>
@@ -1849,7 +1843,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='favoritos')viewFavoritos();
   else if(p==='apostas'){location.replace('#/');return;}
   else{loading();viewHoje();}}
-const BUILD='r20261207000410';
+const BUILD='r20261207001455';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
