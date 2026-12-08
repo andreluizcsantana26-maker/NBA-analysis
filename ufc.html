@@ -427,21 +427,21 @@ function methodInfo(res){const n=String(res&&res.name||'').toLowerCase();if(!n)r
  if(/no-contest|^nc$|overturn/.test(n))return {c:'nc',l:tx('Sem resultado','No contest'),d:''};
  if(/draw/.test(n))return {c:'draw',l:tx('Empate','Draw'),d:''};
  return {c:'oth',l:dn||n,d:''};}
-const KK='ufcK2:';const CORE='https://sports.core.api.espn.com/v2/sports/mma/';
+const KK='ufcK3:';try{Object.keys(localStorage).filter(k=>/^ufcK2:/.test(k)).forEach(k=>localStorage.removeItem(k));}catch(e){}const CORE='https://sports.core.api.espn.com/v2/sports/mma/';
 const hs=u=>String(u||'').replace(/^http:/,'https:').split('?')[0];
 async function careerLog(id){const j=await J(API.log(id),1800000);return ((j.events&&j.events.items)||[]).filter(x=>x.played).map(x=>{const er=String(x.event&&x.event.$ref||''),cr=String(x.competition&&x.competition.$ref||'');
  return {eid:(er.match(/events\/(\d+)/)||[])[1],cid:(cr.match(/competitions\/(\d+)/)||[])[1],lg:(er.match(/leagues\/([\w.-]+)\/events/)||[])[1]||'ufc',cu:hs(cr),eu:hs(er)};}).filter(x=>x.cid&&x.cu);}
 /* uma luta da carreira: quem venceu e como (guardado no aparelho: luta encerrada não muda) */
-async function fightBase(id,x){const k=KK+x.cid;const c=lsGet(k);if(c&&c.v===1)return c;
+async function fightBase(id,x){const k=KK+id+':'+x.cid;const c=lsGet(k);if(c&&c.v===1&&String(c.me)===String(id))return c;
  const [cp,st]=await Promise.all([J(x.cu,86400000),J(x.cu+'/status',86400000)]);
  const cs=cp.competitors||[];const me=cs.find(q=>String(q.id)===String(id)),op=cs.find(q=>String(q.id)!==String(id));
- const o={v:1,cid:x.cid,eid:x.eid,lg:x.lg,eu:x.eu,d:cp.date,wc:(cp.type&&cp.type.text)||'',res:st&&st.result&&st.result.name?{name:st.result.name,displayName:st.result.displayName||''}:null,rd:(st&&st.period)||0,clk:(st&&st.displayClock)||'',op:op?String(op.id):''};
+ const o={v:1,me:String(id),cid:x.cid,eid:x.eid,lg:x.lg,eu:x.eu,d:cp.date,wc:(cp.type&&cp.type.text)||'',res:st&&st.result&&st.result.name?{name:st.result.name,displayName:st.result.displayName||''}:null,rd:(st&&st.period)||0,clk:(st&&st.displayClock)||'',op:op?String(op.id):''};
  o.r=me&&me.winner?'W':op&&op.winner?'L':'';if(!o.r){const m=methodInfo(o.res);o.r=m&&m.c==='draw'?'D':m&&m.c==='nc'?'NC':'';}
  if(st&&st.type&&st.type.completed)lsSet(k,o);return o;}
 async function fightNames(o){if(o.on!=null&&o.en!=null)return o;
  const [a,e]=await Promise.all([o.on!=null||!o.op?null:J(CORE+'athletes/'+o.op,86400000).catch(()=>null),o.en!=null?null:J(o.eu,86400000).catch(()=>null)]);
  if(a)o.on=a.displayName||a.fullName||'';if(e)o.en=/\d/.test(e.shortName||'')?e.shortName:(e.name||e.shortName||'');if(o.on==null&&!o.op)o.on='';
- if(a||e)lsSet(KK+o.cid,o);return o;}
+ if((a||e)&&o.me)lsSet(KK+o.me+':'+o.cid,o);return o;}
 const CATC={ko:'#EF4444',tko:'#F97316',kt:'#F59E0B',sub:'#A855F7',dec:'#0EA5E9',dq:'#94A3B8',oth:'#94A3B8'};
 const CATK=['ko','tko','kt','sub','dec','dq','oth'];
 const CATL=()=>({ko:tx('Nocaute','KO'),tko:tx('Nocaute técnico','TKO'),kt:tx('Nocaute ou nocaute técnico','KO/TKO'),sub:tx('Finalização','Submission'),dec:tx('Decisão','Decision'),dq:tx('Desclassificação','Disqualification'),oth:tx('Outros','Other')});
