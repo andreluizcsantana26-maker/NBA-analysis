@@ -1205,7 +1205,7 @@ function momentum(s,H){
 }
 function runs(s){const plays=(s.plays||[]).filter(p=>p.scoringPlay);let best={len:0};let cur=null;let ph=0,pa=0;for(const p of plays){const side=p.homeScore>ph?'home':'away';const pts=side==='home'?p.homeScore-ph:p.awayScore-pa;ph=p.homeScore;pa=p.awayScore;if(!cur||cur.side!==side){cur={side,pts:0,opp:0};}cur.pts+=pts;if(cur.pts>best.len)best={len:cur.pts,side};}return best;}
 /* onde passa: canais dos EUA (a fonte só traz esses), sem rádio */
-function tvNames(arr,H,A){const nat=[],loc=[];for(const b of arr||[]){const ty=((b.type&&b.type.shortName)||'');if(/radio/i.test(ty))continue;const n=(b.media&&(b.media.shortName||b.media.name))||b.station||'';if(!n||/espn/i.test(n))continue;
+function tvNames(arr,H,A){const nat=[],loc=[];for(const b of arr||[]){const ty=((b.type&&b.type.shortName)||'');if(/radio/i.test(ty))continue;const n=(b.media&&(b.media.shortName||b.media.name))||b.station||'';if(!n)continue;
   const mk=((b.market&&b.market.type)||'').toLowerCase();if(mk==='home'||mk==='away'){const t=mk==='home'?H:A;const lab=n+(t?' ('+tri(t.team.abbreviation)+')':'');if(!loc.includes(lab))loc.push(lab);}else if(!nat.includes(n))nat.push(n);}
   return {nat,loc};}
 function infoNba(s,H,A){const gi=s.gameInfo||{},v=gi.venue||{},comp=s.header.competitions[0];const d=new Date(comp.date);
@@ -1987,7 +1987,7 @@ async function viewTime(key){
 document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('img.logo[data-ab]');if(!im||im.closest('.teams-grid,[data-tm],#boxt'))return;const ab=im.dataset.ab;if(!ab||!teamByAb(ab))return;e.preventDefault();e.stopPropagation();const h='#/time/'+tri(ab);if(location.hash!==h)location.hash=h;},true);
 
 function nbaRow(e){const c=e.competitions[0];const h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away');const rec=(t,type)=>((t.records||[]).find(r=>r.type===type)||{}).summary||'';const st=e.status.type.state;
-    const right=st==='pre'?`<span class="muted" style="font-size:11px">${esc((c.broadcasts||[]).flatMap(b=>b.names||[]).filter(n=>!/espn/i.test(n)).filter((n,i,a)=>a.indexOf(n)===i).slice(0,2).join(', '))}</span>`:`<span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px" class="disp"><span style="font-size:18px">${esc(h.score)}</span><span style="font-size:18px;color:var(--t2)">${esc(a.score)}</span></span>`;
+    const right=st==='pre'?`<span class="muted" style="font-size:11px">${esc((c.broadcasts||[]).flatMap(b=>b.names||[]).filter((n,i,a)=>a.indexOf(n)===i).slice(0,2).join(', '))}</span>`:`<span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px" class="disp"><span style="font-size:18px">${esc(h.score)}</span><span style="font-size:18px;color:var(--t2)">${esc(a.score)}</span></span>`;
     const left=st==='pre'?`<span class="disp" style="font-size:15px">${hhmm(e.date)}</span>`:st==='in'?`<span class="live" style="font-size:10px">${esc(e.status.period)}º</span>`:`<span class="muted" style="font-size:11px">Final</span>`;
     const col=t=>'#'+((t.team.color&&t.team.color!=='000000'&&t.team.color!=='ffffff')?t.team.color:(t.team.alternateColor||'7A86A0'));
     const wpct=t=>{const r=rec(t,'total')||((t.records||[])[0]||{}).summary||'';const[w,l]=String(r).split('-').map(Number);return (w+l)?w/(w+l):.5;};
@@ -2060,7 +2060,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261208023207';
+const BUILD='r20261208023630';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});

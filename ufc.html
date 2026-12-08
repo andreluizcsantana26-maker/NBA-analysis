@@ -274,7 +274,7 @@ dl.info dt{color:var(--t3)}dl.info dd{margin:0;font-weight:500;text-align:right}
 html[data-theme=light] .szu{color:#0F1E3D}
 </style>
 <script>
-const BUILD='r20261208023207';
+const BUILD='r20261208023630';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rlf')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rlf',v.b);}catch(e){}location.replace(location.pathname+'?v='+v.b+location.hash);}}catch(e){}}
 if(BUILD!=='r0'){checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});}
 </script>
@@ -371,7 +371,7 @@ const SV=(st,n)=>{const x=(st||[]).find(s=>s.name===n);return x?x.displayValue:n
 const LA=s=>{const m=String(s||'').match(/(\d+)\s*\/\s*(\d+)/);return m?[+m[1],+m[2]]:null;};
 function compactEvent(d){const E={id:d.event&&d.event.id,n:d.event&&d.event.name,d:d.event&&d.event.date,v:d.venue&&(d.venue.displayNameLocation||d.venue.fullName)||'',state:(d.meta&&d.meta.gameState)||'',f:[]};
  E.tv={};for(const k of ['main','prelims1','prelims2']){const cd=d.cards&&d.cards[k];if(!cd)continue;
-  E.tv[k]=[...new Set((cd.broadcasts||[]).filter(b=>!/radio/i.test((b.type&&b.type.shortName)||'')).map(b=>(b.media&&(b.media.shortName||b.media.name))||'').filter(n=>n&&!/espn/i.test(n)))];
+  E.tv[k]=[...new Set((cd.broadcasts||[]).filter(b=>!/radio/i.test((b.type&&b.type.shortName)||'')).map(b=>(b.media&&(b.media.shortName||b.media.name))||'').filter(Boolean))];
   for(const c of cd.competitions||[]){const s=c.status||{};const st=s.type||{};
    E.f.push({id:c.id,seg:k,mn:c.matchNumber||0,d:c.date,wc:(c.type&&c.type.text)||'',note:c.note||'',state:st.state||'pre',done:!!st.completed,rd:s.period||0,clk:s.displayClock||'',res:s.result&&s.result.name?s.result:null,judges:c.judgesScores||'',
     c:(c.competitors||[]).sort((a,b)=>(a.order||0)-(b.order||0)).map(x=>{const a=x.athlete||{};const t=x.stats||[];
