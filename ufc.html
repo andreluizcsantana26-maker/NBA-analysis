@@ -274,7 +274,7 @@ dl.info dt{color:var(--t3)}dl.info dd{margin:0;font-weight:500;text-align:right}
 html[data-theme=light] .szu{color:#0F1E3D}
 </style>
 <script>
-const BUILD='r20261208023207';
+const BUILD='r20261208024047';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rlf')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rlf',v.b);}catch(e){}location.replace(location.pathname+'?v='+v.b+location.hash);}}catch(e){}}
 if(BUILD!=='r0'){checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});}
 </script>
@@ -522,12 +522,12 @@ async function heroEvent(id){const el=document.getElementById('hero');let E;try{
 let evTimer=null;
 /* informações: data, horário, arena e onde passa (canais dos EUA, os que a fonte traz) */
 function evInfo(E,f){const segs=['main','prelims1','prelims2'].filter(k=>E.f.some(x=>x.seg===k));const st=k=>E.f.filter(x=>x.seg===k).map(x=>x.d).filter(Boolean).sort()[0];
-  const rows=[];
+  const rows=[];const BR=()=>[tx('No Brasil','In Brazil'),`<span class="cbr" data-cid="ufc:${esc(E.id)}">…</span>`,1];
   if(f){rows.push([tx('Evento','Event'),evName(E.n)]);rows.push([tx('Parte do card','Card segment'),SEG[f.seg]()]);const t=st(f.seg)||f.d;if(t)rows.push([tx('Data e horário','Date & time'),new Date(t).toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})+' · '+fmtT(t)+(f.seg!=='main'||f.mn?tx(' (início desta parte)',' (segment start)'):'')]);
-    if(E.v)rows.push([tx('Arena','Venue'),E.v]);const tv=(E.tv&&E.tv[f.seg]||[]).join(', ');rows.push([tx('Onde passa (EUA)','Where to watch (US)'),tv||tx('Não informado','Not listed')]);}
-  else{rows.push([tx('Data','Date'),new Date(E.d).toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'})]);if(E.v)rows.push([tx('Arena','Venue'),E.v]);
+    if(E.v)rows.push([tx('Arena','Venue'),E.v]);rows.push(BR());const tv=(E.tv&&E.tv[f.seg]||[]).join(', ');rows.push([tx('Onde passa (EUA)','Where to watch (US)'),tv||tx('Não informado','Not listed')]);}
+  else{rows.push([tx('Data','Date'),new Date(E.d).toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'})]);if(E.v)rows.push([tx('Arena','Venue'),E.v]);rows.push(BR());
     for(const k of segs){const t=st(k);const tv=(E.tv&&E.tv[k]||[]).join(', ');rows.push([SEG[k](),[t?fmtT(t):'',tv].filter(Boolean).join(' · ')||'–']);}}
-  return `<div class="sec">${secT(tx('Informações','Info'))}<div class="card pad"><dl class="ginfo">${rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div></div>`;}
+  return `<div class="sec">${secT(tx('Informações','Info'))}<div class="card pad"><dl class="ginfo">${rows.map(([a,b,raw])=>`<dt>${esc(a)}</dt><dd>${raw?b:esc(b)}</dd>`).join('')}</dl></div></div>`;}
 async function viewEvento(id){setNav('eventos');app.dataset.v='evento';const my=++NAV;
  app.innerHTML=`<div class="bar">${backBtn}</div>${spin(tx('Montando o card…','Loading the card…'))}`;
  let E;try{E=await getEvent(id,true);}catch(e){if(my===NAV)app.innerHTML=`<div class="bar">${backBtn}</div><div class="sec"><div class="card pad"><p class="na">${tx('Não deu para carregar este evento.','Could not load this event.')}</p></div></div>`;return;}
@@ -540,7 +540,7 @@ async function viewEvento(id){setNav('eventos');app.dataset.v='evento';const my=
  h+=evInfo(E,null);
  const pre=E.f.some(f=>!f.done);
  if(pre)h+=`<p class="note" style="padding:0 16px">${tx('Porcentagem: chance de vitória pelas odds das casas de apostas, sem a margem da casa.','Percent: win chance from bookmaker odds, margin removed.')}</p>`;
- app.innerHTML=h;window.scrollTo(0,y);
+ app.innerHTML=h;if(window.SZCanal)SZCanal.fill(app);window.scrollTo(0,y);
  /* chances das lutas que ainda não aconteceram */
  pool(E.f.filter(f=>!f.done),async f=>{const ch=await oddsFor(E.id,f.id,f.c.map(c=>c.id));if(!ch||my!==NAV)return;const a=app.querySelector(`.fl[data-cid="${f.id}"]`);if(a)a.outerHTML=fightRow(E,f,ch);},3);
  clearTimeout(evTimer);if(live||E.f.some(f=>!f.done&&f.d&&new Date(f.d)-Date.now()<36e5)){evTimer=setTimeout(()=>{if(my===NAV&&document.visibilityState==='visible')viewEvento(id);},30000);}}
@@ -564,7 +564,7 @@ async function viewLuta(eid,cid){setNav('eventos');app.dataset.v='luta';const my
  h+=`<div class="sec" id="lhead">${secT(tx('Golpes na cabeça','Head strikes'),tx('últimas 5 lutas','last 5 fights'))}${spin(tx('Lendo as últimas lutas…','Reading recent fights…'))}</div>`;
  h+=`<div class="sec" id="lh2h">${secT(tx('Confronto direto','Head-to-head'))}${spin()}</div>`;
  h+=`<div class="sec" id="lform">${secT(tx('Últimas lutas','Recent fights'))}${spin()}</div>`;
- h+=evInfo(E,f);app.innerHTML=h;
+ h+=evInfo(E,f);app.innerHTML=h;if(window.SZCanal)SZCanal.fill(app);
  const fdt=new Date(f.d||E.d).getTime()-6*36e5;const befC=o=>o.cid!==String(cid)&&(!f.done||new Date(o.d).getTime()<fdt);
  const CAR=Promise.all([careerFights(A.id),careerFights(B.id)]).then(([x,y])=>[x.filter(befC),y.filter(befC)]);
  const STY=Promise.all([A.id,B.id].map(x=>J(API.ath(x),3600000).then(j=>styPt((j.athlete||j).displayFightingStyle)).catch(()=>'')));
@@ -762,5 +762,6 @@ function route(){const h=location.hash.replace(/^#\/?/,'').split('/');clearTimeo
  ++NAV;return viewHome();}
 addEventListener('hashchange',route);route();
 </script>
+<script src="shared/canais.js?v=1"></script>
 </body>
 </html>
