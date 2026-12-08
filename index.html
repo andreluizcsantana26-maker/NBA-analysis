@@ -1214,6 +1214,7 @@ function infoNba(s,H,A){const gi=s.gameInfo||{},v=gi.venue||{},comp=s.header.com
   const ad=v.address||{};
   const rows=[[tx('Data e horário','Date & time'),d.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})+' · '+hhmm(comp.date)],
     v.fullName?[tx('Ginásio','Arena'),v.fullName+(ad.city?' · '+ad.city+(ad.state?', '+ad.state:''):'')]:null,
+    [tx('No Brasil','In Brazil'),tx('NBA League Pass (todos os jogos)','NBA League Pass (every game)')],
     [tx('Onde passa (EUA)','Where to watch (US)'),tv.nat.length?tv.nat.join(', '):tx('Só nas TVs locais','Local TV only')],
     tv.loc.length?[tx('TV local (EUA)','Local TV (US)'),tv.loc.join(', ')]:null,
     gi.attendance?[tx('Público','Attendance'),(+gi.attendance).toLocaleString(LOC)]:null,
@@ -2059,7 +2060,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261208023058';
+const BUILD='r20261208023207';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
