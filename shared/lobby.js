@@ -235,7 +235,7 @@ function lobby(manual){
   '<div class="zside"><div class="zhd"><h1>'+esc(wd+', '+dd)+'</h1></div>'+
    '<nav class="zdrs" aria-label="'+T('Esportes','Sports')+'">'+
     '<a class="zdr f" href="futebol.html" data-k="f" data-sz>'+'<img class="art ph" src="brand/lobby-futebol.jpg?v=1" alt="" decoding="async" style="object-position:50% 62%">'+ICF+'<b>'+T('Futebol','Football')+'</b><span class="zdc" id="szcf">…</span></a>'+
-    '<a class="zdr n" href="./" data-k="n" data-sz>'+'<img class="art ph" src="brand/lobby-nba.jpg?v=2" alt="" decoding="async" style="object-position:30% 16%">'+ICN+'<b>NBA</b><span class="zdc" id="szcn">…</span></a>'+
+    '<a class="zdr n" href="./" data-k="n" data-sz>'+'<img class="art ph" src="brand/lobby-nba.jpg?v=3" alt="" decoding="async" style="object-position:38% 42%">'+ICN+'<b>NBA</b><span class="zdc" id="szcn">…</span></a>'+
     '<a class="zdr u" href="ufc.html" data-k="u" data-sz>'+'<img class="art ph" src="brand/lobby-ufc.jpg?v=1" alt="" decoding="async" style="object-position:50% 62%">'+ICU+'<b>UFC</b><span class="zdc" id="szcu">…</span></a>'+
    '</nav></div>'+
  '</div>';
