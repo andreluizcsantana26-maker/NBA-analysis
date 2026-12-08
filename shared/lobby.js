@@ -117,6 +117,9 @@ html[data-theme=light] #szlb .zwm em{background-image:linear-gradient(100deg,#C9
 html[data-theme=light] #szlb .zdr{border-color:transparent;box-shadow:0 10px 22px -14px rgba(0,0,0,.6)}
 #szlb .zbl{position:absolute;top:14px;right:14px;width:54px;height:54px;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));transform:rotate(-8deg) translateZ(0)}
 @media(min-width:760px){#szlb .zin{padding-top:22px}#szlb .zdrs{grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}#szlb .zdr{height:auto;aspect-ratio:4/5}#szlb .zdr b{font-size:44px}#szlb .zbl{width:68px;height:68px;top:18px;right:18px}#szlb .zhd h1{font-size:44px}}
+#szlb .zlg{height:30px;aspect-ratio:5.93;background:url(brand/logo.svg?v=6) left center/contain no-repeat}
+html[data-theme=light] #szlb .zlg{background-image:url(brand/logo-light.svg?v=6)}
+#szlb .zdr .art.ph{object-fit:cover}
 @keyframes szin{from{opacity:0}to{opacity:1}}
 @keyframes szping{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.85)}}
 @media(prefers-reduced-motion:reduce){#szlb,#szlb *{animation:none!important;transition:none!important}}
@@ -228,12 +231,12 @@ function lobby(manual){
  var moon='<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
  lb=document.createElement('div');lb.id='szlb';lb.setAttribute('role','dialog');lb.setAttribute('aria-label','StatsZone');
  lb.innerHTML='<div class="zin">'+
-  '<div class="ztb"><div class="zwm" aria-label="StatsZone">Stats<em>Z'+SPLITO+'ne</em></div><div class="zctl">'+(manual?'<button type="button" data-a="close" aria-label="'+T('Fechar lobby','Close lobby')+'">✕ '+T('Voltar','Back')+'</button>':'')+'<button type="button" data-a="theme" aria-label="'+T('Trocar tema claro/escuro','Toggle light/dark theme')+'">'+moon+'</button><button type="button" data-a="lang" aria-label="'+T('Mudar idioma','Switch language')+'">'+(EN?'PT':'EN')+'</button></div></div>'+
+  '<div class="ztb"><div class="zwm zlg" role="img" aria-label="StatsZone"></div><div class="zctl">'+(manual?'<button type="button" data-a="close" aria-label="'+T('Fechar lobby','Close lobby')+'">✕ '+T('Voltar','Back')+'</button>':'')+'<button type="button" data-a="theme" aria-label="'+T('Trocar tema claro/escuro','Toggle light/dark theme')+'">'+moon+'</button><button type="button" data-a="lang" aria-label="'+T('Mudar idioma','Switch language')+'">'+(EN?'PT':'EN')+'</button></div></div>'+
   '<div class="zside"><div class="zhd"><h1>'+esc(wd+', '+dd)+'</h1></div>'+
    '<nav class="zdrs" aria-label="'+T('Esportes','Sports')+'">'+
-    '<a class="zdr f" href="futebol.html" data-k="f" data-sz>'+pitchSVG()+ICF+'<b>'+T('Futebol','Football')+'</b><span class="zdc" id="szcf">…</span></a>'+
-    '<a class="zdr n" href="./" data-k="n" data-sz>'+courtSVG()+ICN+'<b>NBA</b><span class="zdc" id="szcn">…</span></a>'+
-    '<a class="zdr u" href="ufc.html" data-k="u" data-sz>'+octSVG()+ICU+'<b>UFC</b><span class="zdc" id="szcu">…</span></a>'+
+    '<a class="zdr f" href="futebol.html" data-k="f" data-sz>'+'<img class="art ph" src="brand/lobby-futebol.jpg?v=1" alt="" decoding="async" style="object-position:50% 62%">'+ICF+'<b>'+T('Futebol','Football')+'</b><span class="zdc" id="szcf">…</span></a>'+
+    '<a class="zdr n" href="./" data-k="n" data-sz>'+'<img class="art ph" src="brand/lobby-nba.jpg?v=1" alt="" decoding="async" style="object-position:30% 16%">'+ICN+'<b>NBA</b><span class="zdc" id="szcn">…</span></a>'+
+    '<a class="zdr u" href="ufc.html" data-k="u" data-sz>'+'<img class="art ph" src="brand/lobby-ufc.jpg?v=1" alt="" decoding="async" style="object-position:50% 62%">'+ICU+'<b>UFC</b><span class="zdc" id="szcu">…</span></a>'+
    '</nav></div>'+
  '</div>';
  document.body.appendChild(lb);
