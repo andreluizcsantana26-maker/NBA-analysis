@@ -1209,7 +1209,7 @@ function tvNames(arr,H,A){const nat=[],loc=[];for(const b of arr||[]){const ty=(
   const mk=((b.market&&b.market.type)||'').toLowerCase();if(mk==='home'||mk==='away'){const t=mk==='home'?H:A;const lab=n+(t?' ('+tri(t.team.abbreviation)+')':'');if(!loc.includes(lab))loc.push(lab);}else if(!nat.includes(n))nat.push(n);}
   return {nat,loc};}
 function infoNba(s,H,A){const gi=s.gameInfo||{},v=gi.venue||{},comp=s.header.competitions[0];const d=new Date(comp.date);
-  const tv=tvNames(s.broadcasts&&s.broadcasts.length?s.broadcasts:comp.broadcasts,H,A);
+  const tv=tvNames([...(comp.broadcasts||[]),...(s.broadcasts||[])],H,A);
   const refs=(gi.officials||[]).map(o=>o.displayName||o.fullName).filter(Boolean);
   const ad=v.address||{};
   const rows=[[tx('Data e horário','Date & time'),d.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})+' · '+hhmm(comp.date)],
@@ -2060,7 +2060,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261208023630';
+const BUILD='r20261208024304';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
