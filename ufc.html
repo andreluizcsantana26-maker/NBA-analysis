@@ -274,7 +274,7 @@ dl.info dt{color:var(--t3)}dl.info dd{margin:0;font-weight:500;text-align:right}
 html[data-theme=light] .szu{color:#0F1E3D}
 </style>
 <script>
-const BUILD='r20261208102730';
+const BUILD='r20261208144934';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rlf')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rlf',v.b);}catch(e){}location.replace(location.pathname+'?v='+v.b+location.hash);}}catch(e){}}
 if(BUILD!=='r0'){checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});}
 </script>
@@ -344,7 +344,6 @@ const API={
  ov:id=>'https://site.web.api.espn.com/apis/common/v3/sports/mma/athletes/'+id+'/overview',
  log:id=>'https://sports.core.api.espn.com/v2/sports/mma/athletes/'+id+'/eventlog?limit=100',
  cst:id=>'https://sports.core.api.espn.com/v2/sports/mma/athletes/'+id+'/statistics',
- odds:(e,c)=>`https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/${e}/competitions/${c}/odds`,
  search:q=>'https://site.web.api.espn.com/apis/common/v3/search?query='+encodeURIComponent(q)+'&limit=20&type=player&sport=mma'};
 
 /* ---------- traduções ---------- */
@@ -398,14 +397,7 @@ async function calendar(){const j=await J(API.sb,120000);const L=(j.leagues&&j.l
  return {cal,events:j.events||[]};}
 
 /* ---------- chance de vitória ---------- */
-const mlP=ml=>{ml=+ml;if(!ml||isNaN(ml))return null;return ml>0?100/(ml+100):-ml/(-ml+100);};
-async function oddsFor(eid,cid,ids){try{const j=await J(API.odds(eid,cid),300000);const o=(j.items||[])[0];if(!o)return null;
- const side=x=>{const id=(String(x&&x.athlete&&x.athlete.$ref||'').match(/athletes\/(\d+)/)||[])[1];const ml=x&&(x.current&&x.current.moneyLine&&x.current.moneyLine.american||x.moneyLine);return {id,p:mlP(String(ml).replace('+',''))};};
- const A=side(o.awayAthleteOdds),H=side(o.homeAthleteOdds);if(A.p==null||H.p==null)return null;const s=A.p+H.p;
- const m={};m[A.id]=A.p/s;m[H.id]=H.p/s;if(m[ids[0]]==null||m[ids[1]]==null)return null;
- let ou=null;if(o.overUnder!=null&&o.overOdds!=null&&o.underOdds!=null){const po=mlP(o.overOdds),pu=mlP(o.underOdds);if(po&&pu)ou={line:o.overUnder,over:po/(po+pu)};}
- return {p:[m[ids[0]],m[ids[1]]],ou,src:'odds'};}catch(e){return null;}}
-/* sem odds: estimativa pelo cartel e pelas médias de carreira */
+/* estimativa pelo cartel e pelas médias de carreira */
 function modelChance(A,B){const wa=recWp(A.rec),wb=recWp(B.rec);if(wa==null||wb==null)return null;
  let z=3*(wa-wb);if(A.avg&&B.avg){z+=.35*((A.avg.lpm||0)-(B.avg.lpm||0))+.02*((A.avg.acc||0)-(B.avg.acc||0))+.15*((A.avg.td||0)-(B.avg.td||0))+.12*((A.avg.sub||0)-(B.avg.sub||0));}
  const p=1/(1+Math.exp(-z));return {p:[p,1-p],src:'model'};}
@@ -549,10 +541,8 @@ async function viewEvento(id){setNav('eventos');app.dataset.v='evento';const my=
   const tvk=(E.tv&&E.tv[k]||[]).join(', ');h+=`<div class="sec">${secT(SEG[k](),t0&&!fs.every(f=>f.done)?fmtT(t0)+(tvk?' · '+esc(tvk):''):`${fs.length} ${tx('lutas','fights')}`)}<div class="card">${fs.map(f=>fightRow(E,f,null)).join('')}</div></div>`;}
  h+=evInfo(E,null);
  const pre=E.f.some(f=>!f.done);
- if(pre)h+=`<p class="note" style="padding:0 16px">${tx('Porcentagem: chance de vitória pelas odds das casas de apostas, sem a margem da casa.','Percent: win chance from bookmaker odds, margin removed.')}</p>`;
  app.innerHTML=h;window.scrollTo(0,y);
  /* chances das lutas que ainda não aconteceram */
- pool(E.f.filter(f=>!f.done),async f=>{const ch=await oddsFor(E.id,f.id,f.c.map(c=>c.id));if(!ch||my!==NAV)return;const a=app.querySelector(`.fl[data-cid="${f.id}"]`);if(a)a.outerHTML=fightRow(E,f,ch);},3);
  clearTimeout(evTimer);if(live||E.f.some(f=>!f.done&&f.d&&new Date(f.d)-Date.now()<36e5)){evTimer=setTimeout(()=>{if(my===NAV&&document.visibilityState==='visible')viewEvento(id);},30000);}}
 
 /* =============== LUTA =============== */
@@ -583,7 +573,7 @@ async function viewLuta(eid,cid){setNav('eventos');app.dataset.v='luta';const my
  const set=(id,x)=>{const el=document.getElementById(id);if(el&&my===NAV)el.innerHTML=x;};
  set('lavg',secT(tx('Médias na carreira','Career averages'))+(aA||aB?`<div class="card pad cmp">${avgRows(aA,aB)}</div><p class="note">${tx('Por minuto de luta e a cada 15 minutos, em toda a carreira no UFC.','Per fight minute and per 15 minutes, whole career.')}</p>`:`<div class="card pad"><p class="na">${tx('Sem médias para estes lutadores.','No averages for these fighters.')}</p></div>`));
  let CH=null;
- if(!f.done){let ch=await oddsFor(eid,cid,[A.id,B.id]);if(!ch)ch=modelChance(A,B);CH=ch;if(my!==NAV)return;set('lch',secT(tx('Chance de vitória','Win chance'))+chanceCard(A,B,ch));}
+ if(!f.done){let ch=modelChance(A,B);CH=ch;if(my!==NAV)return;set('lch',secT(tx('Chance de vitória','Win chance'))+chanceCard(A,B,ch));}
  const NH=f.done?14:8;const [hA,hB]=await Promise.all([history(A.id,NH).catch(()=>[]),history(B.id,NH).catch(()=>[])]);if(my!==NAV)return;
  const fd=new Date(f.d||E.d).getTime()-6*36e5;const bef=x=>x.cid!==String(cid)&&(!f.done||new Date(x.d).getTime()<fd);
  const pA=hA.filter(bef),pB=hB.filter(bef);
@@ -623,9 +613,6 @@ function projectFight(A,B,ch,FA,FB,ctx){const base=wcBase(ctx.wc);const L=CATL()
    const r3=rec5(Fop).filter(f=>f.r==='L').map(f=>mk3(methodInfo(f.res)));if(m!=='dec'&&r3.includes(m))v*=1.15;
    if(m!=='dec')v*=fin;o[m]=v;});
   let t=0;['ko','sub','dec'].forEach(m=>t+=o[m]);['ko','sub','dec'].forEach(m=>P[i][m]=ch.p[i]*o[m]/t);});
- /* linha de rounds das casas: puxa a chance de ir para a decisão na direção do mercado */
- if(ch.ou&&ch.ou.over!=null){const decM=P[0].dec+P[1].dec,decT=Math.min(.95,Math.max(.05,.5*decM+.5*ch.ou.over*.92));
-  [0,1].forEach(i=>{const f=P[i].ko+P[i].sub;const ft=f/(1-decM)*(1-decT);const dt=P[i].dec/decM*decT;if(f>0){P[i].ko*=ft/f;P[i].sub*=ft/f;}P[i].dec=dt;});}
  let best=null;[0,1].forEach(i=>['ko','sub','dec'].forEach(m=>{if(!best||P[i][m]>best.p)best={i,m,p:P[i][m]};}));
  const finish=P[0].ko+P[0].sub+P[1].ko+P[1].sub;
  /* round mais provável se acabar antes: rounds das vitórias antecipadas do favorito e das derrotas antecipadas do outro */
@@ -644,7 +631,7 @@ function projectFight(A,B,ch,FA,FB,ctx){const base=wcBase(ctx.wc);const L=CATL()
   why.push(tx(`Fase recente de ${esc(nm(X))}: ${w}V ${l}D nas últimas ${r.length}`,`${esc(nm(X))} recent form: ${w}W ${l}L in the last ${r.length}`)+(lk?tx(`, com ${lk} derrota${lk>1?'s':''} por nocaute (queixo exposto)`,`, ${lk} KO/TKO loss${lk>1?'es':''}`):'')+(ls?tx(`, ${ls} por finalização`,`, ${ls} by submission`):'')+'.');});
  if(A.age&&B.age&&Math.abs(A.age-B.age)>=6){const o=A.age>B.age?A:B;why.push(tx(`${esc(nm(o))} é ${Math.abs(A.age-B.age)} anos mais velho, o que costuma pesar na resistência a golpes e no ritmo.`,`${esc(nm(o))} is ${Math.abs(A.age-B.age)} years older, which tends to matter for durability and pace.`));}
  if(ctx.rounds===5)why.push(tx('Luta de 5 rounds: mais tempo para alguém ser finalizado.','Five-round fight: more time for a finish.'));
- why.push(ch.src==='odds'?tx(`Chance de vitória pelas odds das casas (${esc(nm(A))} ${pc(ch.p[0])}, ${esc(nm(B))} ${pc(ch.p[1])})${ch.ou?', e a linha de rounds ajusta a chance de decisão':''}.`,`Win chance from betting odds (${esc(nm(A))} ${pc(ch.p[0])}, ${esc(nm(B))} ${pc(ch.p[1])})${ch.ou?'; the rounds line adjusts the decision chance':''}.`):tx('Chance de vitória estimada pelo StatsZone (cartel e médias de golpes, quedas e finalizações).','Win chance estimated by StatsZone (record and strike, takedown and submission averages).'));
+ why.push(tx('Chance de vitória estimada pelo StatsZone (cartel e médias de golpes, quedas e finalizações).','Win chance estimated by StatsZone (record and strike, takedown and submission averages).'));
  const nfo=SA.W.n+SA.L.n+SB.W.n+SB.L.n;const marg=best.p-Math.max(...[0,1].flatMap(i=>['ko','sub','dec'].filter(m=>!(i===best.i&&m===best.m)).map(m=>P[i][m])));
  const conf=nfo>=30&&marg>=.08?tx('alta','high'):nfo>=14&&marg>=.04?tx('média','medium'):tx('baixa','low');
  const labM={ko:tx('Nocaute ou nocaute técnico','KO/TKO'),sub:tx('Finalização','Submission'),dec:tx('Decisão','Decision')};
@@ -675,7 +662,7 @@ function cartelLists(A,B,FA,FB,my){const tabs=`<div class="ctab" role="tablist">
  return tabs+box;}
 
 /* ---------- como a luta deve acabar: nocaute, finalização ou decisão ----------
-   chance de vitória (odds ou estimativa) × como cada um costuma vencer e como o rival costuma perder.
+   chance de vitória (estimativa) × como cada um costuma vencer e como o rival costuma perder.
    Base do UFC para quem tem poucas lutas: ~32% nocaute, ~20% finalização, ~48% decisão. */
 const WAY=['ko','sub','dec'];const WAYP={ko:.32,sub:.2,dec:.48};
 const wayOf=r=>!r||!r.name?'':/ko|tko/i.test(r.name)?'ko':/sub/i.test(r.name)?'sub':/decision/i.test(r.name)?'dec':'';
@@ -700,8 +687,7 @@ function wayCard(A,B,ch,pA,pB){if(!ch)return `<div class="card pad"><p class="na
   <p class="note">${tx(`Nas últimas lutas no UFC: ${esc(last(A))} venceu por ${rec('A','W')} e perdeu por ${rec('A','L')}; ${esc(last(B))} venceu por ${rec('B','W')} e perdeu por ${rec('B','L')}. Estimativa StatsZone: junta a chance de vitória com o jeito que cada um costuma vencer e o rival costuma perder; com poucas lutas, pesa mais a média do UFC.`,`Recent UFC fights: ${esc(last(A))} won by ${rec('A','W')} and lost by ${rec('A','L')}; ${esc(last(B))} won by ${rec('B','W')} and lost by ${rec('B','L')}. StatsZone estimate: combines the win chance with how each fighter usually wins and the opponent usually loses; with few fights, the UFC average weighs more.`)}</p>`;}
 function chanceCard(A,B,ch){if(!ch)return `<div class="card pad"><p class="na">${tx('Sem dados suficientes para estimar.','Not enough data to estimate.')}</p></div>`;
  const pa=Math.round(ch.p[0]*100),pb=100-pa;const fav=pa>=pb?A:B;
- const ou=ch.ou?`<p class="note">${tx(`Linha de rounds ${String(ch.ou.line).replace('.',',')}: ${Math.round(ch.ou.over*100)}% de chance de passar dela e ${100-Math.round(ch.ou.over*100)}% de acabar antes.`,`Rounds line ${ch.ou.line}: ${Math.round(ch.ou.over*100)}% to go over, ${100-Math.round(ch.ou.over*100)}% to finish under.`)}</p>`:'';
- return `<div class="card pad ch"><div class="lab"><span class="r"><b>${pa}%</b> ${esc(A.n.split(' ').slice(-1)[0])}</span><span class="bl">${esc(B.n.split(' ').slice(-1)[0])} <b>${pb}%</b></span></div><div class="bars"><i style="flex:${pa}"></i><i style="flex:${pb}"></i></div><p class="note" style="margin-top:6px">${Math.abs(pa-pb)<6?tx('Luta equilibrada.','Even fight.'):tx(`${esc(fav.n)} é o favorito.`,`${esc(fav.n)} is the favourite.`)} ${ch.src==='odds'?tx('Pelas odds das casas de apostas, sem a margem da casa.','From bookmaker odds, margin removed.'):tx('Estimativa StatsZone pelo cartel e pelas médias de carreira (sem odds para esta luta).','StatsZone estimate from records and career averages (no odds for this fight).')}</p>${ou}</div>`;}
+ return `<div class="card pad ch"><div class="lab"><span class="r"><b>${pa}%</b> ${esc(A.n.split(' ').slice(-1)[0])}</span><span class="bl">${esc(B.n.split(' ').slice(-1)[0])} <b>${pb}%</b></span></div><div class="bars"><i style="flex:${pa}"></i><i style="flex:${pb}"></i></div><p class="note" style="margin-top:6px">${Math.abs(pa-pb)<6?tx('Luta equilibrada.','Even fight.'):tx(`${esc(fav.n)} é o favorito.`,`${esc(fav.n)} is the favourite.`)} ${tx('Estimativa StatsZone pelo cartel e pelas médias de carreira.','StatsZone estimate from records and career averages.')}</p></div>`;}
 function fightStats(f){const [A,B]=f.c;if(!A.fs||!B.fs)return '';const L=(x,k)=>x.fs[k]?x.fs[k][0]:null;const ctr=s=>{const m=String(s||'').match(/(\d+):(\d+)/);return m?+m[1]*60+ +m[2]:null;};
  const sec=s=>s==null?'–':`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
  const la=(x,k)=>x.fs[k]?`${x.fs[k][0]}/${x.fs[k][1]}`:'–';
