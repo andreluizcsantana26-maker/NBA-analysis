@@ -251,6 +251,7 @@ dl.info dt{color:var(--t3)}dl.info dd{margin:0;font-weight:500;text-align:right}
 .cartc .cct b{font:700 24px var(--f-b)}.cartc .cct b:last-child{text-align:right}.cartc .cct small,.cartc .cl b small{font-size:11.5px;color:var(--t3);font-weight:500}
 .ctab{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}.ctab button{flex:1;min-width:0;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--s1);color:var(--t2);font:600 13px var(--f-b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .ctab button.on{background:var(--t1);color:var(--bg);border-color:var(--t1)}
+.ginfo{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;font-size:13px}.ginfo dt{color:var(--t3)}.ginfo dd{margin:0;text-align:right}
 @media(min-width:1024px){
  body{padding-left:236px}#app{max-width:820px}
  .nav{left:0;top:0;bottom:0;transform:none;width:236px;max-width:none;height:auto;display:flex;flex-direction:column;gap:3px;padding:22px 12px;border-top:0;border-right:1px solid var(--line)}
@@ -273,7 +274,7 @@ dl.info dt{color:var(--t3)}dl.info dd{margin:0;font-weight:500;text-align:right}
 html[data-theme=light] .szu{color:#0F1E3D}
 </style>
 <script>
-const BUILD='r20261208021311';
+const BUILD='r20261208023207';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rlf')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rlf',v.b);}catch(e){}location.replace(location.pathname+'?v='+v.b+location.hash);}}catch(e){}}
 if(BUILD!=='r0'){checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});}
 </script>
@@ -369,7 +370,8 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){try{
 const SV=(st,n)=>{const x=(st||[]).find(s=>s.name===n);return x?x.displayValue:null;};
 const LA=s=>{const m=String(s||'').match(/(\d+)\s*\/\s*(\d+)/);return m?[+m[1],+m[2]]:null;};
 function compactEvent(d){const E={id:d.event&&d.event.id,n:d.event&&d.event.name,d:d.event&&d.event.date,v:d.venue&&(d.venue.displayNameLocation||d.venue.fullName)||'',state:(d.meta&&d.meta.gameState)||'',f:[]};
- for(const k of ['main','prelims1','prelims2']){const cd=d.cards&&d.cards[k];if(!cd)continue;
+ E.tv={};for(const k of ['main','prelims1','prelims2']){const cd=d.cards&&d.cards[k];if(!cd)continue;
+  E.tv[k]=[...new Set((cd.broadcasts||[]).filter(b=>!/radio/i.test((b.type&&b.type.shortName)||'')).map(b=>(b.media&&(b.media.shortName||b.media.name))||'').filter(n=>n&&!/espn/i.test(n)))];
   for(const c of cd.competitions||[]){const s=c.status||{};const st=s.type||{};
    E.f.push({id:c.id,seg:k,mn:c.matchNumber||0,d:c.date,wc:(c.type&&c.type.text)||'',note:c.note||'',state:st.state||'pre',done:!!st.completed,rd:s.period||0,clk:s.displayClock||'',res:s.result&&s.result.name?s.result:null,judges:c.judgesScores||'',
     c:(c.competitors||[]).sort((a,b)=>(a.order||0)-(b.order||0)).map(x=>{const a=x.athlete||{};const t=x.stats||[];
@@ -518,6 +520,14 @@ async function heroEvent(id){const el=document.getElementById('hero');let E;try{
 
 /* =============== EVENTO =============== */
 let evTimer=null;
+/* informações: data, horário, arena e onde passa (canais dos EUA, os que a fonte traz) */
+function evInfo(E,f){const segs=['main','prelims1','prelims2'].filter(k=>E.f.some(x=>x.seg===k));const st=k=>E.f.filter(x=>x.seg===k).map(x=>x.d).filter(Boolean).sort()[0];
+  const rows=[];
+  if(f){rows.push([tx('Evento','Event'),evName(E.n)]);rows.push([tx('Parte do card','Card segment'),SEG[f.seg]()]);const t=st(f.seg)||f.d;if(t)rows.push([tx('Data e horário','Date & time'),new Date(t).toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})+' · '+fmtT(t)+(f.seg!=='main'||f.mn?tx(' (início desta parte)',' (segment start)'):'')]);
+    if(E.v)rows.push([tx('Arena','Venue'),E.v]);const tv=(E.tv&&E.tv[f.seg]||[]).join(', ');rows.push([tx('Onde passa (EUA)','Where to watch (US)'),tv||tx('Não informado','Not listed')]);}
+  else{rows.push([tx('Data','Date'),new Date(E.d).toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'})]);if(E.v)rows.push([tx('Arena','Venue'),E.v]);
+    for(const k of segs){const t=st(k);const tv=(E.tv&&E.tv[k]||[]).join(', ');rows.push([SEG[k](),[t?fmtT(t):'',tv].filter(Boolean).join(' · ')||'–']);}}
+  return `<div class="sec">${secT(tx('Informações','Info'))}<div class="card pad"><dl class="ginfo">${rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div></div>`;}
 async function viewEvento(id){setNav('eventos');app.dataset.v='evento';const my=++NAV;
  app.innerHTML=`<div class="bar">${backBtn}</div>${spin(tx('Montando o card…','Loading the card…'))}`;
  let E;try{E=await getEvent(id,true);}catch(e){if(my===NAV)app.innerHTML=`<div class="bar">${backBtn}</div><div class="sec"><div class="card pad"><p class="na">${tx('Não deu para carregar este evento.','Could not load this event.')}</p></div></div>`;return;}
@@ -526,7 +536,8 @@ async function viewEvento(id){setNav('eventos');app.dataset.v='evento';const my=
  const y=window.scrollY;
  let h=`<div class="bar">${backBtn}</div><div class="eh"><h1>${esc(evName(E.n))}</h1><p>${esc(new Date(E.d).toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))} · ${fmtT(E.d)}${E.v?` · ${esc(E.v)}`:''}</p>${live?`<p class="live" style="margin-top:8px">${tx('Evento ao vivo','Event live')}</p>`:''}</div>`;
  for(const k of segs){const fs=E.f.filter(f=>f.seg===k);const t0=fs.map(f=>f.d).filter(Boolean).sort()[0];
-  h+=`<div class="sec">${secT(SEG[k](),t0&&!fs.every(f=>f.done)?fmtT(t0):`${fs.length} ${tx('lutas','fights')}`)}<div class="card">${fs.map(f=>fightRow(E,f,null)).join('')}</div></div>`;}
+  const tvk=(E.tv&&E.tv[k]||[]).join(', ');h+=`<div class="sec">${secT(SEG[k](),t0&&!fs.every(f=>f.done)?fmtT(t0)+(tvk?' · '+esc(tvk):''):`${fs.length} ${tx('lutas','fights')}`)}<div class="card">${fs.map(f=>fightRow(E,f,null)).join('')}</div></div>`;}
+ h+=evInfo(E,null);
  const pre=E.f.some(f=>!f.done);
  if(pre)h+=`<p class="note" style="padding:0 16px">${tx('Porcentagem: chance de vitória pelas odds das casas de apostas, sem a margem da casa.','Percent: win chance from bookmaker odds, margin removed.')}</p>`;
  app.innerHTML=h;window.scrollTo(0,y);
@@ -553,7 +564,7 @@ async function viewLuta(eid,cid){setNav('eventos');app.dataset.v='luta';const my
  h+=`<div class="sec" id="lhead">${secT(tx('Golpes na cabeça','Head strikes'),tx('últimas 5 lutas','last 5 fights'))}${spin(tx('Lendo as últimas lutas…','Reading recent fights…'))}</div>`;
  h+=`<div class="sec" id="lh2h">${secT(tx('Confronto direto','Head-to-head'))}${spin()}</div>`;
  h+=`<div class="sec" id="lform">${secT(tx('Últimas lutas','Recent fights'))}${spin()}</div>`;
- app.innerHTML=h;
+ h+=evInfo(E,f);app.innerHTML=h;
  const fdt=new Date(f.d||E.d).getTime()-6*36e5;const befC=o=>o.cid!==String(cid)&&(!f.done||new Date(o.d).getTime()<fdt);
  const CAR=Promise.all([careerFights(A.id),careerFights(B.id)]).then(([x,y])=>[x.filter(befC),y.filter(befC)]);
  const STY=Promise.all([A.id,B.id].map(x=>J(API.ath(x),3600000).then(j=>styPt((j.athlete||j).displayFightingStyle)).catch(()=>'')));
