@@ -274,10 +274,20 @@ dl.info dt{color:var(--t3)}dl.info dd{margin:0;font-weight:500;text-align:right}
 html[data-theme=light] .szu{color:#0F1E3D}
 </style>
 <script>
-const BUILD='r20261208025218';
+const BUILD='r20261208025412';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rlf')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rlf',v.b);}catch(e){}location.replace(location.pathname+'?v='+v.b+location.hash);}}catch(e){}}
 if(BUILD!=='r0'){checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});}
 </script>
+<style id="szpadrao">
+/* Padrão visual do futebol no UFC: destaque laranja, mesma fonte nos nomes (vermelho/azul ficam só para os cantos) */
+:root{--acc:#FF7A2F;--acc-t:#FF8A47;--on-acc:#000000;--f-d:"Space Grotesk",system-ui,sans-serif}
+html[data-theme=light]{--acc:#C2410C;--acc-t:#C2410C;--on-acc:#FFFFFF}
+.fn,.fr .nm b,.hsc h4,.ph2 h1,.sl b,.wy h4,.hb h4,.cartc .cch b{text-transform:none;letter-spacing:-.005em;font-style:normal;font-weight:600}
+.fn{font-size:16px;line-height:1.15}
+.fr .nm b,.sl b{font-size:15px}
+.ph2 h1{font-weight:700;font-size:28px;line-height:1.1;letter-spacing:-.015em}
+.hero .vs,.vh .mid .vs{font-style:normal;font-weight:700}
+</style>
 </head>
 <body>
 <script id="szjs" src="shared/lobby.js?v=10"></script>
