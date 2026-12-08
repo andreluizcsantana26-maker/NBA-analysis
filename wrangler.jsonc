@@ -1,0 +1,11 @@
+// Cloudflare Workers: serve o StatsZone como site estático (só arquivos).
+// Não afeta a Vercel nem o GitHub Pages. As funções de servidor da Vercel
+// (pasta api/, middleware.js) não rodam aqui.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nba-analysis",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "."
+  }
+}
