@@ -359,10 +359,8 @@ async function toggleBell(g,el){
  if(permP){try{perm=await permP;}catch(e){}}
  else if(perm==='default'){try{perm=await Notification.requestPermission();}catch(e){}}
  if(perm!=='granted'){showToast(tx('Só com o app aberto','Only while open'),tx('Sem permissão de notificação, os avisos deste jogo aparecem só aqui dentro.','Without notification permission, alerts show only inside the app.'));return;}
- /* manda uma notificação de teste na hora: confirma que o aparelho recebe */
- var r=await syncPushServer(true);
- if(r&&r.ok&&r.testSent)showToast('🔔 '+tx('Pronto!','Done!'),tx('Mandamos uma notificação de teste. Se ela apareceu, os avisos deste jogo vão chegar mesmo com o app fechado.','We sent a test notification. If it showed up, this game\'s alerts will arrive even with the app closed.'));
- else if(r&&r.ok)showToast(tx('Não consegui enviar o teste','Could not send the test'),tx('O servidor não conseguiu entregar ao seu aparelho ('+(r.testError||'?')+'). Desligue e ligue o sininho de novo.','The server could not reach your device ('+(r.testError||'?')+'). Turn the bell off and on again.'));
+ var r=await syncPushServer(false);
+ if(r&&r.ok)showToast('🔔 '+tx('Pronto!','Done!'),tx('Você vai receber os avisos deste jogo mesmo com o app fechado.','You will get this game\'s alerts even with the app closed.'));
  else showToast(tx('Sem conexão com o servidor','No connection to the server'),tx('Os avisos aparecem aqui com o app aberto. Tente ligar o sininho de novo daqui a pouco.','Alerts show here while the app is open. Try the bell again in a moment.'));
 }
 var bellRaf=0;
