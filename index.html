@@ -1038,19 +1038,26 @@ async function liveTick(live,post){
     for(const x of top){const opp=g.c.competitors.find(t=>String(t.team.id)!==x.teamId);const me=g.c.competitors.find(t=>String(t.team.id)===x.teamId);
       cands.push({x,R,blow,qtx,clock:st.displayClock,opp:opp&&opp.team.abbreviation,home:me&&me.homeAway==='home',gid:g.e.id});}}
   await pool(cands,4,async c=>{const gl=await gamelog(c.x.id);const L=gl.filter(g=>g.min>0).slice(-10);if(L.length<4)return;c.L=L;});
+  const PBL={};await Promise.all([...new Set(cands.map(c=>c.gid))].map(async g=>{PBL[g]=await propBets(g);}));
   const out=[];
   for(const c of cands){if(!c.L)continue;const x=c.x,am=avg(c.L.map(g=>g.min));if(!am)continue;
     let share=Math.min(1,am/48);let rem=c.R*share*c.blow;if(x.pf>=5)rem*=.55;else if(x.pf>=4&&c.R>14)rem*=.85;
-    for(const k of ['pts','reb','ast']){const sa=avg(c.L.map(g=>g[k]));const line=lineFor(sa);if(line<(k==='pts'?9.5:2.5))continue;const cur=x[k];if(cur>line)continue;
-      const rate=(cur+sa/am*8)/(x.min+8),lam=rate*rem,need=Math.floor(line)+1-cur;if(need<(k==='pts'?4:2))continue;const ch=lvChance(lam,need,k);
-      if(ch>=55&&ch<=97)out.push({...c,k,line,cur,proj:cur+lam,ch,sa});}}
-  out.sort((a,b)=>b.ch-a.ch);const seen=new Set();LVPICK=out.filter(o=>{if(seen.has(o.x.id))return false;seen.add(o.x.id);return true;}).slice(0,8);
+    const pre=((PBL[c.gid]||{})[x.id]||[]).filter(b=>!b.ms&&b.ov);
+    for(const k of ['pts','reb','ast']){const sa=avg(c.L.map(g=>g[k]));const pl=(pre.find(b=>b.k===k)||{}).line;
+      /* expectativa de antes do jogo: linha da casa (quando existe) misturada com a média dos últimos 10 */
+      const base=pl!=null?(pl+.5)*.6+sa*.4:sa;if(base<(k==='pts'?8:2.5))continue;const cur=x[k];
+      const rate=(cur+base/am*8)/(x.min+8),lam=rate*rem,proj=cur+lam;
+      /* linha ao vivo: a mais alta (x,5) que ainda tem 60%+ de chance — perto de onde a casa estaria agora */
+      let best=null;for(let l=Math.floor(cur)+.5;l<=proj+12;l+=1){const ch=lvChance(lam,Math.floor(l)+1-cur,k);if(ch>=55)best={l,ch};else break;}
+      if(!best||best.ch>72||best.l-cur<(k==='pts'?3:1.5))continue;
+      out.push({...c,k,line:best.l,cur,proj,ch:best.ch,fair:100/best.ch,mid:Math.floor(proj)+.5,chm:lvChance(lam,Math.floor(proj)+1-cur,k),pl});}}
+  out.sort((a,b)=>a.ch-b.ch);const seen=new Set();LVPICK=out.filter(o=>{if(seen.has(o.x.id))return false;seen.add(o.x.id);return true;}).slice(0,8);
   const lab={pts:tx('Pontos','Points'),reb:tx('Rebotes','Rebounds'),ast:tx('Assistências','Assists')};
   const cards=LVPICK.map(o=>{const pc=Math.min(100,o.cur/(o.line+.5)*100),pj=Math.min(100,o.proj/(o.line+.5)*100);const warn=o.x.pf>=4?`<span class="lvw">${o.x.pf} ${tx('faltas','fouls')}</span>`:o.blow<1?`<span class="lvw">${tx('jogo decidido','blowout')}</span>`:'';
     return `<a class="card lvc" href="#/jogador/${o.x.id}"><div class="lvh">${img(headUrl(o.x.name,o.x.id),'head',o.x.name)}<div class="lvn"><b>${esc(o.x.name)}</b><span class="muted">${esc(tri(o.x.team))} ${o.home?'vs':'@'} ${esc(tri(o.opp))} · ${esc(o.qtx)} ${esc(o.clock||'')}</span></div><div class="lvp" style="color:${hcol(o.ch)}">${Math.round(o.ch)}%</div></div>
     <div class="lvl"><span>${lab[o.k]} <b>▲ ${f1(o.line)}</b></span><span class="muted">${tx('agora','now')} <b class="t1">${o.cur}</b> · ${tx('proj.','proj.')} ${f1(o.proj)}</span></div>
-    <div class="lvb"><i style="width:${pc.toFixed(0)}%"></i><em style="left:${pj.toFixed(0)}%"></em></div>${warn}</a>`;}).join('');
-  const html=`<div class="sec"><div class="sec-t"><h2 class="lvt"><i></i>${tx('Palpites ao vivo','Live picks')}</h2></div></div>${LVPICK.length?`<div class="lvs">${cards}</div>`:`<p class="muted" style="font-size:13px;margin:0;padding:6px 16px 0">${tx('Nenhum palpite forte agora. Atualiza a cada 10 s.','No strong live pick right now. Updates every 10 s.')}</p>`}<p class="foot" style="text-align:left;padding:6px 16px 0">${tx('Projeção = o ritmo dele neste jogo (puxado pela média dos últimos 10) × os minutos que ainda deve jogar, com desconto por faltas e jogo decidido. O palpite some quando a linha bate.','Projection = his pace in this game (pulled toward his last-10 average) × the minutes he should still play, discounted for fouls and blowouts. A pick disappears once the line is hit.')}</p>`;
+    <div class="lvb"><i style="width:${pc.toFixed(0)}%"></i><em style="left:${pj.toFixed(0)}%"></em></div><div class="bodd"><span><small>${tx('Odd justa','Fair odds')}</small><b>${tx(o.fair.toFixed(2).replace('.',','),o.fair.toFixed(2))}</b></span><span><small>${tx('Linha provável agora','Likely line now')}</small><b>${f1(o.mid)}</b></span><span><small>${tx('Chance nela','Chance there')}</small><b>${Math.round(o.chm)}%</b></span></div>${warn}</a>`;}).join('');
+  const html=`<div class="sec"><div class="sec-t"><h2 class="lvt"><i></i>${tx('Palpites ao vivo','Live picks')}</h2></div></div>${LVPICK.length?`<div class="lvs">${cards}</div>`:`<p class="muted" style="font-size:13px;margin:0;padding:6px 16px 0">${tx('Nenhum palpite forte agora. Atualiza a cada 10 s.','No strong live pick right now. Updates every 10 s.')}</p>`}<p class="foot" style="text-align:left;padding:6px 16px 0">${tx('As casas não divulgam a linha ao vivo pra gente, então o app estima: projeção = o ritmo dele neste jogo (puxado pela linha de antes do jogo e pela média dos últimos 10) × os minutos que ainda deve jogar, com desconto por faltas e jogo decidido. A linha do palpite é a mais alta com 55% ou mais de chance (odd justa entre 1,40 e 1,80). “Linha provável agora” é perto de onde a casa deve estar. Só tem valor se a sua casa pagar acima da odd justa nessa linha, ou der uma linha mais baixa. O palpite some quando a linha bate.','Books don’t share live lines with us, so the app estimates them: projection = his pace in this game (pulled toward the pregame line and his last-10 average) × minutes left, discounted for fouls and blowouts. The pick line is the highest with 55%+ chance (fair odds 1.40–1.80). “Likely line now” is near where the book should be. It’s only value if your book pays above the fair odds at that line, or offers a lower line. A pick disappears once the line is hit.')}</p>`;
   const W2=document.getElementById('lvpw');if(W2){if(W2.innerHTML)quietHTML(W2,html);else W2.innerHTML=html;}
   }finally{lvBusy=false;}
 }
@@ -2032,7 +2039,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='favoritos')viewFavoritos();
   else if(p==='apostas'){location.replace('#/');return;}
   else{loading();viewHoje();}}
-const BUILD='r20261208000756';
+const BUILD='r20261208020911';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
