@@ -796,7 +796,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261208102730';
+const BUILD='r20261208144817';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
@@ -998,11 +998,6 @@ function pois(l,k){let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p;}
 function poisModel(lh,la){const N=10;const M=[];const R={h:0,d:0,a:0,o15:0,o25:0,o35:0,btts:0,diff:{}};
  for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){const p=pois(lh,i)*pois(la,j);if(i>j)R.h+=p;else if(i===j)R.d+=p;else R.a+=p;const t=i+j;if(t>=2)R.o15+=p;if(t>=3)R.o25+=p;if(t>=4)R.o35+=p;if(i>0&&j>0)R.btts+=p;R.diff[i-j]=(R.diff[i-j]||0)+p;M.push({i,j,p});}
  M.sort((a,b)=>b.p-a.p);R.top=M.slice(0,3);const tot=R.h+R.d+R.a;['h','d','a'].forEach(k=>R[k]/=tot);return R;}
-function ml2p(v){v=parseFloat(v);if(isNaN(v)||!v)return null;return v<0?-v/(-v+100):100/(v+100);}
-function marketOf(o){if(!o)return null;const h=ml2p(o.homeTeamOdds&&o.homeTeamOdds.moneyLine!=null?o.homeTeamOdds.moneyLine:o.moneyline&&o.moneyline.home&&o.moneyline.home.close&&o.moneyline.home.close.odds);
- const a=ml2p(o.awayTeamOdds&&o.awayTeamOdds.moneyLine!=null?o.awayTeamOdds.moneyLine:o.moneyline&&o.moneyline.away&&o.moneyline.away.close&&o.moneyline.away.close.odds);
- const d=ml2p(o.drawOdds&&o.drawOdds.moneyLine!=null?o.drawOdds.moneyLine:o.moneyline&&o.moneyline.draw&&o.moneyline.draw.close&&o.moneyline.draw.close.odds);
- if(h==null||a==null||d==null)return null;const t=h+a+d;return {h:h/t,d:d/t,a:a/t,ou:o.overUnder||null,prov:(o.provider&&o.provider.name)||''};}
 function shotMap(shots,opt){opt=opt||{};const col={g:'#C8F23D',on:'#FFFFFF',o:'rgba(255,255,255,.0)',b:'#FF8A7A'};
  const pts=shots.filter(s=>s.x!=null&&s.y!=null);let g='';
  pts.forEach((s,i)=>{const cx=Math.max(1,Math.min(67,s.y/100*68)),cy=Math.max(1,Math.min(55,(100-s.x)/100*105));const r=s.k==='g'?1.9:1.35;
@@ -1279,7 +1274,7 @@ async function viewJogo(lg,id){const my=++NAV;app.innerHTML=`<div class="bar">${
  const s=await summary(id,lg);if(my!==NAV)return;
  const comp=s.header.competitions[0];const cs=comp.competitors;const H=cs.find(c=>c.homeAway==='home'),A=cs.find(c=>c.homeAway==='away');learnTeam(H.team);learnTeam(A.team);
  const T=c=>({id:String(c.team.id),n:c.team.displayName,s:nameS(c.team)});
- G={lg,id,s,comp,H,A,h:T(H),a:T(A),tab:G&&G.id===id?G.tab:'geral',hh:null,ah:null,mkt:marketOf((s.pickcenter&&s.pickcenter[0])||(s.odds&&s.odds[0]))};
+ G={lg,id,s,comp,H,A,h:T(H),a:T(A),tab:G&&G.id===id?G.tab:'geral',hh:null,ah:null};
  render();
  const g=G,before=new Date(comp.date);
  Promise.all([hist(g.h.id,before,20),hist(g.a.id,before,20)]).then(([hh,ah])=>{g.hh=hh;g.ah=ah;if(G===g)renderTab();}).catch(e=>{g.hh=[];g.ah=[];g.err=e;if(G===g)renderTab();});
@@ -1290,7 +1285,7 @@ async function viewJogo(lg,id){const my=++NAV;app.innerHTML=`<div class="bar">${
  const st=comp.status&&comp.status.type||{};const ko=new Date(comp.date)-Date.now();const conf=(s.rosters||[]).filter(r=>r.roster&&r.roster.some(p=>p.starter)).length===2;
  if(st.state==='in'||(st.state==='pre'&&ko<3*36e5&&!conf)){clearTimeout(timer);timer=setTimeout(()=>{if(my===NAV){MEMO.delete(B+lg+'/summary?event='+id);MEMO.delete(B+'all/summary?event='+id);refreshJogo(lg,id,my);}},st.state==='in'?10000:45000);}}
 /* atualiza o resumo do jogo sem recarregar a página nem perder a aba */
-async function refreshJogo(lg,id,my){const s=await J(B+(lg||'all')+'/summary?event='+id,true).catch(()=>summary(id,lg)).catch(()=>null);if(!s||my!==NAV||!G||G.id!==id)return;const g=G;g.s=s;g.comp=s.header.competitions[0];const cs=g.comp.competitors;g.H=cs.find(c=>c.homeAway==='home');g.A=cs.find(c=>c.homeAway==='away');g.mkt=marketOf((s.pickcenter&&s.pickcenter[0])||(s.odds&&s.odds[0]))||g.mkt;g.md=undefined;const sh=quietBox(app);render(sh);quietSwap(app,sh);
+async function refreshJogo(lg,id,my){const s=await J(B+(lg||'all')+'/summary?event='+id,true).catch(()=>summary(id,lg)).catch(()=>null);if(!s||my!==NAV||!G||G.id!==id)return;const g=G;g.s=s;g.comp=s.header.competitions[0];const cs=g.comp.competitors;g.H=cs.find(c=>c.homeAway==='home');g.A=cs.find(c=>c.homeAway==='away');g.md=undefined;const sh=quietBox(app);render(sh);quietSwap(app,sh);
  const st=g.comp.status&&g.comp.status.type||{};const ko=new Date(g.comp.date)-Date.now();const conf=(s.rosters||[]).filter(r=>r.roster&&r.roster.some(p=>p.starter)).length===2;
  if(st.state==='in'||(st.state==='pre'&&ko<3*36e5&&!conf)){clearTimeout(timer);timer=setTimeout(()=>{if(my===NAV){MEMO.delete(B+lg+'/summary?event='+id);MEMO.delete(B+'all/summary?event='+id);refreshJogo(lg,id,my);}},st.state==='in'?10000:45000);}}
 function render(root){const R=root||app;const g=G,c=g.comp,st=c.status&&c.status.type||{};const pre=st.state==='pre';
@@ -1404,7 +1399,7 @@ function model(){const g=G;if(g.md!==undefined)return g.md;if(!g.hh||!g.ah){retu
  if(gfH==null||gfA==null){g.md=null;return null;}
  let lh=(gfH+gaA)/2,la=(gfA+gaH)/2;lh=Math.min(4,Math.max(.25,.8*lh+.2*1.5));la=Math.min(4,Math.max(.2,.8*la+.2*1.2));
  const R=poisModel(lh,la);R.lh=lh;R.la=la;
- const mk=g.mkt;R.fh=mk?(R.h+mk.h)/2:R.h;R.fd=mk?(R.d+mk.d)/2:R.d;R.fa=mk?(R.a+mk.a)/2:R.a;
+ R.fh=R.h;R.fd=R.d;R.fa=R.a;
  const mix=(a,b)=>a==null||b==null?(a!=null?a:b):(a+b)/2;
  R.corH=mix(avg(Hs,v=>v.cor),avg(As,v=>v.corA));R.corA=mix(avg(As,v=>v.cor),avg(Hs,v=>v.corA));
  const H1=Hs.filter(v=>v.cor1!=null),A1=As.filter(v=>v.cor1!=null);
@@ -1464,10 +1459,10 @@ function momentumSec(){const M=momentum();const g=G;if(!M){const st=g.comp.statu
   </div></div>`;}
 
 /* ---- Visão geral ---- */
-function winBox(){const g=G;const st=g.comp.status&&g.comp.status.type||{};if(st.state&&st.state!=='pre')return '';const R=model();const mk=g.mkt;
- if(!R&&!mk)return '';
- const h=R?R.fh:mk.h,d=R?R.fd:mk.d,a=R?R.fa:mk.a;const w=x=>Math.max(6,Math.round(x*100));
- const src=mk&&R?tx(`Média entre as odds (${esc(mk.prov||'casa de apostas')}) e o nosso modelo de gols.`,`Average of the odds (${esc(mk.prov||'bookmaker')}) and our goals model.`):mk?tx(`Odds de ${esc(mk.prov||'casa de apostas')}, sem a margem da casa.`,`${esc(mk.prov||'Bookmaker')} odds, margin removed.`):tx('Modelo de gols: média de gols do mandante em casa e do visitante fora nos últimos 10 jogos.','Goals model: home side’s home scoring and away side’s away scoring over the last 10 games.');
+function winBox(){const g=G;const st=g.comp.status&&g.comp.status.type||{};if(st.state&&st.state!=='pre')return '';const R=model();
+ if(!R)return '';
+ const h=R.fh,d=R.fd,a=R.fa;const w=x=>Math.max(6,Math.round(x*100));
+ const src=tx('Modelo de gols: média de gols do mandante em casa e do visitante fora nos últimos 10 jogos.','Goals model: home side’s home scoring and away side’s away scoring over the last 10 games.');
  return `<div class="sec">${secT(tx('Chance de vitória','Win probability'))}<div class="card pad wp" style="--th:${tc(g.h.id)};--ta:${taOf(g.h.id,g.a.id)}">
   <div class="wpl"><span><img src="${crest(g.h.id)}" alt="" ${imgErr}>${esc(g.h.s)}<b>${Math.round(h*100)}%</b></span><span class="d">${tx('Empate','Draw')}<b>${Math.round(d*100)}%</b></span><span class="r"><b>${Math.round(a*100)}%</b>${esc(g.a.s)}<img src="${crest(g.a.id)}" alt="" ${imgErr}></span></div>
   <div class="wpb" role="img" aria-label="${esc(g.h.s)} ${Math.round(h*100)}%, ${tx('empate','draw')} ${Math.round(d*100)}%, ${esc(g.a.s)} ${Math.round(a*100)}%"><i style="flex:${w(h)}"></i><i class="d" style="flex:${w(d)}"></i><i class="a" style="flex:${w(a)}"></i></div>
@@ -1804,7 +1799,7 @@ function stdTable(tb,lg,hi){if(!tb||!tb.length)return `<div class="card pad">${N
 /* =============== PÁGINA DO CAMPEONATO =============== */
 const LT={};
 async function viewLiga(lg,tab){const my=++NAV;const L=lgOf(lg);const S=LT[lg]||(LT[lg]={pg:'tot',tm:'',ps:'',rd:null});
- const ko=isKO(lg)&&!(L.fi&&L.cup);const tabs=(L.cup?[]:[['tabela',tx('Classificação','Table')]]).concat(isLeague(lg)?[['sim',tx('Chances','Odds')]]:[],ko?[['chave',tx('Chaveamento','Bracket')]]:[],[['jogos',tx('Jogos','Games')]],L.cup?[]:[['rank',tx('Rankings','Rankings')]],[['jog',tx('Estatísticas dos jogadores','Player stats')]]);
+ const ko=isKO(lg)&&!(L.fi&&L.cup);const tabs=(L.cup?[]:[['tabela',tx('Classificação','Table')]]).concat(isLeague(lg)?[['sim',tx('Chances','Chances')]]:[],ko?[['chave',tx('Chaveamento','Bracket')]]:[],[['jogos',tx('Jogos','Games')]],L.cup?[]:[['rank',tx('Rankings','Rankings')]],[['jog',tx('Estatísticas dos jogadores','Player stats')]]);
  if(!tabs.some(t=>t[0]===tab))tab=L.fi&&L.cup?'jogos':L.cup?'chave':'tabela';
  app.innerHTML=`<div class="lh"><div class="bar">${backBtn}</div><div class="lhg"><img src="${lgLogo(L)}" alt="" ${imgErr}><div><h1>${esc(L.n)}</h1><p>${esc(LGC[lg]||OTHER[lg]&&''||'')}</p></div>${favStar('lg:'+lg,{type:'lg',lg,n:L.n})}</div></div>${etNav(tabs,tab)}<div id="et">${spin()}</div>`;
  const show=async k=>{S.cur=k;etSet('liga/'+lg+'/'+k);const el=document.getElementById('et');if(!el)return;el.innerHTML=spin();
