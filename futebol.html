@@ -693,6 +693,16 @@ html[data-theme=light] .sxr:not(.sxh) i[data-neg]{background:color-mix(in srgb,v
 .sxb span i.on{background:var(--acc)}
 .sxb span small{font-size:9px;color:var(--t3);margin-top:3px}
 @media(max-width:380px){.sxr{grid-template-columns:18px 20px minmax(0,1fr) 30px repeat(var(--nc,3),42px);gap:4px;padding:6px 8px}.sxr b{font-size:13.5px}}
+.car .cr{display:grid;grid-template-columns:64px minmax(0,1fr) 34px 34px 38px;align-items:center;gap:6px;padding:11px 14px;border-top:1px solid var(--line);font-size:13px}
+.car .cr:first-child{border-top:0}
+.car .cr.hd{color:var(--t3);font-size:11px;font-weight:600;padding-top:9px;padding-bottom:7px}
+.car .cr>span:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+.car .cr .yr{color:var(--t2);font-variant-numeric:tabular-nums;font-size:12px}
+.car .cl{display:flex;align-items:center;gap:8px;min-width:0}.car .cl b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.car .cl img{width:18px;height:18px;object-fit:contain;flex:0 0 auto}
+.car .cr.tot{font-weight:700;background:var(--s2)}
+.car .cr.sel{color:var(--t2)}
+.car .cr .g{color:var(--acc);font-weight:700}
 </style>
 <style id="szcss">
 /* StatsZone: letreiros + transição entre esportes */
@@ -796,7 +806,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261208200722';
+const BUILD='r20261208203824';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
@@ -2294,6 +2304,40 @@ async function athleteTeam(pid,lg){/* jogador aberto pela pesquisa, sem time con
  const tries=[`https://site.web.api.espn.com/apis/common/v3/sports/soccer/athletes/${pid}`];if(lg&&lg!=='all')tries.unshift(`https://sports.core.api.espn.com/v2/sports/soccer/leagues/${lg}/athletes/${pid}`);
  for(const u of tries){try{const j=await J(u);const a=j.athlete||j;const t=a.team||{};const id=t.id||(String(t.$ref||'').match(/teams\/(\d+)/)||[])[1];if(id)return String(id);}catch(e){}}
  const P=PIX()[pid];return P?P[1]:null;}
+/* carreira completa: temporada × clube, jogos, gols e assistências (todas as competições) */
+async function careerOf(pid){const ck='car1:'+pid;try{const c=JSON.parse(localStorage.getItem(ck)||'null');if(c&&Date.now()-c.t<432e5)return c.d;}catch(e){}
+ const hs=u=>String(u||'').replace(/^http:/,'https:');
+ const lg=await J('https://sports.core.api.espn.com/v2/sports/soccer/athletes/'+pid+'/statisticslog');
+ const E=[];for(const e of lg.entries||[]){for(const st of e.statistics||[]){if(st.type!=='team'||!st.team||!st.statistics)continue;
+  const m=String(st.statistics.$ref).match(/leagues\/([^/]+)\/seasons\/(\d+)\/types\/\d+\/teams\/(\d+)/);if(!m)continue;
+  E.push({lg:m[1],yr:m[2],tid:m[3],su:hs(e.season.$ref),tu:hs(st.team.$ref),xu:hs(st.statistics.$ref)});}}
+ if(!E.length)return null;
+ const uniq=(f)=>[...new Map(E.map(x=>[f(x),x])).values()];
+ const SE={},TM={};
+ await Promise.all([
+  pool(uniq(x=>x.lg+x.yr),async x=>{const j=await J(x.su);SE[x.lg+x.yr]={ab:j.abbreviation||String(j.year),st:j.startDate||''};},6),
+  pool(uniq(x=>x.tid),async x=>{const j=await J(x.tu);TM[x.tid]={n:j.shortDisplayName||j.displayName||'',nat:!!j.isNational};},6),
+  pool(E,async x=>{const j=await J(x.xu);const o={};for(const c of (j.splits&&j.splits.categories)||[])for(const v of c.stats||[])o[v.name]=v.value;x.j=+o.appearances||0;x.g=+o.totalGoals||0;x.a=+o.goalAssists||0;},6)]);
+ const R=new Map();
+ for(const x of E){if(x.j==null)continue;const se=SE[x.lg+x.yr]||{ab:x.yr,st:x.yr};const t=TM[x.tid]||{n:'',nat:false};
+  const ab=String(se.ab).replace(/^(\d{4})-(\d{2})$/,'$1/$2');const k=(t.nat?'N':ab)+'|'+x.tid;
+  const r=R.get(k)||{ab,st:se.st,tid:x.tid,n:t.n,nat:t.nat,j:0,g:0,a:0};if(se.st<r.st)r.st=se.st;r.j+=x.j;r.g+=x.g;r.a+=x.a;R.set(k,r);}
+ const d=[...R.values()].filter(r=>r.j>0).sort((a,b)=>String(b.st).localeCompare(String(a.st)));
+ try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),d}));}catch(e){}
+ return d;}
+async function careerFill(pid,my){
+ let d=null;try{d=await careerOf(pid);}catch(e){}
+ if(my!==NAV)return;const box=document.getElementById('pcar');if(!box)return;
+ if(!d||!d.length){box.remove();return;}
+ const cl=d.filter(r=>!r.nat),nt=d.filter(r=>r.nat);
+ const row=(a,b,j,g,as,c)=>`<div class="cr${c?' '+c:''}">${a}${b}<span>${j}</span><span>${g}</span><span>${as}</span></div>`;
+ const club=r=>`<span class="cl"><img src="${crest(r.tid)}" alt="" ${imgErr}><b>${esc(r.n)}</b></span>`;
+ const sum=(L,k)=>L.reduce((s,r)=>s+r[k],0);
+ let h=row('<span>'+tx('Temporada','Season')+'</span>','<span>'+tx('Clube','Club')+'</span>',tx('J','GP'),'G','A','hd');
+ h+=cl.map(r=>row(`<span class="yr">${esc(r.ab)}</span>`,club(r),r.j,r.g?`<span class="g">${r.g}</span>`:0,r.a)).join('');
+ if(cl.length)h+=row(`<span>${tx('Total','Total')}</span>`,`<span>${tx('Clubes','Clubs')}</span>`,sum(cl,'j'),sum(cl,'g'),sum(cl,'a'),'tot');
+ if(nt.length)h+=nt.map(r=>row(`<span class="yr">${tx('Seleção','National')}</span>`,club(r),r.j,r.g,r.a,'sel')).join('');
+ box.innerHTML=secT(tx('Carreira','Career'),tx('todas as competições','all competitions'))+`<div class="card car">${h}</div><p class="note" style="margin-top:6px">${tx('J = jogos · G = gols · A = assistências. Somando liga, copas e torneios continentais.','GP = games · G = goals · A = assists. League, cups and continental competitions combined.')}</p>`;}
 async function viewJogador(lg,tid,pid){const my=++NAV;app.innerHTML=`<div class="bar">${backBtn}</div>${spin(tx('Lendo os jogos do jogador…','Reading the player’s games…'))}`;
  if(!tid||tid==='0'){tid=await athleteTeam(pid,lg);if(my!==NAV)return;
   if(!tid){app.innerHTML=`<div class="bar">${backBtn}</div><div class="sec"><div class="card pad empty"><b>${tx('Dados indisponíveis','Data unavailable')}</b><p>${tx('O clube deste jogador não foi informado. Abra-o pela página do time.','This player’s club is not listed. Open him from the team page.')}</p></div></div>`;return;}
@@ -2310,6 +2354,7 @@ async function viewJogador(lg,tid,pid){const my=++NAV;app.innerHTML=`<div class=
  const jer=a.jersey||(p&&p.j)||'';
  let h=`<div class="th ph" style="--tm:${col};--on:${onCol(col)}"><div class="bar">${backBtn}</div><div class="thg"><div><h1>${esc(name||tx('Jogador','Player'))}</h1><p><a href="#/time/${L}/${tid}"><img class="mc" src="${crest(tid)}" alt="">${esc(club.displayName||'')}</a>${jer?` · #${esc(jer)}`:''}${ps?` · ${esc(ps)}`:''}</p></div></div></div>`;
  h+=`<div class="sec">${secT(tx('Perfil','Profile'))}${dl(bioRows(a,club,ps,jer,FT))}</div>`;
+ h+=`<div class="sec" id="pcar">${secT(tx('Carreira','Career'))}${spin(tx('Lendo a carreira…','Reading career…'))}</div>`;setTimeout(()=>careerFill(pid,my),0);
  if(FT===null)setTimeout(()=>footLookup(name,a.dateOfBirth).then(f=>{const el=document.getElementById('pfoot');if(!el)return;f=f||FOOTW[pid];if(f){el.className='';el.textContent=footTxt(f);}else{const dd=el.closest('dd');const dt=dd&&dd.previousElementSibling;if(dt)dt.remove();if(dd)dd.remove();}}),0);
  if(!p){h+=`<div class="sec"><div class="card pad empty"><b>${tx('Sem jogos recentes','No recent games')}</b><p>${tx('Este jogador ainda não entrou em campo nesta temporada.','This player has not played this season.')}</p></div></div>`;app.innerHTML=h;return;}
  const lgs=[...new Set(p.rows.map(r=>r.v.lg).filter(Boolean))];if(PF.c&&!lgs.includes(PF.c))PF.c='';
