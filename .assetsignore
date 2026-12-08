@@ -1,0 +1,17 @@
+# Arquivos que NÃO vão para a Cloudflare (só servem para a Vercel/GitHub)
+.git
+.github
+.wrangler
+.vercel
+node_modules
+api
+lib
+middleware.js
+vercel.json
+package.json
+package-lock.json
+wrangler.jsonc
+.gitignore
+.nojekyll
+.env*
+.DS_Store
