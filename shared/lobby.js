@@ -120,7 +120,7 @@ html[data-theme=light] #szlb .zdr{border-color:transparent;box-shadow:0 10px 22p
 #szlb .zlg{height:30px;aspect-ratio:5.93;background:url(brand/logo.svg?v=6) left center/contain no-repeat}
 html[data-theme=light] #szlb .zlg{background-image:url(brand/logo-light.svg?v=6)}
 #szlb .zdr .art.ph{object-fit:cover}
-#szlb .zdr.n .zbl{display:none}
+#szlb .zdr .zbl{display:none}
 @keyframes szin{from{opacity:0}to{opacity:1}}
 @keyframes szping{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.85)}}
 @media(prefers-reduced-motion:reduce){#szlb,#szlb *{animation:none!important;transition:none!important}}
