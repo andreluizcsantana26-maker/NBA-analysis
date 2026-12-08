@@ -1,5 +1,5 @@
 name: Avisos ao vivo
-# Mantém os avisos do sininho rápidos: chama o servidor a cada ~30s enquanto há jogo
+# Mantém os avisos do sininho rápidos: chama o servidor a cada ~10s enquanto há jogo
 # acompanhado ao vivo (ou começando), e a cada 1 min quando não há nada.
 # Cada execução dura ~5h40; a próxima fica na fila (concurrency) e começa assim que esta acaba,
 # então não há buraco (o agendamento do GitHub atrasa muito, por isso execuções longas).
@@ -23,5 +23,5 @@ jobs:
           while [ "$(date +%s)" -lt "$end" ]; do
             r=$(curl -s -m 55 -X POST https://statszone.vercel.app/api/live-tick || true)
             echo "$(date -u +%H:%M:%S) $r"
-            if echo "$r" | grep -q '"active":[1-9]'; then sleep 25; else sleep 60; fi
+            if echo "$r" | grep -q '"active":[1-9]'; then sleep 10; else sleep 60; fi
           done

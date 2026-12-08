@@ -273,7 +273,7 @@ function nbaInterest(e){
 
 /* ===== Sininho por jogo (página do jogo) ===== */
 var GE=null;
-function ge(){if(!GE)GE=import(new URL('shared/game-events.mjs?v=3',location.href).href).catch(function(){GE=null;return null;});return GE;}
+function ge(){if(!GE)GE=import(new URL('shared/game-events.mjs?v=4',location.href).href).catch(function(){GE=null;return null;});return GE;}
 var SUMC=new Map();
 function sumUrl(sp,lg,id){return sp==='f'?'https://site.api.espn.com/apis/site/v2/sports/soccer/'+(lg||'all')+'/summary?event='+id:'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event='+id;}
 function gameSummary(sp,lg,id,maxAge){var k=sp+id,c=SUMC.get(k);if(c&&Date.now()-c.t<(maxAge||60000))return c.p;var p=fetchJson(sumUrl(sp,lg,id)).catch(function(){SUMC.delete(k);return null;});SUMC.set(k,{t:Date.now(),p:p});return p;}
@@ -385,8 +385,8 @@ async function pollBells(){
   var res=M.alertsFor(HERE==='f'?'fut':'nba',s);
   var seen=bellSeen[k];
   if(!seen){seen=bellSeen[k]={};res.keys.forEach(function(x){seen[x]=1;});continue;}
-  var fresh=res.alerts.filter(function(a){return !seen[a.key];});
-  fresh.forEach(function(a){seen[a.key]=1;});
+  var fresh=res.alerts.filter(function(a){return !seen[a.key]&&!(a.old&&seen[a.old]);});
+  fresh.forEach(function(a){seen[a.key]=1;if(a.old)seen[a.old]=1;});
   M.mergeNew(fresh).forEach(function(a){
    var m=EN?a.en:a.pt;
    var go=(function(lg,id){return function(){location.hash=HERE==='f'?'#/jogo/'+lg+'/'+id:'#/jogo/'+id;};})(lg,id);
