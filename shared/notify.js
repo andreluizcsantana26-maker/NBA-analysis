@@ -365,7 +365,8 @@ async function toggleBell(g,el){
  else if(r&&r.ok)showToast(tx('Não consegui enviar o teste','Could not send the test'),tx('O servidor não conseguiu entregar ao seu aparelho ('+(r.testError||'?')+'). Desligue e ligue o sininho de novo.','The server could not reach your device ('+(r.testError||'?')+'). Turn the bell off and on again.'));
  else showToast(tx('Sem conexão com o servidor','No connection to the server'),tx('Os avisos aparecem aqui com o app aberto. Tente ligar o sininho de novo daqui a pouco.','Alerts show here while the app is open. Try the bell again in a moment.'));
 }
-function schedPlace(){try{placeBell();}catch(e){}}
+var bellRaf=0;
+function schedPlace(){if(bellRaf)return;bellRaf=requestAnimationFrame(function(){bellRaf=0;try{placeBell();}catch(e){}});}
 try{new MutationObserver(schedPlace).observe(document.body,{childList:true,subtree:true});}catch(e){}
 window.addEventListener('hashchange',schedPlace);
 document.addEventListener('DOMContentLoaded',schedPlace);
