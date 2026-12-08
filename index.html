@@ -1199,8 +1199,8 @@ async function buildPicks(evs){
   for(const c of provC){const t=c.mu&&c.mu.tag[0];c.pq=Math.min(99,c.pq0+(t==='m-up'?3:t==='m-dn'?-10:0));}
   provC.sort((a,b)=>b.pq-a.pq);
   const provL=(()=>{const ok=provC.filter(c=>!(c.mu&&c.mu.tag[0]==='m-dn'));return ok.length>=3?ok:provC;})();
-  const card=(p0,prov,dif)=>{if(p0.bet){prov=dif=false;}const p=p0.bet?p0:prov?{...p0,line:p0.sl}:dif?{...p0,line:p0.hl}:p0;const max=Math.max(...p.l10,p.line);const bars=p.l10.map(v=>`<i style="height:${Math.max(2,Math.round(v/max*30))}px;background:${v>p.line?'var(--up)':'var(--down)'}"></i>`).join('');
-    const pp=Math.round(p.bet?p.pp*100:prov?p.pq:dif?p.hq:p.p);const mu=p.mu;const ov=p.bet?p.ov:prov||dif||pp>=50;const HC=p.bet?(p.edge>=.03?'var(--up)':'var(--mid)'):hcol(pp);const OD=x=>tx(x.toFixed(2).replace('.',','),x.toFixed(2));
+  const card=(p0,prov,dif)=>{const RED=dif;if(p0.bet){prov=dif=false;}const p=p0.bet?p0:prov?{...p0,line:p0.sl}:dif?{...p0,line:p0.hl}:p0;const max=Math.max(...p.l10,p.line);const bars=p.l10.map(v=>`<i style="height:${Math.max(2,Math.round(v/max*30))}px;background:${v>p.line?'var(--up)':'var(--down)'}"></i>`).join('');
+    const pp=Math.round(p.bet?p.pp*100:prov?p.pq:dif?p.hq:p.p);const mu=p.mu;const ov=p.bet?p.ov:prov||dif||pp>=50;const HC=RED?'var(--down)':p.bet?(p.edge>=.03?'var(--up)':'var(--mid)'):hcol(pp);const OD=x=>tx(x.toFixed(2).replace('.',','),x.toFixed(2));
     const why=mu?mu.R.filter(r=>r.k!=='h2h'||mu.R.length<3).slice(0,2):[];
     return `<a class="card pick" href="#/jogador/${p.id}"><div style="display:flex;gap:10px;align-items:center">${img(headUrl(p.name,p.id),'head md',p.name)}<div style="min-width:0;flex:1"><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div><div class="muted" style="font-size:12px">${esc(tri(p.team))} ${p.home?'vs':'@'} ${esc(tri(p.opp))}${mu?' · '+esc(GRPN(mu.grp)):''}</div></div>${p.bet?muTag([p.edge>=.03?'m-up':'m-md',tx('Odd ','Odds ')+OD(p.odd)]):dif?muTag(['m-dn',tx('Difícil','Tough')]):mu?muTag(mu.tag):''}</div>
     <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="t2" style="font-size:12px">${STATS[p.key][0]}</div><div class="disp" style="font-size:22px;color:${HC}">${ov?'▲':'▼'} ${f1(p.line)}</div></div><div class="spark">${bars}</div></div>${p.bet?`<div class="bodd"><span><small>${tx('Nossa chance','Our chance')}</small><b style="color:${HC}">${pp}%</b></span><span><small>${tx('Chance da casa','Book chance')}</small><b>${Math.round(p.imp*100)}%</b></span><span><small>${tx('Média esperada','Expected')}</small><b>${f1(p.proj)}</b></span></div>`:''}
@@ -2111,7 +2111,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261208040710';
+const BUILD='r20261208102730';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
