@@ -86,7 +86,8 @@ export function futAlerts(s) {
       const oEn = own ? 'Own goal' : pen ? 'Penalty goal' : 'Goal';
       const bPt = `⚽ ${min}${oPt}! ${who ? who + (own ? ' (contra)' : '') : tName}${ast ? ' · assistência de ' + ast : ''}`;
       const bEn = `⚽ ${min}${oEn}! ${who ? who + (own ? ' (o.g.)' : '') : tName}${ast ? ' · assist by ' + ast : ''}`;
-      out.push({ key, icon, goal: true, card: card(sc.h, sc.a, 'goal', mark, `${oPt}${clk ? ' · ' + clk : ''}`, `${oEn}${clk ? ' · ' + clk : ''}`),
+      // chave pelo placar: o aviso rápido (só placar) e o detalhado (com o autor) são o mesmo gol
+      out.push({ key: 'g:' + sc.h + '-' + sc.a, old: key, icon, goal: true, card: card(sc.h, sc.a, 'goal', mark, `${oPt}${clk ? ' · ' + clk : ''}`, `${oEn}${clk ? ' · ' + clk : ''}`),
         pt: { t: linha(sc.h, sc.a, mark), b: bPt }, en: { t: linha(sc.h, sc.a, mark), b: bEn } });
     } else if (/penalty---(missed|saved)/.test(ty)) {
       const saved = /saved/.test(ty);
@@ -108,6 +109,23 @@ export function futAlerts(s) {
         pt: { t: linha(hS(), aS()), b: comLg('▶️ Começou o 2º tempo') }, en: { t: linha(hS(), aS()), b: comLg('▶️ Second half under way') } });
     }
   }
+  /* gol rápido: o placar já mudou mas o lance (com o autor) ainda não chegou */
+  if (state === 'in') {
+    const h = hS(), a = aS(), k = 'g:' + h + '-' + a;
+    if (h + a > 0 && !out.some((o) => o.key === k)) {
+      let kh = 0, ka = 0;
+      for (const o of out) if (o.goal) { const m = /^g:(\d+)-(\d+)$/.exec(o.key); if (m) { kh = Math.max(kh, +m[1]); ka = Math.max(ka, +m[2]); } }
+      const mark = h > kh && a <= ka ? 'h' : a > ka && h <= kh ? 'a' : '';
+      if (h > kh || a > ka) {
+        const clk = (x.c.status && x.c.status.displayClock) || '';
+        const min = clk && clk !== "0'" ? clk + ' ' : '';
+        const T = mark === 'h' ? H.team : mark === 'a' ? A.team : null;
+        const nm = mark === 'h' ? hN : mark === 'a' ? aN : '';
+        out.push({ key: k, icon: T ? logoOf(T.id) : logoOf(H.team.id), goal: true, card: card(h, a, 'goal', mark, `Gol${clk ? ' · ' + clk : ''}`, `Goal${clk ? ' · ' + clk : ''}`),
+          pt: { t: linha(h, a, mark), b: `⚽ ${min}Gol${nm ? ' do ' + nm : ''}!` }, en: { t: linha(h, a, mark), b: `⚽ ${min}Goal${nm ? ' for ' + nm : ''}!` } });
+      }
+    }
+  }
   if (state === 'post' || st.completed) {
     const h = hS(), a = aS();
     const rPt = h === a ? 'Empate' : `Vitória do ${h > a ? hN : aN}`;
@@ -115,7 +133,7 @@ export function futAlerts(s) {
     out.push({ key: 'ft', icon: logoOf(h >= a ? H.team.id : A.team.id), card: card(h, a, 'ft', '', 'Fim de jogo', 'Full time'),
       pt: { t: linha(h, a), b: comLg(`🏁 Fim de jogo · ${rPt}`) }, en: { t: linha(h, a), b: comLg(`🏁 Full time · ${rEn}`) } });
   }
-  return { state, alerts: out, keys: out.map((a) => a.key) };
+  return { state, alerts: out, keys: out.flatMap((a) => (a.old ? [a.key, a.old] : [a.key])) };
 }
 
 /* ---------------- NBA ---------------- */

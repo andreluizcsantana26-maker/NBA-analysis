@@ -2,8 +2,8 @@ import { metric } from '@vercel/functions';
 import { runLiveTick } from '../lib/push-core.js';
 
 /* Rodada dos avisos ao vivo (sininho por jogo e favoritos).
-   Chamada a cada ~30s pelo GitHub Actions (.github/workflows/avisos-ao-vivo.yml).
-   Sem segredo de propósito: o próprio servidor limita a 1 rodada a cada 20s e
+   Chamada a cada ~10s (com jogo ao vivo) pelo GitHub Actions (.github/workflows/avisos-ao-vivo.yml).
+   Sem segredo de propósito: o próprio servidor limita a 1 rodada a cada 8s e
    os avisos têm chave única, então chamar de novo não repete nada. */
 async function handle() {
   const t0 = performance.now();
