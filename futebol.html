@@ -796,7 +796,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261208025412';
+const BUILD='r20261208025739';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
@@ -1226,6 +1226,9 @@ async function viewJogos(silent){const my=++NAV;
  const qd=LIVE.on?'':'?dates='+curDate;
  const res=await Promise.all(lgs.map(l=>J(B+l.k+'/scoreboard'+qd,LIVE.on).then(j=>{learnLg(l.k,j);return {l,ev:j.events||[]};}).catch(()=>({l,ev:null}))));
  if(my!==NAV){if(silent)R.remove();return;}
+ /* campeonatos mais badalados primeiro (pensando no público brasileiro) */
+ const PRIO=['uefa.champions','eng.1','bra.1','esp.1','bra.copa_do_brazil','ita.1','ger.1','uefa.europa','fra.1','eng.fa','esp.copa_del_rey','por.1','uefa.europa.conf','bra.camp.paulista','bra.camp.carioca','eng.league_cup','ita.coppa_italia','ger.dfb_pokal','ned.1','tur.1','ksa.1','usa.1','bra.camp.mineiro','bra.camp.gaucho','fra.coupe_de_france','eng.2','afc.champions'];
+ const pr=k=>{const i=PRIO.indexOf(k);return i<0?99:i;};res.sort((x,y)=>pr(x.l.k)-pr(y.l.k));
  const box=R.querySelector('#games');let h='';let live=false,nLive=0;
  for(let {l,ev} of res){if(ev==null&&(l.cup||l.eu))continue;if(ev==null){h+=`<section class="lgb"><div class="lgh"><img src="${lgLogo(l)}" alt="">${esc(l.n)}</div><p class="muted pad0">${tx('Não carregou agora.','Did not load.')}</p></section>`;continue;}
   const isIn=e=>e.status&&e.status.type&&e.status.type.state==='in';
