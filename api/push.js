@@ -1,5 +1,5 @@
 import { metric } from '@vercel/functions';
-import { saveSubscription, removeSubscription, sendPushToRecord, runPushTick } from '../lib/push-core.js';
+import { saveSubscription, removeSubscription, runPushTick } from '../lib/push-core.js';
 
 export async function GET() {
   const publicKey = process.env.VAPID_PUBLIC_KEY || '';
@@ -30,23 +30,9 @@ export async function POST(request) {
       try { await runPushTick('save'); } catch (err) { console.error('[api/push prime]', err); }
     }
 
-    let testSent = false;
-    let testError = null;
-    if (body.test === true) {
-      const en = record.lang === 'en';
-      const n = record.prefs.bellFut.length + record.prefs.bellNba.length;
-      const res = await sendPushToRecord(record, {
-        title: en ? '🔔 StatsZone · Alerts on' : '🔔 StatsZone · Notificações ativadas',
-        body: en
-          ? `You will get alerts for ${n === 1 ? 'this game' : 'the ' + n + ' games with the bell on'}, even with the app closed.`
-          : `Você vai receber os avisos ${n === 1 ? 'deste jogo' : 'dos ' + n + ' jogos com sininho'}, mesmo com o app fechado.`,
-        icon: '/icon-192.png',
-        tag: 'sz-welcome',
-        url: './'
-      });
-      testSent = Boolean(res.ok);
-      if (!res.ok) testError = res.expired ? 'expired' : String(res.error || 'send_failed');
-    }
+    const testSent = false;
+    const testError = null;
+    // sem notificação de boas-vindas ao ligar o sininho (pedido da equipe)
 
     metric('push.subscription', 1, {
       action: body.test ? 'subscribe_test' : 'sync',
