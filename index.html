@@ -139,6 +139,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tabs::-webkit-scrollbar{display:none}
 .chip{flex-shrink:0;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--s1);color:var(--t2);font-size:13px;font-weight:500}
 .chip.on{background:var(--t1);color:var(--bg);border-color:var(--t1);font-weight:600}
+.bodd{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.bodd span{background:var(--s2);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:2px}.bodd small{font-size:10px;color:var(--t3)}.bodd b{font-size:15px}
 .seg{display:inline-flex;gap:3px;background:var(--bg);border-radius:10px;padding:3px}
 .seg button{height:30px;padding:0 10px;border-radius:8px;border:0;background:transparent;color:var(--t3);font-size:12px;font-weight:500}
 .seg button.on{background:var(--s3);color:var(--t1);font-weight:600}
@@ -808,7 +809,7 @@ async function viewHoje(silent){
   const live=evs.filter(e=>e.status.type.state==='in'),pre=evs.filter(e=>e.status.type.state==='pre'),post=evs.filter(e=>e.status.type.state==='post');
   const row=nbaRow;
   let html='';
-  if(pre.length||live.length)html+=`<div class="sec"><div class="sec-t"><h2>Destaques da análise</h2><div class="seg" id="pmode" hidden><button type="button" data-pm="prov">${tx('Prováveis','Likely')}</button><button type="button" data-pm="dif">${tx('Difíceis','Tough')}</button></div></div></div><div class="picks" id="picks"><div class="muted" style="font-size:13px;padding:8px 0">Analisando jogadores…</div></div><div class="prail" id="prail" hidden></div><p class="foot" id="pickft" hidden style="text-align:left;padding:6px 16px 0">${tx("Confronto: o que cada posição fez contra o adversário nos últimos 8 jogos (por minuto), comparado com a média da liga. Duelo = titular provável da mesma posição.","Matchup: what each position did against the opponent in its last 8 games (per minute), vs the league average. Duel = probable starter at the same position.")}</p>`;
+  if(pre.length||live.length)html+=`<div class="sec"><div class="sec-t"><h2>Destaques da análise</h2><div class="seg" id="pmode" hidden><button type="button" data-pm="val">${tx('Valor','Value')}</button><button type="button" data-pm="prov">${tx('Prováveis','Likely')}</button><button type="button" data-pm="dif">${tx('Difíceis','Tough')}</button></div></div></div><div class="picks" id="picks"><div class="muted" style="font-size:13px;padding:8px 0">Analisando jogadores…</div></div><div class="prail" id="prail" hidden></div><p class="foot" id="pickft" hidden style="text-align:left;padding:6px 16px 0">${tx("Confronto: o que cada posição fez contra o adversário nos últimos 8 jogos (por minuto), comparado com a média da liga. Duelo = titular provável da mesma posição.","Matchup: what each position did against the opponent in its last 8 games (per minute), vs the league average. Duel = probable starter at the same position.")}</p>`;
   if(live.length&&dayOffset===0)html+=`<div id="lvpw"></div>`;
   if(live.length)html+=`<div class="sec"><div class="sec-t"><h2>Ao vivo</h2></div><div class="boards">${live.map(row).join('')}</div></div>`;
   if(pre.length)html+=`<div class="sec"><div class="sec-t"><h2>${dayOffset===0?'Mais tarde':'Jogos'}</h2></div><div class="boards">${pre.map(row).join('')}</div></div>`;
@@ -1014,7 +1015,7 @@ function hitRow(p,over){
 }
 /* ---------- Ao vivo: tira dos destaques o que já bateu e monta palpites pelo ritmo do jogo ---------- */
 let LIVEV={},DONEG=new Set(),PICKSHOW=null,PICKSIG='',LVPICK=[];
-const lvVal=(v,k)=>v?v[k]:0;
+const lvVal=(v,k)=>!v?0:k==='pra'?(v.pts||0)+(v.reb||0)+(v.ast||0):k==='tres'?(v.tres??v.tm??0):(v[k]||0);
 function pickHit(p,ln){if(DONEG.has(String(p.gid)))return true;const v=LIVEV[p.id];return !!(v&&ln!=null&&lvVal(v,p.key)>ln);}
 function lvParse(s){const out=[];for(const tb of (s.boxscore&&s.boxscore.players)||[]){const st=tb.statistics&&tb.statistics[0];if(!st||!st.athletes)continue;const N=st.names||st.labels||[];const ix=k=>N.indexOf(k);
   for(const a of st.athletes){const v=a.stats;if(!v||!v.length||!a.athlete)continue;const n=k=>+String(v[ix(k)]||'0').split('-')[0]||0;
@@ -1043,24 +1044,53 @@ async function liveTick(live,post){
     for(const x of top){const opp=g.c.competitors.find(t=>String(t.team.id)!==x.teamId);const me=g.c.competitors.find(t=>String(t.team.id)===x.teamId);
       cands.push({x,R,blow,qtx,clock:st.displayClock,opp:opp&&opp.team.abbreviation,home:me&&me.homeAway==='home',gid:g.e.id});}}
   await pool(cands,4,async c=>{const gl=await gamelog(c.x.id);const L=gl.filter(g=>g.min>0).slice(-10);if(L.length<4)return;c.L=L;});
+  const PBL={};await Promise.all([...new Set(cands.map(c=>c.gid))].map(async g=>{PBL[g]=await propBets(g);}));
   const out=[];
   for(const c of cands){if(!c.L)continue;const x=c.x,am=avg(c.L.map(g=>g.min));if(!am)continue;
     let share=Math.min(1,am/48);let rem=c.R*share*c.blow;if(x.pf>=5)rem*=.55;else if(x.pf>=4&&c.R>14)rem*=.85;
-    for(const k of ['pts','reb','ast']){const sa=avg(c.L.map(g=>g[k]));const line=lineFor(sa);if(line<(k==='pts'?9.5:2.5))continue;const cur=x[k];if(cur>line)continue;
-      const rate=(cur+sa/am*8)/(x.min+8),lam=rate*rem,need=Math.floor(line)+1-cur;if(need<(k==='pts'?4:2))continue;const ch=lvChance(lam,need,k);
-      if(ch>=55&&ch<=97)out.push({...c,k,line,cur,proj:cur+lam,ch,sa});}}
-  out.sort((a,b)=>b.ch-a.ch);const seen=new Set();LVPICK=out.filter(o=>{if(seen.has(o.x.id))return false;seen.add(o.x.id);return true;}).slice(0,8);
+    const pre=((PBL[c.gid]||{})[x.id]||[]).filter(b=>!b.ms&&b.ov);
+    for(const k of ['pts','reb','ast']){const sa=avg(c.L.map(g=>g[k]));const pl=(pre.find(b=>b.k===k)||{}).line;
+      /* expectativa de antes do jogo: linha da casa (quando existe) misturada com a média dos últimos 10 */
+      const base=pl!=null?(pl+.5)*.6+sa*.4:sa;if(base<(k==='pts'?8:2.5))continue;const cur=x[k];
+      const rate=(cur+base/am*8)/(x.min+8),lam=rate*rem,proj=cur+lam;
+      /* linha ao vivo: a mais alta (x,5) que ainda tem 60%+ de chance — perto de onde a casa estaria agora */
+      let best=null;for(let l=Math.floor(cur)+.5;l<=proj+12;l+=1){const ch=lvChance(lam,Math.floor(l)+1-cur,k);if(ch>=55)best={l,ch};else break;}
+      if(!best||best.ch>72||best.l-cur<(k==='pts'?3:1.5))continue;
+      out.push({...c,k,line:best.l,cur,proj,ch:best.ch,fair:100/best.ch,mid:Math.floor(proj)+.5,chm:lvChance(lam,Math.floor(proj)+1-cur,k),pl});}}
+  out.sort((a,b)=>a.ch-b.ch);const seen=new Set();LVPICK=out.filter(o=>{if(seen.has(o.x.id))return false;seen.add(o.x.id);return true;}).slice(0,8);
   const lab={pts:tx('Pontos','Points'),reb:tx('Rebotes','Rebounds'),ast:tx('Assistências','Assists')};
   const cards=LVPICK.map(o=>{const pc=Math.min(100,o.cur/(o.line+.5)*100),pj=Math.min(100,o.proj/(o.line+.5)*100);const warn=o.x.pf>=4?`<span class="lvw">${o.x.pf} ${tx('faltas','fouls')}</span>`:o.blow<1?`<span class="lvw">${tx('jogo decidido','blowout')}</span>`:'';
     return `<a class="card lvc" href="#/jogador/${o.x.id}"><div class="lvh">${img(headUrl(o.x.name,o.x.id),'head',o.x.name)}<div class="lvn"><b>${esc(o.x.name)}</b><span class="muted">${esc(tri(o.x.team))} ${o.home?'vs':'@'} ${esc(tri(o.opp))} · ${esc(o.qtx)} ${esc(o.clock||'')}</span></div><div class="lvp" style="color:${hcol(o.ch)}">${Math.round(o.ch)}%</div></div>
     <div class="lvl"><span>${lab[o.k]} <b>▲ ${f1(o.line)}</b></span><span class="muted">${tx('agora','now')} <b class="t1">${o.cur}</b> · ${tx('proj.','proj.')} ${f1(o.proj)}</span></div>
-    <div class="lvb"><i style="width:${pc.toFixed(0)}%"></i><em style="left:${pj.toFixed(0)}%"></em></div>${warn}</a>`;}).join('');
-  const html=`<div class="sec"><div class="sec-t"><h2 class="lvt"><i></i>${tx('Palpites ao vivo','Live picks')}</h2></div></div>${LVPICK.length?`<div class="lvs">${cards}</div>`:`<p class="muted" style="font-size:13px;margin:0;padding:6px 16px 0">${tx('Nenhum palpite forte agora. Atualiza a cada 10 s.','No strong live pick right now. Updates every 10 s.')}</p>`}<p class="foot" style="text-align:left;padding:6px 16px 0">${tx('Projeção = o ritmo dele neste jogo (puxado pela média dos últimos 10) × os minutos que ainda deve jogar, com desconto por faltas e jogo decidido. O palpite some quando a linha bate.','Projection = his pace in this game (pulled toward his last-10 average) × the minutes he should still play, discounted for fouls and blowouts. A pick disappears once the line is hit.')}</p>`;
+    <div class="lvb"><i style="width:${pc.toFixed(0)}%"></i><em style="left:${pj.toFixed(0)}%"></em></div><div class="bodd"><span><small>${tx('Odd justa','Fair odds')}</small><b>${tx(o.fair.toFixed(2).replace('.',','),o.fair.toFixed(2))}</b></span><span><small>${tx('Linha provável agora','Likely line now')}</small><b>${f1(o.mid)}</b></span><span><small>${tx('Chance nela','Chance there')}</small><b>${Math.round(o.chm)}%</b></span></div>${warn}</a>`;}).join('');
+  const html=`<div class="sec"><div class="sec-t"><h2 class="lvt"><i></i>${tx('Palpites ao vivo','Live picks')}</h2></div></div>${LVPICK.length?`<div class="lvs">${cards}</div>`:`<p class="muted" style="font-size:13px;margin:0;padding:6px 16px 0">${tx('Nenhum palpite forte agora. Atualiza a cada 10 s.','No strong live pick right now. Updates every 10 s.')}</p>`}<p class="foot" style="text-align:left;padding:6px 16px 0">${tx('As casas não divulgam a linha ao vivo pra gente, então o app estima: projeção = o ritmo dele neste jogo (puxado pela linha de antes do jogo e pela média dos últimos 10) × os minutos que ainda deve jogar, com desconto por faltas e jogo decidido. A linha do palpite é a mais alta com 55% ou mais de chance (odd justa entre 1,40 e 1,80). “Linha provável agora” é perto de onde a casa deve estar. Só tem valor se a sua casa pagar acima da odd justa nessa linha, ou der uma linha mais baixa. O palpite some quando a linha bate.','Books don’t share live lines with us, so the app estimates them: projection = his pace in this game (pulled toward the pregame line and his last-10 average) × minutes left, discounted for fouls and blowouts. The pick line is the highest with 55%+ chance (fair odds 1.40–1.80). “Likely line now” is near where the book should be. It’s only value if your book pays above the fair odds at that line, or offers a lower line. A pick disappears once the line is hit.')}</p>`;
   const W2=document.getElementById('lvpw');if(W2){if(W2.innerHTML)quietHTML(W2,html);else W2.innerHTML=html;}
   }finally{lvBusy=false;}
 }
 function hitSigAll(){return PICKSIG_LIST().map(p=>(pickHit(p,p.sl)||pickHit(p,p.hl))?p.id+p.key:'').join(',')+'|'+[...DONEG].join(',');}
 let PICKSIG_LIST=()=>[];
+/* linhas reais das casas (jogador): total mais/menos e marcos "X ou mais", com odd */
+const PBK={'Total Points':['pts','ou'],'Total Rebounds':['reb','ou'],'Total Assists':['ast','ou'],'Total Points, Rebounds, and Assists':['pra','ou'],'Total 3-Point Field Goals':['tres','ou'],'Points Milestones':['pts','ms'],'Rebounds Milestones':['reb','ms'],'Assists Milestones':['ast','ms'],'Points + Assists + Rebounds Milestones':['pra','ms'],'3-Point Field Goals Milestones':['tres','ms']};
+async function propBets(eid){try{const j=await get(`https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/${eid}/competitions/${eid}/odds/100/propBets?limit=1000`,600000);
+  const M={},n={};
+  for(const it of j.items||[]){const t=PBK[it.type&&it.type.name];if(!t)continue;const aid=((it.athlete&&it.athlete.$ref||'').match(/athletes\/(\d+)/)||[])[1];if(!aid)continue;
+    const v=it.current&&it.current.target&&it.current.target.value;const d=parseFloat(it.odds&&it.odds.decimal&&it.odds.decimal.value);if(v==null||!(d>1.01))continue;
+    const A=M[aid]||(M[aid]=[]);if(t[1]==='ms')A.push({k:t[0],line:v-.5,ov:true,odd:d,ms:1});else{const q=aid+t[0]+v;n[q]=(n[q]||0)+1;A.push({k:t[0],line:v,ov:n[q]===1,odd:d});}}
+  for(const id in M){const A=M[id];
+    M[id]=A.filter(b=>!(b.ms&&A.some(x=>!x.ms&&x.ov&&x.k===b.k&&x.line===b.line)));
+    for(const b of M[id]){if(b.ms){b.imp=1/b.odd/1.06;continue;}const o=A.find(x=>!x.ms&&x.k===b.k&&x.line===b.line&&x.ov!==b.ov);b.imp=o?(1/b.odd)/(1/b.odd+1/o.odd):1/b.odd/1.045;}}
+  return M;}catch(e){return {};}}
+/* chance de fazer k ou mais: binomial negativa com a média ponderada dele e a variação real dos jogos */
+function nbAtLeast(mu,vr,k){k=Math.max(0,Math.ceil(k));if(!(mu>0))return 0;let c=0;
+  if(vr<=mu*1.02){let t=Math.exp(-mu);for(let i=0;i<k;i++){c+=t;t*=mu/(i+1);}return Math.max(0,1-c);}
+  const r=mu*mu/(vr-mu),q=mu/vr;let t=Math.pow(q,r);for(let i=0;i<k;i++){c+=t;t*=(i+r)/(i+1)*(1-q);}return Math.max(0,Math.min(1,1-c));}
+function mkBet(r,b,adj){const f=STATS[b.k][1];const G=r.gl.filter(g=>g.min>0);const v=G.map(f);if(v.length<5)return null;const side=G.filter(g=>g.home===r.home).map(f);const l10=v.slice(-10);
+  const ms=avg(v),mu=(avg(l10)*.45+ms*.35+(side.length>=3?avg(side):ms)*.2)*(adj||1);
+  const vr=Math.max(mu*1.1,v.reduce((s,x)=>s+(x-ms)**2,0)/Math.max(1,v.length-1)*(mu/Math.max(ms,.1)));
+  const h=a=>a.length?a.filter(x=>x>b.line).length/a.length:null;
+  const po=nbAtLeast(mu,vr,Math.floor(b.line)+1)*.6+(h(l10)*.5+h(v)*.3+(h(side)??h(v))*.2)*.4;
+  const pp=(b.ov?po:1-po)*.65+b.imp*.35;
+  return Object.assign({},r,{key:b.k,line:b.line,sl:b.line,hl:b.line,ov:b.ov,odd:b.odd,imp:b.imp,pp,ev:pp*b.odd-1,edge:pp-b.imp,vals:v,l10,side,bet:1,b,mu:r.mu,fp:pp*100,p:pp*100,proj:mu});}
 async function buildPicks(evs){
   const box=document.getElementById('picks');if(!box)return;
   const cands=[];
@@ -1084,7 +1114,15 @@ async function buildPicks(evs){
     const h=a=>a.length?a.filter(v=>v>hl).length/a.length*100:null;const q10=h(l);if(q10<25||q10>60)continue;
     r.hl=hl;r.hq=q10*0.5+h(r.vals)*0.3+(h(r.side)??h(r.vals))*0.2;}
   const difC=res.filter(r=>r.hl!=null&&r.hq>=20&&r.hq<=62).sort((a,b)=>b.hq-a.hq).slice(0,10);
-  const muSet=[...new Set([...top,...provC,...difC])];
+  const PBM={};await Promise.all([...new Set(res.map(r=>r.gid))].map(async g=>{PBM[g]=await propBets(g);}));
+  const allB=[];{const sp=new Set();const PRE=new Set(evs.filter(e=>((e.status||e.competitions[0].status||{}).type||{}).state==='pre').map(e=>String(e.id)));for(const r of res){if(sp.has(r.id)||!PRE.has(String(r.gid)))continue;sp.add(r.id);for(const b of ((PBM[r.gid]||{})[r.id]||[])){const o=mkBet(r,b,1);if(o)allB.push(o);}}}
+  const HASB=allB.length>0;let valC=[],bpC=[],bdC=[];
+  const pickB=()=>{const one=a=>{const s=new Set();return a.filter(o=>{if(s.has(o.id))return false;s.add(o.id);return true;});};
+    valC=one(allB.filter(o=>o.odd>=1.7&&o.odd<=4&&o.edge>=.03&&o.pp>=.33).sort((a,b)=>b.ev-a.ev)).slice(0,10);
+    bpC=one(allB.filter(o=>o.odd>=1.45&&o.pp>=.6&&o.edge>=-.01).sort((a,b)=>b.ev-a.ev||b.pp-a.pp)).slice(0,10);
+    bdC=one(allB.filter(o=>o.odd>=2.5&&o.odd<=5.5&&o.pp>=.22&&o.edge>=.02).sort((a,b)=>b.ev-a.ev)).slice(0,10);};
+  if(HASB)pickB();
+  const muSet=HASB?[...new Set([...valC,...bpC,...bdC])]:[...new Set([...top,...provC,...difC])];
   box.innerHTML=`<div class="muted" style="font-size:13px;padding:8px 0">${tx('Analisando adversários (defesa por posição, ritmo, duelos)…','Analyzing opponents (defense by position, pace, matchups)…')}</div>`;
   /* escalações prováveis/confirmadas dos jogos envolvidos */
   const LU={};
@@ -1095,30 +1133,32 @@ async function buildPicks(evs){
   await Promise.all(muSet.map(async c=>{try{const meL=LU[c.teamId],opL=LU[c.oppId];const pos=(meL&&meL.posMap&&meL.posMap[c.id])||c.pos;
     const mu=await Promise.race([matchupInfo({pid:c.id,grp:GRP(pos),key:c.key,oppId:c.oppId,oppAb:c.opp,gl:c.gl,line:c.line,meL,opL}),new Promise(r=>setTimeout(()=>r(null),8000))]);
     if(mu){c.mu=mu;c.p=c.fp*0.6+mu.mp*0.4;}}catch(e){}}));
+  if(HASB){for(const c of muSet){if(!c.bet)continue;if(c.mu&&c.mu.m!=null){const n=mkBet(c,c.b,1+Math.max(-.12,Math.min(.12,c.mu.m))*.6);if(n)Object.assign(c,n,{mu:c.mu});}c.p=c.pp*100;}pickB();}
   if(!document.body.contains(box))return;
   top.sort((a,b)=>Math.abs(b.p-50)-Math.abs(a.p-50));
   for(const c of provC){const t=c.mu&&c.mu.tag[0];c.pq=Math.min(99,c.pq0+(t==='m-up'?3:t==='m-dn'?-10:0));}
   provC.sort((a,b)=>b.pq-a.pq);
   const provL=(()=>{const ok=provC.filter(c=>!(c.mu&&c.mu.tag[0]==='m-dn'));return ok.length>=3?ok:provC;})();
-  const card=(p0,prov,dif)=>{const p=prov?{...p0,line:p0.sl}:dif?{...p0,line:p0.hl}:p0;const max=Math.max(...p.l10,p.line);const bars=p.l10.map(v=>`<i style="height:${Math.max(2,Math.round(v/max*30))}px;background:${v>p.line?'var(--up)':'var(--down)'}"></i>`).join('');
-    const pp=Math.round(prov?p.pq:dif?p.hq:p.p);const mu=p.mu;const ov=prov||dif||pp>=50;
+  const card=(p0,prov,dif)=>{if(p0.bet){prov=dif=false;}const p=p0.bet?p0:prov?{...p0,line:p0.sl}:dif?{...p0,line:p0.hl}:p0;const max=Math.max(...p.l10,p.line);const bars=p.l10.map(v=>`<i style="height:${Math.max(2,Math.round(v/max*30))}px;background:${v>p.line?'var(--up)':'var(--down)'}"></i>`).join('');
+    const pp=Math.round(p.bet?p.pp*100:prov?p.pq:dif?p.hq:p.p);const mu=p.mu;const ov=p.bet?p.ov:prov||dif||pp>=50;const HC=p.bet?(p.edge>=.03?'var(--up)':'var(--mid)'):hcol(pp);const OD=x=>tx(x.toFixed(2).replace('.',','),x.toFixed(2));
     const why=mu?mu.R.filter(r=>r.k!=='h2h'||mu.R.length<3).slice(0,2):[];
-    return `<a class="card pick" href="#/jogador/${p.id}"><div style="display:flex;gap:10px;align-items:center">${img(headUrl(p.name,p.id),'head md',p.name)}<div style="min-width:0;flex:1"><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div><div class="muted" style="font-size:12px">${esc(tri(p.team))} ${p.home?'vs':'@'} ${esc(tri(p.opp))}${mu?' · '+esc(GRPN(mu.grp)):''}</div></div>${dif?muTag(['m-dn',tx('Difícil','Tough')]):mu?muTag(mu.tag):''}</div>
-    <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="t2" style="font-size:12px">${STATS[p.key][0]}</div><div class="disp" style="font-size:22px;color:${hcol(pp)}">${ov?'▲':'▼'} ${f1(p.line)}</div></div><div class="spark">${bars}</div></div>
+    return `<a class="card pick" href="#/jogador/${p.id}"><div style="display:flex;gap:10px;align-items:center">${img(headUrl(p.name,p.id),'head md',p.name)}<div style="min-width:0;flex:1"><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div><div class="muted" style="font-size:12px">${esc(tri(p.team))} ${p.home?'vs':'@'} ${esc(tri(p.opp))}${mu?' · '+esc(GRPN(mu.grp)):''}</div></div>${p.bet?muTag([p.edge>=.03?'m-up':'m-md',tx('Odd ','Odds ')+OD(p.odd)]):dif?muTag(['m-dn',tx('Difícil','Tough')]):mu?muTag(mu.tag):''}</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="t2" style="font-size:12px">${STATS[p.key][0]}</div><div class="disp" style="font-size:22px;color:${HC}">${ov?'▲':'▼'} ${f1(p.line)}</div></div><div class="spark">${bars}</div></div>${p.bet?`<div class="bodd"><span><small>${tx('Nossa chance','Our chance')}</small><b style="color:${HC}">${pp}%</b></span><span><small>${tx('Chance da casa','Book chance')}</small><b>${Math.round(p.imp*100)}%</b></span><span><small>${tx('Média esperada','Expected')}</small><b>${f1(p.proj)}</b></span></div>`:''}
     ${mu?`<div class="mbox">${duelHtml(mu,p.key)}${why.length?`<ul class="why">${why.map(r=>`<li class="${r.w>0?'pos':'neg'}">${esc(r.t)}</li>`).join('')}</ul>`:`<div class="muted" style="font-size:11px">${tx('Adversário dentro da média da liga para essa posição.','Opponent is league-average against this position.')}</div>`}</div>`:''}
     ${hitRow(p,ov)}<div class="pmore"><span class="pm1">${tx('Ver mais','See more')} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="pm2">${tx('Ver menos','See less')}</span><span class="pgo">${tx('Ver jogador ›','View player ›')}</span></div></a>`;};
-  const mnote={prov:tx('Prováveis: linhas que ele passou em 8 ou mais dos últimos 10 jogos.','Likely: lines he cleared in 8+ of his last 10 games.'),dif:tx('Difíceis: linhas acima da média que ele passou em só 3 a 6 dos últimos 10 jogos. Mais arriscado, odd maior.','Tough: lines above his average that he cleared in only 3 to 6 of his last 10 games. Riskier, bigger odds.')};
-  let mode=store.get('pmode','prov');if(!provL.length)mode='dif';
+  const mnote={val:tx('Valor: linhas reais de uma casa de apostas em que a nossa chance é maior que a da casa, com odd de 1,70 ou mais. A chance mistura a média recente (últimos 10 pesam mais), casa/fora, a variação jogo a jogo e o adversário.','Value: real sportsbook lines where our chance beats the book’s, odds 1.70+. Our chance blends recent form (last 10 weigh more), home/away, game-to-game spread and the opponent.'),prov:HASB?tx('Prováveis: linhas reais da casa com odd de 1,45 ou mais e chance de 60% ou mais pela nossa análise.','Likely: real sportsbook lines, odds 1.45+, 60%+ by our analysis.'):tx('Prováveis: linhas que ele passou em 8 ou mais dos últimos 10 jogos.','Likely: lines he cleared in 8+ of his last 10 games.'),dif:HASB?tx('Difíceis: odd entre 2,50 e 5,50 em que a nossa chance ainda supera a da casa. Mais arriscado, retorno maior.','Tough: odds 2.50–5.50 where our chance still beats the book’s. Riskier, bigger payout.'):tx('Difíceis: linhas acima da média que ele passou em só 3 a 6 dos últimos 10 jogos. Mais arriscado, odd maior.','Tough: lines above his average that he cleared in only 3 to 6 of his last 10 games. Riskier, bigger odds.')};
+  const PL={val:valC,prov:HASB?bpC:provL,dif:HASB?bdC:difC};let mode=store.get('pmode',HASB?'val':'prov');if(mode==='val'&&!HASB)mode='prov';if(!PL[mode].length)mode=['val','prov','dif'].find(k=>PL[k].length)||mode;
   const seg=document.getElementById('pmode');
-  const show=m=>{mode=m;store.set('pmode',m);const L=(m==='prov'?provL:difC).filter(p=>!pickHit(p,m==='prov'?p.sl:p.hl)).slice(0,8);
+  if(seg){const vb=seg.querySelector('[data-pm=val]');if(vb)vb.hidden=!HASB;}
+  const show=m=>{mode=m;store.set('pmode',m);const L=PL[m].filter(p=>!pickHit(p,m==='prov'?p.sl:p.hl)).slice(0,8);
     let b=document.getElementById('picks');if(b!==box||b.dataset.r){const nb=b.cloneNode(false);b.replaceWith(nb);b=nb;}b.dataset.r=1;
-    b.innerHTML=L.length?L.map(p=>card(p,m==='prov',m==='dif')).join(''):`<div class="muted" style="font-size:13px;padding:8px 0">${m==='dif'?tx('Nenhuma linha difícil para esta data.','No tough lines for this date.'):tx('Nenhuma linha provável para esta data.','No likely lines for this date.')}</div>`;
+    b.innerHTML=L.length?L.map(p=>card(p,m==='prov',m==='dif')).join(''):`<div class="muted" style="font-size:13px;padding:8px 0">${m==='val'?tx('Nenhuma aposta de valor para esta data.','No value bets for this date.'):m==='dif'?tx('Nenhuma linha difícil para esta data.','No tough lines for this date.'):tx('Nenhuma linha provável para esta data.','No likely lines for this date.')}</div>`;
     if(seg){seg.hidden=false;seg.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x.dataset.pm===m);x.setAttribute('aria-pressed',x.dataset.pm===m);});}
     const ft=document.getElementById('pickft');if(ft){ft.hidden=false;ft.textContent=mnote[m]+(L.some(p=>p.mu)?' '+tx("Confronto: o que cada posição fez contra o adversário nos últimos 8 jogos (por minuto), comparado com a média da liga. Duelo = titular provável da mesma posição.","Matchup: what each position did against the opponent in its last 8 games (per minute), vs the league average. Duel = probable starter at the same position."):'');}
     b.addEventListener('click',ev=>{const c=ev.target.closest('.pick');if(!c||ev.target.closest('.pgo'))return;ev.preventDefault();const o=c.classList.toggle('open');c.setAttribute('aria-expanded',o);});
     pickRail(b);};
   if(seg)seg.querySelectorAll('button').forEach(x=>x.onclick=()=>{if(x.dataset.pm!==mode)show(x.dataset.pm);});
-  show(mode);PICKSHOW=()=>{if(document.getElementById('picks'))show(mode);};PICKSIG_LIST=()=>[...provL,...difC];PICKSIG=hitSigAll();
+  show(mode);PICKSHOW=()=>{if(document.getElementById('picks'))show(mode);};PICKSIG_LIST=()=>[...PL.val,...PL.prov,...PL.dif];PICKSIG=hitSigAll();
 }
 
 /* ---------- Tela: Jogo ---------- */
@@ -2004,7 +2044,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261207224000';
+const BUILD='r20261208021020';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
