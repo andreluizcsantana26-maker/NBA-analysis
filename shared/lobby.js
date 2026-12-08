@@ -120,6 +120,7 @@ html[data-theme=light] #szlb .zdr{border-color:transparent;box-shadow:0 10px 22p
 #szlb .zlg{height:30px;aspect-ratio:5.93;background:url(brand/logo.svg?v=6) left center/contain no-repeat}
 html[data-theme=light] #szlb .zlg{background-image:url(brand/logo-light.svg?v=6)}
 #szlb .zdr .art.ph{object-fit:cover}
+#szlb .zdr.n .zbl{display:none}
 @keyframes szin{from{opacity:0}to{opacity:1}}
 @keyframes szping{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.85)}}
 @media(prefers-reduced-motion:reduce){#szlb,#szlb *{animation:none!important;transition:none!important}}
@@ -235,7 +236,7 @@ function lobby(manual){
   '<div class="zside"><div class="zhd"><h1>'+esc(wd+', '+dd)+'</h1></div>'+
    '<nav class="zdrs" aria-label="'+T('Esportes','Sports')+'">'+
     '<a class="zdr f" href="futebol.html" data-k="f" data-sz>'+'<img class="art ph" src="brand/lobby-futebol.jpg?v=1" alt="" decoding="async" style="object-position:50% 62%">'+ICF+'<b>'+T('Futebol','Football')+'</b><span class="zdc" id="szcf">…</span></a>'+
-    '<a class="zdr n" href="./" data-k="n" data-sz>'+'<img class="art ph" src="brand/lobby-nba.jpg?v=2" alt="" decoding="async" style="object-position:30% 16%">'+ICN+'<b>NBA</b><span class="zdc" id="szcn">…</span></a>'+
+    '<a class="zdr n" href="./" data-k="n" data-sz>'+'<img class="art ph" src="brand/lobby-nba.jpg?v=4" alt="" decoding="async" style="object-position:40% 42%">'+ICN+'<b>NBA</b><span class="zdc" id="szcn">…</span></a>'+
     '<a class="zdr u" href="ufc.html" data-k="u" data-sz>'+'<img class="art ph" src="brand/lobby-ufc.jpg?v=1" alt="" decoding="async" style="object-position:50% 62%">'+ICU+'<b>UFC</b><span class="zdc" id="szcu">…</span></a>'+
    '</nav></div>'+
  '</div>';
