@@ -855,13 +855,14 @@ async function viewHoje(silent){
   setNav('hoje');
   const sy=silent?window.scrollY:0;
   const base=new Date();base.setDate(base.getDate()+dayOffset);
-  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i-3);return d;});
+  const days=[...Array(25)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i-3);return d;});
   const wd=LANG==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['dom','seg','ter','qua','qui','sex','sáb'];
   const dayHtml=days.map((d,i)=>`<button class="day ${i-3===dayOffset?'on':''}" data-off="${i-3}"><span>${wd[d.getDay()]}</span><b>${d.getDate()}</b></button>`).join('');
-  const titulo=dayOffset===0?'Hoje':dayOffset===-1?'Ontem':dayOffset===1?'Amanhã':base.toLocaleDateString(LOC,{weekday:'long'});
+  const titulo=dayOffset===0?'Hoje':dayOffset===-1?'Ontem':dayOffset===1?'Amanhã':(w=>w.charAt(0).toUpperCase()+w.slice(1))(base.toLocaleDateString(LOC,{weekday:'long'}));
   if(!silent||!document.getElementById('hj')){
     app.innerHTML=`<div class="hdr"><div><span class="szw szn szhome"><span>Stats</span><span class="z">Z<i></i>ne</span></span><div class="muted" style="font-size:12px">${esc(base.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'}))}</div><h1>${esc(titulo)}</h1></div></div><div class="days">${dayHtml}</div><div id="hj"><div class="spin"></div></div>`;
     app.querySelectorAll('.day').forEach(b=>b.onclick=()=>{dayOffset=+b.dataset.off;viewHoje();});
+    {const dOn=app.querySelector('.day.on'),dd=dOn&&dOn.parentElement;if(dd){const a=dOn.getBoundingClientRect(),c=dd.getBoundingClientRect();dd.scrollLeft+=a.left-c.left-(c.width-a.width)/2;}}
   }
   let sb;try{sb=await get(`${ESPN}/scoreboard?dates=${ymd(base)}`,8000);}catch(e){if(!silent)document.getElementById('hj').innerHTML=`<div class="empty">Não consegui carregar os jogos (${esc(e.message)}).</div>`;return;}
   const evs=sb.events||[];
@@ -2077,7 +2078,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261208144817';
+const BUILD='r20261208144934';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});

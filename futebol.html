@@ -796,7 +796,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261208144817';
+const BUILD='r20261208144934';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
@@ -1130,7 +1130,7 @@ const LIVE={on:(()=>{try{return sessionStorage.getItem('flive')==='1';}catch(e){
 const COL=new Set((()=>{try{return JSON.parse(localStorage.getItem('fcol')||'[]');}catch(e){return [];}})());
 const saveCOL=()=>{try{localStorage.setItem('fcol',JSON.stringify([...COL]));}catch(e){}};
 function dayStrip(){const t0=new Date();t0.setHours(12,0,0,0);let h='';
- for(let i=-3;i<=7;i++){const d=new Date(t0);d.setDate(d.getDate()+i);const k=ymd(d);
+ for(let i=-3;i<=21;i++){const d=new Date(t0);d.setDate(d.getDate()+i);const k=ymd(d);
   const wd=i===0?tx('Hoje','Today'):i===1?tx('Amanhã','Tmrw'):i===-1?tx('Ontem','Yday'):d.toLocaleDateString(LOC,{weekday:'short'}).replace('.','');
   h+=`<button class="day ${k===curDate?'on':''}" aria-pressed="${k===curDate}" data-d="${k}"><span>${esc(wd)}</span><b>${d.getDate()}</b></button>`;}
  return `<div class="days" id="days">${h}</div>`;}
