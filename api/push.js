@@ -1,5 +1,15 @@
 import { metric } from '@vercel/functions';
 import { saveSubscription, removeSubscription, runPushTick } from '../lib/push-core.js';
+import { verifyIdToken } from '../middleware.js';
+
+const PROJECT_ID = 'stats-zone-bdb07';
+/* só quem está logado (cookie sz_t com token válido do Firebase) pode cadastrar avisos */
+async function logado(request) {
+  const c = request.headers.get('cookie') || '';
+  let tok = '';
+  for (const part of c.split(';')) { const i = part.indexOf('='); if (i > 0 && part.slice(0, i).trim() === 'sz_t') tok = part.slice(i + 1).trim(); }
+  try { return Boolean(await verifyIdToken(tok, PROJECT_ID)); } catch { return false; }
+}
 
 export async function GET() {
   const publicKey = process.env.VAPID_PUBLIC_KEY || '';
@@ -12,6 +22,7 @@ export async function GET() {
 export async function POST(request) {
   const t0 = performance.now();
   try {
+    if (!(await logado(request))) return Response.json({ ok: false, error: 'login_required' }, { status: 401 });
     const body = await request.json();
     const sub = body && body.subscription;
     if (!sub || typeof sub.endpoint !== 'string' || !sub.keys?.p256dh || !sub.keys?.auth) {
