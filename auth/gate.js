@@ -201,7 +201,7 @@
       FB.signInWithEmailAndPassword(auth, em, pw).then(function () { okReset(); P[2].value = ''; }).catch(function (e) { fail(); P[2].value = ''; show(m, 'err', errText(e)); busy(btn, false, LB); });
     });
     screen([title(t('Entre na', 'Enter the'), t('arena', 'arena')), el('p', { class: 'sub', text: t('Números, tendências e confrontos de cada jogo de futebol, NBA e UFC.', 'Numbers, trends and matchups for every football, NBA and UFC game.') }),
-      tabs('in', function () { return E[2].value.trim(); }), form]);
+      tabs('in', function () { return E[2].value.trim(); }), form, payBox('')]);
   }
 
   function viewSignup(prefill) {
