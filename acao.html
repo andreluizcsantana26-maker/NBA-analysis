@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>StatsZone · Conta</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="StatsZone">
+<link rel="apple-touch-icon" href="/icon-180.png?v=6">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=6">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#05070A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05070A;--s1:#0D1117;--s2:#131922;--line:#222A35;--t1:#F2F4F7;--t2:#9AA4B2;--t3:#6B7584;--acc:#FF7A2F;--lime:#C8F23D;--gold:#FFD23F}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center}
+.top{width:100%;max-width:440px;padding:calc(env(safe-area-inset-top) + 26px) 22px 0}
+.lg{display:block;height:36px;width:190px;background:url(/brand/logo.svg?v=6) left center/contain no-repeat}
+/* faixa dupla: as duas arenas (futebol lima, NBA dourado) */
+.arenas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:18px 0 0}
+.arenas span{height:64px;border-radius:10px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:0 10px 8px;font:800 italic 20px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#fff;border:1px solid rgba(255,255,255,.08);background:#111 center/cover no-repeat}
+.arenas span::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 20%,rgba(0,0,0,.75))}
+.arenas b{position:relative;font:inherit}
+.arenas .ft{background-image:url(/brand/lobby-futebol.jpg?v=1);background-position:50% 62%}
+.arenas .bk{background-image:url(/brand/lobby-nba.jpg?v=4);background-position:40% 30%}
+.arenas .uf{background-image:url(/brand/lobby-ufc.jpg?v=1);background-position:50% 62%}
+#szauth{width:100%;max-width:440px;padding:0 22px calc(env(safe-area-inset-bottom) + 28px);flex:1}
+.card{padding-top:20px}
+h1{font:800 italic 42px/.92 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.005em;margin:0 0 10px}
+h1 em{font-style:inherit;color:var(--acc)}
+.sub{color:var(--t2);margin:0 0 20px;font-size:14.5px}
+.sub b{color:var(--t1);font-weight:600;word-break:break-all}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 6px}
+.seg button{height:40px;border:0;border-radius:9px;background:none;color:var(--t2);font:600 14.5px Inter,sans-serif;cursor:pointer}
+.seg button.on{background:var(--s2);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
+label{display:block;font-size:13px;font-weight:600;color:#C5CCD6;margin:14px 0 6px}
+.fld{position:relative}
+input{width:100%;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--t1);padding:0 14px;font:inherit;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,122,47,.2)}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px var(--s1) inset;-webkit-text-fill-color:var(--t1);caret-color:var(--t1)}
+.fld input{padding-right:78px}
+.eye{position:absolute;right:6px;top:7px;height:36px;padding:0 12px;border:0;background:none;color:var(--t2);font:600 13px Inter,sans-serif;cursor:pointer;border-radius:8px}
+.row{display:flex;justify-content:flex-end;margin-top:4px}
+.lnk{background:none;border:0;color:var(--acc);font:600 14px Inter,sans-serif;cursor:pointer;padding:10px 0;min-height:44px}
+.btn{display:block;margin-top:18px;height:52px;border-radius:14px;border:0;background:var(--acc);color:#140700;font:700 16px Inter,sans-serif;cursor:pointer;width:100%;transition:transform .08s,opacity .15s}
+.btn:active{transform:scale(.985)}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.sec{background:var(--s1);color:var(--t1);border:1px solid var(--line);margin-top:10px}
+.eye:focus-visible,.lnk:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.alt{margin-top:18px;text-align:center;color:var(--t2);font-size:14px}
+.msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:14px;display:none}
+.msg.err{display:block;background:rgba(239,68,68,.1);color:#FCA5A5;border:1px solid rgba(239,68,68,.3)}
+.msg.ok{display:block;background:rgba(200,242,61,.08);color:#DDF58A;border:1px solid rgba(200,242,61,.25)}
+ul.rq{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+ul.rq li{font-size:12px;color:var(--t3);background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+ul.rq li.ok{color:var(--lime);border-color:rgba(200,242,61,.3)}
+.wait{padding:40px 0;color:var(--t2);font-size:15px;display:flex;align-items:center;gap:10px}
+.wait::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--acc);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.foot{margin-top:26px;font-size:12px;color:var(--t3);text-align:center}
+@media(min-width:700px){body{justify-content:center}.top{padding-top:40px}}
+@media(prefers-reduced-motion:reduce){.wait::before{animation:none}.btn{transition:none}}
+.ic{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:6px 0 16px;background:rgba(255,122,47,.12);color:var(--acc)}
+.ic.ok{background:rgba(34,197,94,.12);color:#4ADE80}.ic.er{background:rgba(239,68,68,.12);color:#F87171}
+.ic svg{width:28px;height:28px}
+a.btn{text-align:center;line-height:52px;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="lg" role="img" aria-label="StatsZone"></span>
+  <div class="arenas" aria-hidden="true"><span class="ft"><b>Futebol</b></span><span class="bk"><b>NBA</b></span><span class="uf"><b>UFC</b></span></div>
+</div>
+<main id="szauth" aria-live="polite"><div class="wait" id="szwait">Carregando…</div></main>
+<script src="/auth/config.js?v=3"></script>
+<script>
+/* Página das ações dos emails (confirmar email, trocar senha, desfazer troca de email).
+   O link do email do Firebase aponta para cá (Modelos > Personalizar URL de ação).
+   Usa a API REST do Firebase Authentication: nada de senha fica guardado aqui. */
+(function(){
+var EN=(function(){try{return localStorage.getItem('lang')==='en'||/^en/.test(new URLSearchParams(location.search).get('lang')||'');}catch(e){return false;}})();
+var t=function(p,e){return EN?e:p;};
+document.documentElement.lang=EN?'en':'pt-BR';
+var Q=new URLSearchParams(location.search),mode=Q.get('mode'),code=Q.get('oobCode');
+var KEY=(window.SZ_FIREBASE&&window.SZ_FIREBASE.apiKey)||Q.get('apiKey');
+var M=document.getElementById('szauth');
+var ICO={ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ er:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/><circle cx="12" cy="12" r="9.5"/></svg>',
+ key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>'};
+function el(tag,a,kids){var e=document.createElement(tag);for(var k in (a||{})){if(k==='text')e.textContent=a[k];else if(k==='html')e.innerHTML=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k]);}(kids||[]).forEach(function(c){if(c)e.appendChild(c);});return e;}
+function title(a,b){var h=el('h1');h.appendChild(document.createTextNode(a+' '));h.appendChild(el('em',{text:b}));return h;}
+function screen(kids){M.innerHTML='';M.appendChild(el('div',{class:'card'},kids));}
+function goApp(){return el('a',{class:'btn',href:'/',text:t('Abrir o StatsZone','Open StatsZone')});}
+function done(kind,h1a,h1b,txt,extra){screen([el('div',{class:'ic '+kind,html:ICO[kind==='ok'?'ok':'er']}),title(h1a,h1b),el('p',{class:'sub',text:txt}),extra||goApp(),el('p',{class:'foot',text:'StatsZone · statszone.vercel.app'})]);}
+function api(path,body){return fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+path+'?key='+encodeURIComponent(KEY),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j.error&&j.error.message)||'ERRO');return j;});});}
+function erroCodigo(e){var m=String(e&&e.message||'');
+ if(/EXPIRED_OOB_CODE/.test(m))return t('Esse link venceu. Peça um novo no StatsZone.','This link has expired. Request a new one in StatsZone.');
+ if(/INVALID_OOB_CODE/.test(m))return t('Esse link já foi usado ou não é válido. Se você já confirmou, é só entrar.','This link was already used or is invalid. If you already confirmed, just sign in.');
+ if(/USER_DISABLED/.test(m))return t('Essa conta foi desativada.','This account was disabled.');
+ if(/WEAK_PASSWORD|PASSWORD_DOES_NOT_MEET/.test(m))return t('Essa senha é fraca. Use 8 ou mais caracteres, com letras e números.','That password is too weak. Use 8+ characters with letters and numbers.');
+ return t('Não deu certo agora. Tente abrir o link de novo.','Something went wrong. Try opening the link again.');}
+if(!mode||!code||!KEY){done('er',t('Link','Invalid'),t('inválido','link'),t('Abra o link direto do email que o StatsZone mandou.','Open the link straight from the StatsZone email.'));return;}
+if(mode==='verifyEmail'){
+ api('update',{oobCode:code}).then(function(){done('ok',t('Email','Email'),t('confirmado','confirmed'),t('Tudo certo! Sua conta está ativa. Agora é só entrar com seu email e senha.','All set! Your account is active. Now just sign in with your email and password.'));})
+ .catch(function(e){done('er',t('Não foi','Could not'),t('possível','confirm'),erroCodigo(e));});
+}else if(mode==='resetPassword'){
+ api('resetPassword',{oobCode:code}).then(function(j){
+  var email=j.email||'';
+  var lab=el('label',{for:'szp',text:t('Nova senha','New password')});
+  var inp=el('input',{id:'szp',type:'password',autocomplete:'new-password',maxlength:'128',required:''});
+  var eye=el('button',{type:'button',class:'eye',text:t('Mostrar','Show')});eye.onclick=function(){var s=inp.type==='password';inp.type=s?'text':'password';eye.textContent=s?t('Ocultar','Hide'):t('Mostrar','Show');};
+  var lab2=el('label',{for:'szp2',text:t('Repita a nova senha','Repeat the new password')});
+  var inp2=el('input',{id:'szp2',type:'password',autocomplete:'new-password',maxlength:'128',required:''});
+  var list=el('ul',{class:'rq'});var msg=el('div',{class:'msg',role:'alert'});
+  var btn=el('button',{type:'submit',class:'btn',text:t('Salvar nova senha','Save new password')});
+  var R=function(pw){return [[pw.length>=8,t('8+ caracteres','8+ characters')],[/[A-Za-zÀ-ÿ]/.test(pw),t('Uma letra','A letter')],[/[0-9]/.test(pw),t('Um número','A number')]];};
+  var upd=function(){list.innerHTML='';R(inp.value).forEach(function(r){list.appendChild(el('li',{class:r[0]?'ok':'',text:(r[0]?'✓ ':'')+r[1]}));});};inp.addEventListener('input',upd);upd();
+  var f=el('form',{novalidate:''},[lab,el('div',{class:'fld'},[inp,eye]),list,lab2,inp2,btn,msg]);
+  f.onsubmit=function(ev){ev.preventDefault();msg.className='msg';
+   if(!R(inp.value).every(function(r){return r[0];})){msg.className='msg err';msg.textContent=t('A senha precisa ter 8+ caracteres, com letras e números.','Password needs 8+ characters with letters and numbers.');return;}
+   if(inp.value!==inp2.value){msg.className='msg err';msg.textContent=t('As duas senhas não são iguais.','The passwords don’t match.');return;}
+   btn.disabled=true;btn.textContent=t('Salvando…','Saving…');
+   api('resetPassword',{oobCode:code,newPassword:inp.value}).then(function(){done('ok',t('Senha','Password'),t('trocada','changed'),t('Pronto! Entre no StatsZone com seu email e a senha nova.','Done! Sign in to StatsZone with your email and new password.'));})
+   .catch(function(e){btn.disabled=false;btn.textContent=t('Salvar nova senha','Save new password');msg.className='msg err';msg.textContent=erroCodigo(e);});};
+  var sub=el('p',{class:'sub'});sub.appendChild(document.createTextNode(t('Crie uma senha nova para ','Create a new password for ')));sub.appendChild(el('b',{text:email}));
+  screen([el('div',{class:'ic',html:ICO.key}),title(t('Nova','New'),t('senha','password')),sub,f]);
+  setTimeout(function(){try{inp.focus();}catch(e){}},60);
+ }).catch(function(e){done('er',t('Link','Link'),t('vencido','expired'),erroCodigo(e));});
+}else if(mode==='recoverEmail'){
+ api('resetPassword',{oobCode:code}).then(function(j){return api('update',{oobCode:code}).then(function(){
+  done('ok',t('Email','Email'),t('restaurado','restored'),t('Sua conta voltou para o email ','Your account is back to ')+(j.email||'')+t('. Se não foi você que trocou, troque a senha também.','. If you didn’t make the change, change your password too.'));});})
+ .catch(function(e){done('er',t('Não foi','Could not'),t('possível','restore'),erroCodigo(e));});
+}else{done('er',t('Link','Invalid'),t('inválido','link'),t('Abra o link direto do email que o StatsZone mandou.','Open the link straight from the StatsZone email.'));}
+})();
+</script>
+</body>
+</html>
