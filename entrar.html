@@ -21,15 +21,13 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align
 .top{width:100%;max-width:440px;padding:calc(env(safe-area-inset-top) + 26px) 22px 0}
 .lg{display:block;height:36px;width:190px;background:url(/brand/logo.svg?v=6) left center/contain no-repeat}
 /* faixa dupla: as duas arenas (futebol lima, NBA dourado) */
-.arenas{display:flex;gap:6px;margin:18px 0 0}
-.arenas span{flex:1;height:50px;border-radius:14px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:0 12px 9px;font:800 italic 21px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.01em;border:1px solid rgba(255,255,255,.06)}
-.arenas .ft{background:linear-gradient(180deg,#14261A,#0C1710)}
-.arenas .bk{background:linear-gradient(180deg,#221A10,#15100A)}
-.arenas .ft::before{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border:1.5px solid rgba(200,242,61,.22);border-radius:50%}
-.arenas .ft::after{content:"";position:absolute;right:16px;top:0;bottom:0;border-left:1.5px solid rgba(200,242,61,.18)}
-.arenas .bk::before{content:"";position:absolute;right:-26px;top:-30px;width:90px;height:80px;border:1.5px solid rgba(255,210,63,.2);border-radius:0 0 50% 50%}
-.arenas i{font-style:inherit}
-.arenas .ft i{color:var(--lime)}.arenas .bk i{color:var(--gold)}
+.arenas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:18px 0 0}
+.arenas span{height:64px;border-radius:10px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:0 10px 8px;font:800 italic 20px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#fff;border:1px solid rgba(255,255,255,.08);background:#111 center/cover no-repeat}
+.arenas span::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 20%,rgba(0,0,0,.75))}
+.arenas b{position:relative;font:inherit}
+.arenas .ft{background-image:url(/brand/lobby-futebol.jpg?v=1);background-position:50% 62%}
+.arenas .bk{background-image:url(/brand/lobby-nba.jpg?v=4);background-position:40% 30%}
+.arenas .uf{background-image:url(/brand/lobby-ufc.jpg?v=1);background-position:50% 62%}
 #szauth{width:100%;max-width:440px;padding:0 22px calc(env(safe-area-inset-bottom) + 28px);flex:1}
 .card{padding-top:20px}
 h1{font:800 italic 42px/.92 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.005em;margin:0 0 10px}
@@ -71,12 +69,12 @@ ul.rq li.ok{color:var(--lime);border-color:rgba(200,242,61,.3)}
 <body>
 <div class="top">
   <span class="lg" role="img" aria-label="StatsZone"></span>
-  <div class="arenas" aria-hidden="true"><span class="ft">Fute<i>bol</i></span><span class="bk">Basque<i>te</i></span></div>
+  <div class="arenas" aria-hidden="true"><span class="ft"><b>Futebol</b></span><span class="bk"><b>NBA</b></span><span class="uf"><b>UFC</b></span></div>
 </div>
 <main id="szauth" aria-live="polite"><div class="wait" id="szwait">Carregando…</div></main>
 <script>window.SZ_GATE='login';</script>
-<script src="/auth/config.js?v=2"></script>
+<script src="/auth/config.js?v=3"></script>
 <script src="/auth/fb-auth.js?v=1"></script>
-<script src="/auth/gate.js?v=2"></script>
+<script src="/auth/gate.js?v=3"></script>
 </body>
 </html>

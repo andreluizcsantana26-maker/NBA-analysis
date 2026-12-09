@@ -10,7 +10,7 @@
 import { createPublicKey, verify as rsaVerify } from 'node:crypto';
 import { next, rewrite } from '@vercel/functions';
 
-const PROJECT_ID = '';
+const PROJECT_ID = 'stats-zone-bdb07';
 
 export const config = {
   matcher: ['/', '/index.html', '/futebol.html', '/ufc.html', '/shared/:path*']
