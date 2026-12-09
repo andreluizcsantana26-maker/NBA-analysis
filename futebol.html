@@ -481,6 +481,7 @@ html[data-theme=light] .l5 i:not(.z){color:#fff}html[data-theme=light] .l5 i[sty
 .br-ball{position:absolute;left:0;top:0;width:24px;height:24px;will-change:transform;backface-visibility:hidden}
 .br-ball svg{width:24px;height:24px;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 @media(min-width:1024px){.br{padding-left:0;padding-right:0}}
+@media(min-width:1280px){.lgb .bugs{grid-template-columns:repeat(2,minmax(0,1fr))}.lgb .bugs>.fx+.fx{border-top:0}.lgb .bugs>.fx:nth-child(n+3){border-top:1px solid var(--line)}.lgb .bugs>.fx:nth-child(even){border-left:1px solid var(--line)}.lgs{grid-template-columns:repeat(3,minmax(0,1fr))}.lgs a:nth-child(n+3){border-top:0}.lgs a:nth-child(n+4){border-top:1px solid var(--line)}}
 /* linha do tempo */
 .na{margin:0;font-size:14px}
 .tl{padding:4px 12px 6px}
@@ -559,7 +560,8 @@ html[data-theme=dark] .lgs img[src*="leaguelogos/soccer/500/23."],html[data-them
 @media(min-width:700px) and (max-width:1023px){#app,.nav{max-width:760px}.forms,.clks,.benches{grid-template-columns:1fr 1fr}}
 @media(min-width:1024px){
  body{padding-left:236px}
- #app{max-width:1100px;padding:0 28px 60px}
+ #app{max-width:1560px;padding:0 32px 60px}
+ .lgs{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.lgs a+a{border-top:0}.lgs a:nth-child(n+3){border-top:1px solid var(--line)}
  .nav{left:0;top:0;bottom:0;transform:none;width:236px;max-width:none;height:auto;display:flex;flex-direction:column;gap:3px;padding:22px 12px;border-top:0;border-right:1px solid var(--line)}
  .nav .brand{display:flex;align-items:center;padding:0 10px 20px;font-size:25px}
  .nav a{flex-direction:row;justify-content:flex-start;gap:12px;height:44px;padding:0 12px;border-radius:8px;font-size:15px;font-weight:500}
@@ -809,7 +811,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261209181026';
+const BUILD='r20261209234029';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
