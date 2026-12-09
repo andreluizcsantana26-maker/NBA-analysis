@@ -591,7 +591,7 @@ if(window.SZ_FIREBASE&&window.SZ_FIREBASE.apiKey){var loadAuth=function(){['auth
 html[data-theme=light]{--bg:#F8FAFC;--s1:#FFFFFF;--s2:#F1F5F9;--s3:#E2E8F0;--line:#DBE3EE;--line2:#E8EDF3;--t1:#0F1E3D;--t2:#334155;--t3:#475569;
  --acc:#C2410C;--acc-t:#C2410C;--on-acc:#FFFFFF;--up:#15803D;--down:#DC2626;--mid:#B45309;--bar:#FFFFFF}
 html,body{background:var(--bg);font:400 15px/1.5 var(--f-b)}
-#app{max-width:560px}
+@media(max-width:1023px){#app{max-width:560px}}
 .card{border:1px solid var(--line);border-radius:6px}
 .pick,.lvc,.gm,.game{border-radius:6px}
 .sec-t h2,.st{font:600 17px/1.25 var(--f-b);letter-spacing:-.005em}
@@ -606,7 +606,7 @@ html,body{background:var(--bg);font:400 15px/1.5 var(--f-b)}
 .seg button.on{background:var(--acc);color:var(--on-acc);font-weight:600}
 .chip{height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--s1);font-size:14px;font-weight:500;color:var(--t2)}
 .chip.on{background:var(--s1);border-color:var(--acc);color:var(--acc-t);box-shadow:inset 0 0 0 1px var(--acc)}
-.nav{background:var(--bar);border-top:1px solid var(--line);max-width:560px}
+.nav{background:var(--bar);border-top:1px solid var(--line)}@media(max-width:1023px){.nav{max-width:560px}}
 .nav a{font-family:var(--f-b);font-size:12px;font-weight:500;color:var(--t3)}
 .nav a.on{color:var(--acc-t);font-weight:600}
 .top{background:var(--bg);border-bottom:1px solid var(--line)}
@@ -641,6 +641,7 @@ html[data-theme=light] .fav svg{stroke:#D4A106}html[data-theme=light] .fav.on sv
 @keyframes blink{50%{opacity:.25}}
 @media(min-width:1024px){#hj .boards{display:block}}
 @media(max-width:400px){.nav a{font-size:11px}}
+@media(min-width:1024px){.hdr .szhome{display:none!important}}
 </style>
 </head>
 <body>
@@ -2078,7 +2079,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261209002347';
+const BUILD='r20261209005509';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
@@ -2100,5 +2101,6 @@ const m0=location.hash.match(/^#\/jogo\/(\d+)/);if(m0)lastGame=m0[1];
 route();
 </script>
 <script src="shared/notify.js?v=13"></script>
+<script src="shared/esportes.js?v=1"></script>
 </body>
 </html>

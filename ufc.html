@@ -253,7 +253,7 @@ dl.info dt{color:var(--t3)}dl.info dd{margin:0;font-weight:500;text-align:right}
 .ctab button.on{background:var(--t1);color:var(--bg);border-color:var(--t1)}
 .ginfo{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;font-size:13px}.ginfo dt{color:var(--t3)}.ginfo dd{margin:0;text-align:right}
 @media(min-width:1024px){
- body{padding-left:236px}#app{max-width:820px}
+ body{padding-left:236px}#app{max-width:1000px}
  .nav{left:0;top:0;bottom:0;transform:none;width:236px;max-width:none;height:auto;display:flex;flex-direction:column;gap:3px;padding:22px 12px;border-top:0;border-right:1px solid var(--line)}
  .nav .brand{display:flex;align-items:center;padding:0 10px 20px;font-size:25px}
  .nav a{flex-direction:row;justify-content:flex-start;gap:12px;height:44px;padding:0 12px;border-radius:8px;font-size:15px}
@@ -274,7 +274,7 @@ dl.info dt{color:var(--t3)}dl.info dd{margin:0;font-weight:500;text-align:right}
 html[data-theme=light] .szu{color:#0F1E3D}
 </style>
 <script>
-const BUILD='r20261209002347';
+const BUILD='r20261209005509';
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rlf')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rlf',v.b);}catch(e){}location.replace(location.pathname+'?v='+v.b+location.hash);}}catch(e){}}
 if(BUILD!=='r0'){checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});}
 </script>
@@ -287,6 +287,13 @@ html[data-theme=light]{--acc:#C2410C;--acc-t:#C2410C;--on-acc:#FFFFFF}
 .fr .nm b,.sl b{font-size:15px}
 .ph2 h1{font-weight:700;font-size:28px;line-height:1.1;letter-spacing:-.015em}
 .hero .vs,.vh .mid .vs{font-style:normal;font-weight:700}
+</style>
+<style id="szlogo">@media(min-width:1024px){.top .szhome{display:none}}
+/* logo atual (o mesmo do futebol e da NBA) */
+.szw{position:relative;display:inline-block!important;height:1.3em;width:7.71em;flex:none;padding:0!important;vertical-align:middle;background:url(brand/logo.svg?v=6) left center/contain no-repeat!important;transform:none}
+.szw>*{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.szw::before,.szw::after{display:none!important}
+html[data-theme=light] .szw{background-image:url(brand/logo-light.svg?v=6)!important}
 </style>
 </head>
 <body>
@@ -762,5 +769,6 @@ function route(){const h=location.hash.replace(/^#\/?/,'').split('/');clearTimeo
  ++NAV;return viewHome();}
 addEventListener('hashchange',route);route();
 </script>
+<script src="shared/esportes.js?v=1"></script>
 </body>
 </html>

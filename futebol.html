@@ -806,7 +806,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261209002347';
+const BUILD='r20261209005509';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
@@ -2550,5 +2550,6 @@ if(BUILD!=='r0'){checkBuild();document.addEventListener('visibilitychange',()=>{
 route();
 </script>
 <script src="shared/notify.js?v=13"></script>
+<script src="shared/esportes.js?v=1"></script>
 </body>
 </html>
