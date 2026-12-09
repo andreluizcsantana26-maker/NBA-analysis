@@ -172,6 +172,16 @@
     C[2].addEventListener('input', function () { var p = C[2].selectionStart === C[2].value.length; C[2].value = cpfMask(C[2].value); if (p) C[2].selectionStart = C[2].selectionEnd = C[2].value.length; });
     return C;
   }
+  /* pagar na hora (Kirvano), para quem não quer esperar o teste grátis */
+  var VENDA = { link: 'https://pay.kirvano.com/efe8aabf-8d9f-4f3f-b367-45e7e6a13a3b', preco: '24,99' };
+  function payBox(email) {
+    var note = email ? [t('Use o mesmo e-mail na compra: ', 'Use the same email at checkout: '), el('b', { text: email }), '.'] : [t('Use na compra o mesmo e-mail da conta.', 'Use the same email as your account at checkout.')];
+    return el('div', { class: 'paybox' }, [
+      el('p', { class: 'pt' }, [el('b', { text: t('3 dias grátis', '3 days free') }), t(' para testar tudo. Ou, se preferir, assine agora.', ' to try everything. Or, if you prefer, subscribe now.')]),
+      el('a', { class: 'btn sec pay', href: VENDA.link, target: '_blank', rel: 'noopener', text: t('Assinar agora · R$ ' + VENDA.preco + '/mês', 'Subscribe now · R$ ' + VENDA.preco + '/mo') }),
+      el('p', { class: 'pn' }, note)
+    ]);
+  }
   var CPF_USADO = t('Esse CPF já tem uma conta no StatsZone. Entre com o e-mail dessa conta ou use "Esqueci minha senha".', 'This CPF already has a StatsZone account. Sign in with that account’s email or use "Forgot password".');
 
   function viewLogin(prefill) {
@@ -228,7 +238,7 @@
       }).catch(function (e) { show(m, 'err', e && e.code === 'cpf/em-uso' ? CPF_USADO : errText(e)); busy(btn, false, LB); });
     });
     screen([title(t('Crie sua', 'Create your'), t('conta', 'account')), el('p', { class: 'sub', text: t('Leva menos de um minuto.', 'Takes less than a minute.') }),
-      tabs('up', function () { return E[2].value.trim(); }), form]);
+      tabs('up', function () { return E[2].value.trim(); }), form, payBox('')]);
   }
 
   function viewReset(prefill) {
@@ -280,7 +290,7 @@
       FB.sendEmailVerification(user).then(function () { show(m, 'ok', t('E-mail reenviado. Confira também o spam.', 'Email sent again. Check spam too.')); }).catch(function (e) { show(m, 'err', errText(e)); });
     });
     var p = el('p', { class: 'sub' }, [t('Enviamos um link para ', 'We sent a link to '), el('b', { text: user.email || '' }), t('. Toque nele e volte aqui para liberar sua conta.', '. Tap it and come back here to activate your account.')]);
-    screen([title(t('Confirme o', 'Confirm your'), t('e-mail', 'email')), p, b1, b2, m,
+    screen([title(t('Confirme o', 'Confirm your'), t('e-mail', 'email')), p, b1, b2, m, payBox(user.email || ''),
       el('p', { class: 'alt' }, [el('button', { type: 'button', class: 'lnk', text: t('Usar outra conta', 'Use another account'), onclick: function () { FB.signOut(auth); } })])]);
   }
 
