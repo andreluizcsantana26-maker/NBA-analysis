@@ -40,7 +40,7 @@
   try {
     var app = FB.initializeApp(CFG);
     auth = FB.initializeAuth(app, { persistence: [FB.indexedDBLocalPersistence, FB.browserLocalPersistence] });
-    auth.languageCode = EN ? 'en' : 'pt_br';
+    auth.languageCode = EN ? 'en' : 'pt-BR';
   } catch (e) {
     if (LOGIN) { var w = document.getElementById('szwait'); if (w) w.textContent = t('Não foi possível carregar o login. Feche e abra de novo.', 'Could not load sign-in. Close and reopen.'); }
     return;
