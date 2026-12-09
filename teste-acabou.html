@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>StatsZone · Teste grátis acabou</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="StatsZone">
+<link rel="apple-touch-icon" href="/icon-180.png?v=6">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=6">
+<meta name="theme-color" content="#05070A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet">
+<script>
+/* link do pagamento e preço (os mesmos da página de vendas) */
+window.SZ_VENDA = { link: 'https://pay.kirvano.com/efe8aabf-8d9f-4f3f-b367-45e7e6a13a3b', preco: '24,99' };
+</script>
+<style>
+:root{--bg:#05070A;--s1:#0D1117;--s2:#131922;--line:#222A35;--t1:#F2F4F7;--t2:#9AA4B2;--t3:#6B7584;--acc:#FF7A2F}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center}
+.wrap{width:100%;max-width:440px;padding:calc(env(safe-area-inset-top) + 26px) 22px calc(env(safe-area-inset-bottom) + 28px)}
+.lg{display:block;height:36px;width:190px;background:url(/brand/logo.svg?v=6) left center/contain no-repeat}
+.arenas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:18px 0 0}
+.arenas span{height:64px;border-radius:10px;background-size:cover;filter:grayscale(1) brightness(.55)}
+.arenas .ft{background-image:url(/brand/lobby-futebol.jpg?v=1);background-position:50% 62%}
+.arenas .bk{background-image:url(/brand/lobby-nba.jpg?v=4);background-position:40% 30%}
+.arenas .uf{background-image:url(/brand/lobby-ufc.jpg?v=1);background-position:50% 62%}
+.clock{margin:26px 0 0;font:800 italic 64px/1 "Barlow Condensed",sans-serif;color:var(--t3);letter-spacing:.02em}
+h1{font:800 italic 42px/.92 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:10px 0 12px}
+h1 em{font-style:inherit;color:var(--acc)}
+p{color:var(--t2);margin:0 0 8px;font-size:15px}
+p b{color:var(--t1)}
+.price{margin:18px 0 0;display:flex;align-items:baseline;gap:8px}
+.price strong{font:800 italic 40px/1 "Barlow Condensed",sans-serif;color:var(--t1)}
+.price span{color:var(--t2)}
+.btn{display:flex;align-items:center;justify-content:center;margin-top:16px;height:54px;border-radius:14px;border:0;background:var(--acc);color:#140700;font:700 16px Inter,sans-serif;text-decoration:none;cursor:pointer;width:100%}
+.btn.sec{background:var(--s1);color:var(--t1);border:1px solid var(--line);margin-top:10px;font-weight:600}
+.btn:focus-visible,.lnk:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.note{margin-top:14px;font-size:13px;color:var(--t3)}
+.row{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+.lnk{background:none;border:0;color:var(--t2);font:600 14px Inter,sans-serif;cursor:pointer;padding:10px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+@media(min-width:700px){body{justify-content:center}.wrap{padding-top:40px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <span class="lg" role="img" aria-label="StatsZone"></span>
+  <div class="arenas" aria-hidden="true"><span class="ft"></span><span class="bk"></span><span class="uf"></span></div>
+  <div class="clock" aria-hidden="true">00:00:00</div>
+  <h1>Seu teste grátis <em>acabou</em></h1>
+  <p>Seus 3 dias grátis no StatsZone terminaram. Para continuar vendo Futebol, NBA e UFC, assine o plano mensal.</p>
+  <div class="price"><strong id="pr">R$ 24,99</strong><span>por mês</span></div>
+  <a class="btn" id="pay" href="/assinar.html">Assinar agora</a>
+  <a class="btn sec" href="/assinar.html">Ver o que vem no plano</a>
+  <p class="note">Use na compra o mesmo email desta conta<span id="em"></span>. É por ele que liberamos o seu acesso.</p>
+  <div class="row">
+    <button class="lnk" type="button" id="paid">Já assinei, atualizar</button>
+    <button class="lnk" type="button" id="out">Sair da conta</button>
+  </div>
+</main>
+<script>
+(function () {
+  var V = window.SZ_VENDA || {};
+  if (V.link) { var a = document.getElementById('pay'); a.href = V.link; a.rel = 'noopener'; }
+  if (V.preco) document.getElementById('pr').textContent = 'R$ ' + V.preco;
+  /* email da conta (lido do token no cookie, só para mostrar) */
+  try {
+    var m = /(?:^|;\s*)sz_t=([^;]+)/.exec(document.cookie);
+    if (m) { var p = JSON.parse(atob(m[1].split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); if (p.email) document.getElementById('em').textContent = ' (' + p.email + ')'; }
+  } catch (e) {}
+  document.getElementById('paid').addEventListener('click', function () { location.reload(); });
+  document.getElementById('out').addEventListener('click', function () {
+    document.cookie = 'sz_t=; Path=/; Max-Age=0; Secure; SameSite=Lax';
+    var go = function () { location.replace('/'); };
+    /* encerra também a sessão do Firebase guardada no aparelho */
+    var s1 = document.createElement('script'); s1.src = '/auth/config.js?v=3';
+    s1.onload = function () {
+      var s2 = document.createElement('script'); s2.src = '/auth/fb-auth.js?v=1';
+      s2.onload = function () {
+        try { var FB = window.SZFB, app = FB.initializeApp(window.SZ_FIREBASE), au = FB.initializeAuth(app, { persistence: [FB.indexedDBLocalPersistence, FB.browserLocalPersistence] }); FB.signOut(au).then(go, go); } catch (e) { go(); }
+      };
+      s2.onerror = go; document.head.appendChild(s2);
+    };
+    s1.onerror = go; document.head.appendChild(s1);
+    setTimeout(go, 4000);
+  });
+})();
+</script>
+</body>
+</html>

@@ -137,7 +137,7 @@
   function cpfRemember(uid) { try { localStorage.setItem(CPFK + uid, '1'); } catch (e) {} }
   /* a conta já tem CPF? (lê a própria ficha) */
   function hasCpf(user) {
-    if (cpfKnown(user.uid)) return Promise.resolve(true);
+    /* sempre confere no servidor (o portão do servidor também confere) */
     return user.getIdToken().then(function (tok) {
       return fetch(FSB + '/usuarios/' + user.uid, { headers: { authorization: 'Bearer ' + tok } }).then(function (r) {
         if (r.status === 404 || r.status === 403) return false;
@@ -347,8 +347,49 @@
     function keep() { if (cur) freshTok(cur).catch(function () {}); }
     FB.onAuthStateChanged(auth, function (user) {
       if (!user || !user.emailVerified) { goLogin(); return; }
-      cur = user; keep(); acctBtn(user);
+      cur = user; keep(); acctBtn(user); trialBar(user);
     });
+
+    /* ---------- teste grátis: cronômetro das 72 h ----------
+       Conta a partir do cadastro do CPF (usuarios/{uid}.criado). Assinante não vê nada.
+       Ao zerar, vai para a tela "teste acabou" (o servidor também bloqueia o app). */
+    var TRIAL_MS = 72 * 3600 * 1000;
+    var FSD = 'https://firestore.googleapis.com/v1/projects/' + CFG.projectId + '/databases/(default)/documents/';
+    function fsDoc(path, tok) {
+      return fetch(FSD + path, { headers: { authorization: 'Bearer ' + tok } }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    }
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    function trialBar(user) {
+      if (document.getElementById('sztrial')) return;
+      user.getIdToken().then(function (tok) {
+        return Promise.all([fsDoc('usuarios/' + user.uid, tok), fsDoc('assinantes/' + encodeURIComponent(String(user.email || '').toLowerCase()), tok)]);
+      }).then(function (x) {
+        var a = x[1] && x[1].fields;
+        if (a && a.ativo && a.ativo.booleanValue === true) { var ate = a.ate && a.ate.timestampValue ? Date.parse(a.ate.timestampValue) : 0; if (!ate || ate > Date.now()) return; }
+        var c = x[0] && x[0].fields && x[0].fields.criado && x[0].fields.criado.timestampValue;
+        var end = c ? Date.parse(c) + TRIAL_MS : 0;
+        if (!end) return;
+        var css = '#sztrial{position:fixed;z-index:2147481000;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 78px);display:flex;align-items:center;gap:10px;' +
+          'background:#0D1117;border:1px solid rgba(255,122,47,.55);border-radius:999px;padding:6px 6px 6px 14px;box-shadow:0 8px 28px rgba(0,0,0,.55);font:600 13px/1 Inter,system-ui,sans-serif;color:#C9CED6;white-space:nowrap}' +
+          '#sztrial b{font:800 italic 20px/1 "Barlow Condensed",Inter,sans-serif;color:#F2F4F7;letter-spacing:.02em;font-variant-numeric:tabular-nums;min-width:66px}' +
+          '#sztrial a{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#FF7A2F;color:#140700;text-decoration:none;font-weight:700}' +
+          '#sztrial a:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
+          '@media(min-width:1024px){#sztrial{bottom:20px;left:auto;right:20px;transform:none}}';
+        var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+        var clock = el('b', { 'aria-hidden': 'true' });
+        var bar = el('div', { id: 'sztrial', role: 'status' }, [el('span', { text: t('Teste grátis', 'Free trial') }), clock,
+          el('a', { href: '/assinar.html', text: t('Assinar', 'Subscribe') })]);
+        function tick() {
+          var left = end - Date.now();
+          if (left <= 0) { clearInterval(iv); location.replace('/teste-acabou.html'); return; }
+          var s = Math.floor(left / 1000);
+          clock.textContent = two(Math.floor(s / 3600)) + ':' + two(Math.floor(s / 60) % 60) + ':' + two(s % 60);
+          bar.setAttribute('aria-label', t('Teste grátis: faltam ' + Math.ceil(s / 3600) + ' horas', 'Free trial: ' + Math.ceil(s / 3600) + ' hours left'));
+        }
+        var iv = setInterval(tick, 1000); tick();
+        document.body.appendChild(bar);
+      });
+    }
     /* o token vale 1 h: renova a cada 5 min e ao voltar para o app */
     setInterval(keep, 5 * 60 * 1000);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') keep(); });

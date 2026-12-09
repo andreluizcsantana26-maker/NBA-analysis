@@ -67,12 +67,67 @@ function cookie(req, name) {
 
 const NOSTORE = { 'cache-control': 'private, no-store', 'vary': 'cookie' };
 
+/* ---------- teste grátis de 72 h + assinatura ----------
+   usuarios/{uid}.criado  = quando a conta registrou o CPF (hora do servidor, as regras garantem)
+   assinantes/{email}     = { ativo: true, ate?: data } gravado pelo aviso da Kirvano ou à mão no Firestore
+   Lido com o token da própria pessoa (as regras só deixam ler o que é dela).
+   Se o Firestore falhar ou as regras ainda não estiverem lá, o acesso continua liberado. */
+export const TRIAL_MS = 72 * 3600 * 1000;
+const FS = 'https://firestore.googleapis.com/v1/projects/' + PROJECT_ID + '/databases/(default)/documents/';
+const memo = new Map(); // uid -> { v, until }
+
+async function fsGet(path, token) {
+  const r = await fetch(FS + path, { headers: { authorization: 'Bearer ' + token } });
+  if (r.status === 404) return { missing: true };
+  if (!r.ok) return { error: r.status };
+  return { doc: await r.json() };
+}
+
+export function decide(u, a, now = Date.now()) {
+  const af = a && a.doc && a.doc.fields;
+  if (af && af.ativo && af.ativo.booleanValue === true) {
+    const ate = af.ate && af.ate.timestampValue ? Date.parse(af.ate.timestampValue) : 0;
+    if (!ate || ate > now) return 'ok';
+  }
+  if (!u || u.error) return 'ok';            // sem como saber: não bloqueia
+  if (u.missing) return 'cpf';                // conta sem CPF ainda
+  const c = u.doc && u.doc.fields && u.doc.fields.criado && u.doc.fields.criado.timestampValue;
+  const t0 = c ? Date.parse(c) : NaN;
+  if (!t0) return 'ok';
+  return now < t0 + TRIAL_MS ? 'ok' : 'fim';
+}
+
+async function access(user, token) {
+  const now = Date.now();
+  const hit = memo.get(user.sub);
+  if (hit && hit.until > now) return hit.v;
+  const email = String(user.email || '').toLowerCase();
+  let v = 'ok';
+  try {
+    const [u, a] = await Promise.all([
+      fsGet('usuarios/' + encodeURIComponent(user.sub), token),
+      email ? fsGet('assinantes/' + encodeURIComponent(email), token) : Promise.resolve(null)
+    ]);
+    v = decide(u, a, now);
+  } catch (e) { v = 'ok'; }
+  if (memo.size > 5000) memo.clear();
+  if (v !== 'cpf') memo.set(user.sub, { v, until: now + (v === 'ok' ? 60000 : 15000) });
+  return v;
+}
+
 export default async function middleware(request) {
   if (!PROJECT_ID) return next();
   const url = new URL(request.url);
   let user = null;
-  try { user = await verifyIdToken(cookie(request, 'sz_t'), PROJECT_ID); } catch (e) { user = null; }
-  if (user) return next({ headers: NOSTORE });
+  const tok = cookie(request, 'sz_t');
+  try { user = await verifyIdToken(tok, PROJECT_ID); } catch (e) { user = null; }
+  if (user) {
+    if (url.pathname.startsWith('/shared/')) return next({ headers: NOSTORE });
+    const v = await access(user, tok);
+    if (v === 'fim') return rewrite(new URL('/teste-acabou.html', request.url), { headers: NOSTORE });
+    if (v === 'cpf') return rewrite(new URL('/entrar.html', request.url), { headers: NOSTORE });
+    return next({ headers: NOSTORE });
+  }
   if (url.pathname.startsWith('/shared/')) return new Response('Faça login', { status: 401, headers: NOSTORE });
   return rewrite(new URL('/entrar.html', request.url), { headers: NOSTORE });
 }
