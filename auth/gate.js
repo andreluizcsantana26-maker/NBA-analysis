@@ -116,6 +116,64 @@
     if (f && window.matchMedia('(min-width:700px)').matches) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) {} }, 50);
   }
 
+  /* ---------- CPF: 1 conta por CPF (guardado só como hash) ----------
+     Firestore: cpfs/{hash} = { uid } e usuarios/{uid} = { nome, email, cpf: hash, criado }.
+     As regras do Firestore só deixam criar os dois juntos e nunca alterar. */
+  var PID = CFG.projectId;
+  var FSB = 'https://firestore.googleapis.com/v1/projects/' + PID + '/databases/(default)/documents';
+  function cpfDig(v) { return String(v || '').replace(/\D/g, '').slice(0, 11); }
+  function cpfMask(v) { var d = cpfDig(v); return d.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/, '.$1-$2'); }
+  function cpfOk(v) {
+    var d = cpfDig(v); if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+    for (var k = 9; k < 11; k++) { var s = 0; for (var i = 0; i < k; i++) s += +d[i] * (k + 1 - i); var r = (s * 10) % 11 % 10; if (r !== +d[k]) return false; }
+    return true;
+  }
+  function cpfHash(v) {
+    var data = new TextEncoder().encode('statszone-cpf:' + cpfDig(v));
+    return crypto.subtle.digest('SHA-256', data).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); });
+  }
+  var CPFK = 'szcpf:';
+  function cpfKnown(uid) { try { return localStorage.getItem(CPFK + uid) === '1'; } catch (e) { return false; } }
+  function cpfRemember(uid) { try { localStorage.setItem(CPFK + uid, '1'); } catch (e) {} }
+  /* a conta já tem CPF? (lê a própria ficha) */
+  function hasCpf(user) {
+    if (cpfKnown(user.uid)) return Promise.resolve(true);
+    return user.getIdToken().then(function (tok) {
+      return fetch(FSB + '/usuarios/' + user.uid, { headers: { authorization: 'Bearer ' + tok } }).then(function (r) {
+        if (r.status === 404 || r.status === 403) return false;
+        if (!r.ok) throw new Error('fs ' + r.status);
+        return r.json().then(function (j) { var ok = !!(j.fields && j.fields.cpf); if (ok) cpfRemember(user.uid); return ok; });
+      });
+    });
+  }
+  /* grava CPF + ficha numa única operação; falha se o CPF já tiver dono */
+  function claimCpf(user, nome, cpf) {
+    return Promise.all([user.getIdToken(), cpfHash(cpf)]).then(function (x) {
+      var tok = x[0], h = x[1], base = 'projects/' + PID + '/databases/(default)/documents/';
+      var body = { writes: [
+        { update: { name: base + 'usuarios/' + user.uid, fields: { nome: { stringValue: nome || '' }, email: { stringValue: user.email || '' }, cpf: { stringValue: h } } },
+          currentDocument: { exists: false }, updateTransforms: [{ fieldPath: 'criado', setToServerValue: 'REQUEST_TIME' }] },
+        { update: { name: base + 'cpfs/' + h, fields: { uid: { stringValue: user.uid } } }, currentDocument: { exists: false } }
+      ] };
+      return fetch(FSB.replace(/\/documents$/, '/documents:commit'), { method: 'POST', headers: { authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { if (r.ok) { cpfRemember(user.uid); return true; } return r.json().catch(function () { return {}; }).then(function (j) {
+          var st = (j.error && j.error.status) || '';
+          var e = new Error(st || 'fs'); e.code = /FAILED_PRECONDITION|ALREADY_EXISTS|PERMISSION_DENIED/.test(st) ? 'cpf/em-uso' : 'cpf/falha'; e.st = st; throw e; }); });
+    });
+  }
+  /* desfaz a conta recém-criada quando o CPF não pôde ser registrado */
+  function dropUser(user) {
+    return user.getIdToken().then(function (tok) {
+      return fetch('https://identitytoolkit.googleapis.com/v1/accounts:delete?key=' + encodeURIComponent(CFG.apiKey), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken: tok }) });
+    }).catch(function () {}).then(function () { return FB.signOut(auth).catch(function () {}); });
+  }
+  function cpfField() {
+    var C = field('szc', 'CPF', 'text', 'off', { inputmode: 'numeric', maxlength: '14', placeholder: '000.000.000-00' });
+    C[2].addEventListener('input', function () { var p = C[2].selectionStart === C[2].value.length; C[2].value = cpfMask(C[2].value); if (p) C[2].selectionStart = C[2].selectionEnd = C[2].value.length; });
+    return C;
+  }
+  var CPF_USADO = t('Esse CPF já tem uma conta no StatsZone. Entre com o e-mail dessa conta ou use "Esqueci minha senha".', 'This CPF already has a StatsZone account. Sign in with that account’s email or use "Forgot password".');
+
   function viewLogin(prefill) {
     var E = field('sze', t('E-mail', 'Email'), 'email', 'username', { inputmode: 'email' });
     var P = field('szp', t('Senha', 'Password'), 'password', 'current-password');
@@ -138,6 +196,7 @@
 
   function viewSignup(prefill) {
     var N = field('szn', t('Nome', 'Name'), 'text', 'name', { maxlength: '60', autocapitalize: 'words' });
+    var C = cpfField();
     var E = field('sze2', t('E-mail', 'Email'), 'email', 'username', { inputmode: 'email' });
     var P = field('szp2', t('Senha', 'Password'), 'password', 'new-password');
     if (prefill) E[2].value = prefill;
@@ -146,11 +205,14 @@
     [P[2], E[2]].forEach(function (x) { x.addEventListener('input', upd); }); upd();
     var m = msg(); var LB = t('Criar conta', 'Create account');
     var btn = el('button', { type: 'submit', class: 'btn', text: LB });
-    var form = el('form', { novalidate: '' }, [N[0], N[1], E[0], E[1], P[0], P[1], list, btn, m]);
+    var form = el('form', { novalidate: '' }, [N[0], N[1], C[0], C[1], E[0], E[1], P[0], P[1], list, btn, m,
+      el('p', { class: 'foot', style: 'margin-top:12px;text-align:left', text: t('Pedimos o CPF só para garantir uma conta por pessoa. Ele é guardado de forma protegida e não aparece para ninguém.', 'We ask for your CPF only to ensure one account per person. It is stored protected and never shown.') })]);
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var nm = N[2].value.trim().replace(/[<>]/g, '').slice(0, 60), em = E[2].value.trim(), pw = P[2].value;
       if (!nm) { show(m, 'err', t('Digite seu nome.', 'Enter your name.')); return; }
+      var cpf = C[2].value;
+      if (!cpfOk(cpf)) { show(m, 'err', t('Digite um CPF válido.', 'Enter a valid CPF.')); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { show(m, 'err', t('Digite um e-mail válido.', 'Enter a valid email.')); return; }
       if (!strongEnough(pw, em)) { show(m, 'err', t('A senha precisa cumprir as regras da lista.', 'The password must meet the rules in the list.')); return; }
       busy(btn, true, LB);
@@ -160,8 +222,10 @@
         return FB.createUserWithEmailAndPassword(auth, em, pw);
       }).then(function (cred) {
         P[2].value = '';
+        return claimCpf(cred.user, nm, cpf).catch(function (e) { return dropUser(cred.user).then(function () { throw e; }); }).then(function () { return cred; });
+      }).then(function (cred) {
         return FB.updateProfile(cred.user, { displayName: nm }).catch(function () {}).then(function () { return FB.sendEmailVerification(cred.user).catch(function () {}); }).then(function () { viewVerify(cred.user); });
-      }).catch(function (e) { show(m, 'err', errText(e)); busy(btn, false, LB); });
+      }).catch(function (e) { show(m, 'err', e && e.code === 'cpf/em-uso' ? CPF_USADO : errText(e)); busy(btn, false, LB); });
     });
     screen([title(t('Crie sua', 'Create your'), t('conta', 'account')), el('p', { class: 'sub', text: t('Leva menos de um minuto.', 'Takes less than a minute.') }),
       tabs('up', function () { return E[2].value.trim(); }), form]);
@@ -184,6 +248,22 @@
       el('p', { class: 'alt' }, [el('button', { type: 'button', class: 'lnk', text: t('Voltar para entrar', 'Back to sign in'), onclick: function () { viewLogin(E[2].value.trim()); } })])]);
   }
 
+  function viewCpf(user) {
+    var C = cpfField(); var m = msg(); var LB = t('Continuar', 'Continue');
+    var btn = el('button', { type: 'submit', class: 'btn', text: LB });
+    var form = el('form', { novalidate: '' }, [C[0], C[1], btn, m]);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!cpfOk(C[2].value)) { show(m, 'err', t('Digite um CPF válido.', 'Enter a valid CPF.')); return; }
+      busy(btn, true, LB);
+      claimCpf(user, user.displayName || '', C[2].value).then(function () { enter(user, true); })
+        .catch(function (e) { show(m, 'err', e && e.code === 'cpf/em-uso' ? CPF_USADO : t('Não deu certo agora. Tente de novo em instantes.', 'That did not work. Try again in a moment.')); busy(btn, false, LB); });
+    });
+    var p = el('p', { class: 'sub' }, [t('Para manter uma conta por pessoa, informe o CPF de ', 'To keep one account per person, enter the CPF for '), el('b', { text: user.email || '' }), '.']);
+    screen([title(t('Complete seu', 'Complete your'), t('cadastro', 'profile')), p, form,
+      el('p', { class: 'alt' }, [el('button', { type: 'button', class: 'lnk', text: t('Usar outra conta', 'Use another account'), onclick: function () { FB.signOut(auth); } })])]);
+  }
+
   var resendAt = 0;
   function viewVerify(user) {
     var m = msg(); var L1 = t('Já confirmei', 'I have confirmed');
@@ -191,7 +271,7 @@
     var b2 = el('button', { type: 'button', class: 'btn sec', text: t('Reenviar e-mail', 'Resend email') });
     b1.addEventListener('click', function () {
       busy(b1, true, L1);
-      FB.reload(user).then(function () { return user.getIdToken(true); }).then(function () { if (user.emailVerified) enter(user, true); else { show(m, 'err', t('Ainda não aparece como confirmado. Abra o link do e-mail e tente de novo.', 'Not confirmed yet. Open the link in the email and try again.')); busy(b1, false, L1); } })
+      FB.reload(user).then(function () { return user.getIdToken(true); }).then(function () { if (user.emailVerified) hasCpf(user).then(function (ok) { if (ok) enter(user, true); else viewCpf(user); }).catch(function () { enter(user, true); }); else { show(m, 'err', t('Ainda não aparece como confirmado. Abra o link do e-mail e tente de novo.', 'Not confirmed yet. Open the link in the email and try again.')); busy(b1, false, L1); } })
         .catch(function (e) { show(m, 'err', errText(e)); busy(b1, false, L1); });
     });
     b2.addEventListener('click', function () {
@@ -224,7 +304,8 @@
   FB.onAuthStateChanged(auth, function (user) {
     if (!user) { clearTok(); viewLogin(); return; }
     if (!user.emailVerified) { viewVerify(user); return; }
-    enter(user);
+    hasCpf(user).then(function (ok) { if (ok) enter(user); else viewCpf(user); })
+      .catch(function () { box.textContent = ''; box.appendChild(el('div', { class: 'wait', text: t('Sem conexão. Tentando de novo…', 'No connection. Retrying…') })); setTimeout(function () { location.reload(); }, 4000); });
   });
 
   /* =================================================================== */
