@@ -1,15 +1,32 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["iad1"],
+  "regions": [
+    "iad1"
+  ],
   "functions": {
     "api/push-schedule.js": {
-      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    },
+    "api/limpar-contas.js": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
     }
   },
   "schedules": {
     "live-push-check": {
       "schedule": "*/15 * * * *",
       "function": "api/push-schedule"
+    },
+    "limpar-contas": {
+      "schedule": "23 * * * *",
+      "function": "api/limpar-contas"
     }
   }
 }
