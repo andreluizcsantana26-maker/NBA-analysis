@@ -2078,7 +2078,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261209003613';
+const BUILD='r20261209005011';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
