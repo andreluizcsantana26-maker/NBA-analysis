@@ -174,6 +174,15 @@
   }
   /* pagar na hora (Kirvano), para quem não quer esperar o teste grátis */
   var VENDA = { link: 'https://pay.kirvano.com/efe8aabf-8d9f-4f3f-b367-45e7e6a13a3b', preco: '24,99' };
+  /* sem preço no cadastro: destaque do teste grátis + link discreto para quem já quer assinar */
+  function planos() {
+    return el('p', { class: 'alt planos' }, [t('Já quer assinar? ', 'Want to subscribe now? '), el('a', { class: 'lnk', href: '/assinar.html', text: t('Ver planos', 'See plans') })]);
+  }
+  function trialBox() {
+    return el('div', { class: 'paybox trial' }, [
+      el('p', { class: 'pt' }, [el('b', { text: t('3 dias grátis, sem cartão.', '3 days free, no card.') }), t(' Você só assina se gostar.', ' You only subscribe if you like it.')])
+    ]);
+  }
   function payBox(email) {
     var note = email ? [t('Use o mesmo e-mail na compra: ', 'Use the same email at checkout: '), el('b', { text: email }), '.'] : [t('Use na compra o mesmo e-mail da conta.', 'Use the same email as your account at checkout.')];
     return el('div', { class: 'paybox' }, [
@@ -201,7 +210,7 @@
       FB.signInWithEmailAndPassword(auth, em, pw).then(function () { okReset(); P[2].value = ''; }).catch(function (e) { fail(); P[2].value = ''; show(m, 'err', errText(e)); busy(btn, false, LB); });
     });
     screen([title(t('Entre na', 'Enter the'), t('arena', 'arena')), el('p', { class: 'sub', text: t('Números, tendências e confrontos de cada jogo de futebol, NBA e UFC.', 'Numbers, trends and matchups for every football, NBA and UFC game.') }),
-      tabs('in', function () { return E[2].value.trim(); }), form, payBox('')]);
+      tabs('in', function () { return E[2].value.trim(); }), form, planos()]);
   }
 
   /* ---------- corrigir cadastro: apaga a conta (ficha + CPF + login) e volta ao formulário ---------- */
@@ -264,7 +273,7 @@
       }).catch(function (e) { show(m, 'err', e && e.code === 'cpf/em-uso' ? CPF_USADO : errText(e)); busy(btn, false, LB); });
     });
     screen([title(t('Crie sua', 'Create your'), t('conta', 'account')), el('p', { class: 'sub', text: t('Leva menos de um minuto.', 'Takes less than a minute.') }),
-      tabs('up', function () { return E[2].value.trim(); }), form, payBox('')]);
+      tabs('up', function () { return E[2].value.trim(); }), trialBox(), form, planos()]);
     if (aviso) show(m, 'ok', aviso);
   }
 
@@ -319,7 +328,6 @@
     var p = el('p', { class: 'sub' }, [t('Enviamos um link para ', 'We sent a link to '), el('b', { text: user.email || '' }), t('. Toque nele e volte aqui para liberar sua conta.', '. Tap it and come back here to activate your account.')]);
     screen([title(t('Confirme o', 'Confirm your'), t('e-mail', 'email')), p, b1, b2, m,
       el('p', { class: 'alt' }, [el('button', { type: 'button', class: 'lnk', text: t('Errei o e-mail ou o CPF', 'I typed the wrong email or CPF'), onclick: function () { viewCorrigir(user); } })]),
-      payBox(user.email || ''),
       el('p', { class: 'alt' }, [el('button', { type: 'button', class: 'lnk', text: t('Usar outra conta', 'Use another account'), onclick: function () { FB.signOut(auth); } })])]);
   }
 
