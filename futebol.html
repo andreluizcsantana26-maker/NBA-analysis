@@ -812,7 +812,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261210150359';
+const BUILD='r20261210150612';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
@@ -2670,6 +2670,6 @@ route();
 </script>
 <script src="shared/notify.js?v=14"></script>
 <script src="shared/esportes.js?v=1"></script>
-<script src="shared/instalar.js?v=1" defer></script>
+<script src="auth/instalar.js?v=2" defer></script>
 </body>
 </html>
