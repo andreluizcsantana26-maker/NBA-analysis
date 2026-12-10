@@ -420,8 +420,8 @@ async function pollFut(){
     var title=tx('GOL! ','GOAL! ')+((tm.team&&tm.team.shortDisplayName)||'');
     var body=h.team.shortDisplayName+' '+h.score+'×'+a.score+' '+a.team.shortDisplayName;
     var go=function(eid){return async function(){var lg='all';try{var r=await fetchJson('https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event='+eid);lg=(r&&r.header&&r.header.league&&r.header.league.slug)||'all';}catch(x){}location.hash='#/jogo/'+lg+'/'+eid;};}(e.id);
-    if(document.visibilityState==='visible'&&futFav(e))showToast(title,body,sub,tm.team&&tm.team.logo,'gol',go);
-    if(futInterest(e))sendSys(title,body+(sub?' · '+sub:''),(tm.team&&tm.team.logo)||null,'fut:'+e.id+':g:'+h.score+'-'+a.score,go);
+    if(document.visibilityState==='visible'&&futFav(e))showToast(title,body,sub,null,'gol',go);
+    if(futInterest(e))sendSys(title,body+(sub?' · '+sub:''),null,'fut:'+e.id+':g:'+h.score+'-'+a.score,go);
    }
   }
  }
@@ -455,8 +455,8 @@ async function pollNba(){
   }
   if(title){
    var go=(function(eid){return function(){location.hash='#/jogo/'+eid;};})(e.id);
-   if(document.visibilityState==='visible')showToast(title,body,'',h.team&&h.team.logo,'',go);
-   sendSys(title,body,(h.team&&h.team.logo)||null,'nba:'+e.id+':p:'+cur.per,go);
+   if(document.visibilityState==='visible')showToast(title,body,'',null,'',go);
+   sendSys(title,body,null,'nba:'+e.id+':p:'+cur.per,go);
   }
  }
  first=false;

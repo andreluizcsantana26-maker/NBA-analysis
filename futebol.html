@@ -793,7 +793,7 @@ if(window.SZ_FIREBASE&&window.SZ_FIREBASE.apiKey){var loadAuth=function(){['auth
 <style id="nav-mob">@media(max-width:1023px){.nav a.nba,.nav a.ufc{display:none!important}.nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}</style>
 </head>
 <body>
-<script id="szjs" src="shared/lobby.js?v=15"></script>
+<script id="szjs" src="shared/lobby.js?v=16"></script>
 <div id="app"></div>
 <nav class="nav" id="nav">
  <div class="brand"><span class="szw szf"><span>Stats</span><span class="z">Z<i></i>ne</span></span></div>
@@ -812,7 +812,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261210112724';
+const BUILD='r20261210115554';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
@@ -936,8 +936,24 @@ const LGI=(()=>{try{return JSON.parse(localStorage.getItem('flg1')||'{}')||{};}c
 function learnLg(k,j){const u=j&&j.leagues&&j.leagues[0]&&j.leagues[0].logos&&j.leagues[0].logos[0]&&j.leagues[0].logos[0].href;if(u&&LGI[k]!==u){LGI[k]=u;try{localStorage.setItem('flg1',JSON.stringify(LGI));}catch(e){}}}
 const OTHER={'eng.2':'Championship','eng.3':'League One','esp.2':'LaLiga 2','ita.2':'Serie B','ger.2':'2. Bundesliga','eng.fa':'FA Cup','eng.league_cup':'Copa da Liga','esp.copa_del_rey':'Copa del Rey','ita.coppa_italia':'Coppa Italia','ger.dfb_pokal':'DFB-Pokal','uefa.europa':'Europa League','uefa.europa.conf':'Conference League','fra.1':'Ligue 1','esp.super_cup':'Supercopa','ita.super_cup':'Supercoppa','ger.super_cup':'Supercup','eng.charity':'Community Shield','uefa.super_cup':'Supercopa UEFA','fifa.cwc':'Mundial de Clubes','fifa.intercontinental_cup':'Intercontinental'};
 const lgOf=k=>LG.find(l=>l.k===k)||{k,n:OTHER[k]||k||'',s:OTHER[k]||k||'',logo:0};
-const lgLogo=l=>LGI[l.k]||l.img||(l.logo?`https://a.espncdn.com/i/leaguelogos/soccer/500/${l.logo}.png`:'');
-const crest=id=>`https://a.espncdn.com/i/teamlogos/soccer/500/${id}.png`;
+/* no lugar dos logos oficiais das competições: troféu genérico */
+const LGGEN='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1F1F1F"/><g fill="none" stroke="#FF8A47" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 14h20v12a10 10 0 0 1-20 0z"/><path d="M22 18h-6a6 6 0 0 0 6 8M42 18h6a6 6 0 0 1-6 8M32 36v8M24 50h16M27 44h10"/></g></svg>');
+/* bandeira do país da competição (bandeiras circulares, licença MIT: brand/flags/LICENSE); competição internacional = troféu */
+const LGFLAG={eng:'gb-eng',esp:'es',ita:'it',ger:'de',fra:'fr',por:'pt',ned:'nl',tur:'tr',ksa:'sa',usa:'us',bra:'br',arg:'ar',uru:'uy',col:'co',chi:'cl',par:'py',ecu:'ec',per:'pe',mex:'mx',sco:'gb-sct',bel:'be',aut:'at',sui:'ch',den:'dk',gre:'gr',jpn:'jp',chn:'cn',aus:'au',uefa:'european_union'};
+const lgLogo=l=>{const f=l&&!l.sel&&LGFLAG[String(l.k||'').split('.')[0]];return f?'brand/flags/'+f+'.svg':LGGEN;};
+/* no lugar dos escudos oficiais: camisa genérica com as cores do time (sem escudo, sigla ou patrocínio) */
+const JCK='fjc1';let TJS={};try{TJS=JSON.parse(localStorage.getItem(JCK)||'{}')||{};}catch(e){TJS={};}
+const JMEMO=new Map();
+function jersey(c,a){const hx=x=>/^[0-9a-f]{6}$/i.test(x||'')?'#'+x:null;let body=hx(c)||'#5C6B64';let det=hx(a);
+ /* cor principal preta com secundária clara: quase sempre o uniforme é claro (ex.: Santos, Corinthians) */
+ if(det&&lum(body.slice(1))<.01&&lum(det.slice(1))>.8){const x=body;body=det;det=x;}if(!det||near(body,det))det=lum(body.slice(1))>.45?'#111111':'#FFFFFF';
+ const k=body+det;if(JMEMO.has(k))return JMEMO.get(k);
+ const st='stroke="rgba(128,128,128,.55)" stroke-width="1.4" stroke-linejoin="round"';
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M22 6 L14 9 L3 19 L10 28 L16 24 L16 58 L48 58 L48 24 L54 28 L61 19 L50 9 L42 6 Q32 13 22 6Z" fill="${body}" ${st}/><path d="M22 6 Q32 13 42 6 L39 5 Q32 10 25 5Z" fill="${det}"/><rect x="16" y="54" width="32" height="4" fill="${det}"/></svg>`;
+ const u='data:image/svg+xml,'+encodeURIComponent(svg);JMEMO.set(k,u);return u;}
+(function(){let t=0;try{t=+localStorage.getItem('fjcT')||0;}catch(e){}if(Date.now()-t<864e5&&Object.keys(TJS).length>200)return;
+ fetch('/api/cores').then(r=>r.ok?r.json():null).then(o=>{if(!o)return;for(const k in o)if(!TJS[k])TJS[k]=o[k];try{localStorage.setItem(JCK,JSON.stringify(TJS));localStorage.setItem('fjcT',String(Date.now()));}catch(e){}}).catch(()=>{});})();
+const crest=id=>{const j=TJS[String(id)];return j?jersey(j[0],j[1]):jersey('','');};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=v=>v==null||isNaN(v)?'–':(Math.round(v*10)/10).toFixed(1);
 const avg=(a,f)=>{let s=0,n=0;for(const x of a){const v=f(x);if(v!=null&&!isNaN(v)){s+=v;n++;}}return n?s/n:null;};
@@ -954,7 +970,7 @@ const TCK='ftc2';let TC={};try{TC=JSON.parse(localStorage.getItem(TCK)||'{}')||{
 function lum(h){h=String(h||'').replace('#','');if(h.length!==6)return null;const c=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2];}
 function pickCol(c,a){const ok=x=>{const l=lum(x);return l!=null&&l>.025&&l<.8;};if(ok(c))return '#'+c;if(ok(a))return '#'+a;const l=lum(c);if(l!=null&&l>=.8)return '#8A9690';return '#5C6B64';}
 const TAK='fta1';let TA={};try{TA=JSON.parse(localStorage.getItem(TAK)||'{}')||{};}catch(e){TA={};}
-function learnTeam(t){if(!t||!t.id)return;const id=String(t.id);if(t.color||t.alternateColor){const c=pickCol(t.color,t.alternateColor);const c2=/^[0-9a-f]{6}$/i.test(t.alternateColor||'')?'#'+t.alternateColor:null;if(c2&&TA[id]!==c2){TA[id]=c2;clearTimeout(learnTeam.u);learnTeam.u=setTimeout(()=>{try{localStorage.setItem(TAK,JSON.stringify(TA));}catch(e){}},400);}if(TC[id]!==c){TC[id]=c;clearTimeout(learnTeam.t);learnTeam.t=setTimeout(()=>{try{localStorage.setItem(TCK,JSON.stringify(TC));}catch(e){}},400);}}}
+function learnTeam(t){if(!t||!t.id)return;const id=String(t.id);if((t.color||t.alternateColor)&&(!TJS[id]||TJS[id][0]!==(t.color||'')||TJS[id][1]!==(t.alternateColor||''))){TJS[id]=[t.color||'',t.alternateColor||''];clearTimeout(learnTeam.j);learnTeam.j=setTimeout(()=>{try{localStorage.setItem(JCK,JSON.stringify(TJS));}catch(e){}},400);}if(t.color||t.alternateColor){const c=pickCol(t.color,t.alternateColor);const c2=/^[0-9a-f]{6}$/i.test(t.alternateColor||'')?'#'+t.alternateColor:null;if(c2&&TA[id]!==c2){TA[id]=c2;clearTimeout(learnTeam.u);learnTeam.u=setTimeout(()=>{try{localStorage.setItem(TAK,JSON.stringify(TA));}catch(e){}},400);}if(TC[id]!==c){TC[id]=c;clearTimeout(learnTeam.t);learnTeam.t=setTimeout(()=>{try{localStorage.setItem(TCK,JSON.stringify(TC));}catch(e){}},400);}}}
 const tc=id=>TC[String(id)]||'#5C6B64';
 /* tom do texto em cima da cor do time */
 const near=(a,b)=>{const p=h=>[1,3,5].map(i=>parseInt(String(h).slice(i,i+2),16));const x=p(a),y=p(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])<140;};
@@ -2590,6 +2606,7 @@ async function viewElo(kind){const my=++NAV;const sel=kind==='selecoes';
  let d=null;try{d=await fetch('/api/ranking-times?tipo='+(sel?'selecoes':'clubes')).then(r=>r.ok?r.json():null);}catch(e){}if(my!==NAV)return;
  const el=app.querySelector('#rk');
  if(!d||!d.lista){el.innerHTML=`<div class="sec"><div class="card pad empty"><b>${tx('O ranking não carregou','The ranking did not load')}</b><p>${tx('Tente de novo em alguns minutos.','Try again in a few minutes.')}</p></div></div>`;return;}
+ d.lista.forEach(x=>{if(x.cor||x.cor2)learnTeam({id:x.id,color:x.cor,alternateColor:x.cor2});});
  const q=app.querySelector('#elq');let N=50;
  const draw=()=>{const v=norm(q.value.trim());let L=d.lista.filter(x=>fl==='all'||(sel?x.conf===fl:x.reg===fl));if(v)L=L.filter(x=>norm((sel?ptCountry(x.nome)+' '+x.nome:x.nome+' '+(x.pais||''))).includes(v));
   const lg=sel?'fifa.friendly':null;
@@ -2651,7 +2668,7 @@ async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now()
 if(BUILD!=='r0'){checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});}
 route();
 </script>
-<script src="shared/notify.js?v=13"></script>
+<script src="shared/notify.js?v=14"></script>
 <script src="shared/esportes.js?v=1"></script>
 </body>
 </html>
