@@ -37,7 +37,7 @@ function b64json(s) { return JSON.parse(Buffer.from(s, 'base64url').toString('ut
 
 /* Verifica um ID token do Firebase (regras oficiais: RS256, kid conhecido,
    aud/iss do projeto, exp/iat válidos, sub presente) + e-mail confirmado. */
-export async function verifyIdToken(token, projectId, nowSec = Math.floor(Date.now() / 1000), keyFor = getKey) {
+export async function verifyIdToken(token, projectId, nowSec = Math.floor(Date.now() / 1000), keyFor = getKey, opts = {}) {
   if (!token || token.length > 4096) return null;
   const parts = token.split('.');
   if (parts.length !== 3) return null;
@@ -49,7 +49,7 @@ export async function verifyIdToken(token, projectId, nowSec = Math.floor(Date.n
   if (typeof p.sub !== 'string' || !p.sub || p.sub.length > 128) return null;
   if (!(p.exp > nowSec - skew) || !(p.iat <= nowSec + skew)) return null;
   if (p.auth_time && p.auth_time > nowSec + skew) return null;
-  if (p.email_verified !== true) return null;
+  if (p.email_verified !== true && !opts.semConfirmar) return null;
   const key = await keyFor(h.kid);
   if (!key) return null;
   const ok = rsaVerify('RSA-SHA256', Buffer.from(parts[0] + '.' + parts[1]), key, Buffer.from(parts[2], 'base64url'));

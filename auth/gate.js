@@ -204,12 +204,38 @@
       tabs('in', function () { return E[2].value.trim(); }), form, payBox('')]);
   }
 
-  function viewSignup(prefill) {
+  /* ---------- corrigir cadastro: apaga a conta (ficha + CPF + login) e volta ao formulário ---------- */
+  var afterOut = null;
+  function viewCorrigir(user) {
+    var m = msg(); var LB = t('Apagar e cadastrar de novo', 'Delete and sign up again');
+    var P = field('szpc', t('Senha desta conta', 'This account\'s password'), 'password', 'current-password');
+    var btn = el('button', { type: 'submit', class: 'btn', text: LB });
+    var nome = user.displayName || '', email = user.email || '';
+    var form = el('form', { novalidate: '' }, [P[0], P[1], btn, m]);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault(); var pw = P[2].value; if (!pw) { show(m, 'err', t('Digite a senha.', 'Enter the password.')); return; }
+      busy(btn, true, LB);
+      FB.signInWithEmailAndPassword(auth, email, pw).then(function (cred) { P[2].value = ''; return cred.user.getIdToken(true); })
+        .then(function (tok) { return fetch('/api/conta-excluir', { method: 'POST', headers: { authorization: 'Bearer ' + tok } }); })
+        .then(function (r) { if (!r.ok) throw { code: 'corrigir/' + r.status };
+          afterOut = function () { viewSignup(email, nome, t('Pronto! Cadastro anterior apagado. Confira os dados e crie a conta de novo.', 'Done! Previous sign-up deleted. Check your details and create the account again.')); };
+          clearTok(); return FB.signOut(auth); })
+        .catch(function (e) { P[2].value = ''; show(m, 'err', /^corrigir/.test((e && e.code) || '') ? t('Não foi possível apagar agora. Tente de novo em alguns minutos.', 'Could not delete now. Try again in a few minutes.') : errText(e)); busy(btn, false, LB); });
+    });
+    screen([title(t('Corrigir', 'Fix your'), t('cadastro', 'sign-up')),
+      el('p', { class: 'sub' }, [t('Errou o e-mail ou o CPF? Vamos apagar o cadastro de ', 'Typed the wrong email or CPF? We will delete the sign-up for '), el('b', { text: email }), t(' e liberar o CPF na hora. Depois é só criar a conta de novo com os dados certos.', ' and free the CPF right away. Then create the account again with the right details.')]),
+      form,
+      el('p', { class: 'foot', style: 'margin-top:12px;text-align:left', text: t('Se você é assinante, a assinatura não é cancelada: use o mesmo e-mail da compra na conta nova.', 'If you are a subscriber, the subscription is not cancelled: use the purchase email on the new account.') }),
+      el('p', { class: 'alt' }, [el('button', { type: 'button', class: 'lnk', text: t('Voltar', 'Back'), onclick: function () { if (user.emailVerified) location.replace('/'); else viewVerify(user); } })])]);
+  }
+
+  function viewSignup(prefill, preNome, aviso) {
     var N = field('szn', t('Nome', 'Name'), 'text', 'name', { maxlength: '60', autocapitalize: 'words' });
     var C = cpfField();
     var E = field('sze2', t('E-mail', 'Email'), 'email', 'username', { inputmode: 'email' });
     var P = field('szp2', t('Senha', 'Password'), 'password', 'new-password');
     if (prefill) E[2].value = prefill;
+    if (preNome) N[2].value = preNome;
     var list = el('ul', { class: 'rq', 'aria-label': t('Regras da senha', 'Password rules') });
     function upd() { list.textContent = ''; rules(P[2].value, E[2].value).forEach(function (r) { list.appendChild(el('li', { class: r[0] ? 'ok' : '', text: r[1] })); }); }
     [P[2], E[2]].forEach(function (x) { x.addEventListener('input', upd); }); upd();
@@ -239,6 +265,7 @@
     });
     screen([title(t('Crie sua', 'Create your'), t('conta', 'account')), el('p', { class: 'sub', text: t('Leva menos de um minuto.', 'Takes less than a minute.') }),
       tabs('up', function () { return E[2].value.trim(); }), form, payBox('')]);
+    if (aviso) show(m, 'ok', aviso);
   }
 
   function viewReset(prefill) {
@@ -290,7 +317,9 @@
       FB.sendEmailVerification(user).then(function () { show(m, 'ok', t('E-mail reenviado. Confira também o spam.', 'Email sent again. Check spam too.')); }).catch(function (e) { show(m, 'err', errText(e)); });
     });
     var p = el('p', { class: 'sub' }, [t('Enviamos um link para ', 'We sent a link to '), el('b', { text: user.email || '' }), t('. Toque nele e volte aqui para liberar sua conta.', '. Tap it and come back here to activate your account.')]);
-    screen([title(t('Confirme o', 'Confirm your'), t('e-mail', 'email')), p, b1, b2, m, payBox(user.email || ''),
+    screen([title(t('Confirme o', 'Confirm your'), t('e-mail', 'email')), p, b1, b2, m,
+      el('p', { class: 'alt' }, [el('button', { type: 'button', class: 'lnk', text: t('Errei o e-mail ou o CPF', 'I typed the wrong email or CPF'), onclick: function () { viewCorrigir(user); } })]),
+      payBox(user.email || ''),
       el('p', { class: 'alt' }, [el('button', { type: 'button', class: 'lnk', text: t('Usar outra conta', 'Use another account'), onclick: function () { FB.signOut(auth); } })])]);
   }
 
@@ -312,8 +341,9 @@
   }
 
   FB.onAuthStateChanged(auth, function (user) {
-    if (!user) { clearTok(); viewLogin(); return; }
+    if (!user) { clearTok(); if (afterOut) { var f = afterOut; afterOut = null; f(); } else viewLogin(); return; }
     if (!user.emailVerified) { viewVerify(user); return; }
+    if (/[?&]corrigir=1/.test(location.search)) { viewCorrigir(user); return; }
     hasCpf(user).then(function (ok) { if (ok) enter(user); else viewCpf(user); })
       .catch(function () { box.textContent = ''; box.appendChild(el('div', { class: 'wait', text: t('Sem conexão. Tentando de novo…', 'No connection. Retrying…') })); setTimeout(function () { location.reload(); }, 4000); });
   });
@@ -329,6 +359,7 @@
       '#szacm{position:fixed;z-index:2147482000;top:calc(env(safe-area-inset-top) + 56px);right:10px;min-width:230px;max-width:calc(100vw - 20px);background:#0D1117;color:#F2F4F7;border:1px solid #232B36;border-radius:14px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.6);font:14px/1.4 Inter,system-ui,sans-serif}' +
       '#szacm b{display:block;font-size:15px}' +
       '#szacm .em{color:#9AA4B2;font-size:13px;word-break:break-all;margin:2px 0 12px}' +
+      '#szacm .fix{display:block;margin-top:10px;text-align:center;color:#9AA4B2;font-size:13px;text-decoration:underline}' +
       '#szacm button{width:100%;height:42px;border-radius:10px;border:1px solid #232B36;background:#151B23;color:#F2F4F7;font:inherit;font-weight:600;cursor:pointer}';
     var st = document.createElement('style'); st.id = 'szauthcss'; st.textContent = css; document.head.appendChild(st);
 
@@ -346,7 +377,8 @@
           ev.stopPropagation(); if (document.getElementById('szacm')) { closeMenu(); return; }
           var out = el('button', { type: 'button', text: t('Sair da conta', 'Sign out') });
           out.addEventListener('click', function () { closeMenu(); FB.signOut(auth).then(goLogin, goLogin); });
-          document.body.appendChild(el('div', { id: 'szacm', role: 'menu' }, [el('b', { text: user.displayName || t('Minha conta', 'My account') }), el('div', { class: 'em', text: user.email || '' }), out]));
+          var fix = el('a', { class: 'fix', href: '/entrar.html?corrigir=1', text: t('Errei o e-mail ou o CPF', 'Wrong email or CPF') });
+          document.body.appendChild(el('div', { id: 'szacm', role: 'menu' }, [el('b', { text: user.displayName || t('Minha conta', 'My account') }), el('div', { class: 'em', text: user.email || '' }), out, fix]));
         });
         w.insertBefore(b, w.firstChild);
       })();
