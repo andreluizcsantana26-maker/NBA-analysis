@@ -361,7 +361,7 @@ html[data-theme=dark] .form i.W{color:#06201A}html[data-theme=dark] .form i.L{co
 .wpl span{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wpl span.d{flex-direction:column;gap:2px;align-items:center}.wpl span.r{justify-content:flex-end}
 .wpl img{width:20px;height:20px;object-fit:contain;flex-shrink:0}
-.wpl b{font:700 22px/1 var(--f-c);color:var(--t1)}.wpl span:first-child b{margin-left:auto}.wpl span.r b{margin-right:auto}.wpl span.d b{font-size:17px;font-weight:600;color:var(--t2)}
+.wpl b{font:700 22px/1 var(--f-c);color:var(--t1);flex-shrink:0}.wpl em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}.wpl span:first-child b{margin-left:auto}.wpl span.r b{margin-right:auto}.wpl span.d b{font-size:17px;font-weight:600;color:var(--t2)}
 .wpb{display:flex;gap:3px;height:12px;margin-top:10px}
 .wpb i{border-radius:2px;background:var(--th)}.wpb i.d{background:var(--s3)}.wpb i.a{background:var(--ta)}
 .kpis.in{margin:0 0 12px;background:var(--s2)}
@@ -812,7 +812,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261210115554';
+const BUILD='r20261210123325';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
@@ -1559,7 +1559,7 @@ function winBox(){const g=G;const st=g.comp.status&&g.comp.status.type||{};if(st
  const h=R.fh,d=R.fd,a=R.fa;const w=x=>Math.max(6,Math.round(x*100));
  const src=tx('Modelo de gols: média de gols do mandante em casa e do visitante fora nos últimos 10 jogos.','Goals model: home side’s home scoring and away side’s away scoring over the last 10 games.');
  return `<div class="sec">${secT(tx('Chance de vitória','Win probability'))}<div class="card pad wp" style="--th:${tc(g.h.id)};--ta:${taOf(g.h.id,g.a.id)}">
-  <div class="wpl"><span><img src="${crest(g.h.id)}" alt="" ${imgErr}>${esc(g.h.s)}<b>${Math.round(h*100)}%</b></span><span class="d">${tx('Empate','Draw')}<b>${Math.round(d*100)}%</b></span><span class="r"><b>${Math.round(a*100)}%</b>${esc(g.a.s)}<img src="${crest(g.a.id)}" alt="" ${imgErr}></span></div>
+  <div class="wpl"><span><img src="${crest(g.h.id)}" alt="" ${imgErr}><em>${esc(g.h.s)}</em><b>${Math.round(h*100)}%</b></span><span class="d">${tx('Empate','Draw')}<b>${Math.round(d*100)}%</b></span><span class="r"><b>${Math.round(a*100)}%</b><em>${esc(g.a.s)}</em><img src="${crest(g.a.id)}" alt="" ${imgErr}></span></div>
   <div class="wpb" role="img" aria-label="${esc(g.h.s)} ${Math.round(h*100)}%, ${tx('empate','draw')} ${Math.round(d*100)}%, ${esc(g.a.s)} ${Math.round(a*100)}%"><i style="flex:${w(h)}"></i><i class="d" style="flex:${w(d)}"></i><i class="a" style="flex:${w(a)}"></i></div>
   <p class="note">${src}</p></div></div>`;}
 function keyTiles(){const R=model();if(!R)return '';
