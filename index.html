@@ -781,8 +781,8 @@ const PMAP=Object.fromEntries('precious achiuwa=1630173;darius acuff=1643411;ste
 const norm=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]/g,'').replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/\s+/g,' ').trim();
 const tri=ab=>TRI[ab]||ab;
 /* no lugar dos logos e das fotos oficiais: regata genérica com as cores do time (sem logo, número ou nome) */
-const TCOL2={ATL:"C1D32F",BOS:"FFFFFF",BKN:"FFFFFF",CHA:"00788C",CHI:"000000",CLE:"FDBB30",DAL:"B8C4CA",DEN:"FEC524",DET:"1D42BA",GS:"FFC72C",HOU:"C4CED4",IND:"FDBB30",LAC:"1D428A",LAL:"FDB927",MEM:"12173F",MIA:"F9A01B",MIL:"EEE1C6",MIN:"78BE20",NO:"C8102E",NY:"F58426",OKC:"EF3B24",ORL:"C4CED4",PHI:"ED174C",PHX:"1D1160",POR:"000000",SAC:"63727A",SA:"C4CED4",TOR:"000000",UTAH:"F9A01B",WSH:"E31837"};
-const TBODY={BKN:"111111",SA:"111111"};
+const TCOL2={ATL:"C1D32F",BOS:"FFFFFF",BKN:"FFFFFF",CHA:"00788C",CHI:"000000",CLE:"FDBB30",DAL:"B8C4CA",DEN:"FEC524",DET:"1D42BA",GS:"FFC72C",HOU:"C4CED4",IND:"FDBB30",LAC:"1D428A",LAL:"FDB927",MEM:"12173F",MIA:"E0102E",MIL:"EEE1C6",MIN:"78BE20",NO:"C8102E",NY:"F58426",OKC:"EF3B24",ORL:"C4CED4",PHI:"ED174C",PHX:"1D1160",POR:"000000",SAC:"63727A",SA:"C4CED4",TOR:"000000",UTAH:"F9A01B",WSH:"E31837"};
+const TBODY={BKN:"111111",SA:"111111",MIA:"111111"};
 const RMEMO=new Map();
 function regata(ab){ab=String(ab||'').toUpperCase();ab=(typeof TRI_INV!=='undefined'&&TRI_INV[ab])||ab;const k=ab||'-';if(RMEMO.has(k))return RMEMO.get(k);
  const b='#'+((TBODY[ab]||(typeof TCOL!=='undefined'&&TCOL[ab]))||'4A5160'),d='#'+(TCOL2[ab]||'9AA4B2');
@@ -1957,7 +1957,7 @@ function viewRankings(st,S,V){
 /* ---------- Tela: Time (abre ao tocar no escudo) ---------- */
 function ensureTeams(){if(!allTeams){allTeams='1:ATL:Atlanta Hawks;2:BOS:Boston Celtics;17:BKN:Brooklyn Nets;30:CHA:Charlotte Hornets;4:CHI:Chicago Bulls;5:CLE:Cleveland Cavaliers;6:DAL:Dallas Mavericks;7:DEN:Denver Nuggets;8:DET:Detroit Pistons;9:GS:Golden State Warriors;10:HOU:Houston Rockets;11:IND:Indiana Pacers;12:LAC:LA Clippers;13:LAL:Los Angeles Lakers;29:MEM:Memphis Grizzlies;14:MIA:Miami Heat;15:MIL:Milwaukee Bucks;16:MIN:Minnesota Timberwolves;3:NO:New Orleans Pelicans;18:NY:New York Knicks;25:OKC:Oklahoma City Thunder;19:ORL:Orlando Magic;20:PHI:Philadelphia 76ers;21:PHX:Phoenix Suns;22:POR:Portland Trail Blazers;23:SAC:Sacramento Kings;24:SA:San Antonio Spurs;28:TOR:Toronto Raptors;26:UTAH:Utah Jazz;27:WSH:Washington Wizards'.split(';').map(x=>{const[id,abbreviation,displayName]=x.split(':');return{id,abbreviation,displayName};}).sort((a,b)=>a.displayName.localeCompare(b.displayName));}return allTeams;}
 const TRI_INV=Object.fromEntries(Object.entries(TRI).map(([k,v])=>[v,k]));
-const TCOL={ATL:"E03A3E",BOS:"007A33",BKN:"5F6368",CHA:"1D1160",CHI:"CE1141",CLE:"860038",DAL:"00538C",DEN:"0E2240",DET:"C8102E",GS:"1D428A",HOU:"CE1141",IND:"002D62",LAC:"C8102E",LAL:"552583",MEM:"5D76A9",MIA:"98002E",MIL:"00471B",MIN:"236192",NO:"0C2340",NY:"006BB6",OKC:"007AC1",ORL:"0077C0",PHI:"006BB6",PHX:"E56020",POR:"E03A3E",SAC:"5A2D81",SA:"8A8D8F",TOR:"CE1141",UTAH:"4E2A84",WSH:"002B5C"};
+const TCOL={ATL:"E03A3E",BOS:"007A33",BKN:"5F6368",CHA:"1D1160",CHI:"CE1141",CLE:"860038",DAL:"00538C",DEN:"0E2240",DET:"C8102E",GS:"1D428A",HOU:"CE1141",IND:"002D62",LAC:"C8102E",LAL:"552583",MEM:"5D76A9",MIA:"D0102E",MIL:"00471B",MIN:"236192",NO:"0C2340",NY:"006BB6",OKC:"007AC1",ORL:"0077C0",PHI:"006BB6",PHX:"E56020",POR:"E03A3E",SAC:"5A2D81",SA:"8A8D8F",TOR:"CE1141",UTAH:"4E2A84",WSH:"002B5C"};
 function teamByAb(ab){ab=String(ab||'').toUpperCase();ab=TRI_INV[ab]||ab;return ensureTeams().find(t=>t.abbreviation===ab||t.id===ab);}
 let tmWin=10,tmSide='todos';
 async function viewTime(key){
@@ -2097,7 +2097,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261210123325';
+const BUILD='r20261210125021';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
