@@ -273,7 +273,7 @@
       }).catch(function (e) { show(m, 'err', e && e.code === 'cpf/em-uso' ? CPF_USADO : errText(e)); busy(btn, false, LB); });
     });
     screen([title(t('Crie sua', 'Create your'), t('conta', 'account')), el('p', { class: 'sub', text: t('Leva menos de um minuto.', 'Takes less than a minute.') }),
-      tabs('up', function () { return E[2].value.trim(); }), trialBox(), form, planos()]);
+      tabs('up', function () { return E[2].value.trim(); }), form, planos()]);
     if (aviso) show(m, 'ok', aviso);
   }
 
