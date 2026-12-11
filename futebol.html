@@ -162,6 +162,7 @@ html[data-theme=dark] .form i.W{color:#06201A}html[data-theme=dark] .form i.L{co
 .cmp .sb i.lo{opacity:.38}.cmp.nt .sb i{opacity:.75}
 .yrc{margin-bottom:10px}
 .tyn{margin:0 0 10px;text-align:left}
+.tysel{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;font:600 13px var(--f-b);color:var(--t2)}.tysel select{height:38px;padding:0 30px 0 12px;border-radius:999px;border-color:var(--acc);color:var(--t1);font-weight:600;appearance:none;-webkit-appearance:none;background:var(--s1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23FF7A2F' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;cursor:pointer}
 /* chaveamento */
 .bkw{margin:6px 0 4px}
 .bkr{position:relative;height:92px}
@@ -813,7 +814,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261211140629';
+const BUILD='r20261211140929';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
@@ -1916,7 +1917,7 @@ function ligaBind(el,lg,S,k){
  el.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{S.rd=+b.dataset.rd;re();});
  el.querySelectorAll('[data-yr]').forEach(b=>b.onclick=()=>{S.yr=+b.dataset.yr;S.rd=null;S.tr=null;re();});
  el.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{S.tr=b.dataset.tr;re();});
- el.querySelectorAll('[data-tyr]').forEach(b=>b.onclick=()=>{S.tyr=+b.dataset.tyr;re();});
+ el.querySelectorAll('select[data-tyrs]').forEach(sl=>sl.onchange=()=>{S.tyr=+sl.value;re();});
  const rc=el.querySelector('.rdc .on');if(rc){const pp=rc.parentNode;pp.scrollLeft=Math.max(0,rc.offsetLeft-pp.clientWidth/2+rc.offsetWidth/2);}
  el.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{S.pg=b.dataset.pg;re();});
  el.querySelectorAll('select[data-fl]').forEach(s=>s.onchange=()=>{S[s.dataset.fl]=s.value;re();});
@@ -1935,9 +1936,9 @@ async function ligaTabela(lg,S){if(S.fresh){S.tbY=null;MEMO.delete(B2+lg+'/stand
  const tb=await get(y);if(y===Y||!S.tb)S.tb=tb;
  const L=y===Y?await liveTable(lg,tb).catch(()=>({tb,n:0})):{tb,n:0};S.tlive=L.n;
  const lb=k=>seasonLb(k,split);
- const chips=`<div class="fchips yrc">${[Y,Y-1,Y-2].map(k=>`<button data-tyr="${k}" class="${k===y?'on':''}" aria-pressed="${k===y}">${tx('Temporada','Season')} ${lb(k)}</button>`).join('')}</div>`;
+ const chips=`<label class="tysel"><span>${tx('Temporada','Season')}</span><select data-tyrs aria-label="${tx('Escolher temporada','Choose season')}">${[Y,Y-1,Y-2,Y-3,Y-4].map(k=>`<option value="${k}" ${k===y?'selected':''}>${lb(k)}</option>`).join('')}</select></label>`;
  const jogou=tb.some(r=>(+r.j||0)>0);
- const nota=!tb.length?'':!jogou?`<p class="note tyn">${tx(`A temporada ${lb(y)} ainda não começou: a tabela está zerada.`,`The ${lb(y)} season has not started yet: the table is empty.`)}${y===Y?` ${tx(`A anterior está em "Temporada ${lb(Y-1)}".`,`The previous one is under "Season ${lb(Y-1)}".`)}`:''}</p>`:y<Y?`<p class="note tyn">${tx(`Tabela da temporada ${lb(y)}.`,`Table from the ${lb(y)} season.`)}</p>`:'';
+ const nota=!tb.length?'':!jogou?`<p class="note tyn">${tx(`A temporada ${lb(y)} ainda não começou: a tabela está zerada.`,`The ${lb(y)} season has not started yet: the table is empty.`)}${y===Y?` ${tx(`Para ver a de ${lb(Y-1)}, escolha no filtro de temporada.`,`To see ${lb(Y-1)}, pick it in the season filter.`)}`:''}</p>`:y<Y?`<p class="note tyn">${tx(`Tabela da temporada ${lb(y)}.`,`Table from the ${lb(y)} season.`)}</p>`:'';
  const corpo=tb.length?stdTable(L.tb,lg):`<div class="card pad empty">${tx('Sem tabela para essa temporada.','No table for this season.')}</div>`;
  return `<div class="sec">${secT(tx('Classificação','Table')+` · ${lb(y)}`,'')}${chips}${nota}${lvNote(L.n)}${corpo}</div>`;}
 /* =============== SIMULADOR DA TEMPORADA ("Chances") =============== */
