@@ -815,7 +815,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261211140950';
+const BUILD='r20261211141307';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
@@ -1916,7 +1916,7 @@ function chaveTick(lg,S,my,k){if(!document.getElementById('et'))return;clearTime
 function ligaBind(el,lg,S,k){
  const re=async()=>{const y=window.scrollY;const h=await ({chave:ligaChave,jogos:ligaJogos,jog:ligaJog,tabela:ligaTabela})[k](lg,S);el.innerHTML=h;ligaBind(el,lg,S,k);window.scrollTo(0,y);if(k==='chave')chaveTick(lg,S,NAV,k);};
  el.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{S.rd=+b.dataset.rd;re();});
- el.querySelectorAll('[data-yr]').forEach(b=>b.onclick=()=>{S.yr=+b.dataset.yr;S.rd=null;S.tr=null;re();});
+ el.querySelectorAll('select[data-yrs]').forEach(sl=>sl.onchange=()=>{S.yr=+sl.value;S.rd=null;S.tr=null;re();});
  el.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{S.tr=b.dataset.tr;re();});
  el.querySelectorAll('select[data-tyrs]').forEach(sl=>sl.onchange=()=>{S.tyr=+sl.value;re();});
  const rc=el.querySelector('.rdc .on');if(rc){const pp=rc.parentNode;pp.scrollLeft=Math.max(0,rc.offsetLeft-pp.clientWidth/2+rc.offsetWidth/2);}
@@ -2092,7 +2092,7 @@ async function cupSeason(lg,S,yr){S.cs=S.cs||{};
  let evs=y===Y?(j.events||[]).slice():[];got.forEach(r=>{if(r&&r.events)evs=evs.concat(r.events);});
  const seen=new Set();evs=evs.filter(e=>e&&e.competitions&&e.competitions[0]&&!(e.season&&e.season.year&&+e.season.year!==y)&&!seen.has(e.id)&&seen.add(e.id)).sort((a,b)=>new Date(a.date)-new Date(b.date));
  return S.cs[y]={evs,Y,y,split:ey>sy,order};}
-function yrChips(E,S){if(!E.Y||S.noYr)return '';const ed=S.lg&&lgOf(S.lg).ed;if(ed)return `<div class="fchips yrc">${ed.map(o=>`<button data-yr="${o.s}" class="${o.s===E.y?'on':''}" aria-pressed="${o.s===E.y}">${o.lb||o.s}</button>`).join('')}</div>`;const ys=[E.Y,E.Y-1];return `<div class="fchips yrc">${ys.map(y=>`<button data-yr="${y}" class="${y===E.y?'on':''}" aria-pressed="${y===E.y}">${tx('Temporada','Season')} ${seasonLb(y,E.split)}</button>`).join('')}</div>`;}
+function yrChips(E,S){if(!E.Y||S.noYr)return '';const ed=S.lg&&lgOf(S.lg).ed;const op=ed?ed.map(o=>[o.s,o.lb||o.s]):[E.Y,E.Y-1].map(y=>[y,seasonLb(y,E.split)]);return `<label class="tysel"><span>${ed?tx('Edição','Edition'):tx('Temporada','Season')}</span><select data-yrs aria-label="${tx('Escolher temporada','Choose season')}">${op.map(([v,l])=>`<option value="${v}" ${v===E.y?'selected':''}>${l}</option>`).join('')}</select></label>`;}
 /* aba Jogos das copas: um grupo por fase; fase de liga/grupos dividida em rodadas */
 async function cupGroups(lg,S){const C=await cupSeason(lg,S,S.yr);if(C.groups)return C;
  const byPh={},first={};C.evs.forEach(e=>{const k=(e.season&&e.season.slug)||'';(byPh[k]=byPh[k]||[]).push(e);if(!(k in first))first[k]=+new Date(e.date);});
