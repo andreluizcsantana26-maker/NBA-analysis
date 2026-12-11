@@ -161,6 +161,7 @@ html[data-theme=dark] .form i.W{color:#06201A}html[data-theme=dark] .form i.L{co
 .cmp .sb i{display:block;height:100%;border-radius:3px;background:var(--th);transition:width .4s cubic-bezier(.2,.7,.2,1)}.cmp .sb i.a{background:var(--ta)}
 .cmp .sb i.lo{opacity:.38}.cmp.nt .sb i{opacity:.75}
 .yrc{margin-bottom:10px}
+.tyn{margin:0 0 10px;text-align:left}
 /* chaveamento */
 .bkw{margin:6px 0 4px}
 .bkr{position:relative;height:92px}
@@ -812,7 +813,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261211135836';
+const BUILD='r20261211140629';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
@@ -1911,18 +1912,34 @@ function chaveTick(lg,S,my,k){if(!document.getElementById('et'))return;clearTime
   S.fresh=1;try{const h=await ligaChave(lg,S);if(my!==NAV||S.cur!=='chave')return;quietHTML(el,h);ligaBind(el,lg,S,'chave');}catch(e){console.error(e);}finally{S.fresh=0;}
   chaveTick(lg,S,my,'chave');},S.live?45000:120000);}
 function ligaBind(el,lg,S,k){
- const re=async()=>{const y=window.scrollY;const h=await ({chave:ligaChave,jogos:ligaJogos,jog:ligaJog})[k](lg,S);el.innerHTML=h;ligaBind(el,lg,S,k);window.scrollTo(0,y);if(k==='chave')chaveTick(lg,S,NAV,k);};
+ const re=async()=>{const y=window.scrollY;const h=await ({chave:ligaChave,jogos:ligaJogos,jog:ligaJog,tabela:ligaTabela})[k](lg,S);el.innerHTML=h;ligaBind(el,lg,S,k);window.scrollTo(0,y);if(k==='chave')chaveTick(lg,S,NAV,k);};
  el.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{S.rd=+b.dataset.rd;re();});
  el.querySelectorAll('[data-yr]').forEach(b=>b.onclick=()=>{S.yr=+b.dataset.yr;S.rd=null;S.tr=null;re();});
  el.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{S.tr=b.dataset.tr;re();});
+ el.querySelectorAll('[data-tyr]').forEach(b=>b.onclick=()=>{S.tyr=+b.dataset.tyr;re();});
  const rc=el.querySelector('.rdc .on');if(rc){const pp=rc.parentNode;pp.scrollLeft=Math.max(0,rc.offsetLeft-pp.clientWidth/2+rc.offsetWidth/2);}
  el.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{S.pg=b.dataset.pg;re();});
  el.querySelectorAll('select[data-fl]').forEach(s=>s.onchange=()=>{S[s.dataset.fl]=s.value;re();});
  el.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{const d=b.nextElementSibling;if(!d||!d.classList.contains('sxd'))return;const o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',String(o));});
  el.querySelectorAll('.rkc .mr').forEach(b=>b.onclick=()=>{const c=b.parentNode;c.classList.toggle('all');b.textContent=c.classList.contains('all')?tx('Mostrar menos','Show less'):tx('Ver top 20','See top 20');});}
-async function ligaTabela(lg,S){if(S.fresh){S.tb=null;MEMO.delete(B2+lg+'/standings');}S.tb=S.tb||await standings(lg).catch(()=>[]);
- const L=await liveTable(lg,S.tb).catch(()=>({tb:S.tb,n:0}));S.tlive=L.n;
- return `<div class="sec">${secT(tx('Classificação','Table'),S.tb.length?'':'')}${lvNote(L.n)}${stdTable(L.tb,lg)}</div>`;}
+/* tabela de uma temporada escolhida (ano em que a temporada começa) */
+async function standingsYr(lg,y){const j=await J(B2+lg+'/standings?season='+y);const out=[];
+ for(const ch of (j.children||[j])){for(const e of ((ch.standings&&ch.standings.entries)||[])){const st={};(e.stats||[]).forEach(s=>{st[s.name]=s.value!=null?s.value:parseFloat(s.displayValue);});learnTeam(e.team);
+  out.push({id:String(e.team.id),n:e.team.displayName,s:e.team.shortDisplayName||e.team.displayName,ab:e.team.abbreviation,rk:st.rank,p:st.points,j:st.gamesPlayed,w:st.wins,d:st.ties,l:st.losses,gf:st.pointsFor,ga:st.pointsAgainst,gd:st.pointDifferential,grp:(j.children&&j.children.length>1)?grpName(String(ch.name||'').replace(/^.*?\s-\s(?=group|grupo)/i,'')):'',nt:e.note&&e.note.description?{c:e.note.color||'',d:e.note.description}:null});}}
+ return out;}
+async function ligaTabela(lg,S){if(S.fresh){S.tbY=null;MEMO.delete(B2+lg+'/standings');if(S.tyr!=null)MEMO.delete(B2+lg+'/standings?season='+S.tyr);}
+ const j0=await J(B2+lg+'/standings').catch(()=>null);const se=(j0&&j0.season)||{};
+ const Y=+se.year||new Date().getFullYear();const split=se.startDate&&se.endDate&&new Date(se.startDate).getUTCFullYear()!==new Date(se.endDate).getUTCFullYear();
+ S.tbY=S.tbY||{};const get=async y=>S.tbY[y]||(S.tbY[y]=await standingsYr(lg,y).catch(()=>[]));
+ let y=S.tyr;if(y==null){y=Y;if(!(await get(Y)).length)y=Y-1;}S.tyr=y;
+ const tb=await get(y);if(y===Y||!S.tb)S.tb=tb;
+ const L=y===Y?await liveTable(lg,tb).catch(()=>({tb,n:0})):{tb,n:0};S.tlive=L.n;
+ const lb=k=>seasonLb(k,split);
+ const chips=`<div class="fchips yrc">${[Y,Y-1,Y-2].map(k=>`<button data-tyr="${k}" class="${k===y?'on':''}" aria-pressed="${k===y}">${tx('Temporada','Season')} ${lb(k)}</button>`).join('')}</div>`;
+ const jogou=tb.some(r=>(+r.j||0)>0);
+ const nota=!tb.length?'':!jogou?`<p class="note tyn">${tx(`A temporada ${lb(y)} ainda não começou: a tabela está zerada.`,`The ${lb(y)} season has not started yet: the table is empty.`)}${y===Y?` ${tx(`A anterior está em "Temporada ${lb(Y-1)}".`,`The previous one is under "Season ${lb(Y-1)}".`)}`:''}</p>`:y<Y?`<p class="note tyn">${tx(`Tabela da temporada ${lb(y)}.`,`Table from the ${lb(y)} season.`)}</p>`:'';
+ const corpo=tb.length?stdTable(L.tb,lg):`<div class="card pad empty">${tx('Sem tabela para essa temporada.','No table for this season.')}</div>`;
+ return `<div class="sec">${secT(tx('Classificação','Table')+` · ${lb(y)}`,'')}${chips}${nota}${lvNote(L.n)}${corpo}</div>`;}
 /* =============== SIMULADOR DA TEMPORADA ("Chances") =============== */
 /* Força de ataque e defesa de cada time nesta temporada, ajustada pelos adversários (modelo de Poisson).
    Jogos recentes pesam mais (meia-vida de 150 dias) e quem jogou pouco é puxado para a média da liga. */
