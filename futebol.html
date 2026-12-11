@@ -171,7 +171,8 @@ html[data-theme=dark] .form i.W{color:#06201A}html[data-theme=dark] .form i.L{co
 .bi em{font:600 11.5px var(--f-b);font-style:normal;color:var(--t1);letter-spacing:.02em}.bi.out img{opacity:.45}.bi.out em{color:var(--t3)}
 .bs{font:600 16px/1 var(--f-c);color:var(--t1);white-space:nowrap}.bs span.l{color:var(--t3)}.bs i{font-style:normal;font-size:11px;font-weight:500;margin:0 1px}.bs.lv{color:var(--neg)}
 .bk small{font:500 12px var(--f-b);color:var(--t2);white-space:nowrap}
-.bk.tbd{background:transparent;border-style:dashed}.bk.tbd em{color:var(--t3)}
+.bk.tbd{background:transparent;border-style:dashed}
+.bkq{margin-bottom:12px}.bkq>b{display:block;font-size:14px;margin-bottom:10px}.bkq small{display:block;color:var(--t3);font-size:11.5px;margin-top:10px;line-height:1.45}.bkqt{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.bkqt a{display:flex;align-items:center;gap:6px;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;color:var(--t1);text-decoration:none;font-size:12.5px}.bkqt img{width:20px;height:20px;flex-shrink:0}.bkqt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bk.tbd em{color:var(--t3)}
 .bkc{display:block;width:100%;height:22px;fill:none;stroke:var(--line);stroke-width:2;vector-effect:non-scaling-stroke}.bkc path{vector-effect:non-scaling-stroke}
 .bkr.fin .bk{border-color:#F2B33D;border-width:1.5px}
 .bktr{position:absolute;left:12.5%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;color:#F2B33D}.bktr svg{width:46px;height:46px}.bktr img{width:26px;height:26px;object-fit:contain}
@@ -812,7 +813,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261211113440';
+const BUILD='r20261211135955';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
@@ -2161,8 +2162,12 @@ async function ligaChave(lg,S){let C=await cupSeason(lg,S,S.yr);let T=koTracks(C
  for(let i=L-2;i>=0;i--){const k=n[i]/2;bot+=bkConn(xs(k),xs(Math.max(1,k/2)),1)+row(sl[i].slice(k,2*k),xs(k));}
  const html=(L>1?lab(R[0]):'')+top+lab('final')+fin+bot+(L>1?lab(R[0]):'');
  const champTxt=champ?`<p class="bkch">${lgOf(lg).ko?tx('Vencedor','Winner')+(K.tr?` · ${esc(trName(K.tr))}`:''):tx('Campeão','Champion')+(K!==T[0]?` · ${esc(trName(K.tr))}`:'')}: <b>${esc(nameS(F.tm[champ]||{}))}</b></p>`:'';
+ /* fase seguinte ainda sem jogos marcados (ex.: depende de sorteio): mostra quem já se classificou */
+ let qual='';for(let i=1;i<L;i++){const prev=ties[R[i-1]]||[];if((ties[R[i]]||[]).length||!prev.length)continue;const ws=prev.map(t=>t.win).filter(Boolean);if(!ws.length)continue;
+  const tmOf=id=>{const t=prev.find(x=>x.win===id);return (t&&t.tm[id])||{};};
+  qual=`<div class="card pad bkq"><b>${tx('Classificados','Qualified')} · ${esc(phName(R[i]))}${ws.length<prev.length?` (${ws.length} ${tx('de','of')} ${prev.length})`:''}</b><div class="bkqt">${ws.map(id=>`<a href="#/time/${lg}/${id}"><img src="${crest(id)}" alt="" ${imgErr}><span>${esc(nameS(tmOf(id)))}</span></a>`).join('')}</div><small>${tx('Os confrontos aparecem aqui assim que forem marcados (em muitas copas saem por sorteio).','Matchups show up here once they are scheduled (many cups use a draw).')}</small></div>`;break;}
  const liveTxt=S.live?`<p class="bklv"><i></i>${tx('Jogo ao vivo · o chaveamento se atualiza sozinho','Live game · bracket updates by itself')}</p>`:'';
- return `<div class="sec">${yrs}${trc}${liveTxt}${champTxt}<div class="bkw">${html}</div><p class="note">${L>1?tx('De cima e de baixo para o meio: ','From top and bottom to the middle: ')+R.map(k=>esc(phName(k))).join(' → ')+'. ':''}${tx('Em confrontos de ida e volta, o placar soma os dois jogos; entre parênteses, os pênaltis. Toque num confronto para abrir o jogo.','In two-legged ties the score is the aggregate; penalties in brackets. Tap a tie to open the game.')}</p></div>`;}
+ return `<div class="sec">${yrs}${trc}${liveTxt}${champTxt}${qual}<div class="bkw">${html}</div><p class="note">${L>1?tx('De cima e de baixo para o meio: ','From top and bottom to the middle: ')+R.map(k=>esc(phName(k))).join(' → ')+'. ':''}${tx('Em confrontos de ida e volta, o placar soma os dois jogos; entre parênteses, os pênaltis. Toque num confronto para abrir o jogo.','In two-legged ties the score is the aggregate; penalties in brackets. Tap a tie to open the game.')}</p></div>`;}
 async function ligaRank(lg,S){S.tb=S.tb||await standings(lg).catch(()=>[]);const tb=S.tb;
  if(!tb.length)return `<div class="sec"><div class="card pad">${NA()}</div></div>`;
  const tm=(arr,f,fmt,per)=>`<ol class="rkl">${arr.slice(0,20).map((r,i)=>`<li class="${i>=5?'more':''}"><a href="#/time/${lg}/${r.id}" style="--tm:${tc(r.id)}"><em>${i+1}</em><img class="cr" src="${crest(r.id)}" alt="" ${imgErr}><span><b>${esc(r.s)}</b><small>${r.j} ${tx('jogos','games')}${per===false?'':` · ${ppg(f(r),r.j)} ${tx('por jogo','per game')}`}</small></span><strong>${fmt?fmt(f(r)):f(r)}</strong></a></li>`).join('')}</ol>`;
