@@ -60,6 +60,70 @@ export function futAlerts(s) {
   const card = (h, a, kind, mark, tPt, tEn) => ({ sport: 'fut', kind, mark: mark || '', lg: lgName,
     h: { n: hN, l: darkLogo(H.team), s: h }, a: { n: aN, l: darkLogo(A.team), s: a }, t: { pt: tPt, en: tEn } });
   const comLg = (t) => t + (lgName ? ' · ' + lgName : '');
+  /* lado de um time pelo nome que vem no texto ("Bournemouth", "AFC Bournemouth") */
+  const low = (v) => String(v || '').toLowerCase();
+  const nomes = (T) => [T.displayName, T.name, T.shortDisplayName, T.abbreviation, T.location].filter(Boolean).map(low);
+  const sideOf = (nm) => {
+    const n = low(nm).trim();
+    if (!n) return '';
+    const hit = (T) => nomes(T).some((x) => x === n || (x.length > 3 && (n.includes(x) || x.includes(n))));
+    const h = hit(H.team), a = hit(A.team);
+    return h && !a ? 'h' : a && !h ? 'a' : '';
+  };
+  const com = Array.isArray(s.commentary) ? s.commentary : [];
+  const tsec = (o) => { const v = o && ((o.time && o.time.value) ?? (o.play && o.play.clock && o.play.clock.value) ?? (o.clock && o.clock.value)); return Number.isFinite(+v) ? +v : NaN; };
+  const minTxt = (o) => (o.time && o.time.displayValue) || (o.play && o.play.clock && o.play.clock.displayValue) || '';
+  const anulados = []; // instantes dos gols anulados (para não confundir o próximo gol com o placar repetido)
+  const pens = []; // pênaltis marcados: { side, min, mt, var }
+  for (const c of com) {
+    const tx = String(c.text || '');
+    const pty = String((c.play && c.play.type && c.play.type.type) || '').toLowerCase();
+    const mt = minTxt(c), mn = mt ? mt + ' ' : '';
+    const mInt = parseInt(mt, 10);
+    const id = (c.play && c.play.id) || c.sequence || mt;
+    let m;
+    if (pty === 'deleted-after-review' || /GOAL OVERTURNED BY VAR/i.test(tx)) {
+      m = /:\s*(.+?)\s*\(([^)]+)\)/.exec(tx);
+      const who = m ? m[1] : '';
+      const sd = sideOf(m ? m[2] : (c.play && c.play.team && c.play.team.displayName));
+      const tn = sd === 'h' ? hN : sd === 'a' ? aN : (m ? m[2] : '');
+      anulados.push(tsec(c));
+      out.push({ key: 'var:' + id, icon: logoOf(sd === 'a' ? A.team.id : H.team.id), card: card(hS(), aS(), 'red', sd, `Gol anulado${mt ? ' · ' + mt : ''}`, `Goal ruled out${mt ? ' · ' + mt : ''}`),
+        pt: { t: linha(hS(), aS()), b: `🖥️ ${mn}Gol anulado pelo VAR${tn ? ' · ' + tn : ''}${who ? ' (' + who + ')' : ''}` },
+        en: { t: linha(hS(), aS()), b: `🖥️ ${mn}Goal ruled out by VAR${tn ? ' · ' + tn : ''}${who ? ' (' + who + ')' : ''}` } });
+    } else if ((m = /^Penalty conceded by (.+?) \(([^)]+)\)/i.exec(tx))) {
+      const contra = sideOf(m[2]);
+      const pro = contra === 'h' ? 'a' : contra === 'a' ? 'h' : '';
+      if (pro) pens.push({ side: pro, min: Number.isFinite(mInt) ? mInt : 999, mt, var: false });
+    } else if ((m = /^VAR Decision:\s*Penalty\s+(.+?)\.?$/i.exec(tx))) {
+      const pro = sideOf(m[1]);
+      if (pro) pens.push({ side: pro, min: Number.isFinite(mInt) ? mInt : 999, mt, var: true });
+    }
+  }
+  /* o mesmo pênalti pode aparecer duas vezes (marcado e confirmado pelo VAR): junta os que estão
+     a até 4 minutos um do outro; a chave é "o 1º/2º pênalti deste time", que não muda entre as rodadas */
+  for (const sd of ['h', 'a']) {
+    const L = pens.filter((x) => x.side === sd).sort((x, y) => x.min - y.min);
+    const grupos = [];
+    for (const x of L) { const g = grupos[grupos.length - 1]; if (g && x.min - g[g.length - 1].min <= 4) g.push(x); else grupos.push([x]); }
+    grupos.forEach((g, i) => {
+      const f = g[0], viaVar = g.some((x) => x.var);
+      const tn = sd === 'h' ? hN : aN, mn = f.mt ? f.mt + ' ' : '';
+      out.push({ key: 'pa:' + sd + ':' + (i + 1), icon: logoOf(sd === 'h' ? H.team.id : A.team.id), card: card(hS(), aS(), 'pen', sd, `Pênalti${f.mt ? ' · ' + f.mt : ''}`, `Penalty${f.mt ? ' · ' + f.mt : ''}`),
+        pt: { t: linha(hS(), aS()), b: `🎯 ${mn}Pênalti para o ${tn}!${viaVar ? ' (VAR)' : ''}` }, en: { t: linha(hS(), aS()), b: `🎯 ${mn}Penalty to ${tn}!${viaVar ? ' (VAR)' : ''}` } });
+    });
+  }
+  /* gol marcado depois de um gol anulado ganha outra chave (o placar pode se repetir) */
+  const sufixo = (t) => { const n = anulados.filter((x) => Number.isFinite(x) && (!Number.isFinite(t) || x < t)).length; return n ? '#' + n : ''; };
+  /* escalações confirmadas (antes do jogo, assim que os dois times divulgam os titulares) */
+  const ros = Array.isArray(s.rosters) ? s.rosters : [];
+  if (state === 'pre' && ros.length === 2 && ros.every((r) => (r.roster || []).filter((p) => p.starter).length >= 11)) {
+    const fOf = (T) => { const r = ros.find((x) => x.team && String(x.team.id) === String(T.id)); return (r && r.formation) || ''; };
+    const fh = fOf(H.team), fa = fOf(A.team);
+    const form = fh && fa ? ` · ${hN} ${fh}, ${aN} ${fa}` : '';
+    out.push({ key: 'lu', icon: logoOf(H.team.id), card: card(0, 0, 'start', '', 'Escalações', 'Line-ups'),
+      pt: { t: `${hN} x ${aN}`, b: comLg(`📋 Escalações confirmadas${form}`) }, en: { t: `${hN} v ${aN}`, b: comLg(`📋 Line-ups confirmed${form}`) } });
+  }
   for (const k of ke) {
     const ty = String((k.type && k.type.type) || '').toLowerCase();
     const clk = (k.clock && k.clock.displayValue) || '';
@@ -87,7 +151,7 @@ export function futAlerts(s) {
       const bPt = `⚽ ${min}${oPt}! ${who ? who + (own ? ' (contra)' : '') : tName}${ast ? ' · assistência de ' + ast : ''}`;
       const bEn = `⚽ ${min}${oEn}! ${who ? who + (own ? ' (o.g.)' : '') : tName}${ast ? ' · assist by ' + ast : ''}`;
       // chave pelo placar: o aviso rápido (só placar) e o detalhado (com o autor) são o mesmo gol
-      out.push({ key: 'g:' + sc.h + '-' + sc.a, old: key, icon, goal: true, card: card(sc.h, sc.a, 'goal', mark, `${oPt}${clk ? ' · ' + clk : ''}`, `${oEn}${clk ? ' · ' + clk : ''}`),
+      out.push({ key: 'g:' + sc.h + '-' + sc.a + sufixo(tsec(k)), old: key, icon, goal: true, card: card(sc.h, sc.a, 'goal', mark, `${oPt}${clk ? ' · ' + clk : ''}`, `${oEn}${clk ? ' · ' + clk : ''}`),
         pt: { t: linha(sc.h, sc.a, mark), b: bPt }, en: { t: linha(sc.h, sc.a, mark), b: bEn } });
     } else if (/penalty---(missed|saved)/.test(ty)) {
       const saved = /saved/.test(ty);
@@ -111,10 +175,10 @@ export function futAlerts(s) {
   }
   /* gol rápido: o placar já mudou mas o lance (com o autor) ainda não chegou */
   if (state === 'in') {
-    const h = hS(), a = aS(), k = 'g:' + h + '-' + a;
+    const h = hS(), a = aS(), k = 'g:' + h + '-' + a + sufixo(NaN);
     if (h + a > 0 && !out.some((o) => o.key === k)) {
       let kh = 0, ka = 0;
-      for (const o of out) if (o.goal) { const m = /^g:(\d+)-(\d+)$/.exec(o.key); if (m) { kh = Math.max(kh, +m[1]); ka = Math.max(ka, +m[2]); } }
+      for (const o of out) if (o.goal) { const m = /^g:(\d+)-(\d+)/.exec(o.key); if (m) { kh = Math.max(kh, +m[1]); ka = Math.max(ka, +m[2]); } }
       const mark = h > kh && a <= ka ? 'h' : a > ka && h <= kh ? 'a' : '';
       if (h > kh || a > ka) {
         const clk = (x.c.status && x.c.status.displayClock) || '';
