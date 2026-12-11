@@ -71,12 +71,12 @@ function cookie(req, name) {
 const GRACE = 7 * 86400;
 const NOSTORE = { 'cache-control': 'private, no-store', 'vary': 'cookie' };
 
-/* ---------- teste grátis de 72 h + assinatura ----------
+/* ---------- teste grátis de 7 dias + assinatura ----------
    usuarios/{uid}.criado  = quando a conta registrou o CPF (hora do servidor, as regras garantem)
    assinantes/{email}     = { ativo: true, ate?: data } gravado pelo aviso da Kirvano ou à mão no Firestore
    Lido com o token da própria pessoa (as regras só deixam ler o que é dela).
    Se o Firestore falhar ou as regras ainda não estiverem lá, o acesso continua liberado. */
-export const TRIAL_MS = 72 * 3600 * 1000;
+export const TRIAL_MS = 7 * 24 * 3600 * 1000;
 const FS = 'https://firestore.googleapis.com/v1/projects/' + PROJECT_ID + '/databases/(default)/documents/';
 const memo = new Map(); // uid -> { v, until }
 

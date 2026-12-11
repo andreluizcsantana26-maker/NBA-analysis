@@ -791,7 +791,7 @@ html[data-theme=light] #szlb .mk .w{background-image:url(brand/logo-light.svg?v=
 </style>
 <script src="auth/config.js?v=3"></script>
 <script id="szauthboot">/* login: o servidor (middleware.js) só entrega esta página com login válido; aqui só mantemos o token renovado e o botão da conta */
-if(window.SZ_FIREBASE&&window.SZ_FIREBASE.apiKey){var loadAuth=function(){['auth/fb-auth.js?v=1','auth/gate.js?v=12'].forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.head.appendChild(s);});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadAuth);else loadAuth();}
+if(window.SZ_FIREBASE&&window.SZ_FIREBASE.apiKey){var loadAuth=function(){['auth/fb-auth.js?v=1','auth/gate.js?v=13'].forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.head.appendChild(s);});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadAuth);else loadAuth();}
 </script>
 <style id="nav-mob">@media(max-width:1023px){.nav a.nba,.nav a.ufc{display:none!important}.nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}</style>
 </head>
@@ -815,7 +815,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261211162855';
+const BUILD='r20261211185843';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:

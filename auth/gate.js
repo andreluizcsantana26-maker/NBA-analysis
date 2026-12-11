@@ -180,13 +180,13 @@
   }
   function trialBox() {
     return el('div', { class: 'paybox trial' }, [
-      el('p', { class: 'pt' }, [el('b', { text: t('3 dias grátis, sem cartão.', '3 days free, no card.') }), t(' Você só assina se gostar.', ' You only subscribe if you like it.')])
+      el('p', { class: 'pt' }, [el('b', { text: t('7 dias grátis, sem cartão.', '7 days free, no card.') }), t(' Você só assina se gostar.', ' You only subscribe if you like it.')])
     ]);
   }
   function payBox(email) {
     var note = email ? [t('Use o mesmo e-mail na compra: ', 'Use the same email at checkout: '), el('b', { text: email }), '.'] : [t('Use na compra o mesmo e-mail da conta.', 'Use the same email as your account at checkout.')];
     return el('div', { class: 'paybox' }, [
-      el('p', { class: 'pt' }, [el('b', { text: t('3 dias grátis', '3 days free') }), t(' para testar tudo. Ou, se preferir, assine agora.', ' to try everything. Or, if you prefer, subscribe now.')]),
+      el('p', { class: 'pt' }, [el('b', { text: t('7 dias grátis', '7 days free') }), t(' para testar tudo. Ou, se preferir, assine agora.', ' to try everything. Or, if you prefer, subscribe now.')]),
       el('a', { class: 'btn sec pay', href: VENDA.link, target: '_blank', rel: 'noopener', text: t('Assinar agora · R$ ' + VENDA.preco + '/mês', 'Subscribe now · R$ ' + VENDA.preco + '/mo') }),
       el('p', { class: 'pn' }, note)
     ]);
@@ -401,10 +401,10 @@
       cur = user; keep(); acctBtn(user); trialBar(user);
     });
 
-    /* ---------- teste grátis: cronômetro das 72 h ----------
+    /* ---------- teste grátis: cronômetro dos 7 dias ----------
        Conta a partir do cadastro do CPF (usuarios/{uid}.criado). Assinante não vê nada.
        Ao zerar, vai para a tela "teste acabou" (o servidor também bloqueia o app). */
-    var TRIAL_MS = 72 * 3600 * 1000;
+    var TRIAL_MS = 7 * 24 * 3600 * 1000;
     var FSD = 'https://firestore.googleapis.com/v1/projects/' + CFG.projectId + '/databases/(default)/documents/';
     function fsDoc(path, tok) {
       return fetch(FSD + path, { headers: { authorization: 'Bearer ' + tok } }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
@@ -434,7 +434,8 @@
           var left = end - Date.now();
           if (left <= 0) { clearInterval(iv); location.replace('/teste-acabou.html'); return; }
           var s = Math.floor(left / 1000);
-          clock.textContent = two(Math.floor(s / 3600)) + ':' + two(Math.floor(s / 60) % 60) + ':' + two(s % 60);
+          var dd = Math.floor(s / 86400);
+          clock.textContent = (dd ? dd + 'd ' : '') + two(Math.floor(s / 3600) % 24) + ':' + two(Math.floor(s / 60) % 60) + ':' + two(s % 60);
           bar.setAttribute('aria-label', t('Teste grátis: faltam ' + Math.ceil(s / 3600) + ' horas', 'Free trial: ' + Math.ceil(s / 3600) + ' hours left'));
         }
         var iv = setInterval(tick, 1000); tick();
