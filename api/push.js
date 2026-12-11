@@ -8,10 +8,20 @@ async function logado(request) {
   const c = request.headers.get('cookie') || '';
   let tok = '';
   for (const part of c.split(';')) { const i = part.indexOf('='); if (i > 0 && part.slice(0, i).trim() === 'sz_t') tok = part.slice(i + 1).trim(); }
-  try { return Boolean(await verifyIdToken(tok, PROJECT_ID)); } catch { return false; }
+  try { return (await verifyIdToken(tok, PROJECT_ID)) || null; } catch { return null; }
+}
+/* sócios que podem receber os avisos de venda (Vercel: ADMIN_EMAILS = e-mails separados por vírgula) */
+function socio(user) {
+  const lista = String(process.env.ADMIN_EMAILS || '').toLowerCase().split(/[,;\s]+/).filter(Boolean);
+  const e = String(user && user.email || '').toLowerCase();
+  return Boolean(e) && lista.includes(e);
 }
 
-export async function GET() {
+export async function GET(request) {
+  if (request && new URL(request.url).searchParams.has('socio')) {
+    const u = await logado(request);
+    return Response.json({ socio: socio(u) }, { headers: { 'Cache-Control': 'private, no-store' } });
+  }
   const publicKey = process.env.VAPID_PUBLIC_KEY || '';
   return Response.json(
     { ok: Boolean(publicKey), publicKey },
@@ -22,8 +32,11 @@ export async function GET() {
 export async function POST(request) {
   const t0 = performance.now();
   try {
-    if (!(await logado(request))) return Response.json({ ok: false, error: 'login_required' }, { status: 401 });
+    const user = await logado(request);
+    if (!user) return Response.json({ ok: false, error: 'login_required' }, { status: 401 });
     const body = await request.json();
+    const prefs = { ...(body.prefs || {}) };
+    if (prefs.vendas === true && !socio(user)) prefs.vendas = false;
     const sub = body && body.subscription;
     if (!sub || typeof sub.endpoint !== 'string' || !sub.keys?.p256dh || !sub.keys?.auth) {
       return Response.json({ ok: false, error: 'invalid_subscription' }, { status: 400 });
@@ -31,7 +44,7 @@ export async function POST(request) {
 
     const record = await saveSubscription({
       subscription: sub,
-      prefs: body.prefs || {},
+      prefs,
       lang: body.lang
     });
 
@@ -49,7 +62,7 @@ export async function POST(request) {
       action: body.test ? 'subscribe_test' : 'sync',
       outcome: 'success'
     });
-    return Response.json({ ok: true, id: record.id, testSent, testError, bells: record.prefs.bellFut.length + record.prefs.bellNba.length });
+    return Response.json({ ok: true, id: record.id, testSent, testError, bells: record.prefs.bellFut.length + record.prefs.bellNba.length, vendas: record.prefs.vendas });
   } catch (err) {
     console.error('[api/push POST]', err);
     metric('push.subscription', 1, { action: 'upsert', outcome: 'error' });

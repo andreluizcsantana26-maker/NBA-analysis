@@ -34,12 +34,13 @@ function bells(){var b=lsJson(BK,{}),now=Date.now(),ch=false;Object.keys(b).forE
 function bellKey(sp,lg,id){return sp==='f'?'f:'+lg+':'+id:'n:'+id;}
 function bellOnId(sp,id){var b=bells();return Object.keys(b).some(function(k){return k.charAt(0)===sp&&k.slice(k.lastIndexOf(':')+1)===String(id);});}
 function bellCount(){return Object.keys(bells()).length;}
-function wantPush(){return bellCount()>0;}
+function vendasOn(){try{return localStorage.getItem('szVendas')==='1';}catch(e){return false;}}
+function wantPush(){return bellCount()>0||vendasOn();}
 function collectPrefs(){
  var b=bells(),bellFut=[],bellNba=[];
  Object.keys(b).forEach(function(k){if(k.indexOf('f:')===0)bellFut.push(k.slice(2));else if(k.indexOf('n:')===0)bellNba.push(k.slice(2));});
  /* André (2026-12-07): só os jogos com sininho; favoritos e outros jogos não geram aviso */
- return {futGames:[],futTeams:[],nbaGames:[],nbaTeams:[],bellFut:bellFut,bellNba:bellNba};
+ return {futGames:[],futTeams:[],nbaGames:[],nbaTeams:[],bellFut:bellFut,bellNba:bellNba,vendas:vendasOn()};
  var f1=lsJson('szfav1',{});
  var f2=lsJson('szfav2',{});
  var ng=lsJson('nfavg',{});
@@ -102,7 +103,7 @@ async function syncPushServer(sendTest){
   if(!res.ok)return {ok:false};
   var data=await res.json();
   hasPushSub=!!(data&&data.ok);
-  return {ok:hasPushSub,testSent:!!(data&&data.testSent),testError:data&&data.testError};
+  return {ok:hasPushSub,testSent:!!(data&&data.testSent),testError:data&&data.testError,vendas:!!(data&&data.vendas)};
  }catch(e){return {ok:false};}
 }
 
@@ -225,7 +226,7 @@ function addBtn(){
    activatePushWithFeedback();
   }else{
    setOn(false);syncBtn();
-   if(bellCount())syncPushServer(false);else unsubscribePushServer();
+   if(wantPush())syncPushServer(false);else unsubscribePushServer();
    showToast('StatsZone',tx('Notificações desativadas neste aparelho.','Notifications disabled on this device.'));
   }
  };
@@ -473,4 +474,31 @@ async function poll(){
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!(isOn()&&sysGranted())){last.clear();first=true;}});
 window.szBell={bells:bells,collectPrefs:collectPrefs};
 setTimeout(poll,1500);
+/* ---------- Avisos de venda (só para os sócios; o servidor confere o e-mail) ---------- */
+setTimeout(async function(){
+ try{
+  if(vendasOn()||localStorage.getItem('szVendasNao')==='1')return;
+  if(!canSys())return;
+  var r=await fetch('/api/push?socio=1',{cache:'no-store',credentials:'same-origin'});if(!r.ok)return;
+  var j=await r.json();if(!j||!j.socio)return;
+  var css='#szvend{position:fixed;z-index:2147481500;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 84px);max-width:420px;margin:0 auto;background:#0D1117;border:1px solid rgba(255,122,47,.55);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.55);font:500 14px/1.45 Inter,system-ui,sans-serif;color:#C9CED6}'+
+   '#szvend b{display:block;color:#F2F4F7;font-size:15px;margin-bottom:4px}#szvend .r{display:flex;gap:8px;margin-top:12px}#szvend button{height:40px;padding:0 16px;border-radius:999px;border:1px solid #2A313C;background:#161B23;color:#C9CED6;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}#szvend button.p{background:#FF7A2F;border-color:#FF7A2F;color:#140700}#szvend button:focus-visible{outline:2px solid #fff;outline-offset:2px}';
+  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  var c=document.createElement('div');c.id='szvend';c.setAttribute('role','dialog');c.setAttribute('aria-label','Avisos de venda');
+  c.innerHTML='<b>Avisos de venda</b><span>Você é sócio: quer receber neste celular um aviso a cada nova assinatura ou cancelamento?</span><div class="r"><button class="p" type="button" data-a="sim">Ligar avisos</button><button type="button" data-a="nao">Agora não</button></div>';
+  document.body.appendChild(c);
+  c.querySelector('[data-a="nao"]').onclick=function(){try{localStorage.setItem('szVendasNao','1');}catch(e){}c.remove();};
+  c.querySelector('[data-a="sim"]').onclick=async function(){
+   var span=c.querySelector('span');
+   if(isIOS()&&!isStandalone()){span.textContent='No iPhone, abra o StatsZone pelo ícone da Tela de Início para ligar os avisos.';return;}
+   var p='granted';try{if(Notification.permission!=='granted')p=await Notification.requestPermission();}catch(e){}
+   if(p!=='granted'){span.textContent='As notificações estão bloqueadas para este site. Libere nos ajustes do celular e tente de novo.';return;}
+   try{localStorage.setItem('szVendas','1');}catch(e){}
+   var x=await syncPushServer(false);
+   if(x&&x.ok&&x.vendas){span.textContent='Pronto! Você vai receber um aviso a cada venda neste aparelho.';c.querySelector('.r').remove();setTimeout(function(){c.remove();},4000);}
+   else{try{localStorage.removeItem('szVendas');}catch(e){}span.textContent='Não consegui ligar agora. Tente de novo em instantes.';}
+  };
+ }catch(e){}
+},3500);
+
 })();
