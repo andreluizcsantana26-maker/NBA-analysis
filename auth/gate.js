@@ -326,7 +326,8 @@
       FB.sendEmailVerification(user).then(function () { show(m, 'ok', t('E-mail reenviado. Confira também o spam.', 'Email sent again. Check spam too.')); }).catch(function (e) { show(m, 'err', errText(e)); });
     });
     var p = el('p', { class: 'sub' }, [t('Enviamos um link para ', 'We sent a link to '), el('b', { text: user.email || '' }), t('. Toque nele e volte aqui para liberar sua conta.', '. Tap it and come back here to activate your account.')]);
-    screen([title(t('Confirme o', 'Confirm your'), t('e-mail', 'email')), p, b1, b2, m,
+    var spam = el('p', { class: 'spamtip' }, [el('b', { text: t('Não chegou?', 'Didn’t get it?') }), t(' Confira também a caixa de spam, lixo eletrônico e promoções. Pode levar alguns minutos.', ' Also check your spam, junk and promotions folders. It can take a few minutes.')]);
+    screen([title(t('Confirme o', 'Confirm your'), t('e-mail', 'email')), p, spam, b1, b2, m,
       el('p', { class: 'alt' }, [el('button', { type: 'button', class: 'lnk', text: t('Errei o e-mail ou o CPF', 'I typed the wrong email or CPF'), onclick: function () { viewCorrigir(user); } })]),
       el('p', { class: 'alt' }, [el('button', { type: 'button', class: 'lnk', text: t('Usar outra conta', 'Use another account'), onclick: function () { FB.signOut(auth); } })])]);
   }

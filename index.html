@@ -581,7 +581,7 @@ html[data-theme=light] .top.tcol .jn{-webkit-text-stroke-color:color-mix(in srgb
 </style>
 <script src="auth/config.js?v=3"></script>
 <script id="szauthboot">/* login: o servidor (middleware.js) só entrega esta página com login válido; aqui só mantemos o token renovado e o botão da conta */
-if(window.SZ_FIREBASE&&window.SZ_FIREBASE.apiKey){var loadAuth=function(){['auth/fb-auth.js?v=1','auth/gate.js?v=10'].forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.head.appendChild(s);});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadAuth);else loadAuth();}
+if(window.SZ_FIREBASE&&window.SZ_FIREBASE.apiKey){var loadAuth=function(){['auth/fb-auth.js?v=1','auth/gate.js?v=11'].forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.head.appendChild(s);});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadAuth);else loadAuth();}
 </script>
 <style id="szpadrao">
 /* Padrão visual do futebol aplicado à NBA: mesmas cores, cantos, tamanhos de data, seletor e barra de baixo */
@@ -2102,7 +2102,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261211010524';
+const BUILD='r20261211010603';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
