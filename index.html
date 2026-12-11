@@ -425,7 +425,7 @@ html[data-theme=light] .nfav svg{stroke:#D4A106}html[data-theme=light] .nfav.on 
 .lvt{flex:none;display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:11px;padding:2px 5px;border-radius:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lvt svg{width:9px;height:9px}.lvt.up{color:var(--up);background:color-mix(in srgb,var(--up) 16%,transparent)}.lvt.dn{color:var(--down);background:color-mix(in srgb,var(--down) 16%,transparent)}.lvt.eq{color:var(--t2);background:color-mix(in srgb,var(--t2) 16%,transparent)}
 .lvnote{display:flex;align-items:center;gap:6px;margin:0;font-size:12px;color:var(--t2)}.lvnote i{width:7px;height:7px;border-radius:50%;background:var(--down);flex:none;animation:lvp 1.6s infinite}@keyframes lvp{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.lvnote i{animation:none}}
-.bxt td .lr{width:auto;display:inline-block;margin:0}.lr{display:inline-block;padding:1px 6px;border-radius:5px;font:700 12px/1.4 var(--f-n,inherit);color:#fff;font-variant-numeric:tabular-nums}.lr.r9{background:#2F6FED}.lr.r8{background:#138A4B}.lr.r7{background:#22A45D}.lr.r6{background:#A3B11A}.lr.r5{background:#E08A1E}.lr.r4{background:#D83C3C}
+.fct .lr.fnt{position:absolute;top:-6px;right:8px;font-size:10px;padding:0 4px;box-shadow:0 1px 3px rgba(0,0,0,.4);z-index:3}.lur .lr{margin-left:6px;flex-shrink:0}.bxt td .lr{width:auto;display:inline-block;margin:0}.lr{display:inline-block;padding:1px 6px;border-radius:5px;font:700 12px/1.4 var(--f-n,inherit);color:#fff;font-variant-numeric:tabular-nums}.lr.r9{background:#2F6FED}.lr.r8{background:#138A4B}.lr.r7{background:#22A45D}.lr.r6{background:#A3B11A}.lr.r5{background:#E08A1E}.lr.r4{background:#D83C3C}
 </style>
 <style id="szcss">
 /* StatsZone: letreiros + transição entre esportes */
@@ -1323,6 +1323,11 @@ async function jogadoresTab(body,s,H,A,state,id){
   draw();
 }
 /* Nota StatsZone (NBA): cálculo próprio a partir do jogo do atleta */
+let NOTAS={};
+function notasDoJogo(s){const o={};for(const tb of ((s.boxscore&&s.boxscore.players)||[])){const st=tb.statistics&&tb.statistics[0];if(!st)continue;const L=st.names||[];const ix=k=>L.indexOf(k);
+  for(const a of st.athletes||[]){const v=a.stats;if(!v||!v.length)continue;const sp=x=>(x||'0-0').split('-').map(Number);const[fm,fa]=sp(v[ix('FG')]);const[ftm,fta]=sp(v[ix('FT')]);
+    const n=nbaNota({min:v[ix('MIN')],pts:+v[ix('PTS')]||0,fm,fa,ftm,fta,oreb:+v[ix('OREB')]||0,dreb:+v[ix('DREB')]||0,ast:+v[ix('AST')]||0,stl:+v[ix('STL')]||0,blk:+v[ix('BLK')]||0,pf:+v[ix('PF')]||0,to:+v[ix('TO')]||0,pm:parseFloat(v[ix('+/-')])||0});
+    if(n!=null&&a.athlete)o[String(a.athlete.id)]=n;}}return o;}
 function nbaNota(o){const mn=parseFloat(o.min);if(!(mn>=3))return null;
   const gs=o.pts+.4*o.fm-.7*o.fa-.4*(o.fta-o.ftm)+.7*o.oreb+.3*o.dreb+o.stl+.7*o.ast+.7*o.blk-.4*o.pf-o.to;
   const r=6+(gs-6)*.13+Math.max(-.4,Math.min(.4,o.pm*.02));return Math.round(Math.max(3,Math.min(10,r))*10)/10;}
@@ -1627,12 +1632,14 @@ async function teamLineup(T,s,state){
 async function escalacaoTab(body,s,H,A,state){
   body.innerHTML='<div class="spin"></div>';
   const [la,lh]=await Promise.all([teamLineup(A,s,state),teamLineup(H,s,state)]);
+  NOTAS=state==='pre'?{}:notasDoJogo(s);
+  const nt=id=>NOTAS[String(id)]!=null?notaTag(NOTAS[String(id)]):'';
   const col=(T,L,side)=>{const ab=T.team.abbreviation;const rec=((T.record||[]).find(r=>r.type==='total')||(T.record||[])[0]||{}).summary||'';
     return `<div class="card lu"><div class="luh">${logo(ab).replace('class="logo','style="width:34px;height:34px" class="logo')}<div style="flex:1;min-width:0"><div class="nm-a" style="font-size:18px;font-weight:700">${esc(T.team.shortDisplayName||T.team.displayName)}</div><div class="muted" style="font-family:var(--f-n);font-size:10px">${esc(rec)} · ${side}</div></div><span class="lupill ${L.kind==='Confirmada'?'ok':''}">${L.kind}</span></div>
-    ${L.starters.length?L.starters.map(p=>`<a class="lur" href="#/jogador/${p.id}"><span class="lupos">${esc(p.pos||'–')}</span>${img(headUrl(p.name,p.id),'head',p.name).replace('class="head','style="width:34px;height:34px" class="head')}<span style="flex:1;min-width:0"><b style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</b>${p.sub?`<span class="muted" style="font-size:11px">no lugar de ${esc(p.sub)}</span>`:''}</span><i class="ludot" style="background:${L.kind==='Confirmada'?'var(--up)':'var(--mid)'}"></i></a>`).join(''):'<div class="empty" style="padding:16px">Sem escalação disponível ainda.</div>'}
+    ${L.starters.length?L.starters.map(p=>`<a class="lur" href="#/jogador/${p.id}"><span class="lupos">${esc(p.pos||'–')}</span>${img(headUrl(p.name,p.id),'head',p.name).replace('class="head','style="width:34px;height:34px" class="head')}<span style="flex:1;min-width:0"><b style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</b>${p.sub?`<span class="muted" style="font-size:11px">no lugar de ${esc(p.sub)}</span>`:''}</span>${nt(p.id)}<i class="ludot" style="background:${L.kind==='Confirmada'?'var(--up)':'var(--mid)'}"></i></a>`).join(''):'<div class="empty" style="padding:16px">Sem escalação disponível ainda.</div>'}
     <div class="lus">Podem não jogar</div>
     ${L.inj.length?L.inj.map(i=>{const[t,c]=stPt(i.status);const d=i.details||{};return `<div class="lui"><span style="flex:1;min-width:0;font-size:13px">${esc(i.athlete&&i.athlete.displayName)} <span class="muted" style="font-size:11px">${esc(({Suspension:'Suspensão',Hamstring:'Posterior da coxa',Knee:'Joelho',Ankle:'Tornozelo',Foot:'Pé',Hip:'Quadril',Back:'Costas',Shoulder:'Ombro',Calf:'Panturrilha',Groin:'Virilha',Wrist:'Punho',Hand:'Mão',Illness:'Doença',Concussion:'Concussão',Achilles:'Tendão de Aquiles',Thigh:'Coxa',Elbow:'Cotovelo',Rest:'Descanso',Personal:'Motivo pessoal'})[d.type]||d.type||'')}${d.returnDate?' · volta '+String(d.returnDate).slice(8,10)+'/'+String(d.returnDate).slice(5,7):''}</span></span><span style="color:${c};font-family:var(--f-n);font-size:11px;font-weight:700;white-space:nowrap">${t}</span></div>`;}).join(''):'<div class="muted" style="font-size:12px;padding:6px 0">Nenhum desfalque informado.</div>'}
-    ${L.bench.length?`<div class="lus">Reservas que entraram</div><div class="muted" style="font-size:12px;line-height:1.6">${L.bench.map(b=>esc(b.name)).join(' · ')}</div>`:''}
+    ${L.bench.length?`<div class="lus">Reservas que entraram</div><div class="muted" style="font-size:12px;line-height:1.6">${L.bench.map(b=>esc(b.name)+(nt(b.id)?' '+nt(b.id):'')).join(' · ')}</div>`:''}
     ${L.note?`<div class="muted" style="font-size:11px;margin-top:10px;line-height:1.5">${esc(L.note)}</div>`:''}</div>`;};
   body.innerHTML=`${courtLineup(A,la,H,lh)}<div class="sec"><div class="lugrid">${col(A,la,'visitante')}${col(H,lh,'mandante')}</div><p class="foot" style="text-align:left;padding:10px 2px 0"><span style="color:var(--up)">●</span> confirmada (jogo começou) · <span style="color:var(--mid)">●</span> provável. Antes do jogo, a escalação oficial só sai perto do horário.</p></div>`;
   bindCourtLineup();
@@ -1647,7 +1654,7 @@ function courtLineup(A,la,H,lh){
   const col=T=>{const c=(T.team.color||'').replace('#','');return c&&c!=='000000'?'#'+c:'var(--acc)';};
   const tok=(T,L,side)=>L.starters.slice(0,5).map((p,i)=>{const[d,l]=FSLOT[i]||[.5,.5];const last=String(p.name).split(' ').slice(1).join(' ')||p.name;
     if(p.id&&T.team.abbreviation)ATEAM[String(p.id)]=String(T.team.abbreviation).toUpperCase();
-    return `<button class="fct ${side}" style="--d:${d};--l:${l};--c:${col(T)};animation-delay:${(side==='home'?5:0)*70+i*70}ms" data-pid="${p.id}" data-nm="${esc(p.name)}" data-pos="${esc(p.pos||'')}" data-ab="${esc(T.team.abbreviation)}" aria-label="${esc(p.name)}">${img(regata(T.team.abbreviation),'head',p.name)}<span>${esc(last)}</span><i>${esc(p.pos||'')}</i></button>`;}).join('');
+    return `<button class="fct ${side}" style="--d:${d};--l:${l};--c:${col(T)};animation-delay:${(side==='home'?5:0)*70+i*70}ms" data-pid="${p.id}" data-nm="${esc(p.name)}" data-pos="${esc(p.pos||'')}" data-ab="${esc(T.team.abbreviation)}" aria-label="${esc(p.name)}">${img(regata(T.team.abbreviation),'head',p.name)}${NOTAS[String(p.id)]!=null?notaTag(NOTAS[String(p.id)]).replace('class="lr','class="lr fnt'):''}<span>${esc(last)}</span><i>${esc(p.pos||'')}</i></button>`;}).join('');
   const kind=(la.kind==='Confirmada'&&lh.kind==='Confirmada')?'confirmada':'provável';
   const lg=T=>logo(T.team.abbreviation).replace('class="logo','style="width:18px;height:18px" class="logo');
   return `<div class="sec"><div class="card pad"><div class="sec-t" style="flex-direction:column;align-items:flex-start;gap:2px"><h2>Formação em quadra</h2><span class="muted" style="font-size:12px">Titulares ${kind==='confirmada'?'confirmados':'prováveis'} · toque no jogador para ver as médias</span></div>
@@ -2172,7 +2179,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261211022858';
+const BUILD='r20261211023002';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
