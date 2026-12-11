@@ -623,7 +623,7 @@ html,body{background:var(--bg);font:400 15px/1.5 var(--f-b)}
 .fx:active{background:var(--s2)}
 .fx .ft{border-right:1px solid var(--line);align-self:stretch;display:flex;flex-direction:column;justify-content:center;font:500 13px/1 var(--f-b);color:var(--t3)}
 .fx .ft.tm{color:var(--t1);font-weight:600;font-size:14px}
-.fx .ft.lv{color:var(--down);font-weight:600}
+.fx .ft.lv{color:var(--down);font-weight:600}.nlvh{display:flex;align-items:center;justify-content:space-between;gap:10px}.livebtn{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--s1);font-weight:600;font-size:14px;color:var(--t2);cursor:pointer;font-family:inherit}.livebtn i{width:8px;height:8px;border-radius:50%;background:var(--down);opacity:.55}.livebtn b{font-weight:700;font-size:12px;line-height:1;background:var(--down);color:#fff;border-radius:9px;padding:3px 6px}.livebtn.on{border-color:var(--down);color:var(--down)}.livebtn.on i{opacity:1;animation:blink 1.4s infinite}.boards.lvonly .fx:not([data-st=in]){display:none}
 .fx .ft.lv::before{content:"";display:block;width:6px;height:6px;border-radius:50%;background:var(--down);margin-bottom:4px;animation:blink 1.4s infinite}
 .fx .ft small{display:block;font:500 11.5px/1.2 var(--f-b);color:var(--t3);margin-top:3px}
 .fxt{display:grid;gap:6px;min-width:0}
@@ -891,13 +891,14 @@ async function viewHoje(silent){
   let html='';
   if(pre.length||live.length)html+=`<div class="sec"><div class="sec-t"><h2>Destaques da análise</h2><div class="seg" id="pmode" hidden><button type="button" data-pm="prov">${tx('Prováveis','Likely')}</button><button type="button" data-pm="dif">${tx('Difíceis','Tough')}</button></div></div></div><div class="picks" id="picks"><div class="muted" style="font-size:13px;padding:8px 0">Analisando jogadores…</div></div><div class="prail" id="prail" hidden></div><p class="foot" id="pickft" hidden style="text-align:left;padding:6px 16px 0">${tx("Confronto: o que cada posição fez contra o adversário nos últimos 8 jogos (por minuto), comparado com a média da liga. Duelo = titular provável da mesma posição.","Matchup: what each position did against the opponent in its last 8 games (per minute), vs the league average. Duel = probable starter at the same position.")}</p>`;
   if(live.length&&dayOffset===0)html+=`<div id="lvpw"></div>`;
-  if(live.length)html+=`<div class="sec"><div class="sec-t"><h2>Ao vivo</h2></div><div class="boards">${live.map(row).join('')}</div></div>`;
-  if(pre.length)html+=`<div class="sec"><div class="sec-t"><h2>${dayOffset===0?'Mais tarde':'Jogos'}</h2></div><div class="boards">${pre.map(row).join('')}</div></div>`;
-  if(post.length)html+=`<div class="sec"><div class="sec-t"><h2>Encerrados</h2></div><div class="boards">${post.map(row).join('')}</div></div>`;
+  {const lvOn=NLIVE.on&&live.length>0;const all=[...evs].sort((a,b)=>new Date(a.date)-new Date(b.date));
+   const rows=all.map(e=>row(e).replace('<a class="fx"',`<a class="fx" data-st="${e.status.type.state}"`)).join('');
+   html+=`<div class="sec"><div class="sec-t nlvh"><h2>${tx('Jogos','Games')}</h2>${live.length?`<button type="button" class="livebtn${lvOn?' on':''}" id="nlivebtn" aria-pressed="${lvOn}"><i></i>${tx('Ao vivo','Live')}<b>${live.length}</b></button>`:''}</div><div class="boards${lvOn?' lvonly':''}" id="nboards">${rows}</div></div>`;}
   html+=`<p class="foot">Atualiza sozinho a cada 10 s nos jogos ao vivo.</p>`;
   const hj=document.getElementById('hj');if(!hj)return;const hadPicks=!!(silent&&hj.querySelector('#picks'));
   if(silent){const sh=quietBox(hj);sh.innerHTML=html;quietSwap(hj,sh,['#pmode','#picks','#prail','#pickft','#lvpw']);}
   else hj.innerHTML=html;
+  {const lb=document.getElementById('nlivebtn');if(lb)lb.onclick=()=>{NLIVE.on=!NLIVE.on;try{sessionStorage.setItem('nlive',NLIVE.on?'1':'0');}catch(e){}lb.classList.toggle('on',NLIVE.on);lb.setAttribute('aria-pressed',NLIVE.on);const bd=document.getElementById('nboards');if(bd)bd.classList.toggle('lvonly',NLIVE.on);};}
   if(live.length&&dayOffset===0){const sched=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(location.hash===''||location.hash==='#/'){if(document.visibilityState!=='visible'){sched();return;}cache.delete(`${ESPN}/scoreboard?dates=${ymd(base)}`);viewHoje(true);}},10000);};sched();}
   if((pre.length||live.length)&&!hadPicks)buildPicks([...live,...pre]);
   if(dayOffset===0)liveTick(live,post);
@@ -2032,6 +2033,7 @@ async function viewTime(key){
 /* tocar em qualquer escudo abre a tela do time */
 document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('img.logo[data-ab]');if(!im||im.closest('.teams-grid,[data-tm],#boxt'))return;const ab=im.dataset.ab;if(!ab||!teamByAb(ab))return;e.preventDefault();e.stopPropagation();const h='#/time/'+tri(ab);if(location.hash!==h)location.hash=h;},true);
 
+const NLIVE={on:(()=>{try{return sessionStorage.getItem('nlive')==='1';}catch(e){return false;}})()};
 function nbaRow(e){const c=e.competitions[0];const h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away');const st=e.status.type.state;
     NEVC.set(String(e.id),e);const fo=!!store.get('nfavg',{})[e.id];
     const per=+e.status.period||0;const clk=e.status.displayClock||'';
@@ -2100,7 +2102,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261211003859';
+const BUILD='r20261211004039';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
