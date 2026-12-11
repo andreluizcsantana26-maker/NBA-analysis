@@ -783,8 +783,8 @@ const PMAP=Object.fromEntries('precious achiuwa=1630173;darius acuff=1643411;ste
 const norm=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]/g,'').replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/\s+/g,' ').trim();
 const tri=ab=>TRI[ab]||ab;
 /* no lugar dos logos e das fotos oficiais: regata genérica com as cores do time (sem logo, número ou nome) */
-const TCOL2={ATL:"C1D32F",BOS:"FFFFFF",BKN:"FFFFFF",CHA:"00788C",CHI:"000000",CLE:"FDBB30",DAL:"B8C4CA",DEN:"FEC524",DET:"1D42BA",GS:"FFC72C",HOU:"C4CED4",IND:"FDBB30",LAC:"1D428A",LAL:"FDB927",MEM:"12173F",MIA:"E0102E",MIL:"EEE1C6",MIN:"78BE20",NO:"C8102E",NY:"F58426",OKC:"EF3B24",ORL:"C4CED4",PHI:"ED174C",PHX:"1D1160",POR:"000000",SAC:"63727A",SA:"C4CED4",TOR:"000000",UTAH:"F9A01B",WSH:"E31837"};
-const TBODY={BKN:"111111",SA:"111111",MIA:"111111"};
+const TCOL2={ATL:"C1D32F",BOS:"FFFFFF",BKN:"FFFFFF",CHA:"00788C",CHI:"000000",CLE:"FDBB30",DAL:"B8C4CA",DEN:"FEC524",DET:"1D42BA",GS:"FFC72C",HOU:"C4CED4",IND:"FDBB30",LAC:"1D428A",LAL:"552583",MEM:"12173F",MIA:"E0102E",MIL:"EEE1C6",MIN:"78BE20",NO:"C8102E",NY:"F58426",OKC:"EF3B24",ORL:"C4CED4",PHI:"ED174C",PHX:"1D1160",POR:"000000",SAC:"63727A",SA:"C4CED4",TOR:"000000",UTAH:"F9A01B",WSH:"E31837"};
+const TBODY={BKN:"111111",SA:"111111",MIA:"111111",LAL:"FDB927"};
 const RMEMO=new Map();
 function regata(ab){ab=String(ab||'').toUpperCase();ab=(typeof TRI_INV!=='undefined'&&TRI_INV[ab])||ab;const k=ab||'-';if(RMEMO.has(k))return RMEMO.get(k);
  const b='#'+((TBODY[ab]||(typeof TCOL!=='undefined'&&TCOL[ab]))||'4A5160'),d='#'+(TCOL2[ab]||'9AA4B2');
@@ -2182,7 +2182,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261211023715';
+const BUILD='r20261211024224';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
