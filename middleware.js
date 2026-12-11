@@ -9,6 +9,7 @@
    auth/config.js). */
 import { createPublicKey, verify as rsaVerify } from 'node:crypto';
 import { next, rewrite } from '@vercel/functions';
+import { adminToken } from './lib/fb-admin.js';
 
 const PROJECT_ID = 'stats-zone-bdb07';
 
@@ -47,7 +48,8 @@ export async function verifyIdToken(token, projectId, nowSec = Math.floor(Date.n
   const skew = 60;
   if (p.aud !== projectId || p.iss !== 'https://securetoken.google.com/' + projectId) return null;
   if (typeof p.sub !== 'string' || !p.sub || p.sub.length > 128) return null;
-  if (!(p.exp > nowSec - skew) || !(p.iat <= nowSec + skew)) return null;
+  const grace = Math.max(0, +opts.grace || 0);
+  if (!(p.exp > nowSec - skew - grace) || !(p.iat <= nowSec + skew)) return null;
   if (p.auth_time && p.auth_time > nowSec + skew) return null;
   if (p.email_verified !== true && !opts.semConfirmar) return null;
   const key = await keyFor(h.kid);
@@ -65,6 +67,8 @@ function cookie(req, name) {
   return '';
 }
 
+/* por quanto tempo um token vencido ainda abre o app direto (o app troca por um novo ao abrir) */
+const GRACE = 7 * 86400;
 const NOSTORE = { 'cache-control': 'private, no-store', 'vary': 'cookie' };
 
 /* ---------- teste grátis de 72 h + assinatura ----------
@@ -97,10 +101,13 @@ export function decide(u, a, now = Date.now()) {
   return now < t0 + TRIAL_MS ? 'ok' : 'fim';
 }
 
-async function access(user, token) {
+async function access(user, token, stale) {
   const now = Date.now();
   const hit = memo.get(user.sub);
   if (hit && hit.until > now) return hit.v;
+  /* token vencido (app fechado há mais de 1 h, ex.: tocou numa notificação): a assinatura é
+     do Google e ainda vale; a consulta ao Firestore vai com a chave de administrador */
+  if (stale) { try { token = await adminToken(); } catch (e) { return hit ? hit.v : 'ok'; } }
   const email = String(user.email || '').toLowerCase();
   let v = 'ok';
   try {
@@ -120,10 +127,14 @@ export default async function middleware(request) {
   const url = new URL(request.url);
   let user = null;
   const tok = cookie(request, 'sz_t');
+  let stale = false;
   try { user = await verifyIdToken(tok, PROJECT_ID); } catch (e) { user = null; }
+  if (!user && tok) {
+    try { user = await verifyIdToken(tok, PROJECT_ID, undefined, undefined, { grace: GRACE }); stale = !!user; } catch (e) { user = null; }
+  }
   if (user) {
     if (url.pathname.startsWith('/shared/')) return next({ headers: NOSTORE });
-    const v = await access(user, tok);
+    const v = await access(user, tok, stale);
     if (v === 'fim') return rewrite(new URL('/teste-acabou.html', request.url), { headers: NOSTORE });
     if (v === 'cpf') return rewrite(new URL('/entrar.html', request.url), { headers: NOSTORE });
     return next({ headers: NOSTORE });

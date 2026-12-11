@@ -15,6 +15,8 @@ function isStandalone(){return window.matchMedia&&window.matchMedia('(display-mo
 var swProm=null;
 if('serviceWorker'in navigator&&/^https?:/.test(location.protocol)){
  swProm=navigator.serviceWorker.register('sw.js').catch(function(){return null;});
+ /* toque na notificação com o app aberto: vai direto pro jogo, sem recarregar */
+ navigator.serviceWorker.addEventListener('message',function(ev){var d=ev.data||{};if(d.sz==='nav'&&typeof d.hash==='string'&&d.hash.charAt(0)==='#'){if(location.hash===d.hash)window.dispatchEvent(new HashChangeEvent('hashchange'));else location.hash=d.hash;}});
 }
 
 function b64ToU8(base64String){

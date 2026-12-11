@@ -26,9 +26,9 @@
   var CK = 'sz_t';
   var lastTok = '';
   function setTok(tok) {
-    var exp = 3600;
-    try { exp = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp - Math.floor(Date.now() / 1000); } catch (e) {}
-    exp = Math.max(60, Math.min(exp, 3600));
+    /* o cookie dura 7 dias: o servidor aceita o token vencido por esse tempo (só a assinatura),
+       assim abrir o app ou tocar numa notificação não passa pela tela de login */
+    var exp = 7 * 86400;
     document.cookie = CK + '=' + tok + '; Path=/; Max-Age=' + exp + '; Secure; SameSite=Lax';
     lastTok = tok;
   }

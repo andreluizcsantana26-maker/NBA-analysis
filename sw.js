@@ -1,4 +1,4 @@
-const CACHE_NAME = 'statszone-v2';
+const CACHE_NAME = 'statszone-v3';
 const SHELL = [
   './',
   'manifest.json',
@@ -70,6 +70,15 @@ self.addEventListener('notificationclick', (event) => {
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      const alvo = new URL(targetUrl);
+      const pag = (u) => { const p = new URL(u).pathname; return p === '/' ? '/index.html' : p; };
+      /* app já aberto na mesma página: só troca o endereço interno, sem recarregar */
+      for (const client of list) {
+        if (client.url.startsWith(self.location.origin) && pag(client.url) === pag(alvo.href) && 'focus' in client) {
+          client.postMessage({ sz: 'nav', hash: alvo.hash });
+          return client.focus();
+        }
+      }
       for (const client of list) {
         if (client.url.startsWith(self.location.origin) && 'focus' in client) {
           return client.navigate(targetUrl).then(() => client.focus()).catch(() => client.focus());
