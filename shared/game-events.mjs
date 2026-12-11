@@ -137,7 +137,7 @@ export function futAlerts(s) {
     const icon = logoOf(team.id);
     const min = clk ? clk + ' ' : '';
     if (ty === 'kickoff') {
-      out.push({ key, icon: logoOf(H.team.id), card: card(0, 0, 'start', '', 'Começou', 'Kick-off'),
+      out.push({ key, old: 'ko', icon: logoOf(H.team.id), card: card(0, 0, 'start', '', 'Começou', 'Kick-off'),
         pt: { t: linha(0, 0), b: comLg('▶️ Bola rolando! Começou o jogo') }, en: { t: linha(0, 0), b: comLg('▶️ Kick-off! The match is under way') } });
     } else if (k.scoringPlay || /^goal|own-goal|penalty---scored/.test(ty)) {
       const sc = goalScore(k, H, A, ke);
@@ -172,6 +172,12 @@ export function futAlerts(s) {
       out.push({ key, icon: logoOf(H.team.id), card: card(hS(), aS(), 'start', '', '2º tempo', 'Second half'),
         pt: { t: linha(hS(), aS()), b: comLg('▶️ Começou o 2º tempo') }, en: { t: linha(hS(), aS()), b: comLg('▶️ Second half under way') } });
     }
+  }
+  /* início sem o lance: em ligas em que a fonte não manda o lance a lance, avisa pelo relógio */
+  if (state === 'in' && !out.some((o) => o.old === 'ko')) {
+    const per = num((x.c.status || {}).period), mi = parseInt((x.c.status && x.c.status.displayClock) || '0', 10) || 0;
+    if (per <= 1 && mi <= 20) out.push({ key: 'ko', icon: logoOf(H.team.id), card: card(hS(), aS(), 'start', '', 'Começou', 'Kick-off'),
+      pt: { t: linha(hS(), aS()), b: comLg('▶️ Bola rolando! Começou o jogo') }, en: { t: linha(hS(), aS()), b: comLg('▶️ Kick-off! The match is under way') } });
   }
   /* gol rápido: o placar já mudou mas o lance (com o autor) ainda não chegou */
   if (state === 'in') {

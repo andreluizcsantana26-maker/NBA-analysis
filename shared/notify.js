@@ -274,7 +274,7 @@ function nbaInterest(e){
 
 /* ===== Sininho por jogo (página do jogo) ===== */
 var GE=null;
-function ge(){if(!GE)GE=import(new URL('shared/game-events.mjs?v=5',location.href).href).catch(function(){GE=null;return null;});return GE;}
+function ge(){if(!GE)GE=import(new URL('shared/game-events.mjs?v=6',location.href).href).catch(function(){GE=null;return null;});return GE;}
 var SUMC=new Map();
 function sumUrl(sp,lg,id){return sp==='f'?'https://site.api.espn.com/apis/site/v2/sports/soccer/'+(lg||'all')+'/summary?event='+id:'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event='+id;}
 function gameSummary(sp,lg,id,maxAge){var k=sp+id,c=SUMC.get(k);if(c&&Date.now()-c.t<(maxAge||60000))return c.p;var p=fetchJson(sumUrl(sp,lg,id)).catch(function(){SUMC.delete(k);return null;});SUMC.set(k,{t:Date.now(),p:p});return p;}
