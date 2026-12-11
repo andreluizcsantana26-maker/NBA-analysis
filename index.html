@@ -1142,7 +1142,7 @@ async function liveTick(live,post){
     return `<a class="card lvc" href="#/jogador/${o.x.id}"><div class="lvh">${img(headUrl(o.x.name,o.x.id),'head',o.x.name)}<div class="lvn"><b>${esc(o.x.name)}</b><span class="muted">${esc(tri(o.x.team))} ${o.home?'vs':'@'} ${esc(tri(o.opp))} · ${esc(o.qtx)} ${esc(o.clock||'')}</span></div><div class="lvp" style="color:${hcol(o.ch)}">${Math.round(o.ch)}%</div></div>
     <div class="lvl"><span>${lab[o.k]} <b>▲ ${f1(o.line)}</b></span><span class="muted">${tx('agora','now')} <b class="t1">${o.cur}</b> · ${tx('proj.','proj.')} ${f1(o.proj)}</span></div>
     <div class="lvb"><i style="width:${pc.toFixed(0)}%"></i><em style="left:${pj.toFixed(0)}%"></em></div><div class="lbox" style="grid-template-columns:repeat(2,1fr)"><span><small>${tx('Linha da projeção','Projected line')}</small><b>${f1(o.mid)}</b></span><span><small>${tx('Chance nela','Chance there')}</small><b>${Math.round(o.chm)}%</b></span></div>${warn}</a>`;}).join('');
-  const html=`<div class="sec"><div class="sec-t"><h2 class="lvt"><i></i>${tx('Palpites ao vivo','Live picks')}</h2></div></div>${LVPICK.length?`<div class="lvs">${cards}</div>`:`<p class="muted" style="font-size:13px;margin:0;padding:6px 16px 0">${tx('Nenhum palpite forte agora. Atualiza a cada 10 s.','No strong live pick right now. Updates every 10 s.')}</p>`}<p class="foot" style="text-align:left;padding:6px 16px 0">${tx('Projeção = o ritmo dele neste jogo (puxado pela média dos últimos 10, porque jogo quente não costuma durar) × os minutos que ainda deve jogar, com desconto por faltas e jogo decidido. A linha do palpite é a mais alta com 55% ou mais de chance. O palpite some quando a linha bate.','Projection = his pace in this game (pulled toward his last-10 average, since hot games rarely last) × minutes left, discounted for fouls and blowouts. The pick line is the highest with 55%+ chance. A pick disappears once the line is hit.')}</p>`;
+  const html=`<div class="sec"><div class="sec-t"><h2 class="lvt"><i></i>${tx('Palpites ao vivo','Live picks')}</h2></div></div>${LVPICK.length?`<div class="lvs">${cards}</div>`:`<p class="muted" style="font-size:13px;margin:0;padding:6px 16px 0">${tx('Nenhum palpite forte agora. Atualiza a cada 10 s.','No strong live pick right now. Updates every 10 s.')}</p>`}`;
   const W2=document.getElementById('lvpw');if(W2){if(W2.innerHTML)quietHTML(W2,html);else W2.innerHTML=html;}
   }finally{lvBusy=false;}
 }
@@ -1201,7 +1201,7 @@ async function buildPicks(evs){
     let b=document.getElementById('picks');if(b!==box||b.dataset.r){const nb=b.cloneNode(false);b.replaceWith(nb);b=nb;}b.dataset.r=1;
     b.innerHTML=L.length?L.map(p=>card(p,m==='prov',m==='dif')).join(''):`<div class="muted" style="font-size:13px;padding:8px 0">${m==='dif'?tx('Nenhuma linha difícil para esta data.','No tough lines for this date.'):tx('Nenhuma linha provável para esta data.','No likely lines for this date.')}</div>`;
     if(seg){seg.hidden=false;seg.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x.dataset.pm===m);x.setAttribute('aria-pressed',x.dataset.pm===m);});}
-    const ft=document.getElementById('pickft');if(ft){ft.hidden=false;ft.textContent=mnote[m]+(L.some(p=>p.mu)?' '+tx("Confronto: o que cada posição fez contra o adversário nos últimos 8 jogos (por minuto), comparado com a média da liga. Duelo = titular provável da mesma posição.","Matchup: what each position did against the opponent in its last 8 games (per minute), vs the league average. Duel = probable starter at the same position."):'');}
+    const ft=document.getElementById('pickft');if(ft){ft.hidden=true;ft.textContent=mnote[m]+(L.some(p=>p.mu)?' '+tx("Confronto: o que cada posição fez contra o adversário nos últimos 8 jogos (por minuto), comparado com a média da liga. Duelo = titular provável da mesma posição.","Matchup: what each position did against the opponent in its last 8 games (per minute), vs the league average. Duel = probable starter at the same position."):'');}
     b.addEventListener('click',ev=>{const c=ev.target.closest('.pick');if(!c||ev.target.closest('.pgo'))return;ev.preventDefault();const o=c.classList.toggle('open');c.setAttribute('aria-expanded',o);});
     pickRail(b);};
   if(seg)seg.querySelectorAll('button').forEach(x=>x.onclick=()=>{if(x.dataset.pm!==mode)show(x.dataset.pm);});
@@ -2102,7 +2102,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261211004039';
+const BUILD='r20261211010524';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
