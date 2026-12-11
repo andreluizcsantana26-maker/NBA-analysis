@@ -252,7 +252,7 @@
     var btn = el('button', { type: 'submit', class: 'btn', text: LB });
     var form = el('form', { novalidate: '' }, [N[0], N[1], C[0], C[1], E[0], E[1], P[0], P[1], list, btn, m,
       el('p', { class: 'foot', style: 'margin-top:12px;text-align:left', text: t('Pedimos o CPF só para garantir uma conta por pessoa. Ele é guardado de forma protegida e não aparece para ninguém.', 'We ask for your CPF only to ensure one account per person. It is stored protected and never shown.') }),
-      el('p', { class: 'foot', style: 'margin-top:8px;text-align:left' }, [t('Ao criar a conta, você concorda com os ', 'By creating an account you agree to the '), el('a', { href: '/termos.html', target: '_blank', rel: 'noopener', style: 'color:#FF7A2F', text: t('Termos de Uso', 'Terms of Use') }), t(' e a ', ' and the '), el('a', { href: '/privacidade.html', target: '_blank', rel: 'noopener', style: 'color:#FF7A2F', text: t('Política de Privacidade', 'Privacy Policy') }), '.'])]);
+      el('p', { class: 'foot', style: 'margin-top:8px;text-align:left' }, [t('Ao criar a conta, você concorda com os ', 'By creating an account you agree to the '), el('a', { href: '/termos.html', target: '_blank', rel: 'noopener', style: 'color:#FF7A2F', text: t('Termos e Condições de Uso', 'Terms and Conditions') }), t(' e a ', ' and the '), el('a', { href: '/privacidade.html', target: '_blank', rel: 'noopener', style: 'color:#FF7A2F', text: t('Política de Privacidade', 'Privacy Policy') }), '.'])]);
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var nm = N[2].value.trim().replace(/[<>]/g, '').slice(0, 60), em = E[2].value.trim(), pw = P[2].value;

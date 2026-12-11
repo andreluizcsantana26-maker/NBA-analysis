@@ -16,7 +16,7 @@ main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 24px)
 .lg{display:block;height:34px;width:180px;background:url(/brand/logo.svg?v=6) left center/contain no-repeat}
 h1{font:800 italic 44px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:28px 0 6px}
 .up{color:var(--t3);font-size:14px;margin:0 0 26px}
-h2{font-size:19px;margin:34px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+h2{font-size:18px;margin:34px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
 p,li{color:var(--t2)}
 b,strong{color:var(--t1)}
 ul{padding-left:20px}
@@ -24,72 +24,103 @@ li{margin:4px 0}
 a{color:var(--acc)}
 .box{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:18px 0}
 .nav{display:flex;gap:16px;flex-wrap:wrap;margin-top:40px;font-size:14px}
+ol.cl{padding-left:0;list-style:none;counter-reset:none}ol.cl li{margin:8px 0}
+.cl b{color:var(--t1)}
 </style>
 </head>
 <body><main>
 <a class="lg" href="/" aria-label="StatsZone"></a>
 <h1>Política de Privacidade</h1>
-<p class="up">Última atualização: 11 de dezembro de 2026</p>
+<p class="up">Versão vigente a partir de 11 de dezembro de 2026</p>
 
-<p>Esta política explica quais dados o <b>StatsZone</b> coleta, para que usa, com quem compartilha e quais são os seus direitos, de acordo com a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).</p>
-<div class="box"><b>Controlador dos dados:</b> Daniel Gomes<br><b>Contato para privacidade:</b> <a href="mailto:statszonesz7@gmail.com">statszonesz7@gmail.com</a></div>
+<p>Esta Política de Privacidade ("Política") descreve como o <b>StatsZone</b> ("StatsZone", "nós"), na qualidade de <b>controlador</b>, coleta, utiliza, armazena, compartilha e protege os dados pessoais dos usuários ("Usuário", "titular") da plataforma StatsZone ("Plataforma"), em conformidade com a Lei nº 13.709/2018 (Lei Geral de Proteção de Dados Pessoais – LGPD), a Lei nº 12.965/2014 (Marco Civil da Internet) e o Decreto nº 8.771/2016.</p>
+<div class="box"><b>AO CRIAR UMA CONTA OU UTILIZAR A PLATAFORMA, O USUÁRIO DECLARA TER LIDO E COMPREENDIDO ESTA POLÍTICA.</b> Esta Política integra os <a href="/termos.html">Termos e Condições de Uso</a>.</div>
 
-<h2>1. Dados que coletamos</h2>
+<h2>1. Dados pessoais tratados</h2>
+<ol class="cl">
+<li><b>1.1. Dados de cadastro:</b> nome, endereço de e-mail e senha. A senha é armazenada de forma criptografada e não é acessível ao StatsZone.</li>
+<li><b>1.2. CPF:</b> tratado exclusivamente para identificação única do titular e prevenção de fraudes e cadastros múltiplos. <b>O número do CPF não é armazenado em sua forma original</b>: é convertido em código irreversível (<i>hash</i> criptográfico), que não permite a recuperação do número.</li>
+<li><b>1.3. Dados da Conta:</b> data e hora do cadastro, situação do Período de Teste, situação e validade da Assinatura.</li>
+<li><b>1.4. Dados de contratação:</b> e-mail utilizado na compra, tipo de transação (contratação, renovação, cancelamento, reembolso ou contestação), valor e data. <b>Dados de cartão de pagamento não são recebidos nem armazenados</b> pelo StatsZone, sendo tratados diretamente pelas intermediadoras de pagamento.</li>
+<li><b>1.5. Dados de notificações:</b> identificador técnico do navegador ou dispositivo para envio de notificações, e as preferências escolhidas pelo Usuário (jogos e times acompanhados), apenas quando o Usuário ativa essa função.</li>
+<li><b>1.6. Registros de acesso:</b> endereço IP, data e hora de acesso, mantidos nos termos do art. 15 do Marco Civil da Internet.</li>
+<li><b>1.7. Dados armazenados no dispositivo:</b> preferências de uso (tema, idioma, favoritos e filtros) e informações técnicas de sessão necessárias ao login, armazenadas localmente no navegador ou aparelho do Usuário.</li>
+</ol>
+
+<h2>2. Finalidades e bases legais</h2>
+<ol class="cl">
+<li><b>2.1.</b> Os dados pessoais são tratados para as seguintes finalidades, com as respectivas bases legais do art. 7º da LGPD:
 <ul>
-<li><b>Cadastro:</b> nome, e-mail e senha. A senha fica com o serviço de login (Firebase, do Google) e nós não temos acesso a ela.</li>
-<li><b>CPF:</b> usado só para garantir uma conta por pessoa. <b>Não guardamos o número do CPF</b>: guardamos apenas um código embaralhado gerado a partir dele (hash), que não permite descobrir o número.</li>
-<li><b>Conta e acesso:</b> data de cadastro (para o teste grátis de 7 dias), se você é assinante e até quando.</li>
-<li><b>Assinatura:</b> quando você paga, a Kirvano nos informa o e-mail da compra, o tipo de evento (compra, renovação, cancelamento, reembolso) e o valor. Não recebemos dados de cartão.</li>
-<li><b>Avisos no celular:</b> se você ativar, guardamos o endereço técnico do seu aparelho para envio de notificações e as suas escolhas (jogos com sininho, times favoritos).</li>
-<li><b>Preferências no aparelho:</b> tema, idioma, favoritos e filtros ficam salvos no próprio navegador ou celular.</li>
-<li><b>Dados técnicos:</b> os servidores registram informações básicas de acesso (como endereço IP e data), como qualquer site.</li>
-</ul>
-<p>Não usamos ferramentas de publicidade nem vendemos seus dados.</p>
+<li>(a) criação, autenticação e gestão da Conta; prestação dos serviços contratados; controle do Período de Teste e da Assinatura: <b>execução de contrato</b> (art. 7º, V);</li>
+<li>(b) prevenção de fraudes, de cadastros múltiplos e garantia da segurança da Plataforma: <b>legítimo interesse</b> (art. 7º, IX) e <b>prevenção à fraude</b> (art. 11, II, "g", no que couber);</li>
+<li>(c) envio de notificações sobre jogos e times escolhidos: <b>consentimento</b> (art. 7º, I), revogável a qualquer tempo;</li>
+<li>(d) envio de comunicações operacionais da Conta (confirmação de e-mail, redefinição de senha, avisos sobre a Assinatura e alterações destes documentos): <b>execução de contrato</b> (art. 7º, V);</li>
+<li>(e) guarda de registros de acesso e de transações, atendimento a autoridades e defesa em processos: <b>cumprimento de obrigação legal ou regulatória</b> (art. 7º, II) e <b>exercício regular de direitos</b> (art. 7º, VI).</li>
+</ul></li>
+<li><b>2.2.</b> O StatsZone <b>não comercializa</b> dados pessoais e não os utiliza para publicidade de terceiros.</li>
+</ol>
 
-<h2>2. Para que usamos</h2>
+<h2>3. Compartilhamento de dados</h2>
+<ol class="cl">
+<li><b>3.1.</b> Os dados pessoais poderão ser compartilhados, na medida estritamente necessária, com:
 <ul>
-<li>criar e proteger sua conta e fazer o login;</li>
-<li>garantir uma conta por pessoa e controlar o teste grátis;</li>
-<li>liberar ou bloquear o acesso conforme a assinatura;</li>
-<li>enviar os avisos que você ativou e e-mails da conta (confirmação, troca de senha);</li>
-<li>atender pedidos de suporte e cumprir obrigações legais.</li>
-</ul>
+<li>(a) <b>operadores</b> que prestam serviços ao StatsZone, como provedores de hospedagem, infraestrutura em nuvem, banco de dados, autenticação e envio de notificações;</li>
+<li>(b) <b>intermediadoras de pagamento</b>, para processamento das contratações;</li>
+<li>(c) <b>autoridades públicas</b>, mediante requisição legal ou ordem judicial.</li>
+</ul></li>
+<li><b>3.2.</b> Os operadores tratam os dados conforme as instruções do StatsZone e estão sujeitos a obrigações de confidencialidade e segurança compatíveis com a LGPD.</li>
+</ol>
 
-<h2>3. Base legal</h2>
-<p>Usamos os dados para <b>executar o contrato</b> com você (conta, teste e assinatura), por <b>legítimo interesse</b> em evitar fraudes e várias contas por pessoa, com o seu <b>consentimento</b> para as notificações (que você pode desligar a qualquer momento) e para <b>cumprir obrigações legais</b>.</p>
+<h2>4. Transferência internacional</h2>
+<ol class="cl">
+<li><b>4.1.</b> Alguns operadores podem armazenar ou processar dados em servidores localizados fora do Brasil. Nesses casos, a transferência observa as hipóteses do art. 33 da LGPD, incluindo a adoção de cláusulas contratuais e garantias de proteção adequadas.</li>
+</ol>
 
-<h2>4. Com quem compartilhamos</h2>
-<p>Só com os serviços necessários para o app funcionar:</p>
-<ul>
-<li><b>Google Firebase</b>: login e banco de dados da conta;</li>
-<li><b>Vercel</b>: hospedagem do site e envio das notificações;</li>
-<li><b>Kirvano</b>: processamento dos pagamentos;</li>
-<li><b>serviços de notificação</b> do seu aparelho (Apple, Google ou do navegador), para entregar os avisos.</li>
-</ul>
-<p>Alguns desses serviços guardam dados fora do Brasil, com as proteções previstas na LGPD. Também podemos compartilhar dados se uma autoridade exigir por lei.</p>
+<h2>5. Prazo de armazenamento</h2>
+<ol class="cl">
+<li><b>5.1.</b> Os dados pessoais são mantidos enquanto a Conta estiver ativa ou pelo tempo necessário às finalidades desta Política.</li>
+<li><b>5.2.</b> Encerrada a Conta, os dados são eliminados, ressalvada a conservação permitida pelo art. 16 da LGPD, em especial: (a) registros de acesso, pelo prazo mínimo de 6 (seis) meses (art. 15 do Marco Civil da Internet); (b) dados de transações, pelo prazo exigido pela legislação fiscal e consumerista; (c) dados necessários ao exercício regular de direitos em processos judiciais, administrativos ou arbitrais.</li>
+</ol>
 
-<h2>5. Por quanto tempo guardamos</h2>
-<p>Enquanto sua conta existir. Quando a conta é excluída, os dados de cadastro são apagados em até 1 hora. Registros de pagamento podem ser mantidos pelo prazo exigido pela lei.</p>
+<h2>6. Direitos do titular</h2>
+<ol class="cl">
+<li><b>6.1.</b> Nos termos do art. 18 da LGPD, o titular pode solicitar, a qualquer tempo e gratuitamente: (I) confirmação da existência de tratamento; (II) acesso aos dados; (III) correção de dados incompletos, inexatos ou desatualizados; (IV) anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados em desconformidade com a lei; (V) portabilidade; (VI) eliminação dos dados tratados com base no consentimento; (VII) informação sobre as entidades com as quais os dados foram compartilhados; (VIII) informação sobre a possibilidade de não fornecer consentimento e suas consequências; (IX) revogação do consentimento.</li>
+<li><b>6.2.</b> As solicitações devem ser feitas pelo canal indicado na Cláusula 10, a partir do e-mail cadastrado na Conta, podendo ser solicitada confirmação de identidade para segurança do titular. As respostas serão fornecidas no prazo de até 15 (quinze) dias, nos termos do art. 19 da LGPD.</li>
+<li><b>6.3.</b> O titular pode, ainda, apresentar petição à Autoridade Nacional de Proteção de Dados (ANPD).</li>
+<li><b>6.4.</b> O não fornecimento dos dados obrigatórios de cadastro impede a criação da Conta e a prestação do serviço.</li>
+</ol>
 
-<h2>6. Seus direitos</h2>
-<p>Você pode, a qualquer momento, pedir para:</p>
-<ul>
-<li>confirmar se temos dados seus e ter acesso a eles;</li>
-<li>corrigir dados errados (no app, use "Errei o e-mail ou o CPF");</li>
-<li><b>excluir sua conta e seus dados</b>;</li>
-<li>saber com quem compartilhamos;</li>
-<li>retirar o consentimento das notificações (é só desligar no app ou no aparelho).</li>
-</ul>
-<p>Para isso, escreva para <a href="mailto:statszonesz7@gmail.com">statszonesz7@gmail.com</a> usando o e-mail da conta. Respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+<h2>7. Segurança da informação</h2>
+<ol class="cl">
+<li><b>7.1.</b> O StatsZone adota medidas técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas, nos termos do art. 46 da LGPD, incluindo conexão criptografada (HTTPS), autenticação com confirmação de e-mail, exigência de senhas fortes, controle de acesso por credenciais e armazenamento do CPF em forma irreversível.</li>
+<li><b>7.2.</b> Nenhum sistema é absolutamente imune a incidentes. Na ocorrência de incidente de segurança que possa acarretar risco ou dano relevante, o StatsZone comunicará a ANPD e os titulares afetados, nos termos do art. 48 da LGPD.</li>
+</ol>
 
-<h2>7. Segurança</h2>
-<p>Usamos conexão segura (HTTPS), login com confirmação de e-mail, senhas fortes e o CPF guardado de forma embaralhada. Nenhum sistema é 100% seguro: se acontecer algum incidente que coloque seus dados em risco, avisaremos você e as autoridades, como manda a lei.</p>
+<h2>8. Cookies e armazenamento local</h2>
+<ol class="cl">
+<li><b>8.1.</b> A Plataforma utiliza cookies e tecnologias de armazenamento local <b>estritamente necessários</b> ao seu funcionamento, como a manutenção da sessão autenticada e das preferências do Usuário. Não são utilizados cookies de publicidade.</li>
+<li><b>8.2.</b> O Usuário pode apagar esses dados nas configurações do navegador, o que poderá encerrar a sessão e redefinir preferências.</li>
+</ol>
 
-<h2>8. Menores de idade</h2>
-<p>O StatsZone é voltado para maiores de 18 anos. Menores só devem usar com autorização dos pais ou responsáveis, que também fazem a assinatura.</p>
+<h2>9. Menores de idade</h2>
+<ol class="cl">
+<li><b>9.1.</b> A Plataforma não se destina a menores de 18 (dezoito) anos e não coleta intencionalmente dados de crianças e adolescentes. Constatado o cadastro de menor, a Conta poderá ser encerrada e os dados eliminados.</li>
+</ol>
 
-<h2>9. Mudanças nesta política</h2>
-<p>Esta política pode ser atualizada. A data no topo mostra a versão atual, e mudanças importantes serão avisadas no app ou por e-mail.</p>
+<h2>10. Encarregado e canal de atendimento</h2>
+<ol class="cl">
+<li><b>10.1.</b> Solicitações relativas a dados pessoais e comunicações com o encarregado pelo tratamento de dados (art. 41 da LGPD) devem ser enviadas para: <a href="mailto:statszonesz7@gmail.com">statszonesz7@gmail.com</a>.</li>
+</ol>
 
-<nav class="nav"><a href="/termos.html">Termos de Uso</a><a href="/assinar.html">Assinatura</a><a href="/">Voltar ao StatsZone</a></nav>
+<h2>11. Alterações desta Política</h2>
+<ol class="cl">
+<li><b>11.1.</b> Esta Política pode ser atualizada a qualquer tempo. A versão vigente estará sempre disponível nesta página, com a data de atualização. Alterações relevantes serão comunicadas pela Plataforma ou por e-mail.</li>
+</ol>
+
+<h2>12. Legislação e foro</h2>
+<ol class="cl">
+<li><b>12.1.</b> Esta Política é regida pela legislação brasileira. Fica eleito o foro do domicílio do titular para dirimir eventuais controvérsias.</li>
+</ol>
+
+<nav class="nav"><a href="/termos.html">Termos e Condições de Uso</a><a href="/assinar.html">Assinatura</a><a href="/">Voltar ao StatsZone</a></nav>
 </main></body></html>
