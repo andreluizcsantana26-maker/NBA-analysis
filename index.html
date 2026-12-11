@@ -796,7 +796,7 @@ function learnAth(o,ab,dep){if(!o||typeof o!=='object'||dep>9)return;if(Array.is
  if(o.team&&typeof o.team==='object'){const a=abOfTeam(o.team);if(a)ab=a;}
  if(o.athlete&&o.athlete.id){const a=abOfTeam(o.athlete.team)||ab;if(a)ATEAM[String(o.athlete.id)]=a;}
  else if(o.id&&o.displayName&&(o.position||o.jersey||o.headshot)&&ab)ATEAM[String(o.id)]=ab;
- for(const k in o){const v=o[k];if(v&&typeof v==='object'&&k!=='links'&&k!=='logos'&&k!=='headshot')learnAth(v,ab,dep+1);}}
+ for(const k in o){const v=o[k];if(v&&typeof v==='object'&&k!=='links'&&k!=='logos'&&k!=='headshot'&&k!=='plays'&&k!=='participants'&&k!=='keyEvents'&&k!=='scoringPlays')learnAth(v,ab,dep+1);}}
 function learnAthSave(d){try{learnAth(d,'',0);clearTimeout(learnAthSave.t);learnAthSave.t=setTimeout(()=>{try{localStorage.setItem(ATK,JSON.stringify(ATEAM));}catch(e){}},800);}catch(e){}}
 function headUrl(name,espnId){return regata(ATEAM[String(espnId||'')]||'');}
 const SIL="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#191D24"/><circle cx="20" cy="15" r="8" fill="#3A4150"/><path d="M4 40c2-10 9-14 16-14s14 4 16 14z" fill="#3A4150"/></svg>');
@@ -1575,7 +1575,8 @@ function courtLineup(A,la,H,lh){
   if(!la.starters.length&&!lh.starters.length)return '';
   const col=T=>{const c=(T.team.color||'').replace('#','');return c&&c!=='000000'?'#'+c:'var(--acc)';};
   const tok=(T,L,side)=>L.starters.slice(0,5).map((p,i)=>{const[d,l]=FSLOT[i]||[.5,.5];const last=String(p.name).split(' ').slice(1).join(' ')||p.name;
-    return `<button class="fct ${side}" style="--d:${d};--l:${l};--c:${col(T)};animation-delay:${(side==='home'?5:0)*70+i*70}ms" data-pid="${p.id}" data-nm="${esc(p.name)}" data-pos="${esc(p.pos||'')}" data-ab="${esc(T.team.abbreviation)}" aria-label="${esc(p.name)}">${img(headUrl(p.name,p.id),'head',p.name)}<span>${esc(last)}</span><i>${esc(p.pos||'')}</i></button>`;}).join('');
+    if(p.id&&T.team.abbreviation)ATEAM[String(p.id)]=String(T.team.abbreviation).toUpperCase();
+    return `<button class="fct ${side}" style="--d:${d};--l:${l};--c:${col(T)};animation-delay:${(side==='home'?5:0)*70+i*70}ms" data-pid="${p.id}" data-nm="${esc(p.name)}" data-pos="${esc(p.pos||'')}" data-ab="${esc(T.team.abbreviation)}" aria-label="${esc(p.name)}">${img(regata(T.team.abbreviation),'head',p.name)}<span>${esc(last)}</span><i>${esc(p.pos||'')}</i></button>`;}).join('');
   const kind=(la.kind==='Confirmada'&&lh.kind==='Confirmada')?'confirmada':'provável';
   const lg=T=>logo(T.team.abbreviation).replace('class="logo','style="width:18px;height:18px" class="logo');
   return `<div class="sec"><div class="card pad"><div class="sec-t" style="flex-direction:column;align-items:flex-start;gap:2px"><h2>Formação em quadra</h2><span class="muted" style="font-size:12px">Titulares ${kind==='confirmada'?'confirmados':'prováveis'} · toque no jogador para ver as médias</span></div>
@@ -2099,7 +2100,7 @@ function route(){clearTimeout(timer);document.querySelectorAll('[data-qb]').forE
   else if(p==='tabela')viewTabela();
   else if(p==='favoritos')viewFavoritos();
   else{loading();viewHoje();}}
-const BUILD='r20261210162130';
+const BUILD='r20261211003859';
 if(/[?&]b=/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete('b');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}
 async function checkBuild(){try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v&&v.b&&v.b!==BUILD){let done='';try{done=sessionStorage.getItem('rl')||'';}catch(e){}if(done===v.b)return;try{sessionStorage.setItem('rl',v.b);}catch(e){}location.replace(location.pathname+'?b='+v.b+location.hash);}}catch(e){}}
 checkBuild();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkBuild();});
