@@ -710,6 +710,7 @@ html[data-theme=light] .sxr:not(.sxh) i[data-neg]{background:color-mix(in srgb,v
 .car .cr.tot{font-weight:700;background:var(--s2)}
 .car .cr.sel{color:var(--t2)}
 .car .cr .g{color:var(--acc);font-weight:700}
+.nmw{display:flex;align-items:center;min-width:0}.rcd{display:inline-grid;place-items:center;flex-shrink:0;width:11px;height:15px;border-radius:2.5px;background:#E5202E;margin-left:7px;font:700 9px/1 Inter,sans-serif;font-style:normal;color:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 </style>
 <style id="szcss">
 /* StatsZone: letreiros + transição entre esportes */
@@ -815,7 +816,7 @@ const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'pt';}catch
 const LOC=LANG==='en'?'en-GB':'pt-BR';
 document.documentElement.lang=LANG==='en'?'en':'pt-BR';
 const tx=(p,e)=>LANG==='en'?e:p;
-const BUILD='r20261211214726';
+const BUILD='r20261212155751';
 const app=document.getElementById('app');
 /* ---------- Atualização sem piscar ----------
    a tela nova é montada numa cópia escondida e trocada de uma vez só:
@@ -1236,7 +1237,7 @@ const favAll=()=>{try{return JSON.parse(localStorage.getItem(FVK)||'{}')||{};}ca
 const favSave=o=>{try{localStorage.setItem(FVK,JSON.stringify(o));}catch(e){}};
 const isFav=id=>!!favAll()[String(id)];
 const slimT=t=>({id:t.id,displayName:t.displayName,shortDisplayName:t.shortDisplayName,name:t.name,abbreviation:t.abbreviation});
-function favSnap(e){const c=e.competitions[0];return {id:e.id,date:e.date,competitions:[{date:c.date,status:{type:Object.assign({},c.status&&c.status.type)},competitors:(c.competitors||[]).map(x=>({homeAway:x.homeAway,score:x.score,winner:x.winner,team:slimT(x.team)}))}]};}
+function favSnap(e){const c=e.competitions[0];return {id:e.id,date:e.date,competitions:[{date:c.date,status:{type:Object.assign({},c.status&&c.status.type)},competitors:(c.competitors||[]).map(x=>({homeAway:x.homeAway,score:x.score,winner:x.winner,team:slimT(x.team)})),details:(c.details||[]).filter(d=>d&&d.redCard).map(d=>({redCard:true,team:{id:d.team&&d.team.id}}))}]};}
 function favToggle(id){id=String(id);const o=favAll();if(o[id])delete o[id];else{const x=EVC.get(id);if(!x)return;o[id]={lg:x.lg,e:favSnap(x.e),t:Date.now()};}favSave(o);const on=!!o[id];
  document.querySelectorAll(`[data-fav="${id}"]`).forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?tx('Tirar dos favoritos','Remove from favourites'):tx('Favoritar jogo','Add to favourites'));});
  if(!on&&app.dataset.v==='favoritos'){const r=document.querySelector(`.fx [data-fav="${id}"]`);const a=r&&r.closest('.fx');if(a)a.remove();if(!Object.keys(o).length&&!Object.keys(fcAll()).length)viewFav();}}
@@ -1290,10 +1291,12 @@ async function viewFav(){const my=++NAV;const o=favAll();const ids=Object.keys(o
  const res=await pool(keys,k=>{const [lg,d]=k.split('|');return J(B+lg+'/scoreboard?dates='+d).catch(()=>null);},6);if(my!==NAV)return;
  let ch=false;res.forEach(r=>(r&&r.events||[]).forEach(e=>{const id=String(e.id);if(o[id]){o[id].e=favSnap(e);ch=true;}}));
  if(ch){const cur=favAll();ids.forEach(id=>{if(cur[id])cur[id].e=o[id].e;});favSave(cur);draw();}}
+/* cartões vermelhos do time no jogo (vem nos lances do placar) */
+function redTag(c,tid){const n=(c.details||[]).filter(d=>d&&d.redCard&&d.team&&String(d.team.id)===String(tid)).length;if(!n)return '';const l=n>1?n+' '+tx('cartões vermelhos','red cards'):tx('1 cartão vermelho','1 red card');return `<i class="rcd" role="img" aria-label="${l}" title="${l}">${n>1?n:''}</i>`;}
 function bug(e,lg){const c=e.competitions[0];const cs=c.competitors||[];const H=cs.find(x=>x.homeAway==='home'),A=cs.find(x=>x.homeAway==='away');if(!H||!A)return '';learnTeam(H.team);learnTeam(A.team);
  const st=c.status&&c.status.type||{};const pre=st.state==='pre';const hs=+H.score,as=+A.score;
  const w=(s,o)=>!pre&&st.completed&&s>o?'w':'';
- const row=(T,s,o)=>`<span class="fr ${w(s,o)}"><span class="cr" data-tm="${T.team.id}" data-lg="${lg}" role="link" aria-label="${esc(tx('Abrir','Open'))} ${esc(nameS(T.team))}"><img src="${crest(T.team.id)}" alt="" loading="lazy" ${imgErr}></span><span class="nm">${esc(nameS(T.team))}</span><b class="${st.state==='in'?'lv':''}">${pre?'':esc(T.score)}</b></span>`;
+ const row=(T,s,o)=>`<span class="fr ${w(s,o)}"><span class="cr" data-tm="${T.team.id}" data-lg="${lg}" role="link" aria-label="${esc(tx('Abrir','Open'))} ${esc(nameS(T.team))}"><img src="${crest(T.team.id)}" alt="" loading="lazy" ${imgErr}></span><span class="nmw"><span class="nm">${esc(nameS(T.team))}</span>${redTag(c,T.team.id)}</span><b class="${st.state==='in'?'lv':''}">${pre?'':esc(T.score)}</b></span>`;
  EVC.set(String(e.id),{e,lg});const fo=isFav(e.id);
  return `<a class="fx" href="#/jogo/${lg}/${e.id}"><span class="fav${fo?' on':''}" role="button" tabindex="0" data-fav="${e.id}" aria-pressed="${fo}" aria-label="${fo?tx('Tirar dos favoritos','Remove from favourites'):tx('Favoritar jogo','Add to favourites')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg></span>${bugStatus(c)}<span class="fxt">${row(H,hs,as)}${row(A,as,hs)}</span></a>`;}
 async function viewJogos(silent){const my=++NAV;
